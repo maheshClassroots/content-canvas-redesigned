@@ -1,0 +1,455 @@
+{
+ "about": "How each of the status quo's 54 id kinds maps into the redesign. A proposal, pending the decisions in SPEC.md. Names are kept where the thing survives.",
+ "summary": {
+  "drop": 4,
+  "keep": 29,
+  "merge": 10,
+  "move-to-consumer": 6,
+  "move-to-pack": 1,
+  "rename": 1,
+  "replace": 2,
+  "review": 1
+ },
+ "kindsAfter": [
+  "answer",
+  "asks",
+  "band",
+  "board",
+  "by",
+  "check",
+  "consumer",
+  "css",
+  "event",
+  "facet",
+  "form",
+  "gives",
+  "hole",
+  "idea",
+  "info",
+  "interaction",
+  "ladder",
+  "layout",
+  "maths-model",
+  "moment",
+  "move",
+  "need",
+  "op",
+  "pack",
+  "param",
+  "part",
+  "preset",
+  "profile",
+  "resource",
+  "role",
+  "route",
+  "rule",
+  "sequence",
+  "slot",
+  "sound",
+  "state",
+  "state-kind",
+  "status",
+  "tier",
+  "tool",
+  "type",
+  "variant",
+  "visual-model",
+  "widget"
+ ],
+ "map": {
+  "param": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "menu entries on each component card; bounds live on the param",
+   "oldTerms": 678
+  },
+  "part": {
+   "action": "keep",
+   "to": null,
+   "why": "336 names, 212 used by one variant",
+   "note": "a shared core of about 30 global names; other parts are local to their component",
+   "oldTerms": 326
+  },
+  "css": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "base tier only (generated ladder); component tokens local to the component",
+   "oldTerms": 259
+  },
+  "interaction": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "about 30 general verbs on parts; lesson-specific acts become kit moves in packs",
+   "oldTerms": 217
+  },
+  "limit": {
+   "action": "merge",
+   "to": "rule",
+   "why": "202 limits held apart from their components",
+   "note": "simple bounds become the param bound; cross-value rules become rule ids",
+   "oldTerms": 202
+  },
+  "variant": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "a component's settings-menu entry; old variants map to component + setting",
+   "oldTerms": 182
+  },
+  "field": {
+   "action": "drop",
+   "to": null,
+   "why": "schema fields are not concepts a seat names",
+   "note": "generated from the JSON schemas",
+   "oldTerms": 118
+  },
+  "layout": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "about 12 layouts by intent plus settings; old ids map to layout + settings",
+   "oldTerms": 95
+  },
+  "move": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "22: 16 basic moves at strengths plus 6 system moves",
+   "oldTerms": 68
+  },
+  "answer-type": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books practice answer types",
+   "oldTerms": 68
+  },
+  "behaviour": {
+   "action": "merge",
+   "to": "move",
+   "why": "a second catalogue of the moves",
+   "note": "one record per move",
+   "oldTerms": 66
+  },
+  "api": {
+   "action": "replace",
+   "to": "tool",
+   "why": "",
+   "note": "the MCP tools plus a small runtime API",
+   "oldTerms": 63
+  },
+  "route": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "ordered defaults and gates, no numeric scores",
+   "oldTerms": 60
+  },
+  "verb": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books model verbs",
+   "oldTerms": 60
+  },
+  "kind": {
+   "action": "drop",
+   "to": null,
+   "why": "the hierarchy is carried by tier",
+   "note": "meta-kinds replaced by tier",
+   "oldTerms": 59
+  },
+  "op": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "about 19 working ops; setup ops become widget slots",
+   "oldTerms": 53
+  },
+  "sound": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "about 20 in the base library",
+   "oldTerms": 52
+  },
+  "board-spec": {
+   "action": "merge",
+   "to": "board",
+   "why": "",
+   "note": "reference boards",
+   "oldTerms": 48
+  },
+  "script": {
+   "action": "drop",
+   "to": null,
+   "why": "a sequence is a widget or a fixture",
+   "note": "method families kept as test fixtures",
+   "oldTerms": 45
+  },
+  "idea": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "routing input",
+   "oldTerms": 42
+  },
+  "type": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "the component id; about 45 components",
+   "oldTerms": 32
+  },
+  "visual-model": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "routing input",
+   "oldTerms": 31
+  },
+  "recipe": {
+   "action": "drop",
+   "to": null,
+   "why": "duplicates ops",
+   "note": "demos generated from moves and ops",
+   "oldTerms": 26
+  },
+  "slot": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "layout and widget slots",
+   "oldTerms": 25
+  },
+  "kit": {
+   "action": "move-to-pack",
+   "to": "pack",
+   "why": "",
+   "note": "chapter provenance and kit moves live in chapter packs",
+   "oldTerms": 24
+  },
+  "board": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "reference boards (absorbs board-spec)",
+   "oldTerms": 21
+  },
+  "maths-model": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "routing input",
+   "oldTerms": 21
+  },
+  "need": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "need fields",
+   "oldTerms": 19
+  },
+  "board-kind": {
+   "action": "merge",
+   "to": "layout",
+   "why": "",
+   "note": "a facet that picks layout defaults",
+   "oldTerms": 15
+  },
+  "ask": {
+   "action": "merge",
+   "to": "asks",
+   "why": "",
+   "note": "one asks kind",
+   "oldTerms": 15
+  },
+  "asks": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "what a need asks (absorbs ask)",
+   "oldTerms": 10
+  },
+  "state": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "default, selected, correct, wrong, muted, disabled, plus overlays emphasis and attention; revealed and complete become flags",
+   "oldTerms": 11
+  },
+  "gives": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "need input",
+   "oldTerms": 11
+  },
+  "role": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "colour roles; renamed where they collide with state names",
+   "oldTerms": 9
+  },
+  "level": {
+   "action": "replace",
+   "to": "tier",
+   "why": "",
+   "note": "five tiers",
+   "oldTerms": 8
+  },
+  "group": {
+   "action": "merge",
+   "to": "facet",
+   "why": "",
+   "note": "a search facet",
+   "oldTerms": 8
+  },
+  "answer": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "answer kinds; also the type of a widget hole",
+   "oldTerms": 8
+  },
+  "frame": {
+   "action": "merge",
+   "to": "layout",
+   "why": "",
+   "note": "layout settings",
+   "oldTerms": 7
+  },
+  "stage": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books act stages",
+   "oldTerms": 7
+  },
+  "record": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books record fields",
+   "oldTerms": 7
+  },
+  "practice-kit": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books practice design kit",
+   "oldTerms": 6
+  },
+  "target": {
+   "action": "merge",
+   "to": "variant",
+   "why": "",
+   "note": "the target basic component's variants",
+   "oldTerms": 5
+  },
+  "setup-kind": {
+   "action": "move-to-consumer",
+   "to": "consumer",
+   "why": "",
+   "note": "Books setup kinds",
+   "oldTerms": 5
+  },
+  "state-kind": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "the element-kind axis of the state matrix",
+   "oldTerms": 4
+  },
+  "band": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "drives type step, density and hit size",
+   "oldTerms": 4
+  },
+  "moment": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "routing and step input",
+   "oldTerms": 4
+  },
+  "by": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "who plays a step",
+   "oldTerms": 3
+  },
+  "widget": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "first-class units with holes; about 5",
+   "oldTerms": 3
+  },
+  "form": {
+   "action": "review",
+   "to": null,
+   "why": "",
+   "note": "meaning to confirm in the build",
+   "oldTerms": 3
+  },
+  "after-wrong": {
+   "action": "merge",
+   "to": "ladder",
+   "why": "",
+   "note": "fields of the one feedback ladder",
+   "oldTerms": 3
+  },
+  "check": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "expanded: every finding code becomes a check id, citable like a rule",
+   "oldTerms": 3
+  },
+  "info": {
+   "action": "keep",
+   "to": null,
+   "why": "",
+   "note": "information roles",
+   "oldTerms": 3
+  },
+  "component-slot": {
+   "action": "merge",
+   "to": "slot",
+   "why": "",
+   "note": "slots",
+   "oldTerms": 2
+  },
+  "context": {
+   "action": "rename",
+   "to": "profile",
+   "why": "",
+   "note": "learn (base) and practice",
+   "oldTerms": 1
+  }
+ },
+ "newKinds": {
+  "tier": "base, basic, domain, widget, open",
+  "status": "core, lab, retired",
+  "hole": "what a seat fills in a widget",
+  "event": "what a widget sends to the host or tutor",
+  "preset": "named, checked values for a component",
+  "sequence": "a single-component step template (from kits)",
+  "ladder": "the one feedback ladder",
+  "facet": "search fields for find",
+  "tool": "the MCP tools",
+  "resource": "MCP resource URIs",
+  "profile": "learn, practice",
+  "pack": "materials and chapter packs outside the base",
+  "rule": "cross-value and board rules with ids",
+  "consumer": "consumer overlays such as books"
+ }
+}

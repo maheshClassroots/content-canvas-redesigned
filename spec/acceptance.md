@@ -1,0 +1,56 @@
+# Acceptance - every rule kept, as a check
+
+Each rule has a citable id (`check:<id>`), a statement, where it runs (`static` = `runtime/validate.js`, no drawing; `render` = `check/render.mjs`, drawn) and its source intent (study row ids in `study/`). Error shape: `{check, path, message, fix}`.
+
+Severity: **error** blocks; **warn** is reported but does not block.
+
+## A. Spec and ids (static)
+
+| Id | Rule | Sev | Source |
+|---|---|---|---|
+| check:spec-shape | A board spec has `ccr`, `key`, `band`, `layout`, `components` and `steps`; unknown fields fail | error | I-SYS, I-CHK |
+| check:id-defined | Every type, variant, layout, slot, move, verb, state, sound, preset and widget named is defined | error | I-RTE, I-DEM |
+| check:slot-exists | Every component sits in a slot its layout has; one component per slot unless the slot allows a layer | error | I-LAY |
+| check:param-bounds | Every value is inside its param's type and bounds; values at the bounds still draw | error | I-LIM |
+| check:rule | Every cross rule of the component holds (e.g. numerator against denominator x wholes) | error | I-LIM |
+| check:part-exists | A step names only parts its variant draws; `index` is in range; `where` matches at least one part | error | I-SEQ, I-CMP |
+| check:state-not-allowed | A state is set only where the variant lists it | error | I-FND (D4) |
+| check:verb-not-accepted | A learner step's verb is one the variant accepts | error | I-INT |
+| check:expect-present | A learner step has `expect` with `verb`, `on` and `answer` | error | I-SEQ |
+| check:ladder-ends | A learner step can always end: reply, up to two hints, then show (derivable or given) | error | I-SEQ, D6 |
+| check:judged-once | One entry is judged once; re-entering a judged answer is not a second try (runtime + render) | error | I-INT |
+| check:claim | A board with a moment or roles carries one claim, one sentence | error | I-DEM (applet-design-19) |
+| check:focus-one | One component is the focus | error | I-LAY |
+| check:moment-acts | `introduce` and `model` boards ask nothing of the learner; `try` and `check` have a learner step | error | I-RTE |
+| check:gold-one | At most one attention (gold) thing per step, never on a judged part | error | I-FND (D3) |
+| check:notation | Maths text uses U+2212 minus, U+00D7 times, no bare leading point, no letter x for times, no `*` | error | I-FND, I-DEM |
+| check:answer-hidden | The picture never shows the answer it asks for at the moment it asks | error | I-SYS |
+| check:one-scale | Components compared (same `compare` group) share one unit size | error | I-LAY |
+| check:density | Words per text slot and items per list or table stay under the band's ceilings (table rows max 5) | warn | I-LAY, D15 |
+| check:css-tokens-only | Component CSS uses only `var(--ccr-*)` and `var(--h-*)` values | error | I-FND |
+| check:route-deterministic | The router gives one top answer, the same twice and in any key order | error | I-RTE |
+
+## B. Drawn (render, at 988 x 555 and 776 x 437, light and dark, at rest after every step)
+
+| Id | Rule | Sev | Source |
+|---|---|---|---|
+| check:text-floor | Painted text is at least the micro size (12 board units) | error | I-SYS |
+| check:hit-target | Every learner target's hit area is at least the band's hit size in screen px (56 Early and Middle, 44 Upper and Senior), both dimensions | error | I-FND, D12 |
+| check:contrast-text | Text contrast at least 4.5:1 against what it is painted on | error | I-FND |
+| check:contrast-graphic | Meaningful graphic edges and fills at least 3:1 against their neighbour | error | I-FND |
+| check:inside-slot | Every component's drawing stays inside its slot box | error | I-LAY |
+| check:no-overlap | Teaching objects and labels do not overlap one another | error | I-LAY |
+| check:text-fit | Painted text ink sits within 2 px of its box at every frame | error | I-SYS |
+| check:focus-largest | The focus has the largest drawn area among teaching objects | warn | I-LAY |
+| check:context-quiet | Context pieces carry no attention or emphasis | error | I-LAY |
+| check:verdict-colour | Green and red appear only on judged things | error | I-FND |
+| check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |
+
+## C. Library (test)
+
+| Id | Rule | Sev |
+|---|---|---|
+| check:card-shape | A card has type, tier, status, purpose, notFor, params, variants (purpose, params, parts, verbs, states), and is under 5 KB | error |
+| check:examples-draw | Every card example validates and draws with zero render errors | error |
+| check:widget-holes | Every widget reference board's holes expand to a spec that passes A and B | error |
+| check:alias-unique | No alias names two things | error |
