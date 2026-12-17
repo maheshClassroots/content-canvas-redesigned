@@ -1,36 +1,200 @@
 {
-  "about": "Ordered refusals, gates, defaults and layouts for route(need) (D2: no scores). First match wins in each list. Expressions use runtime/expr.js over the need: model, visual, idea, asks, form, whole, given, grade, band, moment, every key of need.numbers, and largest (the biggest number given).",
-  "gradeBands": { "early": [1, 2], "middle": [3, 5], "upper": [6, 8], "senior": [9, 10] },
+  "about": "Ordered refusals, gates, defaults and layouts for route(need) (D2: no scores). First match wins in each list. Expressions use runtime/expr.js over the need: model, visual, idea, asks, form, whole, given, grade, band, moment, every key of need.numbers, and largest (the biggest number given). numbers may be a list ([\"3/4\"], [12, 3]): then fractions, wholes (how many of each), num and den (the first fraction), first and second (the first two whole numbers) are named too, and reads turn them into a candidate's values.",
+  "gradeBands": {
+    "early": [
+      1,
+      2
+    ],
+    "middle": [
+      3,
+      5
+    ],
+    "upper": [
+      6,
+      8
+    ],
+    "senior": [
+      9,
+      10
+    ]
+  },
   "refuse": [
-    { "id": "rule:refuse-shape-cuts", "when": "model == 'shape-cuts' && given == 'picture'",
+    {
+      "id": "rule:refuse-shape-cuts",
+      "when": "model == 'shape-cuts' && given == 'picture'",
       "reason": "A shape given only as a picture cannot be cut into parts by a component.",
-      "ask": "ask:shape-outline", "fix": "Give the shape as an outline (points), or ask for a shape-outline component." }
+      "ask": "ask:shape-outline",
+      "fix": "Give the shape as an outline (points), or ask for a shape-outline component."
+    }
   ],
   "gates": [
-    { "id": "rule:circle-friendly-parts", "on": ["fraction.circle"],
-      "oneOf": { "denominator": [2, 3, 4, 5, 6, 8, 10, 12] },
-      "why": "A circle is judgeable by eye only for 2, 3, 4, 5, 6, 8, 10 or 12 parts." },
-    { "id": "rule:one-model-below-grade-5", "on": ["number-line"],
-      "when": "model == 'part-whole' || model == 'fraction'", "test": "grade >= 5",
-      "why": "Below grade 5 a fraction is part of a whole before it is a point on a line." },
-    { "id": "rule:band-fits", "builtin": "bands",
-      "why": "A card that lists bands serves only those bands." },
-    { "id": "rule:numbers-bind", "builtin": "numbers-bind",
-      "why": "A candidate none of whose values come from the need's numbers is struck." },
-    { "id": "rule:values-valid", "builtin": "values",
-      "why": "The need's numbers must sit inside the candidate's bounds and cross rules." }
+    {
+      "id": "rule:circle-friendly-parts",
+      "on": [
+        "fraction.circle"
+      ],
+      "oneOf": {
+        "denominator": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "why": "A circle is judgeable by eye only for 2, 3, 4, 5, 6, 8, 10 or 12 parts."
+    },
+    {
+      "id": "rule:one-model-below-grade-5",
+      "on": [
+        "number-line"
+      ],
+      "when": "model == 'part-whole' || model == 'fraction'",
+      "test": "grade >= 5",
+      "why": "Below grade 5 a fraction is part of a whole before it is a point on a line."
+    },
+    {
+      "id": "rule:band-fits",
+      "builtin": "bands",
+      "why": "A card that lists bands serves only those bands."
+    },
+    {
+      "id": "rule:numbers-bind",
+      "builtin": "numbers-bind",
+      "why": "A candidate none of whose values come from the need's numbers is struck."
+    },
+    {
+      "id": "rule:values-valid",
+      "builtin": "values",
+      "why": "The need's numbers must sit inside the candidate's bounds and cross rules."
+    }
   ],
   "defaults": [
-    { "id": "rule:circle-for-a-round-whole", "when": "whole == 'round'", "prefer": ["fraction.circle"] },
-    { "id": "rule:strip-stack-to-compare", "when": "asks == 'compare' || asks == 'equivalent'", "prefer": ["fraction-chart"] },
-    { "id": "rule:tape-for-a-story", "when": "form == 'story'", "prefer": ["tape"] },
-    { "id": "rule:array-for-products", "when": "idea == 'product' || model == 'multiplication'", "prefer": ["area-array"] },
-    { "id": "rule:columns-past-two-digits", "when": "largest >= 100 && (model == 'addition' || model == 'subtraction')", "prefer": ["working"] },
-    { "id": "rule:number-line-for-big-numbers", "when": "largest > 20", "prefer": ["number-line"] },
-    { "id": "rule:bar-is-the-default-fraction", "prefer": ["fraction.bar"] }
+    {
+      "id": "rule:circle-for-a-round-whole",
+      "when": "whole == 'round'",
+      "prefer": [
+        "fraction.circle"
+      ]
+    },
+    {
+      "id": "rule:strip-stack-to-compare",
+      "when": "asks == 'compare' || asks == 'equivalent'",
+      "prefer": [
+        "fraction-chart"
+      ]
+    },
+    {
+      "id": "rule:tape-for-a-story",
+      "when": "form == 'story'",
+      "prefer": [
+        "tape"
+      ]
+    },
+    {
+      "id": "rule:array-for-products",
+      "when": "idea == 'product' || model == 'multiplication'",
+      "prefer": [
+        "area-array"
+      ]
+    },
+    {
+      "id": "rule:columns-past-two-digits",
+      "when": "largest >= 100 && (model == 'addition' || model == 'subtraction')",
+      "prefer": [
+        "working"
+      ]
+    },
+    {
+      "id": "rule:number-line-for-big-numbers",
+      "when": "largest > 20",
+      "prefer": [
+        "number-line"
+      ]
+    },
+    {
+      "id": "rule:bar-is-the-default-fraction",
+      "prefer": [
+        "fraction.bar"
+      ]
+    }
   ],
   "layouts": [
-    { "id": "rule:layout-ask-when-learner-acts", "when": "moment == 'try' || moment == 'check'", "layout": "ask" },
-    { "id": "rule:layout-stage", "layout": "stage" }
+    {
+      "id": "rule:layout-ask-when-learner-acts",
+      "when": "moment == 'try' || moment == 'check'",
+      "layout": "ask"
+    },
+    {
+      "id": "rule:layout-stage",
+      "layout": "stage"
+    }
+  ],
+  "reads": [
+    {
+      "id": "rule:read-fraction-on-a-line",
+      "on": [
+        "number-line.parts",
+        "number-line.wide"
+      ],
+      "when": "fractions >= 1",
+      "values": {
+        "min": "0",
+        "max": "max(1, int((num + den - 1) / den))",
+        "denominator": "den"
+      },
+      "why": "A fraction a/b goes on a line from 0 in b equal parts per whole."
+    },
+    {
+      "id": "rule:read-fraction-of-a-whole",
+      "on": [
+        "fraction"
+      ],
+      "when": "fractions >= 1",
+      "values": {
+        "numerator": "num",
+        "denominator": "den"
+      },
+      "why": "A fraction a/b is a of b equal parts."
+    },
+    {
+      "id": "rule:read-n-into-g",
+      "on": [
+        "counting.groups"
+      ],
+      "when": "fractions == 0 && wholes == 2 && first > second && second >= 2",
+      "values": {
+        "groups": "second",
+        "perGroup": "int(first / second)",
+        "left": "first % second"
+      },
+      "why": "Two whole numbers, the first larger: the first dealt into the second as equal groups (12 into 3)."
+    },
+    {
+      "id": "rule:read-count",
+      "on": [
+        "counting.counters"
+      ],
+      "when": "fractions == 0 && wholes == 1",
+      "values": {
+        "count": "first"
+      },
+      "why": "One whole number: that many things."
+    },
+    {
+      "id": "rule:read-wholes-on-a-line",
+      "on": [
+        "number-line.point"
+      ],
+      "when": "fractions == 0 && wholes >= 1",
+      "values": {
+        "min": "0",
+        "max": "max(10, largest)"
+      },
+      "why": "Whole numbers go on an integer line from 0."
+    }
   ]
 }

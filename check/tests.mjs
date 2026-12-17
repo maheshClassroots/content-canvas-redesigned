@@ -9,6 +9,8 @@ import { validate } from '../runtime/validate.js';
 import { expand, tryExpand } from '../runtime/expand.js';
 import { loadLib, pointer, bare } from '../runtime/lib.js';
 import { route } from '../router/route.js';
+import { answerEntry, matchAnswer } from '../runtime/resolve.js';
+import { answerForms } from '../runtime/validate.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = REPO;
@@ -263,6 +265,107 @@ async function libraryTests() {
   return out;
 }
 
+
+// Seat-trial fixes (bench/seat-trial): typed answers, the answer leak, routing without a widget,
+// compact schemas, widget error paths, judge-then-explain, the claim card's rest colour.
+async function seatTests() {
+  const out = [];
+  const lib = await loadLib(REPO_ROOT);
+  const T = (n) => readJSON(path.join(REPO_ROOT, 'bench', 'seat-trial', `${n}.json`));
+  const errs = (spec) => validate(spec, lib).filter((e) => e.severity !== 'warn');
+  const has = (spec, check, at) => errs(spec).some((e) => e.check === check && (!at || e.path === at));
+  const withAnswer = (spec, i, answer) => { const s = structuredClone(spec); s.steps[i].expect.answer = answer; return s; };
+
+  // 1. typed answers: the T3 shapes that passed check but were judged wrong are refused; the runtime and check read one table
+  const t3 = T('T3');
+  const groupValue = { whole: true, group: 1, count: 4, indices: [1, 4, 7, 10] }; // what counting.groups pick returns for a whole group
+  const entry = answerEntry(lib.base.verbs, 'counting', 'groups', 'pick');
+  for (const a of [{ index: [0, 1, 2] }, { any: true }, { index: 1 }, { value: 4 }]) {
+    out.push(t(`answer-shape refuses T3 ${JSON.stringify(a)}`, has(withAnswer(t3, 1, a), 'check:answer-shape', '$.steps[1].expect.answer') && !matchAnswer(entry, a, groupValue)));
+  }
+  for (const a of [{ count: 4 }, { whole: true }, { group: 1 }]) {
+    out.push(t(`answer-shape passes T3 ${JSON.stringify(a)} and the runtime judges it right`, !errs(withAnswer(t3, 1, a)).length && matchAnswer(entry, a, groupValue)));
+  }
+  out.push(t('answer-shape fix names the exact shape', (errs(withAnswer(t3, 1, { index: 1 }))[0] || {}).fix.includes('{ "count": whole number, "group": index of group, "whole": true }')));
+  out.push(t('answer-shape reach: count must be the group size', has(withAnswer(t3, 1, { count: 3 }), 'check:answer-shape')));
+  out.push(t('answer-shape reach: group index in range', has(withAnswer(t3, 1, { group: 3 }), 'check:answer-shape')));
+  const t2 = T('T2');
+  out.push(t('answer-shape T2 place {value:"3/4"} ok', !errs(t2).length));
+  out.push(t('answer-shape place off the line', has(withAnswer(t2, 1, { value: '5/4' }), 'check:answer-shape')));
+  out.push(t('answer-shape place off the ticks', has(withAnswer(t2, 1, { value: '1/3' }), 'check:answer-shape')));
+  out.push(t('answer-shape place needs tap: place', (() => { const s = structuredClone(t2); s.components[0].values.tap = 'none'; return has(s, 'check:answer-shape'); })()));
+  const nl = answerEntry(lib.base.verbs, 'number-line', 'parts', 'place');
+  out.push(t('runtime judges a place by value ("3/4" = "6/8" = 0.75)', matchAnswer(nl, { value: '3/4' }, { index: 3, value: '3/4', at: 0.75 }) && matchAnswer(nl, { value: '6/8' }, { index: 3, value: '3/4' }) && !matchAnswer(nl, { value: '2/4' }, { index: 3, value: '3/4' })));
+  out.push(t('bare answers stand for the bare key (pad key 24)', matchAnswer(answerEntry(lib.base.verbs, 'pad', 'keys', 'key'), 24, { value: 24, label: '24' })));
+  const src = (f) => fs.readFileSync(path.join(REPO_ROOT, 'runtime', f), 'utf8');
+  out.push(t('runtime and check read one table', /answerEntry\(/.test(src('verbs.js')) && /matchAnswer/.test(src('verbs.js')) && /answerEntry\(/.test(src('validate.js')) && /'verbs'/.test(src('index.js'))));
+  out.push(t('every verb a card accepts has an answer entry', Object.values(lib.cards).every((c) => Object.values(c.variants || {}).every((v) => (v.verbs || []).every((vb) => lib.verbs[bare(vb)] && lib.verbs[bare(vb)].answer)))));
+
+  // 2. the answer leak (T1's first working line)
+  const t1 = T('T1');
+  out.push(t('answer-hidden: T1 as built passes', !errs(t1).length));
+  const leak = structuredClone(t1); leak.holes.working = ['shaded / all parts', '2 of 5 equal parts = ?'];
+  out.push(t('answer-hidden catches "2 of 5 equal parts = ?" at its hole', has(leak, 'check:answer-hidden', '$.holes.working[1]')));
+  const lineLeak = structuredClone(t1); lineLeak.holes.lines.look = 'Two fifths of the strip is shaded.';
+  out.push(t('answer-hidden catches "two fifths" in a line before the ask', has(lineLeak, 'check:answer-hidden', '$.holes.lines.look')));
+  const all = structuredClone(t1); all.holes.lines.ask = 'Is it 2/5, 3/5 or 2/3?';
+  out.push(t('answer-hidden: naming every option is no leak', !has(all, 'check:answer-hidden')));
+  const hint = structuredClone(t1); hint.holes.hints = ['It is 2 of 5 parts.'];
+  out.push(t('answer-hidden: hints and right lines may say it', !has(hint, 'check:answer-hidden')));
+  const forms = (a, x) => answerForms(a).some((f) => f.test(x));
+  out.push(t('answerForms', forms('2/5', 'two-fifths') && forms('2/5', '2 out of 5') && forms('1/4', 'a quarter') && forms(24, '4 x 6 = 24') && !forms(4, 'There are 14') && !forms('2/5', '12/5')));
+
+  // 3. route with no widget: a learner step with a typed answer; the variant from the numbers
+  const n2 = { model: 'number-line', asks: 'place', numbers: ['3/4'], grade: 6 };
+  const n3 = { model: 'counting', asks: 'pick', numbers: ['12', '3'], grade: 5 };
+  const r2 = route(n2, lib), r3 = route(n3, lib);
+  const learner = (r) => r.skeleton && r.skeleton.steps.find((x) => x.by === 'learner');
+  out.push(t('route T2 3/4 on 0-1 -> number-line.parts in quarters', r2.choice && r2.choice.variant === 'parts' && same(r2.choice.values, { min: 0, max: 1, denominator: 4 }) && r2.why.includes('rule:read-fraction-on-a-line'), JSON.stringify(r2.choice)));
+  out.push(t('route T2 learner step: place, {value:"3/4"}, tap: place', learner(r2) && learner(r2).expect.verb === 'place' && same(learner(r2).expect.answer, { value: '3/4' }) && r2.skeleton.components[0].values.tap === 'place' && 'reply' in learner(r2).ladder && Array.isArray(learner(r2).ladder.hints)));
+  out.push(t('route T3 12 into 3 -> counting.groups 3 x 4', r3.choice && r3.choice.variant === 'groups' && same(r3.choice.values, { groups: 3, perGroup: 4, left: 0 }) && r3.why.includes('rule:read-n-into-g'), JSON.stringify(r3.choice)));
+  out.push(t('route T3 learner step: pick on group, {count:4}', learner(r3) && learner(r3).expect.verb === 'pick' && same(learner(r3).expect.on, { id: 'counting', part: 'group' }) && same(learner(r3).expect.answer, { count: 4 }) && /count/.test(r3.answer || '')));
+  for (const [name, r] of [['T2', r2], ['T3', r3]]) {
+    const left = errs(r.skeleton);
+    out.push(t(`route ${name} skeleton only lacks its fill paths`, left.every((e) => ['check:claim', 'check:ladder-ends', 'check:expect-present'].includes(e.check)), left.map((e) => `${e.check} ${e.path}`).join('; ')));
+    const s = structuredClone(r.skeleton);
+    s.claim = 'One sentence.'; s.header.caption = 'Where does it go?'; s.steps[0].line = 'Look.'; const l = learner({ skeleton: s });
+    l.line = 'Tap it.'; l.ladder.reply = 'Count again.'; l.ladder.hints = ['Start at the left.']; l.right.line = 'Yes.';
+    out.push(t(`route ${name} skeleton, once filled, checks ok`, !errs(s).length, errs(s).map((e) => `${e.check} ${e.path}`).join('; ')));
+    out.push(t(`route ${name} deterministic`, JSON.stringify(route(name === 'T2' ? n2 : n3, lib)) === JSON.stringify(route(shuffleKeys(name === 'T2' ? n2 : n3, true), lib))));
+  }
+  const empty = structuredClone(r2.skeleton); empty.steps[1].ladder.hints = [''];
+  out.push(t('an empty hint is refused', has(empty, 'check:ladder-ends', '$.steps[1].ladder.hints[0]')));
+
+  // 4. compact schemas and hole paths
+  const tools = await import('../mcp/tools.mjs');
+  const size = async (id, o) => JSON.stringify(await tools.schema(id, o), null, 2).length;
+  for (const w of Object.keys(lib.widgets)) out.push(t(`schema ${w} under 6 KB`, (await size(w)) < 6144, `${await size(w)} bytes`));
+  for (const id of ['fraction.bar', 'number-line.parts', 'counting.groups', 'fraction-chart.rows']) out.push(t(`schema ${id} under 4 KB`, (await size(id)) < 4096, `${await size(id)} bytes`));
+  out.push(t('schema <type> with a variant argument', JSON.stringify(await tools.schema('fraction', { variant: 'bar' })) === JSON.stringify(await tools.schema('fraction.bar'))));
+  out.push(t('schema <type> lists shared params once', (await tools.schema('fraction')).schema.$defs.params.denominator && (await size('fraction')) < 15802));
+  const qa = (await tools.schema('question-and-answer')).schema.properties.holes.properties.model;
+  out.push(t('schema <widget> refers model holes to schema <type>', !JSON.stringify(qa).includes('"numerator"') && /schema <type>\.<variant>/.test(qa.$comment)));
+  const long = structuredClone(t1); long.holes.working = ['shaded parts over all the parts', '= ?'];
+  const le = errs(long)[0] || {};
+  out.push(t('widget errors map back to $.holes.* and name the field and limit', le.path === '$.holes.working[0]' && /holes\.working\[0\].* 31 characters, at most 24/.test(le.message) && le.board === '$.components[1].values.items[0]', JSON.stringify(le)));
+  const f1 = await tools.find({ q: 'number line' }), f2 = await tools.find({ q: 'place a point on a number line' });
+  out.push(t('find q: several words, hyphen and space the same', f1.results.some((r) => r.id === 'number-line') && f2.results.some((r) => r.id === 'number-line')));
+
+  // 5. judge first, then show why (T4)
+  const t4 = T('T4');
+  out.push(t('claim-and-judge: evidence [] with later checks ok (T4)', !errs(t4).length && t4.holes.evidence.length === 0));
+  const none = structuredClone(t4); delete none.holes.later;
+  out.push(t('claim-and-judge: no evidence at all is refused', has(none, 'check:hole', '$.holes.evidence')));
+
+  // 6. the claim card rests in role:support (orange, V1); gold is only the look-now signal
+  const tokens = lib.base.tokens || {};
+  const role = Object.values(tokens.roles || tokens.role || {}).find((r) => r && r.id === 'role:support') || (tokens.roles || {}).support;
+  const callout = fs.readFileSync(path.join(REPO_ROOT, 'components', 'callout', 'draw.js'), 'utf8');
+  const claimLook = JSON.stringify((((lib.base.states || {}).matrix || {}).surface || {}).claim || {}); // its rest border is the hue base (orange)
+  out.push(t('claim card rests orange (role:support), not gold', role && role.hue === 'orange' && /data-kind': 'claim', 'data-hue': 'orange'/.test(callout) && !/gold|attention/.test(claimLook) && /"border":\[2,"base"\]/.test(claimLook), JSON.stringify(role)));
+  return out;
+}
+
 export async function runAll({ only } = {}) {
   const groups = [];
   const add = async (name, fn) => { if (!only || only === name) groups.push([name, await fn()]); };
@@ -274,6 +377,7 @@ export async function runAll({ only } = {}) {
   await add('router', async () => routerTests(fixLib || (await loadLib(path.join(FIX, 'lib')))));
   await add('library', libraryTests);
   await add('css', cssTests);
+  await add('seat', seatTests);
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);

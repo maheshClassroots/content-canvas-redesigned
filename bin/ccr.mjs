@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ccr: the Content Canvas CLI. Every command prints JSON (except test).
-//   pointer | find <json> | route <need.json|json> | schema <id> | check <spec.json> [--render]
+//   pointer | find <json> | route <need.json|json> | schema <id> [variant] | check <spec.json> [--render]
 //   expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp
 
 import fs from 'node:fs';
@@ -15,14 +15,14 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp';
+const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp';
 
 async function main() {
   switch (cmd) {
     case 'pointer': return print(await T.pointer());
     case 'find': return print(await T.find(arg(pos[0])));
     case 'route': return print(await T.route(arg(pos[0])));
-    case 'schema': return print(await T.schema(pos[0] || 'board'));
+    case 'schema': return print(await T.schema(pos[0] || 'board', { variant: pos[1] }));
     case 'check': {
       const r = await T.check(arg(pos[0]), { render: flags.includes('--render') });
       print(r);

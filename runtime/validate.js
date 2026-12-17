@@ -4,8 +4,8 @@
 
 import { compile, refs } from './expr.js';
 import { notationErrors } from './text.js';
-import { tryExpand } from './expand.js';
-import { bare, isObj, paramDefs, resolveComponent } from './resolve.js';
+import { tryExpand, holePath } from './expand.js';
+import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer } from './resolve.js';
 
 export { paramDefs, resolveComponent };
 
@@ -43,7 +43,7 @@ export function checkValue(def, v, lib) {
     case 'boolean': return typeof v === 'boolean' ? null : [`${JSON.stringify(v)} is not true or false`, 'Give true or false.'];
     case 'string':
       if (typeof v !== 'string') return [`${JSON.stringify(v)} is not text`, 'Give a string.'];
-      if (def.maxLength && v.length > def.maxLength) return [`text is longer than ${def.maxLength}`, 'Shorten it.'];
+      if (def.maxLength && v.length > def.maxLength) return [`"${v}" is ${v.length} characters, at most ${def.maxLength}`, `Cut it to ${def.maxLength} characters or fewer.`];
       return null;
     case 'enum': return (def.values || []).includes(v) ? null : [`${JSON.stringify(v)} is not on the menu`, `Pick one of: ${(def.values || []).join(', ')}.`];
     case 'fraction': {
@@ -62,7 +62,7 @@ export function checkValue(def, v, lib) {
       const of = typeof def.of === 'string' ? { type: def.of } : def.of;
       if (of) for (let i = 0; i < v.length; i++) {
         const r = checkValue(of, v[i], lib);
-        if (r) return [`item ${i}: ${r[0]}`, r[1]];
+        if (r) return [`item ${i}: ${r[0]}`, r[1], i];
       }
       return null;
     }
@@ -82,9 +82,15 @@ export function validate(spec, lib = {}) {
   if (isObj(spec) && spec.widget) {
     const w = lib.widgets[bare(spec.widget)];
     if (!w) return [{ check: 'check:id-defined', severity: 'error', path: '$.widget', message: `widget "${spec.widget}" is not defined`, fix: `Use one of: ${Object.keys(lib.widgets).join(', ') || '(none yet)'}.` }];
-    const { spec: board, errors } = tryExpand(w, spec);
+    const { spec: board, errors, map } = tryExpand(w, spec);
     if (errors.length) return errors;
-    return validate(board, lib);
+    // errors found on the expanded board are reported at the hole the seat wrote ($.holes.working[1]); board: where it landed
+    return validate(board, lib).map((e) => {
+      const at = holePath(map, e.path);
+      if (at === e.path) return e;
+      const message = e.check === 'check:param-bounds' ? e.message.replace(/^[\w-]+(\[\d+\])?:/, `${at.slice(2)}:`) : e.message;
+      return { ...e, path: at, message, board: e.path };
+    });
   }
   const E = [];
   const add = (check, path, message, fix, severity = 'error', extra) => E.push({ check: `check:${check}`, severity, path, message, fix, ...extra });
@@ -210,7 +216,8 @@ export function validate(spec, lib = {}) {
       const d = entry.defs[n];
       if (!d) { add('param-bounds', `${path}.${n}`, `"${n}" is not on the menu of ${entry.card.type}.${entry.variantId}`, `Use: ${Object.keys(entry.defs).join(', ') || '(no params)'}.`); continue; }
       const bad = checkValue(d, v, lib);
-      if (bad) add('param-bounds', `${path}.${n}`, `${n}: ${bad[0]}`, bad[1]);
+      if (bad && bad[2] !== undefined) add('param-bounds', `${path}.${n}[${bad[2]}]`, `${n}[${bad[2]}]: ${bad[0].replace(/^item \d+: /, '')}`, bad[1]);
+      else if (bad) add('param-bounds', `${path}.${n}`, `${n}: ${bad[0]}`, bad[1]);
     }
   }
 
@@ -252,6 +259,12 @@ export function validate(spec, lib = {}) {
     if (flagged) return !!(lib.moves[m] && (lib.moves[m].gold || lib.moves[m].attention));
     return GOLD_MOVES.includes(m);
   };
+
+  function partCount(e, part) {
+    const countExpr = ((e.variant || {}).counts || {})[part];
+    if (countExpr === undefined) return Infinity;
+    try { const n = Number(compile(String(countExpr))(e.values)); return Number.isFinite(n) ? n : Infinity; } catch { return Infinity; }
+  }
 
   function target(ref, path) {
     if (typeof ref === 'string') ref = { id: ref };
@@ -363,6 +376,17 @@ export function validate(spec, lib = {}) {
             const verbs = list(t.e.variant.verbs);
             if (lib.verbs && !lib.verbs[bare(x.verb)]) add('id-defined', `${p}.expect.verb`, `verb "${x.verb}" is not defined`, `Use one of: ${Object.keys(lib.verbs).join(', ')}.`);
             else if (!verbs.includes(bare(x.verb))) add('verb-not-accepted', `${p}.expect.verb`, `${t.e.card.type}.${t.e.variantId} does not accept "${x.verb}"`, `It accepts: ${verbs.join(', ') || '(no verbs)'}.`);
+            else if (lib.verbs && x.answer !== undefined && x.answer !== null) {
+              // check:answer-shape: the answer must have the shape this verb is judged on (base/verbs.json), and be reachable
+              const entry = answerEntry(lib.verbs, t.e.card.type, t.e.variantId, x.verb);
+              const onPart = isObj(x.on) && x.on.part ? bare(x.on.part) : undefined;
+              if (entry) {
+                const shape = answerShape(entry, bare(x.verb), `${t.e.card.type}.${t.e.variantId}`);
+                for (const b of checkAnswer(entry, x.answer, { values: t.e.values, variantId: t.e.variantId, onPart, shape, compile, partCount: (part) => partCount(t.e, part) })) {
+                  add('answer-shape', `${p}.expect.answer`, b.message, b.fix);
+                }
+              }
+            }
           }
         }
       }
@@ -377,7 +401,7 @@ export function validate(spec, lib = {}) {
           if (!Array.isArray(l.hints)) add('ladder-ends', `${p}.ladder.hints`, 'hints must be a list', 'Give up to two hints.');
           else {
             if (l.hints.length > 2) add('ladder-ends', `${p}.ladder.hints`, `${l.hints.length} hints; the ladder takes up to two`, 'Keep two hints; the next rung shows the answer.');
-            l.hints.forEach((h, j) => typeof h === 'string' ? notation(h, `${p}.ladder.hints[${j}]`) : add('ladder-ends', `${p}.ladder.hints[${j}]`, 'a hint is text', 'Write it as a string.'));
+            l.hints.forEach((h, j) => (typeof h === 'string' && h.trim()) ? notation(h, `${p}.ladder.hints[${j}]`) : add('ladder-ends', `${p}.ladder.hints[${j}]`, typeof h === 'string' ? 'a hint is empty' : 'a hint is text', typeof h === 'string' ? 'Write the hint, or remove it (hints are optional).' : 'Write it as a string.'));
           }
         }
         const show = l.show === undefined ? 'auto' : l.show;
@@ -403,6 +427,54 @@ export function validate(spec, lib = {}) {
     if (['introduce', 'model'].includes(spec.moment) && s.by === 'learner') add('moment-acts', `${p}.by`, `a ${spec.moment} board asks nothing of the learner`, 'Make it an app step, or set moment to "try".');
   });
   if (['try', 'check'].includes(spec.moment) && !learnerSteps.length) add('moment-acts', '$.steps', `a ${spec.moment} board needs a learner step`, 'Add a learner step with expect, or set moment to "model".');
+
+  // --- check:answer-hidden (heuristic, see answerForms): a learner step whose verb is marked leak in base/verbs.json
+  // (the learner works the answer out: choose, key, fill, count) must not have its answer stated by any text shown
+  // before or during the step: header, footer and slot texts, other components' text values, and the lines, text acts
+  // and set values of the steps up to and including it. The ladder (reply, hints) and right are after; the claim is the
+  // board's one sentence of learning (it states the answer by design) and is not read here.
+  if (lib.verbs) steps.forEach((s, i) => {
+    if (!isObj(s) || s.by !== 'learner' || !isObj(s.expect) || s.expect.answer == null) return;
+    const x = s.expect;
+    const onId = typeof x.on === 'string' ? x.on : isObj(x.on) ? x.on.id : null;
+    const e = byId[onId];
+    if (!e || !e.variant) return;
+    const entry = answerEntry(lib.verbs, e.card.type, e.variantId, x.verb);
+    if (!entry || !entry.leak) return;
+    let right = null, wrong = [];
+    const a = isObj(x.answer) ? x.answer : { [entry.bare || 'value']: x.answer };
+    const opts = e.values && Array.isArray(e.values.options) ? e.values.options : null;
+    if (Number.isInteger(a.index) && opts) { right = opts[a.index]; wrong = opts.filter((_, j) => j !== a.index); }
+    else right = a.value ?? a.label ?? a.count;
+    if (right === undefined || right === null || right === '') return;
+    const forms = answerForms(right);
+    const wrongForms = wrong.map(answerForms);
+    const says = (t) => forms.some((f) => f.test(t)) && !wrongForms.some((fs) => fs.some((f) => f.test(t)));
+    const shown = [];
+    const walkText = (v, path) => {
+      if (typeof v === 'string') shown.push([v, path]);
+      else if (Array.isArray(v)) v.forEach((y, j) => walkText(y, `${path}[${j}]`));
+      else if (isObj(v)) for (const [k, y] of Object.entries(v)) walkText(y, `${path}.${k}`);
+    };
+    walkText(spec.header, '$.header'); walkText(spec.footer, '$.footer');
+    for (const k of Object.keys(spec)) if (!TOP.includes(k) && k in slots) walkText(spec[k], `$.${k}`);
+    for (const c of Object.values(byId)) if (c.c.id !== onId && c.c.values) walkText(c.c.values, `${c.p}.values`);
+    const actTexts = (list_, path) => (Array.isArray(list_) ? list_ : []).forEach((act, j) => {
+      if (!isObj(act)) return;
+      if (act.together) actTexts(act.together, `${path}[${j}].together`);
+      if (isObj(act.text)) walkText(act.text, `${path}[${j}].text`);
+      if (isObj(act.set) && act.set.id !== onId) walkText(act.set.values, `${path}[${j}].set.values`);
+    });
+    for (let j = 0; j <= i; j++) {
+      const t = steps[j];
+      if (!isObj(t)) continue;
+      if (typeof t.line === 'string') shown.push([t.line, `$.steps[${j}].line`]);
+      actTexts(t.do, `$.steps[${j}].do`);
+    }
+    const hit = shown.find(([t]) => says(t));
+    if (hit) add('answer-hidden', hit[1], `"${hit[0]}" states the answer of step "${s.id}" (${right}) before the learner gives it`,
+      'Say how to find it, not what it is; keep the answer for right.line (and the hints).');
+  });
 
   // --- check:one-scale
   const groups = {};
@@ -432,6 +504,44 @@ export function validate(spec, lib = {}) {
     }
   }
   return E;
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const PARTS = [null, null, ['half', 'halves'], ['third', 'thirds'], ['quarter', 'quarters', 'fourth', 'fourths'], ['fifth', 'fifths'], ['sixth', 'sixths'], ['seventh', 'sevenths'], ['eighth', 'eighths'], ['ninth', 'ninths'], ['tenth', 'tenths'], ['eleventh', 'elevenths'], ['twelfth', 'twelfths']];
+const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const norm = (t) => String(t).toLowerCase().replace(/\u2212/g, '-').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/\s+/g, ' ');
+
+/**
+ * answerForms(answer) -> tests over a text (check:answer-hidden). The heuristic, kept simple on purpose:
+ *   a/b      -> "a/b", "a over b", "a of b", "a out of b", "a of the b", and in words for b up to 12 ("two fifths", "two-fifths", "a fifth")
+ *   n        -> n as its own number (not inside a/b, 1.5 or 12) and, up to twenty, its word ("four")
+ *   decimal  -> as written
+ *   text     -> the words themselves (3 letters or more), case and hyphens ignored
+ * A text "states" the answer when a form matches; for options it must also match no wrong option.
+ */
+export function answerForms(answer) {
+  const s = norm(answer).trim();
+  const re = (src) => { const r = new RegExp(src, 'u'); return { test: (t) => r.test(norm(t)) }; };
+  const num = (n) => `(?<![\\d./])${esc(n)}(?![\\d/]|\\.\\d)`;
+  const f = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if (f) {
+    const [, a, b] = f;
+    const out = [re(`${num(a)}\\s*/\\s*${num(b)}`), re(`${num(a)} (?:out )?(?:of|over) (?:the )?${num(b)}(?![\\d])`)];
+    const w = PARTS[Number(b)];
+    const an = WORDS[Number(a)];
+    if (w && an) out.push(re(`\\b(?:${an}|${esc(a)})(?: |-)(?:${w.join('|')})\\b`));
+    if (w && a === '1') out.push(re(`\\b(?:a|one) (?:${w.join('|')})\\b`));
+    return out;
+  }
+  if (/^-?\d+$/.test(s)) {
+    const out = [re(num(s))];
+    const wd = WORDS[Number(s)];
+    if (wd && Number(s) > 0) out.push(re(`\\b${wd}\\b`));
+    return out;
+  }
+  if (/^-?\d*\.\d+$/.test(s)) return [re(num(s))];
+  if (s.replace(/[^\p{L}]/gu, '').length >= 3) return [re(`(?<![\\p{L}])${esc(s)}(?![\\p{L}])`)];
+  return [];
 }
 
 /** errorsOnly(list) -> just the blocking ones. */

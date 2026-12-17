@@ -1,0 +1,71 @@
+{
+  "about": "Learner verbs and the answer each one is judged on (a learner step's expect.answer). runtime/validate.js (check:answer-shape) and the runtime judge (runtime/verbs.js) read this one table through runtime/resolve.js. An answer is an object that gives one or more keys of its entry's answer; a bare answer (3, \"3/4\", true) stands for the entry's bare key. Key kinds: index:<part> (a count from 0, below that part's count; @ = the part named in expect.on, else the entry's part), int (a whole number), num (a number, \"a/b\" or \"0.75\", judged by its value), text (judged as written), true, bool, indices:<part> (a list of distinct indexes of that part, judged as a set), ints (a list of whole numbers), one:a|b. reach: tests in runtime/expr.js over the component's values, nparts.<part> (its count, - written _) and ans.<key>; each must hold or the runtime cannot judge the answer right. by: overrides for one type or type.variant. leak: the answer is worked out by the learner, so no text before or during the step may state it (check:answer-hidden).",
+  "verbs": {
+    "choose": { "means": "press one option", "part": "choice", "answer": { "index": "index:@", "label": "text" }, "example": { "index": 1 }, "leak": true,
+      "by": {
+        "pill": { "answer": { "value": "true" }, "bare": "value", "example": true, "leak": false },
+        "surface": { "answer": { "value": "true" }, "bare": "value", "example": true, "leak": false }
+      } },
+    "tap": { "means": "press a control or a fact", "answer": { "value": "true", "tapped": "true" }, "bare": "value", "example": true,
+      "by": {
+        "target": { "part": "target", "answer": { "index": "index:@", "label": "text" }, "bare": "index", "example": { "index": 0 } },
+        "tape": { "part": "bar", "answer": { "index": "index:@", "value": "num" }, "bare": "index", "example": { "index": 0 },
+          "reach": [ { "test": "pickable", "says": "the parts take taps only with pickable: true" } ] },
+        "callout": { "reach": [ { "test": "tappable", "says": "a fact takes a tap only with tappable: true" } ] }
+      } },
+    "pick": { "means": "tap one part", "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 },
+      "by": {
+        "fraction": { "part": "piece", "answer": { "index": "index:@", "value": "num" },
+          "reach": [ { "test": "pickParts", "says": "the parts take taps only with pickParts: true" } ] },
+        "number-line": { "part": "tick", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
+          "reach": [ { "test": "tap == 'pick'", "says": "the line takes a pick only with tap: \"pick\"" },
+            { "test": "ans.value >= min && ans.value <= max", "says": "the value is off the line (min to max)", "needs": "value" },
+            { "test": "variant == 'point' || int((ans.value - min) * denominator * 1000 + 0.5) % 1000 == 0", "says": "the value is not on a tick (a whole number of 1/denominator from min)", "needs": "value" },
+            { "test": "variant != 'point' || int((ans.value - min) / step * 1000 + 0.5) % 1000 == 0", "says": "the value is not on a tick (a whole number of steps from min)", "needs": "value" } ] },
+        "counting.groups": { "part": "group", "answer": { "count": "int", "group": "index:group", "whole": "true" }, "example": { "count": 4 },
+          "reach": [ { "test": "ans.count == perGroup", "says": "a group is judged once it is whole, so count is the group size (perGroup)", "needs": "count" } ] },
+        "counting.counters": { "part": "thing", "answer": { "count": "int", "indices": "indices:thing" }, "bare": "count", "example": { "count": 3 },
+          "reach": [ { "test": "ans.count >= 1 && ans.count <= count", "says": "count is 1 to the number of things", "needs": "count" },
+            { "test": "want == 0 || ans.count == want", "says": "with want, an entry is judged when it has want picks, so count must be want", "needs": "count" } ] },
+        "target": { "part": "target", "answer": { "picked": "indices:target", "count": "int" }, "example": { "picked": [0, 1] },
+          "reach": [ { "test": "ans.count >= 1 && ans.count <= nparts.target", "says": "count is 1 to the number of targets", "needs": "count" } ] },
+        "tape": { "part": "bar", "answer": { "index": "index:@", "value": "num" },
+          "reach": [ { "test": "pickable", "says": "the parts take taps only with pickable: true" } ] },
+        "sequence": { "part": "term", "answer": { "index": "index:term", "value": "num" },
+          "reach": [ { "test": "pickable", "says": "the terms take taps only with pickable: true" } ] },
+        "dot-field": { "part": "stage", "answer": { "index": "index:stage" } }
+      } },
+    "place": { "means": "put a point or a thing where it belongs", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
+      "by": {
+        "number-line": { "part": "tick",
+          "reach": [ { "test": "tap == 'place'", "says": "the line takes a place only with tap: \"place\"" },
+            { "test": "ans.value >= min && ans.value <= max", "says": "the value is off the line (min to max)", "needs": "value" },
+            { "test": "variant == 'point' || int((ans.value - min) * denominator * 1000 + 0.5) % 1000 == 0", "says": "the value is not on a tick (a whole number of 1/denominator from min)", "needs": "value" },
+            { "test": "variant != 'point' || int((ans.value - min) / step * 1000 + 0.5) % 1000 == 0", "says": "the value is not on a tick (a whole number of steps from min)", "needs": "value" } ] },
+        "blank": { "answer": { "value": "text", "label": "text" }, "bare": "value", "example": "3/4" },
+        "arrange": { "answer": { "assign": "ints" }, "example": { "assign": [0, 1] },
+          "reach": [ { "test": "len(ans.assign) == len(options)", "says": "assign gives one target per option (-1: stays in the tray)", "needs": "assign" } ] }
+      } },
+    "sort": { "means": "put each thing in its bin", "answer": { "assign": "ints" }, "example": { "assign": [0, 0, 1] },
+      "reach": [ { "test": "len(ans.assign) == len(options)", "says": "assign gives one bin per option (-1: stays in the tray)", "needs": "assign" } ] },
+    "match": { "means": "put each thing by its partner", "answer": { "assign": "ints" }, "example": { "assign": [1, 0] },
+      "reach": [ { "test": "len(ans.assign) == len(options)", "says": "assign gives one partner per option", "needs": "assign" } ] },
+    "order": { "means": "put the things in order", "answer": { "order": "ints", "assign": "ints" }, "example": { "order": [2, 0, 1] },
+      "reach": [ { "test": "len(ans.order) == len(options)", "says": "order lists every option once, by its index", "needs": "order" },
+        { "test": "len(ans.assign) == len(options)", "says": "assign gives one place per option", "needs": "assign" } ] },
+    "shade": { "means": "shade parts of a whole", "answer": { "count": "int", "shaded": "indices:piece", "value": "num" }, "bare": "count", "example": { "count": 3 },
+      "reach": [ { "test": "shadeable", "says": "the parts take taps only with shadeable: true" },
+        { "test": "ans.count >= 1 && ans.count <= nparts.piece", "says": "count is 1 to the number of parts", "needs": "count" } ] },
+    "count": { "means": "count the things one by one", "answer": { "count": "int" }, "bare": "count", "example": { "count": 7 }, "leak": true,
+      "reach": [ { "test": "ans.count == nparts.thing", "says": "an entry is judged when every thing is counted, so count is the number of things", "needs": "count" } ] },
+    "deal": { "means": "deal the things into groups", "answer": { "dealt": "true" }, "example": { "dealt": true } },
+    "key": { "means": "key a value on a pad or into a blank", "answer": { "value": "text", "label": "text" }, "bare": "value", "example": "3/4", "leak": true },
+    "fill": { "means": "fill a blank of a sequence", "answer": { "value": "num", "index": "index:blank", "label": "text" }, "bare": "value", "example": { "value": 9 }, "leak": true },
+    "slide": { "means": "slide to a value", "answer": { "value": "num" }, "bare": "value", "example": 3 },
+    "step": { "means": "count up or down on a counter", "answer": { "value": "int", "count": "int" }, "bare": "value", "example": 4,
+      "reach": [ { "test": "ans.value >= min && ans.value <= max", "says": "the value is off the counter (min to max)", "needs": "value" } ] },
+    "toggle": { "means": "switch on or off", "answer": { "value": "bool", "checked": "bool" }, "bare": "value", "example": true },
+    "flip": { "means": "turn a card (not judged)", "answer": { "side": "one:front|back", "value": "true" }, "example": { "side": "back" } },
+    "commit": { "means": "lift a cover (not judged)", "answer": { "value": "true", "open": "true" }, "bare": "value", "example": true }
+  }
+}

@@ -29,3 +29,134 @@ export function resolveComponent(c, card) {
   for (const [n, d] of Object.entries(defs)) if (d.default !== undefined) defaults[n] = d.default;
   return { variantId, defs, values: { ...defaults, ...((preset && preset.values) || {}), ...(c.values || {}) } };
 }
+
+// ---------- typed answers (base/verbs.json). The validator (check:answer-shape) and the runtime judge
+// (runtime/verbs.js) both read the table through these functions, so what check lets through is
+// exactly what the board can judge right.
+
+/** answerEntry(table, type, variantId, verb) -> the verb's answer entry for this component, or null. */
+export function answerEntry(table, type, variantId, verb) {
+  const verbs = table && (table.verbs || table);
+  const v = verbs && verbs[bare(verb)];
+  if (!isObj(v)) return null;
+  const by = v.by || {};
+  const o = by[`${bare(type)}.${variantId}`] || by[bare(type)] || {};
+  // an override that names its own answer keys also names its own bare key and example
+  const e = { ...v, ...(o.answer ? { bare: undefined } : {}), ...o, reach: [...(o.answer ? [] : v.reach || []), ...(o.reach || [])] };
+  delete e.by;
+  if (e.bare === undefined) delete e.bare;
+  return e;
+}
+
+const kindOf = (spec) => { const [k, a] = String(spec).split(':'); return { kind: k, arg: a }; };
+
+/** A number from 3, "3", "0.75" or "3/4"; NaN when it is none of them. */
+export function numOf(x) {
+  if (typeof x === 'number') return x;
+  const s = String(x ?? '').trim().replace(/−/g, '-');
+  const m = /^(-?\d+)\/(\d+)$/.exec(s);
+  if (m) return Number(m[2]) ? Number(m[1]) / Number(m[2]) : NaN;
+  return s !== '' && /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+
+/** The answer as an object of keys: a bare answer stands for the entry's bare key. Null when it cannot. */
+export function answerObject(entry, answer) {
+  if (isObj(answer)) return answer;
+  if (answer === undefined || answer === null || Array.isArray(answer)) return null;
+  return entry && entry.bare ? { [entry.bare]: answer } : null;
+}
+
+/** The exact shape, for a fix: { "count": int, "group": index of group } e.g. { "count": 4 }. */
+export function answerShape(entry, verb, on) {
+  const say = { index: (a) => `index of ${a === '@' ? entry.part || 'the part' : a}`, int: () => 'whole number', num: () => 'number or "a/b"',
+    text: () => 'text', true: () => 'true', bool: () => 'true or false', indices: (a) => `[indexes of ${a === '@' ? entry.part || 'the part' : a}]`,
+    ints: () => '[whole numbers]', one: (a) => (a || '').split('|').map((x) => `"${x}"`).join(' or ') };
+  const keys = Object.entries(entry.answer || {}).map(([k, s]) => { const { kind, arg } = kindOf(s); return `"${k}": ${(say[kind] || (() => kind))(arg)}`; });
+  const bareNote = entry.bare ? `, or a bare ${entry.bare}` : '';
+  return `${verb}${on ? ` on ${on}` : ''} is judged on { ${keys.join(', ')} } (one or more keys${bareNote}), e.g. ${JSON.stringify(entry.example)}`;
+}
+
+/**
+ * checkAnswer(entry, answer, { values, variantId, partCount(name) -> n | Infinity, compile }) -> [{ message, fix }]
+ * Type and reach: every key known and typed, every index in range, every reach test true.
+ */
+export function checkAnswer(entry, answer, ctx = {}) {
+  const out = [];
+  const shape = ctx.shape || '';
+  const a = answerObject(entry, answer);
+  if (!a) return [{ message: `answer ${JSON.stringify(answer)} has no shape this verb is judged on`, fix: `Write ${shape}.` }];
+  const keys = Object.keys(a);
+  const allowed = entry.answer || {};
+  if (!keys.length) return [{ message: 'answer {} names nothing to judge', fix: `Write ${shape}.` }];
+  const scopeAns = {};
+  for (const k of keys) {
+    if (!(k in allowed)) { out.push({ message: `answer key "${k}" is never in this verb's value, so the right act is judged wrong`, fix: `Write ${shape}.` }); continue; }
+    const { kind, arg } = kindOf(allowed[k]);
+    const v = a[k];
+    const part = arg === '@' ? ctx.onPart || entry.part : arg;
+    const n = part && ctx.partCount ? ctx.partCount(part) : Infinity;
+    const bad = (m) => out.push({ message: `answer.${k}: ${m}`, fix: `Write ${shape}.` });
+    if (kind === 'index') {
+      if (!Number.isInteger(v) || v < 0) bad(`${JSON.stringify(v)} is not an index (0, 1, 2 ...)`);
+      else if (v >= n) bad(`${v} is past the last ${part} (there are ${n}, so 0 to ${n - 1})`);
+      else scopeAns[k] = v;
+    } else if (kind === 'int') {
+      if (!Number.isInteger(v)) bad(`${JSON.stringify(v)} is not a whole number`); else scopeAns[k] = v;
+    } else if (kind === 'num') {
+      const x = numOf(v);
+      if (!Number.isFinite(x)) bad(`${JSON.stringify(v)} is not a number or "a/b"`); else scopeAns[k] = x;
+    } else if (kind === 'text') {
+      if (typeof v !== 'string' && typeof v !== 'number') bad(`${JSON.stringify(v)} is not text or a number`); else scopeAns[k] = v;
+    } else if (kind === 'true') {
+      if (v !== true) bad(`${JSON.stringify(v)} must be true`); else scopeAns[k] = v;
+    } else if (kind === 'bool') {
+      if (typeof v !== 'boolean') bad(`${JSON.stringify(v)} must be true or false`); else scopeAns[k] = v;
+    } else if (kind === 'one') {
+      const ok = (arg || '').split('|');
+      if (!ok.includes(v)) bad(`${JSON.stringify(v)} must be one of ${ok.join(', ')}`); else scopeAns[k] = v;
+    } else if (kind === 'indices') {
+      if (!Array.isArray(v) || !v.length || v.some((i) => !Number.isInteger(i) || i < 0)) bad(`${JSON.stringify(v)} is not a list of indexes`);
+      else if (new Set(v).size !== v.length) bad('an index is given twice');
+      else if (v.some((i) => i >= n)) bad(`an index is past the last ${part} (there are ${n})`);
+      else scopeAns[k] = v;
+    } else if (kind === 'ints') {
+      if (!Array.isArray(v) || v.some((i) => !Number.isInteger(i))) bad(`${JSON.stringify(v)} is not a list of whole numbers`); else scopeAns[k] = v;
+    }
+  }
+  if (out.length || !ctx.compile) return out;
+  const nparts = {};
+  for (const r of entry.reach || []) for (const m of String(r.test).matchAll(/nparts\.([A-Za-z_]+)/g)) {
+    const n = ctx.partCount ? ctx.partCount(m[1].replace(/_/g, '-')) : Infinity;
+    if (Number.isFinite(n)) nparts[m[1]] = n;
+  }
+  const scope = { ...(ctx.values || {}), variant: ctx.variantId, nparts, ans: scopeAns };
+  for (const r of entry.reach || []) {
+    if (r.needs && !(r.needs in scopeAns)) continue;
+    let ok = true;
+    try {
+      const got = ctx.compile(r.test)(scope);
+      ok = got === undefined || Number.isNaN(got) ? true : !!got;
+    } catch { ok = true; }
+    if (!ok) out.push({ message: r.says, fix: r.needs ? `Write ${shape}.` : `Set the component so ${r.test}.` });
+  }
+  return out;
+}
+
+const sameText = (a, b) => String(a).trim() === String(b).trim();
+
+/** matchAnswer(entry, answer, value) -> the runtime's judgement: every key the answer gives matches the value's, by its kind. */
+export function matchAnswer(entry, answer, value) {
+  const a = answerObject(entry, answer);
+  if (!a || !isObj(value)) return false;
+  const allowed = entry.answer || {};
+  return Object.entries(a).every(([k, want]) => {
+    if (!(k in value)) return false;
+    const got = value[k];
+    const { kind } = kindOf(allowed[k] || 'text');
+    if (kind === 'num') { const x = numOf(want), y = numOf(got); return Number.isFinite(x) && Number.isFinite(y) ? Math.abs(x - y) < 1e-9 : sameText(want, got); }
+    if (kind === 'text') return sameText(want, got);
+    if (kind === 'indices') return Array.isArray(got) && Array.isArray(want) && got.length === want.length && want.every((i) => got.includes(i));
+    if (kind === 'ints') return Array.isArray(got) && Array.isArray(want) && got.length === want.length && want.every((x, i) => x === got[i]);
+    return want === got;
+  });
+}

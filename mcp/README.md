@@ -11,7 +11,7 @@ CCR_ROOT=check/fixtures/lib node mcp/server.mjs   # serve another library (tests
 |---|---|---|
 | `find` | facets: model, visual, idea, info, tier, status, kind, band, q | ranked results: id, kind, tier, status, line, uri |
 | `route` | `{ need }` | `{ choice, why, skeleton, fill }` or `{ refused: { reason, ask } }` |
-| `schema` | `{ id }`: `fraction`, `fraction.bar`, `widget:question-and-answer` or `board` | JSON Schema, draft 2020-12 |
+| `schema` | `{ id, variant? }`: `fraction`, `fraction.bar` (or `fraction` + `bar`), `widget:question-and-answer` or `board` | JSON Schema, draft 2020-12 |
 | `check` | `{ spec, render }` | `{ ok, errors, warnings, board?, render? }` |
 | `bundle` | `{ specs, out }` | from `bundle/bundle.mjs`, or `{ error }` until it exists |
 
@@ -37,6 +37,9 @@ Resources: `canvas://pointer`, `canvas://card/<type>`, `canvas://widget/<id>`, `
 - `check:claim`: one sentence means no `.`, `!` or `?` followed by a space before the end.
 - `check:focus-one`: a board with one component needs no `focus`; with more, exactly one.
 - `check:gold-one`: counted per phase (`do`, `right.do`, `ladder.show`). Gold acts are `state: attention` and moves flagged `gold: true` (or `attention: true`) in `moves.json`; if none is flagged, `highlight`, `ring`, `flash` (D13). Gold on the step's judged component, or a component hue of `gold`, is an error.
+- `check:answer-shape`: `base/verbs.json` gives each verb (with overrides per `type` or `type.variant` under `by`) the keys its answer may use, each with a kind (`index:<part>`, `int`, `num`, `text`, `true`, `bool`, `indices:<part>`, `ints`, `one:a|b`), a `bare` key a bare answer stands for, and `reach` tests (expr over the values, `nparts.<part>` and `ans.<key>`). An answer key the verb never returns, a wrong kind, an index past the part count or a failed reach test is an error; the fix shows the exact shape. `runtime/resolve.js` `answerEntry` + `matchAnswer` judge with the same table at run time (num keys by value: "3/4" = "6/8" = 0.75), so what check passes the board judges right.
+- `check:answer-hidden` (heuristic): for a verb marked `leak` (choose, key, fill, count), no text shown before or during the step may state the answer: header, footer, slot texts, other components' text values, and the lines, text acts and set values of the steps up to it. The ladder, `right` and the claim (the board's sentence of learning) are not read. Forms: `a/b` as "a/b", "a of b", "a out of b", "a over b" and in words ("two fifths", "a fifth"); a whole number on its own (not inside 12 or 2/5) and its word up to twenty; text as its words. For options it leaks only when no wrong option is named too.
+- An empty hint is `check:ladder-ends`.
 - `check:density` (warn): band `density.words` / `density.items` if given, else Early 8/5, Middle 20/8, Upper 28/12, Senior 38/16; header and footer at most 12 words; table `rows` at most 5 (D15).
 - `check:one-scale`: components with the same `compare` key that give `unit` must give the same `unit`.
 
@@ -49,3 +52,9 @@ Resources: `canvas://pointer`, `canvas://card/<type>`, `canvas://widget/<id>`, `
 - `$if: "!hole"` keeps an object only when the hole is not given; `{ "$index": true }` gives the entry's index inside `$each`.
 - A hole is required unless `optional: true`. An `object` hole needs all its `keys` unless listed in `optional`, and refuses other keys.
 - In `{ "$hole": "model", "slot": "model" }` the template's keys win over the seat's value, so a fixed slot cannot be moved.
+- `expand` records where each part of the board came from; errors found on the expanded board are reported at the seat's hole (`$.holes.working[0]`) with the board path in `board`, and a too-long text names its length and the limit.
+- `atLeastOne: [{ holes: [a, b] }]` on a widget: one of these holes must be given and not empty (claim-and-judge: `evidence` may be `[]` to judge first and show why in `later`).
+
+**Schema answers**
+- `schema <widget>` gives the holes only; a component hole lists its `fits` and refers to `schema <type>.<variant>` for the values (under 6 KB). `schema <type>` lists the shared params once (`$defs.params`); `schema <type>.<variant>` (or `variant`) gives one variant (under 4 KB).
+- `find q`: every word (hyphen and space the same, small words skipped) must be in the id, line, aliases or variant names.

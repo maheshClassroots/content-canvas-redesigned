@@ -49,6 +49,7 @@ export function checks(root = REPO) {
 
 const FIND_FACETS = ['model', 'visual', 'idea', 'info', 'tier', 'status', 'kind', 'band', 'q'];
 const TIER_ORDER = ['widget', 'domain', 'basic', 'open'];
+const STOP = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'to', 'for']);
 
 export async function find(facets = {}, { root = ROOT } = {}) {
   const L = await load(root);
@@ -73,8 +74,11 @@ export async function find(facets = {}, { root = ROOT } = {}) {
     if (facets.info && !has(s.info, facets.info)) return false;
     if (facets.band && Array.isArray(s.bands) && !s.bands.includes(facets.band)) return false;
     if (facets.q) {
-      const q = String(facets.q).toLowerCase();
-      if (!(`${it.id} ${it.line || ''} ${(s.aliases || []).join(' ')}`.toLowerCase().includes(q))) return false;
+      // every word of q (hyphen and space the same; a, an, the, on, of, in, to, for skipped) is in the id, line or aliases
+      const flat = (x) => String(x).toLowerCase().replace(/[-_:.]/g, ' ');
+      const hay = flat(`${it.id} ${it.line || ''} ${(s.aliases || []).join(' ')} ${Object.keys(s.variants || {}).join(' ')}`);
+      const words = flat(facets.q).split(/\s+/).filter((w) => w && !STOP.has(w));
+      if (!words.length || !words.every((w) => hay.includes(w))) return false;
     }
     return true;
   };
@@ -130,35 +134,59 @@ function valuesSchema(card, vid, L) {
   return { type: 'object', properties: props, ...(required.length ? { required } : {}), additionalProperties: false };
 }
 
+// A param's schema inside a variant: a $ref to the shared param when the variant takes it as it is,
+// the param inlined (with the variant's override) when it changes it.
 function componentSchema(card, only, L) {
   const variants = only ? [only] : Object.keys(card.variants || {});
-  const one = (vid) => ({
-    type: 'object',
-    properties: {
-      id: { type: 'string' }, slot: { type: 'string' },
-      type: { const: card.type }, variant: { const: vid },
-      values: valuesSchema(card, vid, L),
-      ...(card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}),
-      role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' },
-    },
-    required: ['id', 'slot', 'type', 'variant'], additionalProperties: false,
-  });
-  const s = variants.length === 1 ? one(variants[0]) : { oneOf: variants.map(one) };
-  return { $schema: S, $id: `canvas://schema/${card.type}${only ? '.' + only : ''}`, title: `${card.type}${only ? '.' + only : ''}`, description: card.purpose, ...s };
+  const shared = !only && variants.length > 1;
+  const params = {};
+  const one = (vid) => {
+    const v = card.variants[vid] || {};
+    let values = valuesSchema(card, vid, L);
+    if (shared) {
+      const over = Array.isArray(v.params) ? {} : v.params || {};
+      const props = {};
+      for (const n of Object.keys(values.properties)) {
+        if (over[n] && Object.keys(over[n]).length) props[n] = values.properties[n];
+        else { params[n] = paramSchema((card.params || {})[n], L); props[n] = { $ref: `#/$defs/params/${n}` }; }
+      }
+      values = { ...values, properties: props };
+    }
+    return {
+      type: 'object',
+      ...(shared && v.purpose ? { description: v.purpose } : {}),
+      properties: {
+        ...(shared ? { variant: { const: vid } } : { id: { type: 'string' }, slot: { type: 'string' }, type: { const: card.type }, variant: { const: vid } }),
+        values,
+        ...(!shared && card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}),
+        ...(!shared ? { role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' } } : {}),
+      },
+      ...(shared ? {} : { required: ['id', 'slot', 'type', 'variant'], additionalProperties: false }),
+    };
+  };
+  const id = `${card.type}${only ? '.' + only : ''}`;
+  const head = { $schema: S, $id: `canvas://schema/${id}`, title: id, description: card.purpose };
+  if (!shared) return { ...head, ...one(variants[0]) };
+  // several variants: the component fields once, the shared params once ($defs.params), each variant's values
+  const oneOf = variants.map(one);
+  return {
+    ...head, type: 'object',
+    properties: { id: { type: 'string' }, slot: { type: 'string' }, type: { const: card.type }, variant: { enum: variants },
+      ...(card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}), role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' } },
+    required: ['id', 'slot', 'type', 'variant'],
+    oneOf, $defs: { params },
+    $comment: `One variant only: schema ${card.type}.<variant>.`,
+  };
 }
 
 function holeSchema(def, L) {
   const d = def.means ? { description: def.means } : {};
   switch (def.kind) {
     case 'component': {
-      const opts = (def.fits || []).map((f) => {
-        const [t, vid] = bare(f).split('.');
-        const card = L.cards[t];
-        if (!card) return { properties: { type: { const: t } } };
-        const vs = vid ? [vid] : Object.keys(card.variants || {});
-        return { anyOf: vs.map((v) => ({ type: 'object', properties: { type: { const: t }, variant: { const: v }, values: valuesSchema(card, v, L) }, required: ['type', 'variant'], additionalProperties: false })) };
-      });
-      return { ...d, anyOf: opts.length ? opts : [{ type: 'object' }] };
+      // compact: each fitting model by reference; its values come from `schema <type>.<variant>`
+      const fits = (def.fits || []).map((f) => bare(f));
+      return { ...d, type: 'object', properties: { type: { enum: [...new Set(fits.map((f) => f.split('.')[0]))] }, variant: { type: 'string' }, values: { type: 'object' } },
+        required: ['type', 'variant'], $comment: `fits: ${fits.join(', ')}. Its values: schema <type>.<variant> (canvas://schema/<type>.<variant>).` };
     }
     case 'list': {
       const s = { type: 'array', ...d, items: def.of && typeof def.of === 'string' ? { type: def.of } : {} };
@@ -169,11 +197,11 @@ function holeSchema(def, L) {
     case 'integer': case 'number': return { type: def.kind, ...d, ...(def.min != null ? { minimum: def.min } : {}), ...(def.max != null ? { maximum: def.max } : {}) };
     case 'object': {
       const opt = def.optional === true ? def.keys || [] : def.optional || [];
-      return { type: 'object', ...d, properties: Object.fromEntries((def.keys || []).map((k) => [k, { type: 'string' }])), required: (def.keys || []).filter((k) => !opt.includes(k)), additionalProperties: false };
+      return { type: 'object', ...d, propertyNames: { enum: def.keys || [] }, required: (def.keys || []).filter((k) => !opt.includes(k)) };
     }
     case 'enum': return { enum: def.values || [], ...d };
     case 'boolean': return { type: 'boolean', ...d };
-    default: return { type: 'string', ...d };
+    default: return { type: 'string', ...d, ...(def.maxLength ? { maxLength: def.maxLength } : {}) };
   }
 }
 
@@ -225,10 +253,11 @@ function boardSchema(L) {
   };
 }
 
-export async function schema(id, { root = ROOT } = {}) {
+export async function schema(id, { root = ROOT, variant } = {}) {
   const L = await load(root);
   const v = L.version;
-  const raw = String(id || '');
+  let raw = String(id || '');
+  if (variant && !raw.includes('.')) raw = `${raw}.${bare(String(variant)).replace(/^.*\./, '')}`;
   if (raw === 'board') return { version: v, schema: boardSchema(L) };
   const s = raw.replace(/^(type|variant|widget|card):/, '');
   if (raw.startsWith('widget:') || (L.widgets[s] && !L.cards[s])) {

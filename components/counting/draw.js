@@ -69,6 +69,13 @@ export function plan(variant, v, W, H, hit) {
     if (total <= W - 8 || p <= minPitch) break;
     p = Math.max(minPitch, p - 4);
   }
+  // at the least pitch (a large hit size, e.g. the phone frame) the gaps between rings close up before the drawing
+  // leaves its slot (3 groups of 4 overflowed the phone's model slot)
+  if (total > W - 8) {
+    const n = G - 1 + (L ? 1 : 0);
+    const fixedW = G * (cols * p + 2 * PAD) + (L ? lcols * p + 2 * PAD : 0);
+    if (n > 0) { gap = Math.max(12, Math.min(gap, (W - 8 - fixedW) / n)); total = fixedW + n * gap; }
+  }
   const colW = cols * p + 2 * PAD;
   const ringH = rowsPer * p + 2 * PAD;
   const top = Math.max(4, (usableH - ringH) / 2 + 4);

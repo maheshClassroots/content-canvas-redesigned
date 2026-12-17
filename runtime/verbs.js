@@ -12,7 +12,7 @@
 
 import { createLadder } from './ladder.js';
 import { notate } from './text.js';
-import { bare, isObj, CHECK } from './resolve.js';
+import { bare, isObj, CHECK, answerEntry, matchAnswer } from './resolve.js';
 
 
 export class Verbs {
@@ -23,7 +23,12 @@ export class Verbs {
 
   /** Open a learner step and wait until its ladder ends (right, or show-it). */
   ask(step) {
-    const ladder = createLadder(step);
+    // The answer is judged by the verb's entry in base/verbs.json, the same table check:answer-shape reads.
+    const x = step.expect || {};
+    const on = typeof x.on === 'string' ? { id: x.on } : x.on || {};
+    const rec = this.board.comps.get(on.id);
+    const entry = rec && answerEntry((this.board.base || {}).verbs, rec.card.type, rec.variantId, x.verb);
+    const ladder = createLadder(step, entry ? { match: (answer, value) => matchAnswer(entry, answer, value) } : {});
     return new Promise((resolve) => {
       this.live = { step, ladder, resolve, busy: Promise.resolve() };
       this.board.emit('ask', { id: step.id, verb: (step.expect || {}).verb, on: (step.expect || {}).on });

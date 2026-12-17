@@ -5,13 +5,13 @@
 //   Canvas.version
 //
 // opts: { theme: 'light'|'dark', pacing: 1, reducedMotion: null|true|false, sounds: true|false|[names],
-//         base: { tokens, type, bands, states, layouts, moves, sounds }   (fetched from base/ when absent)
+//         base: { tokens, type, bands, states, layouts, moves, sounds, verbs }   (fetched from base/ when absent)
 //         root: URL of the repo root (default: next to runtime/), loader: async (type) -> { card, module } }
 // Nothing here touches the DOM at import time, so Node can import it. The validator, expand and lib are
 // imported on first use only, so a bundle of expanded specs ships none of them.
 
 export const version = '0.1.0';
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
 const ROOT = new URL('../', import.meta.url);
 
 const cache = { base: new Map(), comps: new Map() };

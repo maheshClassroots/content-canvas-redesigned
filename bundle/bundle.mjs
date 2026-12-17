@@ -21,7 +21,7 @@ import { expand } from '../runtime/expand.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
 // loaded on first use by runtime/index.js and never by a mounted board: specs are expanded here
 const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -406,7 +406,13 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
 
   // --- the files the runtime fetches
   const files = {};
-  const baseOut = { tokens: tokensOut, type, bands, states, layouts, moves, sounds };
+  // verbs: the answer table the judge reads (runtime/resolve.js answerEntry), only the verbs the specs ask
+  const asked = new Set();
+  walk(boards, (o) => { if (o && o.expect && typeof o.expect.verb === 'string') asked.add(bare(o.expect.verb)); });
+  const slim = (e) => Object.fromEntries(['answer', 'bare'].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
+  const verbs = base.verbs ? { verbs: Object.fromEntries(Object.entries(base.verbs.verbs || {}).filter(([k]) => asked.has(k))
+    .map(([k, e]) => [k, { ...slim(e), ...(e.by ? { by: Object.fromEntries(Object.entries(e.by).map(([t, o]) => [t, slim(o)])) } : {}) }])) } : undefined;
+  const baseOut = { tokens: tokensOut, type, bands, states, layouts, moves, sounds, verbs };
   for (const f of BASE_FILES) if (base[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
   const cardBytes = {};
   for (const t of types) {

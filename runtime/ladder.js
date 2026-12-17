@@ -28,8 +28,9 @@ export function matches(answer, value) {
 
 const key = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 
-/** createLadder(step) -> { judge(value), wrongs, done, rungs } */
-export function createLadder(step) {
+/** createLadder(step, { match }) -> { judge(value), wrongs, done, rungs }. match(answer, value) defaults to matches;
+ *  the board passes the typed matcher of base/verbs.json (resolve.matchAnswer), the table check:answer-shape reads. */
+export function createLadder(step, { match = matches } = {}) {
   const expect = step.expect || {};
   const l = step.ladder || {};
   const hints = Array.isArray(l.hints) ? l.hints.slice(0, 2) : [];
@@ -54,7 +55,7 @@ export function createLadder(step) {
       const k = key(value);
       if (seen.has(k)) return { result: 'repeat' };
       seen.add(k);
-      if (matches(expect.answer, value)) {
+      if (match(expect.answer, value)) {
         state.done = true;
         state.solved = true;
         return { result: 'right', tries: state.wrongs + 1 };

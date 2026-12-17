@@ -30,7 +30,14 @@
       "who": "Ravi",
       "text": "2/3 > 3/5"
     },
-    "evidence": [
+    "evidence": [],
+    "options": [
+      "Ravi is right",
+      "Ravi is not right"
+    ],
+    "right": 0,
+    "verdict": "correct",
+    "later": [
       {
         "id": "thirds",
         "line": "Here is one whole cut into 3 equal parts, with 2 shaded. That is 2/3.",
@@ -44,15 +51,7 @@
             }
           }
         ]
-      }
-    ],
-    "options": [
-      "Ravi is right",
-      "Ravi is not right"
-    ],
-    "right": 0,
-    "verdict": "correct",
-    "later": [
+      },
       {
         "id": "fifths",
         "line": "Now the same whole cut into 5 equal parts, with 3 shaded. That is 3/5. The 2/3 row reaches further, so 2/3 is greater.",

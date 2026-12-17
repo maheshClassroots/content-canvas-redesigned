@@ -23,8 +23,8 @@ const TOOLS = [
       additionalProperties: false } },
   { name: 'route', description: 'Turn a need into one choice and a skeleton to fill, or a refusal with the reason and the ask. Widget first: give { widget, object }.',
     inputSchema: { type: 'object', properties: { need: { type: 'object', description: 'widget, object, model, visual, idea, asks, form, whole, given, numbers, grade, band, moment, key' } }, required: ['need'] } },
-  { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction" or "fraction.bar"), a widget ("widget:question-and-answer") or "board".',
-    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction"), one variant ("fraction.bar", or id "fraction" with variant "bar"), a widget ("widget:question-and-answer": its holes; a model hole refers to schema <type>.<variant>) or "board".',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' }, variant: { type: 'string', description: 'optional: only this variant of a component type' } }, required: ['id'] } },
   { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true adds the drawn checks when available.',
     inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' } }, required: ['spec'] } },
   { name: 'bundle', description: 'Build the minimal runtime and data for a set of specs, with byte counts.',
@@ -35,7 +35,7 @@ async function callTool(name, args = {}) {
   switch (name) {
     case 'find': return T.find(args);
     case 'route': return T.route(args.need);
-    case 'schema': return T.schema(args.id);
+    case 'schema': return T.schema(args.id, { variant: args.variant });
     case 'check': return T.check(args.spec, { render: !!args.render });
     case 'bundle': return T.bundle(args.specs, { out: args.out });
     default: return null;
@@ -90,7 +90,8 @@ const PROMPTS = [
 const STEPS = [
   '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
   '2. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
-  '3. Fill only the holes (or the skeleton\'s "fill" paths): claim, lines, answer, options. Get exact fields with schema(<id>).',
+  '3. Fill only the holes (or the skeleton\'s "fill" paths): claim, lines, answer, options. Get exact fields with schema(<id>); a model\'s values with schema(<type>.<variant>). An answer has its verb\'s shape (route gives it in "answer"; canvas://base/verbs lists every verb).',
+  '3b. Never state the answer in a line or text before the learner gives it; hints and the right line may.',
   '4. Call check on the spec. Fix every error with its "fix" and check again until ok is true.',
   '5. Never write style, colour, size, timing or motion code. The open slot is the only free drawing, and it is checked too.',
 ];

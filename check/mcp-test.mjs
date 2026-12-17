@@ -56,6 +56,8 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     expect('find part-whole', f.version && f.results.some((r) => r.id === 'fraction'), JSON.stringify(f).slice(0, 200));
     const s = await tool('schema', { id: 'fraction.bar' });
     expect('schema fraction.bar', s.version && s.schema && s.schema.$schema.includes('2020-12') && s.schema.properties.values.properties.denominator.maximum === 24);
+    const sv = await tool('schema', { id: 'fraction', variant: 'bar' });
+    expect('schema with a variant argument', sv.schema && sv.schema.title === 'fraction.bar');
     const sb = await tool('schema', { id: 'board' });
     expect('schema board under 5 KB', sb.schema && JSON.stringify(sb).length < 5120, JSON.stringify(sb).length);
     const r = await tool('route', { need: { widget: 'question-and-answer', object: 'fraction.bar', numbers: { numerator: 3, denominator: 4 } } });

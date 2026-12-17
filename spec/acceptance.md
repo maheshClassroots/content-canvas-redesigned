@@ -24,6 +24,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:moment-acts | `introduce` and `model` boards ask nothing of the learner; `try` and `check` have a learner step | error | I-RTE |
 | check:gold-one | At most one attention (gold) thing per step, never on a judged part | error | I-FND (D3) |
 | check:notation | Maths text uses U+2212 minus, U+00D7 times, no bare leading point, no letter x for times, no `*` | error | I-FND, I-DEM |
+| check:answer-shape | A learner step's `expect.answer` has the shape its verb is judged on (`base/verbs.json`, the table the runtime judge reads) and can be reached (index in range, value on the line, the component takes the verb) | error | I-INT, seat trial T3 |
 | check:answer-hidden | The picture never shows the answer it asks for at the moment it asks | error | I-SYS |
 | check:one-scale | Components compared (same `compare` group) share one unit size | error | I-LAY |
 | check:alias | An old id (a layout's, card's or variant's `aliases`) is read as its new id; the warn names the new id | warn | I-TAX |

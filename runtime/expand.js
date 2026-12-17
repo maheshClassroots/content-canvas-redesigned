@@ -57,7 +57,7 @@ function checkOne(name, def, v, path) {
       break;
     case 'string':
       if (typeof v !== 'string' || !v.trim()) return [err(path, `${name} must be text`, 'Write it.')];
-      if (def.maxLength && v.length > def.maxLength) out.push(err(path, `${name} is longer than ${def.maxLength}`, 'Shorten it.'));
+      if (def.maxLength && v.length > def.maxLength) out.push(err(path, `${name} is ${v.length} characters, at most ${def.maxLength}`, `Cut ${name} to ${def.maxLength} characters or fewer.`));
       break;
     case 'boolean':
       if (typeof v !== 'boolean') out.push(err(path, `${name} must be true or false`, 'Give true or false.'));
@@ -92,10 +92,18 @@ export function checkHoles(widget, holes) {
     }
     out.push(...checkOne(k, def, v, `$.holes.${k}`));
   }
+  // atLeastOne: [{ holes: [a, b], means }]: one of these holes must be given and not empty
+  for (const g of widget.atLeastOne || []) {
+    const some = (g.holes || []).some((k) => holes[k] !== undefined && holes[k] !== null && !(Array.isArray(holes[k]) && !holes[k].length));
+    if (!some) out.push(err(`$.holes.${g.holes[0]}`, `${g.holes.join(' and ')} are all empty (${g.means || 'give one'})`, `Fill holes.${g.holes[0]} or holes.${g.holes[1]}.`));
+  }
   return out;
 }
 
-function fill(node, holes, item, index) {
+// fill(node, holes, item, index, at, map, each): at is the output path ($.steps[2].line); map collects
+// output path -> the hole path it came from ($.holes.lines.ask, $.holes.evidence[0].do), so errors found on the
+// expanded board can be reported where the seat wrote them.
+function fill(node, holes, item, index, at = '$', map = {}, each = null) {
   if (Array.isArray(node)) {
     const out = [];
     for (const x of node) {
@@ -103,16 +111,17 @@ function fill(node, holes, item, index) {
         const list = get(holes, x.$each);
         const { $each, $group, ...rest } = x;
         // $group: a list of items emitted per entry, in order (a sequence template's run of steps per term)
-        const each = Array.isArray($group) ? $group : [rest];
+        const many = Array.isArray($group) ? $group : [rest];
         if (Array.isArray(list)) list.forEach((entry, i) => {
-          for (const one of each) {
-            const r = fill(one, holes, entry, i);
-            if (r !== undefined) out.push(r);
+          for (const one of many) {
+            const here = `${at}[${out.length}]`;
+            const r = fill(one, holes, entry, i, here, map, `$.holes.${$each}[${i}]`);
+            if (r !== undefined) { if (!(here in map)) map[here] = `$.holes.${$each}[${i}]`; out.push(r); }
           }
         });
         continue;
       }
-      const r = fill(x, holes, item, index);
+      const r = fill(x, holes, item, index, `${at}[${out.length}]`, map, each);
       if (r !== undefined) out.push(r);
     }
     return out;
@@ -123,20 +132,33 @@ function fill(node, holes, item, index) {
     const given = get(holes, String(node.$if).replace(/^!/, '')) !== undefined;
     if (given === neg) return undefined;
   }
-  if ('$item' in node) return node.$item === '.' ? item : get(item, node.$item);
+  if ('$item' in node) {
+    if (each) map[at] = node.$item === '.' ? each : `${each}.${node.$item}`;
+    return node.$item === '.' ? item : get(item, node.$item);
+  }
   if ('$index' in node) return index;
   const rest = {};
   for (const [k, v] of Object.entries(node)) {
     if (k === '$if' || k === '$hole') continue;
-    const r = fill(v, holes, item, index);
+    const r = fill(v, holes, item, index, `${at}.${k}`, map, each);
     if (r !== undefined) rest[k] = r;
   }
   if ('$hole' in node) {
     const v = get(holes, node.$hole);
+    if (v !== undefined) map[at] = `$.holes.${node.$hole}`;
     if (isObj(v)) return { ...structuredClone(v), ...rest };
     return v === undefined ? undefined : structuredClone(v);
   }
   return rest;
+}
+
+/** holePath(map, path) -> the hole path a board path came from (longest mapped prefix), or the path itself. */
+export function holePath(map, path) {
+  let best = null;
+  for (const k of Object.keys(map || {})) {
+    if ((path === k || path.startsWith(k + '.') || path.startsWith(k + '[')) && (!best || k.length > best.length)) best = k;
+  }
+  return best ? map[best] + path.slice(best.length) : path;
 }
 
 /** expand(widget, instance) -> board spec. Throws an Error with .errors (check:hole) when holes fail. */
@@ -151,7 +173,9 @@ export function expand(widget, instance) {
     e.errors = errors;
     throw e;
   }
-  const spec = fill(structuredClone(widget.template || {}), instance.holes);
+  const map = {};
+  const spec = fill(structuredClone(widget.template || {}), instance.holes, undefined, undefined, '$', map);
+  Object.defineProperty(spec, '$holes', { value: map, enumerable: false }); // where each part came from (not serialised)
   spec.ccr = 1;
   spec.key = instance.key || spec.key || widget.widget;
   if (instance.band) spec.band = instance.band;
@@ -159,9 +183,9 @@ export function expand(widget, instance) {
   return spec;
 }
 
-/** tryExpand -> { spec, errors } and never throws for hole errors. */
+/** tryExpand -> { spec, errors, map } and never throws for hole errors. map: board path -> hole path. */
 export function tryExpand(widget, instance) {
-  try { return { spec: expand(widget, instance), errors: [] }; } catch (e) {
+  try { const spec = expand(widget, instance); return { spec, errors: [], map: spec.$holes }; } catch (e) {
     if (e.errors) return { spec: null, errors: e.errors };
     throw e;
   }

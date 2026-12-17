@@ -6,6 +6,7 @@
 import { compile, refs } from '../runtime/expr.js';
 import { checkValue, paramDefs } from '../runtime/validate.js';
 import { bare } from '../runtime/lib.js';
+import { answerEntry, answerShape, numOf } from '../runtime/resolve.js';
 
 const NEED = ['widget', 'object', 'model', 'visual', 'idea', 'asks', 'form', 'whole', 'given', 'numbers', 'grade', 'band', 'moment', 'key'];
 const FACETS = [['model', 'maths-model'], ['visual', 'visual-model'], ['idea', 'idea']];
@@ -20,18 +21,54 @@ function bandOf(need, rules) {
   return undefined;
 }
 
+// A list of numbers (["3/4"], [12, 3], "12") read as named facts: fractions and wholes (how many),
+// num and den (the first fraction), first and second (the first two whole numbers), largest.
+export function readNumbers(list) {
+  const out = { fractions: 0, wholes: 0, items: [] };
+  for (const x of Array.isArray(list) ? list : []) {
+    const t = String(x).trim().replace(/\u2212/g, '-');
+    const f = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t);
+    if (f && Number(f[2]) > 0) {
+      if (!out.fractions) { out.num = Number(f[1]); out.den = Number(f[2]); }
+      out.fractions++; out.items.push(Number(f[1]) / Number(f[2]));
+    } else if (Number.isFinite(numOf(t))) {
+      const n = numOf(t);
+      if (Number.isInteger(n)) { if (out.wholes === 0) out.first = n; else if (out.wholes === 1) out.second = n; out.wholes++; }
+      out.items.push(n);
+    }
+  }
+  if (out.items.length) out.largest = Math.max(...out.items);
+  delete out.items;
+  return out;
+}
+
 function scopeOf(need, band) {
   const nums = isObj(need.numbers) ? need.numbers : {};
   const vals = Object.values(nums).filter((v) => typeof v === 'number');
-  const s = { ...nums };
+  const s = { ...nums, ...(Array.isArray(need.numbers) ? readNumbers(need.numbers) : {}) };
   for (const k of NEED) if (k !== 'numbers' && need[k] !== undefined) s[k] = need[k];
   s.band = band;
   if (vals.length) s.largest = Math.max(...vals);
   return s;
 }
 
+// Values a candidate takes from a list of numbers: the first read rule on it whose when holds.
+function readValues(c, need, rules) {
+  if (!Array.isArray(need.numbers)) return null;
+  const scope = readNumbers(need.numbers);
+  for (const r of rules.reads || []) {
+    if (!matches(c, r.on || [])) continue;
+    if (!passesWhen(r.when, scope)) continue;
+    const values = {};
+    for (const [k, e] of Object.entries(r.values || {})) values[k] = compile(String(e))(scope);
+    return { values, rule: r.id };
+  }
+  return { values: {}, rule: null };
+}
+
 // A rule's "when": missing names make it not apply.
 const holds = (expr, scope) => (expr ? !!compile(expr)(scope) : true);
+const passesWhen = (expr, scope) => (!expr ? true : refs(expr).some((n) => scope[n.split('.')[0]] === undefined) ? false : !!compile(expr)(scope));
 // A gate's "test": missing names mean not enough is known to strike.
 const passes = (expr, scope) => (refs(expr).some((n) => scope[n.split('.')[0]] === undefined) ? true : !!compile(expr)(scope));
 
@@ -81,22 +118,59 @@ function pickLayout(need, rules, lib) {
   return { layout: 'stage', rule: null };
 }
 
-function boardSkeleton(need, band, choice, card) {
+// The answer a learner step starts with: its verb's typed shape (base/verbs.json), filled where the need says it.
+function answerSkeleton(entry, verb, choice, need) {
+  if (!entry) return null;
+  const keys = Object.keys(entry.answer || {});
+  const nums = Array.isArray(need.numbers) ? readNumbers(need.numbers) : {};
+  const v = choice.values || {};
+  if (keys.includes('value') && nums.fractions && ['place', 'pick'].includes(verb)) return { value: `${nums.num}/${nums.den}` };
+  if (keys.includes('count') && v.perGroup !== undefined && choice.type === 'counting') return { count: v.perGroup };
+  if (keys.includes('count') && verb === 'shade' && v.numerator !== undefined) return { count: v.numerator };
+  return { [keys[0]]: null };
+}
+
+// Values a component needs so its verb can be acted on at all: a reach test with no answer in it,
+// "name == 'x'" (tap == 'place') or a bare flag (pickable), is made true.
+function verbValues(entry, defs) {
+  const out = {};
+  for (const r of (entry && entry.reach) || []) {
+    if (r.needs) continue;
+    const eq = /^\s*([A-Za-z_]+)\s*==\s*'([^']*)'\s*$/.exec(r.test);
+    const flag = /^\s*([A-Za-z_]+)\s*$/.exec(r.test);
+    if (eq && defs[eq[1]]) out[eq[1]] = eq[2];
+    else if (flag && defs[flag[1]]) out[flag[1]] = true;
+  }
+  return out;
+}
+
+function boardSkeleton(need, band, choice, card, lib) {
   const variant = card.variants[choice.variant];
   const id = choice.type.replace(/[^a-z0-9]+/g, '-');
-  const comp = { id, slot: choice.slot, type: choice.type, variant: choice.variant, values: choice.values, role: 'explanation', focus: true };
+  const verbs = (variant.verbs || []).map((v) => bare(typeof v === 'string' ? v : v.id));
+  const asks = need.asks && verbs.includes(bare(need.asks)) ? bare(need.asks) : null;
+  const verb = asks || ((need.moment === 'try' || need.moment === 'check') && verbs.length ? verbs[0] : null);
+  const entry = verb ? answerEntry(lib.verbs, choice.type, choice.variant, verb) : null;
+  const values = { ...choice.values, ...verbValues(entry, paramDefs(card, choice.variant)) };
+  const comp = { id, slot: choice.slot, type: choice.type, variant: choice.variant, values, role: 'explanation', focus: true };
   const steps = [{ id: 'look', by: 'app', line: '', do: [{ move: 'enter', target: { id } }] }];
   const fill = ['$.claim', '$.steps[0].line'];
-  const verbs = (variant.verbs || []).map((v) => bare(typeof v === 'string' ? v : v.id));
-  if ((need.moment === 'try' || need.moment === 'check') && verbs.length) {
-    steps.push({ id: 'ask', by: 'learner', line: '', expect: { verb: verbs[0], on: id, answer: null },
-      ladder: { reply: '', show: 'auto' }, right: { line: '' } });
-    fill.push('$.steps[1].line', '$.steps[1].expect.answer', '$.steps[1].ladder.reply', '$.steps[1].right.line');
-  }
+  let shape;
   const spec = { ccr: 1, key: need.key || `${id}-${choice.variant}`, band: band || 'middle', profile: 'learn', layout: choice.layout };
   if (need.moment) spec.moment = need.moment;
-  Object.assign(spec, { claim: '', components: [comp], steps });
-  return { spec, fill };
+  spec.claim = '';
+  if (verb) {
+    // a learner step: the question shown in the header (a stage board does not draw the claim), the verb,
+    // its typed answer, and the ladder (reply, hints) and right line to write
+    spec.header = { caption: '' };
+    const on = entry && entry.part ? { id, part: entry.part } : id;
+    steps.push({ id: verb, by: 'learner', line: '', expect: { verb, on, answer: answerSkeleton(entry, verb, { ...choice, values }, need) },
+      ladder: { reply: '', hints: [''], show: 'auto' }, right: { line: '' } });
+    fill.push('$.header.caption', '$.steps[1].line', '$.steps[1].expect.answer', '$.steps[1].ladder.reply', '$.steps[1].ladder.hints', '$.steps[1].right.line');
+    if (entry) shape = answerShape(entry, verb, `${choice.type}.${choice.variant}`);
+  }
+  Object.assign(spec, { components: [comp], steps });
+  return { spec, fill, answer: shape };
 }
 
 function holeSkeleton(def, value) {
@@ -201,6 +275,8 @@ export function route(need, lib) {
   const struck = [];
   const alive = cands.filter((c) => {
     const { defs, values } = bind(c.card, c.variant, need.numbers);
+    const read = readValues(c, need, rules);
+    if (read) { Object.assign(values, read.values); c.read = read.rule; }
     c.defs = defs; c.values = values;
     for (const g of rules.gates || []) {
       let bad = false;
@@ -208,7 +284,7 @@ export function route(need, lib) {
         const bands = c.vdef.bands || c.card.bands;
         bad = !!(band && Array.isArray(bands) && !bands.includes(band));
       } else if (g.builtin === 'numbers-bind') {
-        bad = isObj(need.numbers) && Object.keys(need.numbers).length > 0 && Object.keys(values).length === 0;
+        bad = ((isObj(need.numbers) && Object.keys(need.numbers).length > 0) || (Array.isArray(need.numbers) && need.numbers.length > 0)) && Object.keys(values).length === 0;
       } else if (g.builtin === 'values') {
         bad = !!valueProblems(c.card, c.variant, defs, values, lib);
       } else {
@@ -241,9 +317,10 @@ export function route(need, lib) {
   const why = [`rule:serves-${facets.map(([k]) => k).join('-')}`];
   if (top.rank !== Infinity) why.push(rules.defaults[top.rank].id);
   else why.push('rule:card-order');
+  if (top.read) why.push(top.read);
   for (const s of struck) if (!why.includes(s.rule)) why.push(s.rule);
   if (layoutRule) why.push(layoutRule);
-  const { spec, fill } = boardSkeleton(need, band, choice, top.card);
+  const { spec, fill, answer } = boardSkeleton(need, band, choice, top.card, lib);
   const others = alive.slice(1, 4).map((c) => `${c.type}.${c.variant}`);
-  return { choice, why, skeleton: spec, fill, others, struck };
+  return { choice, why, skeleton: spec, fill, ...(answer ? { answer } : {}), others, struck };
 }
