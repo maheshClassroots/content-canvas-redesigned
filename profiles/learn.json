@@ -1,0 +1,43 @@
+{
+  "id": "profile:learn",
+  "base": true,
+  "about": "Learn is the base profile (D5). Every key here is the default; practice.json overrides only what it names. Sources: spec/motion-reference.md 4.1 and 5, spec/rulings.md M2 and M6, spec/component-reference.md.",
+  "hit": { "size": "band", "why": "the band hit size: 56 Early and Middle, 44 Upper and Senior (D12)" },
+  "commit": {
+    "mode": "on-act",
+    "check": false,
+    "why": "M6: a tap or drop is judged as it lands; a Learn board never shows Check after an act"
+  },
+  "ladder": {
+    "rungs": ["reply", "hint", "hint", "show"],
+    "hints": { "max": 2, "visible": true },
+    "showBy": 4,
+    "keepWrong": true,
+    "flashOnFail": false,
+    "why": "M2 (D6, #890): reply, hint 1, hint 2, then show-it beside the kept wrong attempt, at the 4th wrong try at the latest"
+  },
+  "pacing": {
+    "rate": 1,
+    "stagger": { "ms": 70 },
+    "beat": 450,
+    "judgementHold": 1800
+  },
+  "cue": {
+    "first": {
+      "scrim": true,
+      "hand": { "size": 56, "ms": 3800 },
+      "once": true,
+      "firstMs": 0,
+      "againMs": null,
+      "pulses": 0,
+      "sound": "sound:hint"
+    },
+    "idle": "host",
+    "why": "M4, U2: idle prompts and their timings belong to the host"
+  },
+  "wrong": { "move": "shake", "form": "until-hold", "mark": "badge", "why": "a stage object's wrong mark wiggles until the hold ends" },
+  "right": { "tick": true },
+  "revealedOnFigures": false,
+  "countBadgeSmallThings": "unit",
+  "sounds": { "verdict": true, "cue": "sound:hint" }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__CCR_TITLE__</title>
+<style>
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;padding:8px}
+#frame{position:relative;width:min(100%,calc((100vh - 96px) * 16 / 9));aspect-ratio:16/9}
+#line{min-height:1.4em;max-width:760px;text-align:center;font:500 18px/1.4 var(--ccr-font);color:var(--ccr-body)}
+#line[data-kind="right"]{color:var(--ccr-correct-ink)}
+#bar{display:flex;gap:8px;align-items:center;font:500 14px/1.3 var(--ccr-font);color:var(--ccr-muted)}
+#bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
+#err{color:var(--ccr-wrong-ink);font:500 14px/1.4 var(--ccr-font);white-space:pre-wrap}
+body[data-bare] :is(#line,#bar){display:none}
+</style>
+</head>
+<body class="ccr-page">
+<div id="frame"></div>
+<div id="line" aria-live="polite"></div>
+<div id="bar">
+<button id="next" type="button">Next step</button>
+<button id="all" type="button">Play</button>
+<button id="board" type="button" hidden>Next board</button>
+<button id="theme" type="button">Theme</button>
+<span id="where"></span>
+</div>
+<div id="err"></div>
+<script type="module">
+__CCR_CORE__
+// ---- applet page: one board at a time; ?theme=dark&board=<n|key>&play&bare
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const C = await __ccr.canvas();
+const specs = __ccr.specs;
+let theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+let at = Math.max(0, specs.findIndex((s, i) => String(i) === q.get('board') || s.key === q.get('board')));
+let board = null;
+if (q.has('bare')) document.body.dataset.bare = '';
+document.body.dataset.theme = theme;
+const tell = (event, detail) => { try { if (window.parent !== window) window.parent.postMessage({ source: 'ccr', event, detail }, '*'); } catch { /* the host is optional */ } };
+const where = () => { $('where').textContent = board && board.step ? `step ${board.stepIndex + 1} of ${board.spec.steps.length}` : ''; };
+async function show(i) {
+  board?.destroy();
+  $('frame').replaceChildren(); $('line').textContent = ''; $('err').textContent = '';
+  at = i;
+  board = await C.mount($('frame'), specs[i], { theme, sounds: true });
+  window.board = board;
+  board.on('*', (name, d) => tell(name, d));
+  board.on('line', (d) => { $('line').textContent = d.text; $('line').dataset.kind = d.kind; });
+  board.on('step', where);
+  board.on('error', (e) => { $('err').textContent += `${e.check}: ${e.message}\n`; });
+  where();
+  return board;
+}
+try {
+  $('board').hidden = specs.length < 2;
+  $('next').onclick = () => board.next().then(where);
+  $('all').onclick = () => board.play().then(where);
+  $('board').onclick = () => show((at + 1) % specs.length);
+  $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; board.setTheme(theme); };
+  await show(at);
+  if (q.has('play')) await board.play();
+  window.ccr = { specs, show, get board() { return board; }, version: C.version };
+  tell('ready', { boards: specs.map((s) => s.key) });
+} catch (e) {
+  $('err').textContent = String(e.stack || e);
+}
+</script>
+</body>
+</html>

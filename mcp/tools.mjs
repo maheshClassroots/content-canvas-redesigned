@@ -275,7 +275,14 @@ export async function bundle(specs, { root = ROOT, ...opts } = {}) {
   const m = await import(pathToFileURL(file).href);
   const fn = m.bundle || m.default;
   if (!fn) return { version: v, error: 'bundle/bundle.mjs exports no bundle()' };
-  return { version: v, ...(await fn(specs, opts)) };
+  try {
+    const r = await fn(specs, opts);
+    // The page is ~200 KB: an MCP answer carries it only when asked ({ html: true }); otherwise give out.
+    if (r.html && !opts.html) r.html = `${r.html.length} chars; give out to write the page`;
+    return { version: v, ...r };
+  } catch (e) {
+    return { version: v, error: e.message };
+  }
 }
 
 // ---------- helpers for the server and CLI

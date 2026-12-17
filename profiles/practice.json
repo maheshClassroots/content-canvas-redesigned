@@ -1,0 +1,45 @@
+{
+  "id": "profile:practice",
+  "extends": "profile:learn",
+  "about": "Practice overrides only the keys below (D5); anything not named is Learn's. Sources: spec/motion-reference.md 4.1, spec/rulings.md M6, spec/component-reference.md (option, answer box, target, tap hint).",
+  "hit": { "size": 47.6, "why": "D5: the practice tap target" },
+  "commit": {
+    "mode": "check",
+    "check": { "component": "button", "preset": "check", "slot": "check", "place": "under the answer area" },
+    "emptyFocus": true,
+    "why": "M6: the learner commits with a Check control under the answer area; with a box still empty, Check moves focus there (U10: which steps commit with Check is not stated beyond 'Check')"
+  },
+  "pacing": {
+    "stagger": {
+      "withinMs": 600,
+      "upTo3": { "gapMs": 160 },
+      "upTo10": { "gapMs": "600 / n", "minMs": 55 },
+      "upTo30": { "gapMs": "600 / n", "minMs": 20, "maxMs": 160 },
+      "past30": "a row at a time (items within 6 units of one height), rows staggered the same way"
+    }
+  },
+  "cue": {
+    "first": {
+      "scrim": false,
+      "hand": { "size": 47.6, "ms": 3800 },
+      "once": false,
+      "firstMs": 500,
+      "againMs": 11000,
+      "pulses": 2,
+      "pulse": { "opacity": [1, 0.35, 1], "duration": "draw", "ms": 900, "easing": "ease-in-out" },
+      "stopOn": "first touch anywhere",
+      "sound": null
+    }
+  },
+  "wrong": {
+    "move": "shake",
+    "form": "once",
+    "mark": "corner-disc",
+    "disc": { "radius": 10, "edge": 1.6, "crossStroke": 2.2 },
+    "why": "a wrong target shakes once (-1, +1, -.66, +.33 x 3px over 600ms), then is still"
+  },
+  "right": { "tick": false, "why": "right and revealed options carry no tick" },
+  "revealedOnFigures": true,
+  "countBadgeSmallThings": "corner-tag",
+  "sounds": { "cue": null }
+}

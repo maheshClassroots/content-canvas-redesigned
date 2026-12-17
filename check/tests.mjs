@@ -275,5 +275,10 @@ export async function runAll({ only } = {}) {
   await add('library', libraryTests);
   await add('css', cssTests);
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
+  await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
+    const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
+    return [t('bundle builds', r.ok, r.error), t('bundle under 256 KB', r.ok && r.bytes.total < 262144, r.bytes && `${r.bytes.total} bytes`),
+      t('bundle has no fetch outside itself', r.ok && !/\bimport\s*\(\s*['"]\.|from\s*['"]\./.test(r.html))];
+  });
   return groups;
 }
