@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const ROOT = decodeURIComponent(new URL('..', import.meta.url).pathname).replace(/\/$/, '');
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const { createServer } = await import(pathToFileURL(path.join(ROOT, 'tools/serve.mjs')).href);
