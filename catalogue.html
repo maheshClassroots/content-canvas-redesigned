@@ -14,8 +14,7 @@
   .ex{margin:14px 0}
   .ex h3{font-size:14px;margin:0 0 6px;color:var(--ccr-body)}
   .pair{display:flex;gap:16px;flex-wrap:wrap}
-  .pane{width:440px;height:248px;outline:1px solid var(--ccr-line);position:relative;border-radius:8px;overflow:hidden}
-  .pane[data-theme="dark"]{background:var(--ccr-room)}
+  .pane{width:440px;height:248px;overflow:hidden}
   .err{color:var(--ccr-wrong-ink)}
 </style>
 </head>
@@ -52,7 +51,7 @@
       sec.append(box);
       for (const theme of ['light', 'dark']) {
         const pane = document.createElement('div');
-        pane.className = 'pane ccr-page';
+        pane.className = 'pane ccr-page ccr-panel';
         pane.dataset.theme = theme;
         box.querySelector('.pair').append(pane);
         const spec = { ccr: 1, key: `${type}-example`, band: 'middle', layout: 'stage', components: [{ id: 'c', slot: 'model', type, variant: ex.variant, values: ex.values }], steps: [] };

@@ -343,6 +343,11 @@ export class Board {
       set: (values) => board.setValues(rec.spec.id, values),
       // the band hit size in board units at the current scale
       hitUnits: () => board.hitPx() / (board.scale || 1),
+      // the board-unit size a model's own words land at after its scale (base/type.json modelText: the label step)
+      modelText: () => {
+        const ty = board.base.type || {};
+        return (((ty.ladder || {})[ty.modelText || 'label']) || {}).size || 16;
+      },
       // another component on this board by id, read when used (not at draw time)
       // -> { id, type, values, api, set(values) } or null. A verdict can land on it: verbs return target { id, part, index }.
       peer: (id) => {
@@ -426,7 +431,14 @@ export class Board {
 
   /** Practice: Check stays in its place (no layout jump), disabled until a learner step holds an entry. */
   showCheck() {
-    if (this.comps.has(CHECK)) this.setState(CHECK, 'disabled');
+    if (!this.comps.has(CHECK)) return;
+    // spent: once the last question is solved, Check leaves (no used control is left on the board)
+    const steps = this.spec.steps || [];
+    if (this.stepIndex >= 0 && !steps.slice(this.stepIndex + 1).some((st) => st.by === 'learner' && st.expect)) {
+      this.runAct({ move: 'exit', target: { id: CHECK } });
+      return;
+    }
+    this.setState(CHECK, 'disabled');
   }
 
   /** The part a whole-component ref paints: the variant's first part. */

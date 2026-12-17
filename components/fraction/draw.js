@@ -87,7 +87,7 @@ function layout(variant, v, fs) {
     const row = v.lay === 'row' && nw > 1;
     const gap = n > 1 ? Math.min(12, 40 / (n - 1)) : 0;
     const ww = row ? (len - 12 * (nw - 1)) / nw : len;
-    const hh = row ? 80 : ({ 1: 80, 2: 80, 3: 58, 4: 41 }[nw] || 41);
+    const hh = row ? 80 : nw === 1 ? Math.max(40, len / 5) : ({ 2: 80, 3: 58, 4: 41 }[nw] || 41); // one whole keeps a 5:1 strip
     const total = row ? hh : nw * hh + (nw - 1) * 8;
     const y0 = 135 - total / 2; // one whole: 400 x 80 at (20, 95); the label below
     for (let q = 0; q < nw; q++) {
@@ -101,6 +101,7 @@ function layout(variant, v, fs) {
       }
     }
     out.under = y0 + total + (v.parted ? 0 : 0);
+    out.box = { x: 220 - len / 2, y: y0, w: len, h: total };
   } else if (variant === 'circle') {
     const r = nw > 1 ? Math.min(92, (W - 20 - 12 * (nw - 1)) / (2 * nw)) : 96;
     const cy = nw > 1 ? 108 : 116;
@@ -115,6 +116,8 @@ function layout(variant, v, fs) {
       }
     }
     out.under = cy + r + (v.parted ? 8 : 0);
+    const cw = nw * 2 * r + (nw - 1) * 12;
+    out.box = { x: 220 - cw / 2, y: cy - r, w: cw, h: 2 * r };
   } else if (variant === 'set') {
     const per = n <= 6 ? n : Math.ceil(n / 2), rows = Math.ceil(n / per);
     const rr = 26, pitch = 70;
@@ -127,6 +130,7 @@ function layout(variant, v, fs) {
     const bw = per * pitch, bh = rows * pitch;
     out.wholes.push({ d: `M${220 - bw / 2} ${y0 - pitch / 2}h${bw}v${bh}h${-bw}Z` });
     out.under = y0 + (rows - 0.5) * pitch;
+    out.box = { x: 220 - bw / 2, y: y0 - pitch / 2, w: bw, h: bh };
   } else if (variant === 'grid') {
     const [rows, cols] = gridShape(n);
     const side = n === 100 ? 24 : Math.min(400 / cols, 240 / rows, 64);
@@ -169,18 +173,26 @@ export function draw(ctx) {
   const v = ctx.values;
   const variant = ctx.variant;
   let sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  let fs = Math.max(16, Math.ceil(13 / sc)); // model text never under 12 after scale
+  const MT = ctx.modelText ? ctx.modelText() : 13; // model words land at the label step after the scale
+  let fs = Math.max(16, Math.ceil(MT / sc));
   const L = layout(variant, v, fs);
-  // a bar in a slot wider than the model space: the view keeps the bar and room for a stacked label under it,
-  // not the space's empty height, so the bar reads as large as the slot allows
+  // a focus model fills its slot: the view is the drawing (and room for a stacked label under it, which may
+  // arrive later, so the size never changes), widened to the slot's shape - not the model space's empty margins
   let view = null;
-  if (variant === 'bar' && ctx.box.w / ctx.box.h > W / H) {
-    for (let i = 0; i < 2; i++) {
-      const top = Math.min(...L.wholes.map((w) => w.shape.y)) - 24, bottom = L.under + 14 + 2 * fs * 1.08 + 16;
-      const hv = Math.min(H, Math.max(bottom - top, (W * ctx.box.h) / ctx.box.w));
-      view = [0, (top + bottom) / 2 - hv / 2, W, hv];
-      sc = Math.min(ctx.box.w / W, ctx.box.h / hv);
-      fs = Math.max(16, Math.ceil(13 / sc));
+  if (L.box) {
+    const padX = 14 + (v.parted ? 22 : 0), padY = 14 + (v.parted ? 8 : 0);
+    for (let i = 0; i < 3; i++) {
+      const lab = 14 + 2 * fs * 1.08 + 6;
+      const left = L.box.x - padX, right = L.box.x + L.box.w + padX;
+      const top = L.box.y - padY, bottom = Math.max(L.box.y + L.box.h + padY, L.under + lab + 6);
+      let vw = right - left, vh = bottom - top;
+      const ar = ctx.box.w / ctx.box.h;
+      if (vw / vh < ar) vw = vh * ar; else vh = vw / ar;
+      // the drawing keeps the centre of the slot when there is height to spare; the label room hangs under it
+      const y0 = Math.min(top, Math.max(bottom - vh, L.box.y + L.box.h / 2 - vh / 2));
+      view = [(left + right) / 2 - vw / 2, y0, vw, vh];
+      sc = ctx.box.w / vw;
+      fs = Math.max(12 / sc, MT / sc);
     }
   }
   const total = L.pieces.length;

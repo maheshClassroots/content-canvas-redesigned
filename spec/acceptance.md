@@ -44,6 +44,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:no-overlap | Teaching objects and labels do not overlap one another | error | I-LAY |
 | check:text-fit | Painted text ink sits within 2 px of its box at every frame | error | I-SYS |
 | check:focus-largest | The focus has the largest drawn area among teaching objects | warn | I-LAY |
+| check:focus-fills | The focus model (a drawn model, not text or controls) fills its slot: at least 60% of the slot's width or of its height | warn | I-LAY |
 | check:context-quiet | Context pieces carry no attention or emphasis | error | I-LAY |
 | check:verdict-colour | Green and red appear only on judged things | error | I-FND |
 | check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |

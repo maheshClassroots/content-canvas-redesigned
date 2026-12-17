@@ -3,7 +3,7 @@
   "claim": "The third piece from the left is the third quarter.",
   "components": [
     { "id": "zones", "slot": "model", "type": "target", "variant": "layer", "role": "explanation", "focus": true,
-      "values": { "kind": "zone", "targets": [ { "x": 20, "y": 95, "w": 100, "h": 80 }, { "x": 120, "y": 95, "w": 100, "h": 80 }, { "x": 220, "y": 95, "w": 100, "h": 80 }, { "x": 320, "y": 95, "w": 100, "h": 80 } ],
+      "values": { "kind": "zone", "box": [-30, 75, 500, 120], "targets": [ { "x": 20, "y": 95, "w": 100, "h": 80 }, { "x": 120, "y": 95, "w": 100, "h": 80 }, { "x": 220, "y": 95, "w": 100, "h": 80 }, { "x": 320, "y": 95, "w": 100, "h": 80 } ],
         "labels": ["first quarter", "second quarter", "third quarter", "fourth quarter"] } }
   ],
   "steps": [

@@ -88,3 +88,10 @@ Check a component with `node check/render.mjs <a spec using it> --out <dir>` and
   - `runtime/board.js` snapshot and `runtime/parts.js` snapshot: sorted by component id, because components mount in parallel and the order of a Map or the part list is not fixed (it made check:reduced-motion fail on boards with several component types).
   - `base/layouts.json`: ask slot `claim` and arrangement `claim` (model above, the claim card beside the working, the verdicts under); ask arrangement `onModelAbove` (the model above, the pad across the board, the blank under; the pad is too wide for `onModelBeside` at the phone hit size); row slot `list` and arrangement `3-options` (three pictures above their options, the label under).
 - A muted option (control `option`) takes a border in the muted ink (4.5:1 as text), so it holds 3:1 in both themes (V10: an option still presses, so its edge carries meaning and is measured).
+
+## Look pass (17 Dec): model words, focus fill, host chrome
+
+- **`ctx.modelText()`** (runtime/board.js): the board-unit size a model's own words land at after its scale (`base/type.json` `modelText`, the label step, 16). A model draws its labels at `modelText() / scale` model units, never at the micro floor. fraction and number-line use it; fraction-chart keeps 12.5 (its stacked labels fit a row's height).
+- **A focus model fills its slot.** fraction crops its view to the drawing (plus room for a label under it, reserved so the size never changes) widened to the slot's shape; `check:focus-fills` (warn) flags a drawn focus model under 60% of its slot's width and height.
+- **Host chrome is not the board** (rule 30): the frame takes `.ccr-panel` (room surface, `radius.panel` 16, a 1 px line edge; the page is `neutrals.page`), and the applet and player.html draw `.ccr-line` and the `.ccr-bar` (Back, step dots, Step n of N, Start over, Play to the end, Next as the primary) from runtime/style.js; bar buttons are at least the band's hit size.
+- Practice: once the last question is solved, the spent Check leaves (board.showCheck).

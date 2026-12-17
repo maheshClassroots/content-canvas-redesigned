@@ -65,9 +65,10 @@ export function draw(ctx) {
   const [W, H, Y, X0] = FRAMES[variant === 'wide' ? 'wide' : 'figure'];
   const X1 = W - X0;
   const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.max(16, Math.ceil(13 / sc));
+  const MT = ctx.modelText ? ctx.modelText() : 13; // model words land at the label step after the scale
+  const fs = Math.max(16, Math.ceil(MT / sc));
   const fsWhole = Math.max(18, fs);
-  const fsHop = Math.max(15, Math.ceil(13 / sc));
+  const fsHop = Math.max(15, Math.ceil(MT / sc));
   const min = v.min ?? 0, max = v.max ?? (variant === 'point' ? 10 : 1);
   const d = variant === 'point' ? 0 : v.denominator || 0;
   const step = v.step || 1;

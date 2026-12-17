@@ -172,6 +172,12 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     const area = (d) => d.u.w * d.u.h;
     const bigger = teach.find((d) => d !== focus && area(d) > area(focus) + 1);
     if (bigger) add('focus-largest', focus.id, `the focus "${focus.id}" is smaller than "${bigger.id}"`, 'Put the focus in the largest slot.', 'warn');
+    // the status quo draws its focus model to fill its slot: at least 60% of the slot's width or of its height
+    const fs = rectIn(board, focus.host.parentElement.getBoundingClientRect());
+    const model = !!focus.host.querySelector(':scope > svg'); // a drawn model, not text, a list or controls
+    if (model && fs.w > 0 && fs.h > 0 && focus.u.w < 0.6 * fs.w && focus.u.h < 0.6 * fs.h) {
+      add('focus-fills', focus.id, `the focus "${focus.id}" draws ${fmt(focus.u)} in a slot ${fmt(fs)}: under 60% of its width and of its height`, 'Draw the model to its slot (crop the model space to the drawing), or use a smaller slot.', 'warn');
+    }
   }
 
   // --- check:context-quiet

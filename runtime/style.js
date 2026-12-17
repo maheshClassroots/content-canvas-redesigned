@@ -173,7 +173,29 @@ const FIXED = `
 .ccr-board{position:absolute;left:0;top:0;transform-origin:0 0;font-family:var(--ccr-font);color:var(--ccr-ink);
   -webkit-font-smoothing:antialiased;font-synthesis:none;background:none;overflow:visible;contain:layout style}
 .ccr-board *,.ccr-board *::before,.ccr-board *::after{box-sizing:border-box}
-.ccr-page{background:var(--ccr-room);color:var(--ccr-ink);font-family:var(--ccr-font)}
+.ccr-page{background:var(--ccr-page);color:var(--ccr-ink);font-family:var(--ccr-font)}
+/* host chrome, never on the board (rule 30): the board panel the frame draws, the tutor line, the player bar */
+.ccr-panel{position:relative;background-color:var(--ccr-room);border-radius:var(--ccr-radius-panel);box-shadow:0 0 0 1px var(--ccr-line)}
+.ccr-line{min-height:1.4em;max-width:760px;margin:0;text-align:center;font:500 18px/1.4 var(--ccr-font);color:var(--ccr-ink)}
+.ccr-line[data-kind="right"]{color:var(--ccr-correct-ink)}
+.ccr-bar{--bar-hit:44px;display:flex;flex-wrap:wrap;align-items:center;gap:var(--ccr-space-tight);box-sizing:border-box;
+  font-family:var(--ccr-font);color:var(--ccr-muted)}
+.ccr-bar .ccr-bar-gap{flex:1 1 var(--ccr-space-region)}
+.ccr-bar button{min-height:var(--bar-hit);min-width:var(--bar-hit);margin:0 0 var(--ccr-edge-small-control);padding:0 18px;border:0;
+  border-radius:var(--ccr-radius-row);font:var(--ccr-weight-c-button) 15px/1.2 var(--ccr-font);cursor:pointer;
+  background:var(--ccr-surface);color:var(--ccr-ink);
+  box-shadow:inset 0 0 0 1px var(--ccr-line2),0 var(--ccr-edge-small-control) 0 0 var(--ccr-line2);-webkit-tap-highlight-color:transparent}
+.ccr-bar button[data-primary]{background:var(--ccr-violet-base);color:var(--ccr-on-base);box-shadow:0 var(--ccr-edge-small-control) 0 0 var(--ccr-violet-edge)}
+.ccr-bar button:not(:disabled):active{transform:translateY(var(--ccr-edge-small-control));box-shadow:inset 0 0 0 1px var(--ccr-line2)}
+.ccr-bar button[data-primary]:not(:disabled):active{box-shadow:none}
+.ccr-bar button:disabled{background:var(--ccr-surface2);color:var(--ccr-faint);box-shadow:inset 0 0 0 1px var(--ccr-line);cursor:default}
+.ccr-bar button:focus-visible{outline:var(--ccr-ring-w) solid var(--ccr-ring);outline-offset:var(--ccr-ring-gap)}
+.ccr-bar [hidden]{display:none}
+.ccr-dots{display:flex;align-items:center;gap:6px;margin:0 4px}
+.ccr-dots i{width:8px;height:8px;border-radius:50%;background:var(--ccr-line2)}
+.ccr-dots i[data-done]{background:var(--ccr-violet-base)}
+.ccr-dots i[data-now]{background:var(--ccr-violet-base);box-shadow:0 0 0 3px var(--ccr-violet-fill)}
+.ccr-where{font:500 14px/1.3 var(--ccr-font);color:var(--ccr-muted);white-space:nowrap}
 .ccr-slot{position:absolute;display:flex;align-items:center;justify-content:center;overflow:visible}
 .ccr-zone{position:absolute;display:flex;align-items:center;justify-content:center;overflow:visible}
 /* slot boxes and component hosts let taps through to what is drawn (packed slots may overlap an empty one) */

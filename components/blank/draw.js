@@ -12,6 +12,7 @@ export const css = `
 .ccr-blank-line[data-size="figure"]{font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);line-height:1.2;font-variant-numeric:tabular-nums}
 .ccr-blank-line .ccr-mt-blank[data-form="fraction"]{padding:0.08em 0.3em}
 .ccr-blank-line .ccr-mt-blank .ccr-frac{font-size:0.8em}
+.ccr-blank-line[data-size="figure"] .ccr-mt-blank .ccr-frac{font-size:0.7em}
 ` + mathsCss;
 
 const OPEN = '?';

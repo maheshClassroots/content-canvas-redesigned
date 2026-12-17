@@ -5,50 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ccr player</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;box-sizing:border-box}
-  #frame{position:relative;outline:1px dashed var(--ccr-line2)}
-  #bar{display:flex;gap:8px;align-items:center;font:500 14px/1.3 var(--ccr-font);color:var(--ccr-muted)}
-  #bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
-  #line{min-height:1.4em;max-width:760px;text-align:center;font:500 18px/1.4 var(--ccr-font);color:var(--ccr-body)}
-  #line[data-kind="right"]{color:var(--ccr-correct-ink)}
-  #err{color:var(--ccr-wrong-ink);font:500 14px/1.4 var(--ccr-font);white-space:pre-wrap;max-width:760px}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;box-sizing:border-box}
+  #col{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:max-content;max-width:100%}
+  #line{align-self:center}
+  #err{align-self:center;max-width:760px;color:var(--ccr-wrong-ink);font:500 14px/1.4 var(--ccr-font);white-space:pre-wrap}
+  #dev{align-self:center;display:flex;gap:8px;align-items:center;font:500 13px/1.3 var(--ccr-font);color:var(--ccr-muted)}
+  #dev button{font:inherit;padding:4px 10px;border-radius:var(--ccr-radius-chip);border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
 </style>
 </head>
 <body class="ccr-page">
-<div id="frame"></div>
-<div id="line" aria-live="polite"></div>
-<div id="bar">
-  <button id="next" type="button">Next step</button>
-  <button id="all" type="button">Play</button>
-  <button id="theme" type="button">Theme</button>
-  <span id="where"></span>
+<div id="col">
+  <div id="frame" class="ccr-panel"></div>
+  <p id="line" class="ccr-line" aria-live="polite"></p>
+  <nav id="bar" class="ccr-bar" aria-label="Steps">
+    <button id="back" type="button">Back</button>
+    <span id="dots" class="ccr-dots" aria-hidden="true"></span>
+    <span id="where" class="ccr-where"></span>
+    <span class="ccr-bar-gap"></span>
+    <button id="again" type="button">Start over</button>
+    <button id="end" type="button">Play to the end</button>
+    <button id="next" type="button" data-primary>Next</button>
+  </nav>
+  <div id="dev"><button id="theme" type="button">Theme</button><span id="at"></span></div>
+  <div id="err"></div>
 </div>
-<div id="err"></div>
 <script type="module">
+  // Dev player: ?spec=<path>&frame=988|776|phone&theme=dark&step=<id>&play
+  // The bar is host chrome (outside the board): Back, the step dots, Start over, Play to the end, Next.
   import { mount, loadBase } from './runtime/index.js';
   const q = new URLSearchParams(location.search);
   const FRAMES = { 988: [988, 555], 776: [776, 437], phone: [667, 375] };
   const [w, h] = FRAMES[q.get('frame') || '988'] || FRAMES[988];
-  const frame = document.getElementById('frame');
-  Object.assign(frame.style, { width: `${w}px`, height: `${h}px` });
+  const $ = (id) => document.getElementById(id);
+  Object.assign($('frame').style, { width: `${w}px`, height: `${h}px` });
   let theme = q.get('theme') === 'dark' ? 'dark' : 'light';
   document.body.dataset.theme = theme;
-  const $ = (id) => document.getElementById(id);
+  let spec = null, board = null, gen = 0, pending = null;
+  const steps = () => (board && board.spec.steps) || [];
+  const asking = (b) => !!(b && b.step && b.step.by === 'learner' && b.step.expect);
+  function sync() {
+    const n = steps().length, i = board ? board.stepIndex : -1;
+    $('where').textContent = !n ? '' : i < 0 ? `${n} steps` : `Step ${i + 1} of ${n}`;
+    $('dots').replaceChildren(...Array.from({ length: n }, (_, k) => {
+      const d = document.createElement('i');
+      if (k < i) d.dataset.done = ''; else if (k === i) d.dataset.now = '';
+      return d;
+    }));
+    $('at').textContent = board && board.step ? `${board.step.id} (${board.step.by})` : 'ready';
+    $('back').disabled = i < 0;
+    $('again').disabled = i < 0;
+    $('next').disabled = !!pending || i >= n - 1;
+    $('end').disabled = i >= n - 1 || (!!pending && !(board.verbs && board.verbs.live));
+  }
+  function track(p) {
+    const g = gen;
+    pending = p; sync();
+    p.catch((e) => { $('err').textContent += `${e.message || e}\n`; }).finally(() => { if (g === gen) { pending = null; sync(); } });
+    return p;
+  }
+  async function show() {
+    gen += 1; pending = null;
+    board?.destroy();
+    $('frame').replaceChildren(); $('line').textContent = ''; $('err').textContent = '';
+    board = await mount($('frame'), spec, { theme, sounds: true });
+    window.board = board;
+    $('bar').style.setProperty('--bar-hit', `${board.hitPx()}px`);
+    board.on('line', (d) => { $('line').textContent = d.text; $('line').dataset.kind = d.kind; });
+    board.on('step', sync);
+    board.on('error', (e) => { $('err').textContent += `${e.check}: ${e.message}\n`; });
+    sync();
+    return board;
+  }
+  async function goTo(k) {
+    await show();
+    if (k < 0) return;
+    const b = board, rm = b.reducedMotion;
+    b.reducedMotion = true;
+    while (b.stepIndex < k - 1 && b === board) { const p = b.next(); if (asking(b)) await b.verbs.autoAnswer('right'); await p; }
+    b.reducedMotion = rm;
+    if (b === board) track(b.next());
+  }
+  async function toEnd() {
+    const b = board, open = pending;
+    if (open) { if (asking(b)) await b.verbs.autoAnswer('right'); await open; }
+    while (b === board && b.stepIndex < steps().length - 1) { const p = b.next(); if (asking(b)) await b.verbs.autoAnswer('right'); await p; }
+  }
   try {
     await loadBase(); // the page reads --ccr-* tokens too
-    const spec = await (await fetch(q.get('spec') || 'check/examples/ask-pick.json')).json();
-    const board = await mount(frame, spec, { theme, sounds: true });
-    window.board = board;
-    const where = () => { $('where').textContent = board.step ? `step ${board.stepIndex + 1} of ${board.spec.steps.length}: ${board.step.id} (${board.step.by})` : 'ready'; };
-    board.on('line', (d) => { $('line').textContent = d.text; $('line').dataset.kind = d.kind; });
-    board.on('step', where);
-    board.on('error', (e) => { $('err').textContent += `${e.check}: ${e.message}\n`; });
-    $('next').onclick = () => board.next().then(where);
-    $('all').onclick = () => board.play().then(where);
+    spec = await (await fetch(q.get('spec') || 'check/examples/ask-pick.json')).json();
+    await show();
+    $('next').onclick = () => { if (!pending) track(board.next()); };
+    $('end').onclick = () => track(toEnd());
+    $('back').onclick = () => goTo(board.stepIndex - 1);
+    $('again').onclick = () => show();
     $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; board.setTheme(theme); };
-    if (q.get('step')) await board.playTo(q.get('step'));
-    else if (q.has('play')) await board.play();
-    where();
+    if (q.get('step')) track(board.playTo(q.get('step')));
+    else if (q.has('play')) track(board.play());
   } catch (e) {
     $('err').textContent = String(e.stack || e);
   }

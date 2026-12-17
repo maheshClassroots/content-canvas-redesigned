@@ -63,7 +63,7 @@ export function draw(ctx) {
   const H = Math.max(n * ROW + (n - 1) * GAP + 2 * PAD, 120);
   const y0 = (H - (n * ROW + (n - 1) * GAP)) / 2;
   const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.max(13, Math.ceil(12.5 / sc)); // never under 12 after the scale
+  const fs = Math.max(13, Math.ceil(12.5 / sc)); // never under 12 after the scale (the stacked labels fit a row's height)
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-fc');
   svg.setAttribute('role', 'img');
