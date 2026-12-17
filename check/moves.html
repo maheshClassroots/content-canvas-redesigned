@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ccr - moves check</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, sans-serif; background: #F8F5FE; color: #212529; }
+  body.dark { background: #1A1526; color: #CDC7DE; }
+  #host { width: 988px; height: 555px; position: relative; overflow: hidden; }
+  /* the board: 924 x 520 board units, scaled to the 988 x 555 frame */
+  .ccr-board { position: absolute; left: 0; top: 0; width: 924px; height: 520px; transform-origin: 0 0; color: inherit; }
+  .ccr-board .row { position: absolute; left: 40px; top: 30px; display: flex; gap: 14px; align-items: center; font-size: 30px; font-weight: 600; }
+  .ccr-board .row span { display: inline-block; padding: 4px 10px; }
+  .ccr-board .sentence { position: absolute; left: 40px; top: 96px; font-size: 22px; }
+  .ccr-board .sentence span { display: inline-block; }
+  .ccr-board .ask { position: absolute; left: 640px; top: 30px; font-size: 30px; font-weight: 600; min-width: 48px; text-align: center; padding: 4px 10px; border: 2px dashed currentColor; border-radius: 10px; }
+  .ccr-board button { position: absolute; left: 700px; top: 420px; font: 600 22px system-ui, sans-serif; padding: 14px 30px; border-radius: 16px; border: 2px solid #5E33B2; background: #5E33B2; color: #fff; }
+  .ccr-board .chips { position: absolute; left: 640px; top: 160px; display: flex; gap: 12px; }
+  .ccr-board .chip { width: 56px; height: 56px; border-radius: 10px; border: 2px solid #B9B2D5; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; }
+  .dark .ccr-board .chip { background: #262038; border-color: #4D4666; }
+  .ccr-board svg.model { position: absolute; left: 40px; top: 150px; width: 540px; height: 300px; }
+  .ccr-board svg .piece { fill: #E7CFFF; stroke: #472885; stroke-width: 2.5; }
+  .dark .ccr-board svg .piece { fill: #3B2567; stroke: #B296FD; }
+  .ccr-board svg .disc { fill: #C0DEFE; stroke: #07467A; stroke-width: 2.5; }
+  .dark .ccr-board svg .disc { fill: #023762; stroke: #63B0FC; }
+  .ccr-board svg .line { fill: none; stroke: #495057; stroke-width: 2.5; }
+  .dark .ccr-board svg .line { stroke: #B8B1CA; }
+  .ccr-board svg text { fill: currentColor; font: 600 26px system-ui, sans-serif; }
+  /* stand-ins for the runtime's state painting, only so the screenshots read */
+  .ccr-board [data-state="correct"] { outline: 3px solid #00721B; outline-offset: 2px; }
+  .ccr-board [data-state="wrong"] { outline: 3px solid #C0392B; outline-offset: 2px; }
+  .ccr-board svg [data-state="correct"] { stroke: #00721B; outline: none; }
+  .ccr-board svg [data-state="wrong"] { stroke: #C0392B; outline: none; }
+  .ccr-board [data-state="muted"] { color: #626975; }
+</style>
+</head>
+<body>
+<div id="host"><div class="ccr-board" id="board"></div></div>
+<template id="tpl">
+  <div class="row">
+    <span data-part="symbol" data-index="0" data-cc-kind="text" id="n3">3</span>
+    <span data-part="symbol" data-index="1" data-cc-kind="text" id="slash">/</span>
+    <span data-part="symbol" data-index="2" data-cc-kind="text" id="n4">4</span>
+    <span data-part="symbol" data-index="3" data-cc-kind="text" id="gt">&gt;</span>
+    <span data-part="symbol" data-index="4" data-cc-kind="text" id="half" style="opacity:0;visibility:hidden" data-gone="1">1/2</span>
+  </div>
+  <div class="ask" data-part="blank" data-index="0" data-cc-kind="text" id="ask">?</div>
+  <div class="sentence" data-part="sentence" data-index="0" data-cc-kind="text">Three <span id="term" data-part="term" data-index="0" data-cc-kind="text">quarters</span> of the roti</div>
+  <div class="chips">
+    <div class="chip" data-part="option" data-index="0" data-cc-kind="control" id="c0">1</div>
+    <div class="chip" data-part="option" data-index="1" data-cc-kind="control" id="c1">2</div>
+    <div class="chip" data-part="option" data-index="2" data-cc-kind="control" id="c2">3</div>
+  </div>
+  <svg class="model" viewBox="0 0 600 333" id="svg">
+    <rect class="piece" id="whole" data-part="whole" data-index="0" data-cc-kind="figure" x="20" y="20" width="400" height="60" rx="4"/>
+    <rect class="piece" id="p0" data-part="piece" data-index="0" data-cc-kind="figure" x="20" y="120" width="100" height="60"/>
+    <rect class="piece" id="p1" data-part="piece" data-index="1" data-cc-kind="figure" x="120" y="120" width="100" height="60"/>
+    <rect class="piece" id="p2" data-part="piece" data-index="2" data-cc-kind="figure" x="220" y="120" width="100" height="60"/>
+    <rect class="piece" id="p3" data-part="piece" data-index="3" data-cc-kind="figure" x="320" y="120" width="100" height="60"/>
+    <circle class="disc" id="disc" data-part="disc" data-index="0" data-cc-kind="figure" cx="510" cy="90" r="55"/>
+    <path class="line" id="cut" data-part="cut" data-index="0" data-cc-kind="figure" d="M20 250 C 150 200, 300 300, 420 240"/>
+    <text id="lab" data-part="label" data-index="0" data-cc-kind="text" x="470" y="230">3/4</text>
+  </svg>
+  <button data-part="check" data-index="0" data-cc-kind="control" id="btn">Check</button>
+</template>
+<script type="module">
+  import * as moves from '../runtime/moves.js';
+  import * as sound from '../runtime/sound.js';
+
+  const board = document.getElementById('board');
+  const host = document.getElementById('host');
+  const $ = (id) => board.querySelector('#' + id);
+  const $$ = (...ids) => ids.map($);
+  const fit = () => { const s = Math.min(host.clientWidth / 924, host.clientHeight / 520); board.style.transform = `scale(${s})`; return s; };
+
+  function setup(theme = 'light') {
+    moves.clear(board);
+    board.removeAttribute('style');
+    board.innerHTML = document.getElementById('tpl').innerHTML;
+    board.setAttribute('data-theme', theme);
+    document.body.classList.toggle('dark', theme === 'dark');
+    fit();
+  }
+
+  // Each scenario: a move, its targets and args, and what expectedMs needs to know (n, info).
+  // prep(): optional state before the move (run with reduced motion so it is instant).
+  const S = [
+    { name: 'enter-write', move: 'enter', t: () => [$('half')] },
+    { name: 'enter-type', move: 'enter', t: () => [$('half')], args: { form: 'type' }, info: { symbols: 3 } },
+    { name: 'enter-offer', move: 'enter', t: () => $$('n3', 'n4'), args: { form: 'offer' } },
+    { name: 'enter-stressed', move: 'move:bringIn', t: () => [$('half')] },
+    { name: 'exit-fade', move: 'exit', t: () => [$('gt')] },
+    { name: 'exit-away', move: 'exit', t: () => [$('p3')], args: { form: 'away' } },
+    { name: 'exit-stressed', move: 'exit', t: () => [$('n4')], args: { stressed: true } },
+    { name: 'rest', move: 'rest', t: () => $$('p1', 'p2', 'p3', 'lab') },
+    { name: 'rest-stressed', move: 'rest', t: () => $$('p1', 'p2'), args: { stressed: true } },
+    { name: 'rest-release', move: 'rest', t: () => $$('p1', 'p2', 'lab'), args: { form: 'release' }, prep: [['rest', () => $$('p1', 'p2', 'lab')]] },
+    { name: 'move-straight', move: 'move', t: () => [$('p0')], args: { by: { x: 0, y: 60 } } },
+    { name: 'move-to-node', move: 'move', t: () => [$('n3')], args: { to: () => $('ask') } },
+    { name: 'move-arc', move: 'move', t: () => [$('disc')], args: { form: 'arc', by: { x: -200, y: 40 } } },
+    { name: 'move-hop', move: 'move', t: () => [$('p0')], args: { form: 'hop', steps: 3, by: { x: 120, y: 0 } } },
+    { name: 'move-copy', move: 'move', t: () => [$('n3')], args: { form: 'copy', to: () => $('ask') } },
+    { name: 'move-turn', move: 'move', t: () => [$('disc')], args: { form: 'turn', deg: 90 } },
+    { name: 'move-line-up', move: 'move', t: () => $$('p2', 'p0'), args: { form: 'line-up', at: { x: 60, y: 400 } }, n: 2 },
+    { name: 'move-send', move: 'move', t: () => [$('p1')], args: { stressed: true, by: { x: 160, y: 120 } }, info: { distance: 200 } },
+    { name: 'make-room', move: 'make-room', t: () => $$('n4', 'gt'), args: { by: 40 } },
+    { name: 'replace-pair', move: 'replace', t: () => $$('gt', 'half') },
+    { name: 'replace-text', move: 'replace', t: () => [$('ask')], args: { text: '3' } },
+    { name: 'replace-swap', move: 'replace', t: () => [$('slash')], args: { form: 'swap', text: '×' } },
+    { name: 'replace-turn', move: 'replace', t: () => [$('gt')], args: { form: 'turn', text: '<' } },
+    { name: 'transform-split', move: 'transform', t: () => $$('whole', 'p0', 'p1', 'p2', 'p3') },
+    { name: 'transform-merge', move: 'transform', t: () => $$('p0', 'p1', 'p2', 'p3', 'whole'), args: { form: 'merge' }, prep: [['exit', () => [$('whole')]]] },
+    { name: 'transform-part', move: 'transform', t: () => $$('p0', 'p1', 'p2', 'p3'), args: { form: 'part' } },
+    { name: 'transform-unpart', move: 'move:unpart', t: () => $$('p0', 'p1', 'p2', 'p3'), prep: [['transform', () => $$('p0', 'p1', 'p2', 'p3'), { form: 'part' }]] },
+    { name: 'transform-bump', move: 'transform', t: () => $$('p0', 'p1', 'p2', 'p3'), args: { form: 'part', bump: true } },
+    { name: 'flash', move: 'flash', t: () => [$('lab')] },
+    { name: 'flash-html', move: 'flash', t: () => [$('n3')] },
+    { name: 'flash-times', move: 'move:pulse', t: () => [$('p2')], args: { times: 2 } },
+    { name: 'flash-stressed', move: 'flash', t: () => [$('disc')], args: { stressed: true } },
+    { name: 'highlight-html', move: 'highlight', t: () => [$('term')] },
+    { name: 'highlight-svg', move: 'highlight', t: () => [$('lab')] },
+    { name: 'highlight-release', move: 'highlight', t: () => [$('term')], args: { release: true }, prep: [['highlight', () => [$('term')]]] },
+    { name: 'highlight-stressed', move: 'highlight', t: () => [$('p1')], args: { stressed: true } },
+    { name: 'ring-object', move: 'ring', t: () => [$('ask')] },
+    { name: 'ring-svg-part-object', move: 'ring', t: () => [$('disc')] },
+    { name: 'ring-control', move: 'ring', t: () => [$('btn')] },
+    { name: 'ring-svg-part', move: 'ring', t: () => [$('p2')], args: { form: 'svg-part' } },
+    { name: 'ring-stressed', move: 'move:sheen', t: () => [$('btn')] },
+    { name: 'ring-clear', move: 'ring', t: () => [$('ask')], args: { form: 'clear' }, prep: [['ring', () => [$('ask')]]] },
+    { name: 'shake', move: 'shake', t: () => [$('p1')] },
+    { name: 'shake-stressed', move: 'shake', t: () => [$('n4')], args: { stressed: true } },
+    { name: 'shake-once', move: 'shake', t: () => [$('c1')], args: { form: 'once' } },
+    { name: 'bounce', move: 'bounce', t: () => $$('p0', 'p1') , n: 2 },
+    { name: 'bounce-stressed', move: 'bounce', t: () => [$('ask')], args: { stressed: true } },
+    { name: 'draw-line', move: 'draw', t: () => [$('cut')] },
+    { name: 'draw-html', move: 'draw', t: () => [$('n3')], args: { short: true } },
+    { name: 'draw-strike', move: 'draw', t: () => $$('n3', 'n4'), args: { form: 'strike' } },
+    { name: 'draw-reach', move: 'draw', t: () => $$('n3', 'p0', 'p2'), args: { form: 'reach' } },
+    { name: 'count', move: 'count', t: () => $$('p0', 'p1', 'p2'), args: { label: 'three quarters' }, n: 3 },
+    { name: 'count-quick', move: 'count', t: () => $$('p0', 'p1', 'p2', 'p3'), args: { pace: 'quick' }, n: 4 },
+    { name: 'count-stressed', move: 'count', t: () => $$('c0', 'c1', 'c2'), args: { stressed: true }, n: 3 },
+    { name: 'judge-correct', move: 'judge', t: () => [$('p1')], args: { verdict: 'correct', siblings: () => $$('p0', 'p2') } },
+    { name: 'judge-wrong', move: 'judge', t: () => [$('ask')], args: { verdict: 'wrong' } },
+    { name: 'judge-control', move: 'judge', t: () => [$('c2')], args: { verdict: 'correct', hold: 0 }, info: { control: true } },
+    { name: 'judge-clear', move: 'move:unjudge', t: () => [$('ask')], prep: [['judge', () => [$('ask')], { verdict: 'wrong' }]] },
+    { name: 'frame-focus', move: 'frame', t: () => $$('p0', 'p1') },
+    { name: 'frame-travel', move: 'frame', t: () => $$('p2', 'p3'), prep: [['frame', () => $$('p0', 'p1')]], info: { travel: true } },
+    { name: 'frame-html', move: 'frame', t: () => $$('n3', 'slash', 'n4') },
+    { name: 'frame-answer', move: 'frame', t: () => [$('ask')], args: { form: 'answer' } },
+    { name: 'frame-release', move: 'frame', t: () => [], args: { form: 'release' }, prep: [['frame', () => $$('p0', 'p1')]] },
+    { name: 'shade-auto', move: 'shade', t: () => $$('p0', 'p1', 'p2') },
+    { name: 'shade-centre', move: 'shade', t: () => [$('disc')] },
+    { name: 'shade-html', move: 'shade', t: () => [$('c1')], args: { from: 'start' } },
+    { name: 'shade-release', move: 'shade', t: () => [$('p0')], args: { release: true }, prep: [['shade', () => [$('p0')]]] },
+    { name: 'annotate-note', move: 'annotate', t: () => $$('p0', 'p1', 'p2'), args: { text: 'three parts' } },
+    { name: 'annotate-brace', move: 'annotate', t: () => $$('p0', 'p1', 'p2', 'p3'), args: { form: 'brace', text: 'one whole' } },
+    { name: 'annotate-outline', move: 'annotate', t: () => $$('p1', 'p2'), args: { form: 'outline' } },
+    { name: 'annotate-guide', move: 'annotate', t: () => $$('n3', 'p0'), args: { form: 'guide', solid: true } },
+    { name: 'annotate-end-line', move: 'annotate', t: () => $$('p0', 'p1', 'p2'), args: { form: 'end-line' } },
+    { name: 'annotate-underline', move: 'annotate', t: () => $$('n3', 'slash', 'n4'), args: { form: 'underline', hue: 'teal' } },
+    { name: 'annotate-hue', move: 'annotate', t: () => $$('p0', 'n3'), args: { form: 'hue', hue: 'teal' } },
+    { name: 'annotate-clear', move: 'annotate', t: () => $$('p0', 'p1', 'p2'), args: { form: 'clear' }, prep: [['annotate', () => $$('p0', 'p1', 'p2'), { text: 'three parts' }]] },
+    { name: 'drag-drop', move: 'drag', t: () => [$('c2')], args: { to: () => $('ask') } },
+    { name: 'drag-lift', move: 'drag', t: () => [$('c0')], args: { form: 'lift' } },
+    { name: 'drag-seat', move: 'drag', t: () => [$('c0')], args: { form: 'seat', to: () => $('ask') }, prep: [['drag', () => [$('c0')], { form: 'lift' }]] },
+    { name: 'drag-land', move: 'drag', t: () => [$('c0')], args: { form: 'land' }, prep: [['drag', () => [$('c0')], { form: 'lift' }], ['drag', () => [$('c0')], { form: 'seat', to: () => $('ask') }]] },
+    { name: 'drag-home', move: 'drag', t: () => [$('c1')], args: { form: 'home' }, prep: [['drag', () => [$('c1')], { form: 'lift' }], ['drag', () => [$('c1')], { form: 'seat', to: () => $('ask') }]] },
+    { name: 'drag-stressed', move: 'drag', t: () => [$('c1')], args: { stressed: true, to: () => $('ask') } },
+    { name: 'recentre', move: 'recentre', t: () => [$('svg'), board.querySelector('.row')], args: { by: { x: 30, y: 10 } }, n: 2 },
+    { name: 'recentre-still', move: 'recentre', t: () => [$('svg')], args: { by: { x: 0, y: 0 } } },
+    { name: 'recentre-stagger', move: 'recentre', t: () => $$('c0', 'c1', 'c2'), args: { form: 'stagger' }, n: 3 },
+    { name: 'point-press', move: 'point', t: () => [$('c1')] },
+    { name: 'point-sweep', move: 'point', t: () => $$('c0', 'c1', 'c2'), args: { form: 'sweep' }, n: 3 },
+    { name: 'point-first-cue', move: 'move:firstCue', t: () => [$('btn')] },
+    { name: 'carry-fill', move: 'carry', t: () => $$('lab', 'ask'), args: { value: '3/4' } },
+    { name: 'carry-extract', move: 'carry', t: () => $$('n3', 'ask'), args: { form: 'extract' } },
+    { name: 'carry-stressed', move: 'carry', t: () => $$('n4', 'ask'), args: { stressed: true } },
+  ];
+  const byName = Object.fromEntries(S.map((s) => [s.name, s]));
+  const live = (args = {}) => Object.fromEntries(Object.entries(args).map(([k, v]) => [k, typeof v === 'function' ? v() : v]));
+
+  async function prep(sc, ctx) {
+    for (const [m, t, a] of sc.prep || []) await moves.run(m, t(), live(a), { ...ctx, reducedMotion: true });
+  }
+
+  /** Run one scenario. Returns { ms, expected, snapshot, sounds }. */
+  async function scenario(name, { theme = 'light', reduced = false, pacing = 1, stopAt = null } = {}) {
+    const sc = byName[name];
+    setup(theme);
+    const sounds = [];
+    const ctx = { board, pacing, reducedMotion: reduced, sounds: null, play: (id) => sounds.push(id) };
+    await prep(sc, ctx);
+    sounds.length = 0;
+    const t = sc.t();
+    const args = live(sc.args);
+    const p = moves.run(sc.move, t, args, ctx);
+    if (stopAt != null) return { started: true };
+    const res = await p;
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    return { ms: res.ms, expected: moves.expectedMs(sc.move, sc.args || {}, sc.n || t.length || 1, sc.info || {}), snapshot: snapshot(), sounds };
+  }
+
+  // The end state: every part and every motion overlay, with its inline styles and data attributes.
+  function snapshot() {
+    const round = (v) => String(v).replace(/-?\d+\.\d+/g, (m) => String(Math.round(parseFloat(m) * 2) / 2));
+    const out = [];
+    const nodes = board.querySelectorAll('[data-part], [data-ccr-motion]:not([data-ccr-motion="over"]):not([data-ccr-motion="under"]):not([data-ccr-motion="ink"]):not([data-ccr-motion="defs"]), [data-ccr-motion="ink"] > *');
+    for (const n of nodes) {
+      const st = {};
+      for (let i = 0; i < n.style.length; i++) { const k = n.style[i]; st[k] = round(n.style.getPropertyValue(k)); }
+      const at = {};
+      for (const a of n.attributes) if (a.name !== 'style') at[a.name] = round(a.value);
+      out.push({ tag: n.tagName.toLowerCase(), at, st: Object.fromEntries(Object.entries(st).sort()), text: n.children.length ? null : n.textContent });
+    }
+    return out;
+  }
+
+  window.check = { setup, scenario, names: S.map((s) => s.name), moves, sound, board, fit };
+  setup('light');
+  window.checkReady = moves.ready().then(() => true);
+</script>
+</body>
+</html>

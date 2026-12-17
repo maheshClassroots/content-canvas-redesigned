@@ -1,0 +1,2827 @@
+{
+ "about": "The 22 moves (14 primitives + 8 system moves, ruling M1) with their motion tokens. Ids keep the surviving status quo ids; the renamed ones (enter, exit, move, count, frame, shade, point) list the old ids as aliases. Timings, easings and channels from spec/motion-reference.json. runtime/moves.js plays them with the Web Animations API; every ms here is at pacing 1 and is divided by the host pacing (a rate).",
+ "version": "0.1.0",
+ "tokens": {
+  "duration": {
+   "press": {
+    "ms": 70,
+    "css": "--ccr-dur-press",
+    "use": "a control's press travel"
+   },
+   "restate": {
+    "ms": 180,
+    "css": "--ccr-dur-restate",
+    "use": "an option's border and fill changing state"
+   },
+   "stagger": {
+    "ms": 70,
+    "css": "--ccr-dur-stagger",
+    "use": "gap between siblings arriving (learn)"
+   },
+   "type-gap": {
+    "ms": 110,
+    "css": "--ccr-dur-type-gap",
+    "use": "gap between symbols written one by one"
+   },
+   "beat-quick": {
+    "ms": 120,
+    "css": "--ccr-dur-beat-quick",
+    "use": "gap between counted units when a count confirms a number"
+   },
+   "fast": {
+    "ms": 150,
+    "css": "--ccr-dur-fast",
+    "use": "a seat, a lift, a badge or a flash coming in, a glyph swap"
+   },
+   "anticipate-time": {
+    "ms": 160,
+    "css": "--ccr-dur-anticipate-time",
+    "use": "the back-step before a sent object travels"
+   },
+   "trail": {
+    "ms": 160,
+    "css": "--ccr-dur-trail",
+    "use": "a cut's trail fading (pack: tool cut)"
+   },
+   "wiggle": {
+    "ms": 320,
+    "css": "--ccr-dur-wiggle",
+    "use": "one shake cycle"
+   },
+   "enter": {
+    "ms": 340,
+    "css": "--ccr-dur-enter",
+    "use": "fades, a rise into place, a leave, a restore, notes and marks, a shade"
+   },
+   "beat": {
+    "ms": 450,
+    "css": "--ccr-dur-beat",
+    "use": "one counted unit; the gap between script steps; one flash hold"
+   },
+   "knife": {
+    "ms": 520,
+    "css": "--ccr-dur-knife",
+    "use": "a knife cut (pack: tool cut)"
+   },
+   "morph": {
+    "ms": 600,
+    "css": "--ccr-dur-morph",
+    "use": "travel, parts, line-ups, teeters, coming to full strength, the board's glide"
+   },
+   "wheel": {
+    "ms": 750,
+    "css": "--ccr-dur-wheel",
+    "use": "a pizza-wheel cut (pack: tool cut)"
+   },
+   "draw": {
+    "ms": 900,
+    "css": "--ccr-dur-draw",
+    "use": "a stroke drawing; long travel (over 300 board px)"
+   },
+   "swell": {
+    "ms": 900,
+    "css": "--ccr-dur-swell",
+    "use": "a bounce"
+   },
+   "pulse": {
+    "ms": 1400,
+    "css": "--ccr-dur-pulse",
+    "use": "one attention ring pulse; one listen or loading loop"
+   },
+   "hint-loop": {
+    "ms": 1600,
+    "css": "--ccr-dur-hint-loop",
+    "use": "one press of the tap hint"
+   },
+   "hold": {
+    "ms": 1800,
+    "css": "--ccr-dur-hold",
+    "use": "a judgement's motion when no hold is given"
+   },
+   "cue": {
+    "ms": 3800,
+    "css": "--ccr-dur-cue",
+    "use": "the first cue's hand on screen"
+   }
+  },
+  "easing": {
+   "ease-move": {
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "css": "--ccr-ease-move",
+    "use": "anything that travels, a glide, a draw"
+   },
+   "ease-in": {
+    "value": "cubic-bezier(.32,0,.67,0)",
+    "css": "--ccr-ease-in",
+    "use": "leaving, clearing"
+   },
+   "ease-out": {
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "css": "--ccr-ease-out",
+    "use": "arriving, writing, marks"
+   },
+   "ease": {
+    "value": "cubic-bezier(.25,.1,.25,1)",
+    "css": "--ccr-ease",
+    "use": "colour and opacity role changes (rest, tint, mute, shade)"
+   },
+   "ease-in-out": {
+    "value": "cubic-bezier(.42,0,.58,1)",
+    "css": "--ccr-ease-in-out",
+    "use": "a teeter, a judgement wiggle, a hint press, the practice cue pulse"
+   },
+   "linear": {
+    "value": "linear",
+    "css": "--ccr-ease-linear",
+    "use": "a glyph swap cross-fade"
+   },
+   "spring": {
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "overshoot": 0.07,
+    "css": "--ccr-ease-spring",
+    "use": "a landing settle",
+    "note": "ease-out to the target past it by overshoot x distance, then back"
+   }
+  },
+  "distance": {
+   "rise": {
+    "value": 10,
+    "unit": "bu",
+    "css": "--ccr-dist-rise",
+    "use": "how far a written thing rises into place"
+   },
+   "rise-off": {
+    "value": 24,
+    "unit": "bu",
+    "css": "--ccr-dist-rise-off",
+    "use": "how far a suggestion slides in"
+   },
+   "lift": {
+    "value": 8,
+    "unit": "bu",
+    "css": "--ccr-dist-lift",
+    "use": "a bounce's lift; a picked-up object's rise"
+   },
+   "hop-lift": {
+    "value": 8,
+    "unit": "bu",
+    "css": "--ccr-dist-hop-lift",
+    "use": "apex of one hop"
+   },
+   "arc-lift": {
+    "value": 50,
+    "unit": "bu",
+    "css": "--ccr-dist-arc-lift",
+    "use": "apex of an arc above the higher end"
+   },
+   "anticipate": {
+    "value": 14,
+    "unit": "bu",
+    "css": "--ccr-dist-anticipate",
+    "use": "a sent object's back-step"
+   },
+   "bow": {
+    "value": 0.28,
+    "unit": "ratio",
+    "css": "--ccr-dist-bow",
+    "use": "a sent object's arc bow, as a fraction of the distance"
+   },
+   "overshoot": {
+    "value": 0.07,
+    "unit": "ratio",
+    "css": "--ccr-dist-overshoot",
+    "use": "a landing's overshoot factor (arc-lift x .07 = 3.5px for a bounce)"
+   },
+   "shake": {
+    "value": 3,
+    "unit": "bu",
+    "css": "--ccr-dist-shake",
+    "use": "the largest sideways travel that is not travel"
+   },
+   "tilt": {
+    "value": 2.5,
+    "unit": "deg",
+    "css": "--ccr-dist-tilt",
+    "use": "a picked-up object's tilt"
+   },
+   "teeter": {
+    "value": 6,
+    "unit": "deg",
+    "css": "--ccr-dist-teeter",
+    "use": "a relation glyph's teeter (pack: compare)"
+   },
+   "part-gap": {
+    "value": 12,
+    "unit": "bu",
+    "css": "--ccr-dist-part-gap",
+    "use": "the gap parts open along a cut"
+   },
+   "hint-press": {
+    "value": 4,
+    "unit": "bu",
+    "css": "--ccr-dist-hint-press",
+    "use": "the tap hint's finger travel on each press"
+   }
+  },
+  "level": {
+   "rest": {
+    "value": 0.4,
+    "use": "opacity of the rest of a whole while a part is studied"
+   },
+   "recede": {
+    "value": 0.2,
+    "use": "opacity when the rest recedes further"
+   },
+   "fade-at": {
+    "value": 0.6,
+    "use": "point in a merge's travel at which the parts fade"
+   },
+   "merge-at": {
+    "value": 0.55,
+    "use": "recorded token, use not found in status quo styles (U9)"
+   },
+   "pop-scale": {
+    "value": 1.08,
+    "use": "Flash's pop; a chip arriving"
+   },
+   "pulse-scale": {
+    "value": 1.18,
+    "use": "old Pulse and glyph-arrive scale; retired by D13 (U3)",
+    "retired": "D13 / M3: Flash pops to 1.08"
+   },
+   "cue-dim": {
+    "value": 0.35,
+    "use": "practice cue target opacity at the low of each pulse"
+   },
+   "sfx-peak": {
+    "value": 0.35,
+    "use": "peak gain of any synthesised sound"
+   },
+   "offer": {
+    "value": 0.4,
+    "use": "an offered (faint) model waiting to come to full; status quo states no token (U9): rest .4 used until measured"
+   }
+  },
+  "ring": {
+   "width": 3,
+   "offset": 3,
+   "offsetTop": 6,
+   "controlGap": 4,
+   "controlGrow": 4,
+   "strokeFrom": 2.5,
+   "strokeTo": 5,
+   "flashSpread": 12,
+   "pulses": 2,
+   "sheen": {
+    "light": 0.55,
+    "dark": 0.18,
+    "band": [
+     0.3,
+     0.7
+    ]
+   },
+   "use": "attention ring geometry in board units (spec ring tokens)"
+  },
+  "hint": {
+   "learn": 56,
+   "practice": 47.6,
+   "press": 4,
+   "presses": 3
+  },
+  "badge": {
+   "size": 26,
+   "glyph": 15,
+   "gap": 6
+  },
+  "frame": {
+   "pad": 6,
+   "radius": 10,
+   "answerWidth": 3
+  }
+ },
+ "paint": {
+  "about": "Colours the motion layer paints with. moves.js writes var(<css>, <fallback for the board theme>); style.js may define the variables from tokens.json.",
+  "attention-ring": {
+   "css": "--ccr-attention-ring",
+   "light": "#A58A07",
+   "dark": "#DCBC33",
+   "from": "tokens.attention.ring (V4)"
+  },
+  "highlight-tint": {
+   "css": "--ccr-highlight-tint",
+   "light": "#FFF0BA",
+   "dark": "#382D00",
+   "from": "tokens.attention.highlight.tint"
+  },
+  "highlight-ink": {
+   "css": "--ccr-highlight-ink",
+   "light": "#403100",
+   "dark": "#F6E8B3",
+   "from": "tokens.attention.highlight.ink"
+  },
+  "sheen": {
+   "css": "--ccr-sheen",
+   "light": "rgb(255 255 255 / 0.55)",
+   "dark": "rgb(255 255 255 / 0.18)",
+   "from": "ring.sheen"
+  },
+  "held-shadow": {
+   "css": "--ccr-shadow-held",
+   "light": "rgb(33 37 41 / 0.22)",
+   "dark": "rgb(0 0 0 / 0.5)",
+   "from": "tokens.shadows.held"
+  },
+  "ink": {
+   "css": "--ccr-ink",
+   "light": "#212529",
+   "dark": "#CDC7DE",
+   "from": "neutrals.ink"
+  },
+  "body": {
+   "css": "--ccr-body",
+   "light": "#495057",
+   "dark": "#B8B1CA",
+   "from": "neutrals.body"
+  },
+  "muted": {
+   "css": "--ccr-muted",
+   "light": "#626975",
+   "dark": "#AAA2BD",
+   "from": "neutrals.muted"
+  },
+  "surface": {
+   "css": "--ccr-surface",
+   "light": "#FFFFFF",
+   "dark": "#262038",
+   "from": "neutrals.surface"
+  },
+  "frame-tint": {
+   "css": "--ccr-violet-fill",
+   "light": "#E7CFFF",
+   "dark": "#3B2567",
+   "from": "hues.violet.fill (Frame: violet tint)"
+  },
+  "shade-fill": {
+   "css": "--ccr-violet-fill2",
+   "light": "#D09EFD",
+   "dark": "#573A93",
+   "from": "hues.violet.fill2 (concept fill)"
+  },
+  "action-edge": {
+   "css": "--ccr-blue-base",
+   "light": "#1374C3",
+   "dark": "#63B0FC",
+   "from": "hues.blue.base (role:action)"
+  },
+  "action-tint": {
+   "css": "--ccr-blue-tint1",
+   "light": "#ECF5FF",
+   "dark": "#023762",
+   "from": "hues.blue.tint1 (answer frame face)"
+  },
+  "correct-mark": {
+   "css": "--ccr-correct-mark",
+   "light": "#00721B",
+   "dark": "#409D48",
+   "from": "verdict.correct.mark"
+  },
+  "scrim": {
+   "css": "--ccr-scrim",
+   "light": "rgb(33 37 41 / 0.42)",
+   "dark": "rgb(0 0 0 / 0.55)",
+   "from": "first cue scrim (no status quo token; chosen)"
+  },
+  "hint-hand": {
+   "css": "--ccr-hint-hand",
+   "light": "#FFFFFF",
+   "dark": "#FFFFFF",
+   "from": "tap hint: white hand with one outline (ink)"
+  }
+ },
+ "rules": [
+  "A move changes only translate, rotate, opacity, stroke draw, fill (and its clip) and colour role; scale only in Flash's pop.",
+  "Strength changes amplitude, repeats and hold, never speed (D14): one stressed moment per board.",
+  "One look-here signal at a time: highlight, ring, flash (gold) and point (attention).",
+  "Every move resolves when it rests; its end state persists as inline styles or data attributes.",
+  "Reduced motion lands on the same end state at once and plays the end sound once.",
+  "Moves never change layout outside their targets: transforms, opacity and overlays only."
+ ],
+ "moves": [
+  {
+   "id": "move:enter",
+   "name": "Enter",
+   "kind": "primitive",
+   "says": "here: something new is here",
+   "meaning": "A new thing arrives where it will stay. Writing rises into place as it fades in; a model may arrive faint as an offer and come to full later.",
+   "channels": [
+    "opacity",
+    "translateY"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms (offer form: morph 600ms to full)"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out"
+   },
+   "forms": {
+    "write": {
+     "does": "rises rise 10px into place while opacity goes 0 to 1 over enter 340ms",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "default": true,
+     "play": {
+      "dur": "enter",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        0,
+        1
+       ],
+       "y": [
+        "rise",
+        0
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "type": {
+     "does": "symbol by symbol, type-gap 110ms apart, each symbol fading in over enter 340ms; a string written into one text does not rise",
+     "duration": "enter",
+     "gap": "type-gap",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "total": "(symbols - 1) x type-gap + enter",
+     "play": {
+      "dur": "enter",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        0,
+        1
+       ]
+      },
+      "gap": "type-gap"
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "fade": {
+     "does": "opacity only, where it already stands (a result, a frame, a part already placed)",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": null,
+     "play": {
+      "dur": "enter",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        0,
+        1
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "offer": {
+     "does": "arrives faint and waits (offered); later comes to full over morph 600ms ease-out; an offer with keyboard focus stays faint and shows the ring at full strength",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": null,
+     "level": "offer",
+     "play": {
+      "dur": "enter",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        0,
+        "offer"
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "full": {
+     "does": "an offered thing comes to full",
+     "duration": "morph",
+     "easing": "ease-out",
+     "sound": null,
+     "play": {
+      "dur": "morph",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        "cur",
+        1
+       ]
+      }
+     },
+     "ms": 600,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    }
+   },
+   "standard": "write form: rise 10px + fade in over enter 340ms",
+   "stressed": {
+    "text": "rise + offered faint first, then to full (morph 600ms)",
+    "does": "rise + offered faint first, then to full",
+    "total": "enter + morph",
+    "ms": 940,
+    "play": [
+     {
+      "dur": "enter",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        0,
+        "offer"
+       ],
+       "y": [
+        "rise",
+        0
+       ]
+      }
+     },
+     {
+      "dur": "morph",
+      "ease": "ease-out",
+      "keys": {
+       "o": [
+        "offer",
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "sound": "sound:tick",
+   "soundText": "tick (once for a write, once per symbol for type); fade and offer are silent",
+   "endState": "opacity 1 at its slot",
+   "end": {
+    "style": {
+     "opacity": "1 (offer: .4)",
+     "visibility": "visible"
+    },
+    "attrs": {
+     "data-gone": "removed",
+     "data-offer": "offer form only"
+    }
+   },
+   "reducedMotion": "at its slot at opacity 1 at once; tick once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "write | type | fade | offer | full"
+   },
+   "rules": [
+    "the only way in: nothing appears in a cut",
+    "a symbol is written from the model, never before it"
+   ],
+   "aliases": [
+    "move:appear",
+    "move:typeIn",
+    "move:fadeIn",
+    "move:bringIn",
+    "move:glyphArrive",
+    "move:controlMotion"
+   ],
+   "aliasArgs": {
+    "move:typeIn": {
+     "form": "type"
+    },
+    "move:fadeIn": {
+     "form": "fade"
+    },
+    "move:bringIn": {
+     "form": "offer",
+     "stressed": true
+    }
+   }
+  },
+  {
+   "id": "move:exit",
+   "name": "Exit",
+   "kind": "primitive",
+   "says": "gone: this has done its job",
+   "meaning": "An object fades out from where it rests and is hidden (not on the board, not counted for layout). Leaving is reversible: Enter brings it back. Its text goes with it.",
+   "channels": [
+    "opacity"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms"
+   },
+   "easing": {
+    "token": "ease-in",
+    "value": "cubic-bezier(.32,0,.67,0)",
+    "text": "ease-in"
+   },
+   "forms": {
+    "fade": {
+     "does": "fades from the opacity it shows now to 0, then hidden",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": null,
+     "default": true,
+     "play": {
+      "dur": "enter",
+      "ease": "ease-in",
+      "keys": {
+       "o": [
+        "cur",
+        0
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    },
+    "away": {
+     "does": "travels on up by arc-lift 50px as it fades (a copy that has done its job), then removed; whoosh",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": "sound:whoosh",
+     "distance": "arc-lift",
+     "play": {
+      "dur": "enter",
+      "ease": "ease-in",
+      "keys": {
+       "o": [
+        "cur",
+        0
+       ],
+       "y": [
+        0,
+        "-arc-lift"
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    }
+   },
+   "standard": "fade",
+   "stressed": {
+    "text": "fade after a strike (Draw strike form first)",
+    "does": "strike drawn through it (Draw strike), then fade",
+    "total": "enter + enter",
+    "ms": 680
+   },
+   "sound": null,
+   "soundText": "none (away form: whoosh)",
+   "endState": "hidden, out of the layout",
+   "end": {
+    "style": {
+     "opacity": "0",
+     "visibility": "hidden"
+    },
+    "attrs": {
+     "data-gone": "1 (the board packer does not count it)"
+    }
+   },
+   "reducedMotion": "hidden at once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "fade | away"
+   },
+   "rules": [
+    "the only way out: nothing vanishes in a cut",
+    "leaving is not resting"
+   ],
+   "aliases": [
+    "move:leave",
+    "move:moveAway",
+    "behaviour:clear-working"
+   ],
+   "aliasArgs": {
+    "move:moveAway": {
+     "form": "away"
+    }
+   }
+  },
+  {
+   "id": "move:rest",
+   "name": "Recede",
+   "kind": "primitive",
+   "says": "look at this one; the rest waits",
+   "meaning": "The part under study stays as it is; the rest of its whole recedes in place. A line of working becomes history: still readable, in the muted ink.",
+   "channels": [
+    "opacity",
+    "colour role (state muted)"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms"
+   },
+   "easing": {
+    "token": "ease",
+    "value": "cubic-bezier(.25,.1,.25,1)",
+    "text": "ease"
+   },
+   "forms": {
+    "rest": {
+     "does": "the others go to opacity .4; readable text takes the muted ink instead (or fades with its part)",
+     "duration": "enter",
+     "easing": "ease",
+     "level": "rest",
+     "default": true,
+     "play": {
+      "dur": "enter",
+      "ease": "ease",
+      "keys": {
+       "o": [
+        "cur",
+        "rest"
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "history": {
+     "does": "a line or token takes the muted state: readable, muted ink, no opacity change",
+     "duration": "enter",
+     "easing": "ease",
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "release": {
+     "does": "back to full over enter 340ms",
+     "duration": "enter",
+     "easing": "ease",
+     "play": {
+      "dur": "enter",
+      "ease": "ease",
+      "keys": {
+       "o": [
+        "cur",
+        1
+       ]
+      }
+     },
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    }
+   },
+   "standard": "others to rest .4, text muted",
+   "stressed": {
+    "text": "others to recede .2",
+    "does": "the others recede to .2",
+    "level": "recede",
+    "ms": 340,
+    "play": {
+     "dur": "enter",
+     "ease": "ease",
+     "keys": {
+      "o": [
+       "cur",
+       "recede"
+      ]
+     }
+    }
+   },
+   "sound": null,
+   "soundText": "none",
+   "endState": "the others at .4 (or .2), or muted, until released",
+   "end": {
+    "style": {
+     "opacity": ".4 (stressed .2; text parts keep 1)"
+    },
+    "attrs": {
+     "data-rest": "rest | recede | history",
+     "data-state": "muted on text parts and in history"
+    }
+   },
+   "reducedMotion": "levels at once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "rest | history | release",
+    "note": "targets are the others, not the part under study"
+   },
+   "rules": [
+    "fade once: nothing inside a resting group fades again",
+    "readable text out of focus stays readable (muted), or fades with its part",
+    "a share out of focus: its focus pieces rest, its faded pieces recede"
+   ],
+   "aliases": [
+    "move:unrest",
+    "move:mute",
+    "move:unmute",
+    "recede"
+   ],
+   "aliasArgs": {
+    "move:unrest": {
+     "form": "release"
+    },
+    "move:mute": {
+     "form": "history"
+    },
+    "move:unmute": {
+     "form": "release"
+    }
+   }
+  },
+  {
+   "id": "move:move",
+   "name": "Move",
+   "kind": "primitive",
+   "says": "there: this goes there",
+   "meaning": "A thing changes place and stays the same thing (same size). Straight to make room or slide along; an arc over others to travel to where it is used; small hops to count places; a copy can travel while the part stays; a whole figure can turn in place.",
+   "channels": [
+    "translate",
+    "rotate (turn form only)"
+   ],
+   "duration": {
+    "token": "morph",
+    "ms": 600,
+    "text": "morph 600ms; a sent object over 300 board px: draw 900ms; a hop: enter x 1.3 = 442ms per step; a turn: morph x 2 = 1200ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move"
+   },
+   "forms": {
+    "straight": {
+     "does": "straight line to the target",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "default": true,
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "arc": {
+     "does": "quadratic arc, apex arc-lift 50px above the higher end (lift can multiply it); lands with drop",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "land": "sound:drop",
+     "distance": "arc-lift",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "hop": {
+     "does": "1 to 12 small arcs, apex hop-lift 8px, one per place, a tick each",
+     "duration": "enter",
+     "perStep": 442,
+     "easing": "ease-move",
+     "sound": "sound:tick",
+     "distance": "hop-lift",
+     "total": "steps x 442ms",
+     "ms": 442,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "copy": {
+     "does": "a copy (data-part copy) travels on an arc; the part stays",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "land": "sound:drop",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "turn": {
+     "does": "the whole figure turns in place about its centre or a given point, committed at rest; nothing inside moves, nothing scales; ratchet tick each 15 degrees",
+     "duration": "morph",
+     "ms": 1200,
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "tick": "sound:tick each 15 degrees",
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "line-up": {
+     "does": "pieces travel to sit edge to edge from one start line, each keeping its size",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "straight (or arc when crossing others)",
+   "stressed": {
+    "text": "send: back-step anticipate 14px over 160ms, arc bowing .28 of the distance, overshoot .07 then settle",
+    "does": "send: back-step anticipate 14 over anticipate-time 160ms, arc bowing .28 of the distance, overshoot .07 then settle; over 300 board units travels in draw 900ms",
+    "total": "anticipate-time + morph (or draw)",
+    "ms": 760
+   },
+   "sound": "sound:whoosh",
+   "soundText": "whoosh (band-pass noise over the travel); arc and copy: drop on landing; hop: tick per step; turn: whoosh at start + tick each 15 degrees",
+   "endState": "at the target, same size",
+   "end": {
+    "style": {
+     "translate": "at the target, same size",
+     "rotate": "turn: + deg"
+    }
+   },
+   "reducedMotion": "at the target at once; end sound once (turn: one tick)",
+   "gold": false,
+   "attention": false,
+   "stagger": {
+    "token": "stagger",
+    "ms": 70
+   },
+   "args": {
+    "to": "a part node (centres meet) or { x, y } board point for the centre",
+    "by": "{ x, y } board units",
+    "form": "straight | arc | hop | copy | turn | line-up",
+    "steps": "hop: 1 to 12",
+    "deg": "turn: degrees",
+    "lift": "arc: lift multiplier",
+    "at": "line-up: { x, y } start",
+    "gap": "line-up gap"
+   },
+   "rules": [
+    "a move keeps size: a change of amount is new values, not a move",
+    "stagger 70ms between parts when several travel"
+   ],
+   "aliases": [
+    "move:glide",
+    "move:arc",
+    "move:send",
+    "move:hop",
+    "move:copyMove",
+    "move:turn",
+    "move:lineUp"
+   ],
+   "aliasArgs": {
+    "move:arc": {
+     "form": "arc"
+    },
+    "move:send": {
+     "stressed": true
+    },
+    "move:hop": {
+     "form": "hop"
+    },
+    "move:copyMove": {
+     "form": "copy"
+    },
+    "move:turn": {
+     "form": "turn"
+    },
+    "move:lineUp": {
+     "form": "line-up"
+    }
+   }
+  },
+  {
+   "id": "move:make-room",
+   "name": "Displace",
+   "kind": "primitive",
+   "says": "make room; close up",
+   "meaning": "Neighbours slide apart or close up so nothing overlaps when a token splits, merges, arrives or leaves. Moves the neighbours, never the thing itself.",
+   "channels": [
+    "translate"
+   ],
+   "duration": {
+    "token": "morph",
+    "ms": 600,
+    "text": "morph 600ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move"
+   },
+   "forms": {
+    "give-way": {
+     "does": "neighbours before the slot move back, those after move on, by the arriving thing's width (or a given room)",
+     "duration": "morph",
+     "easing": "ease-move",
+     "default": true,
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "close-up": {
+     "does": "neighbours close the gap a leaving thing left",
+     "duration": "morph",
+     "easing": "ease-move",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "give way (or close up)",
+   "stressed": {
+    "text": "give way + settle (overshoot .07)",
+    "does": "give way + settle (overshoot .07)",
+    "ms": 600
+   },
+   "sound": null,
+   "soundText": "none",
+   "endState": "no overlaps",
+   "end": {
+    "style": {
+     "translate": "shifted; no overlaps"
+    }
+   },
+   "reducedMotion": "at once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "by": "{ x, y } or a number (x) in board units, for every target",
+    "shifts": "list of { x, y }, one per target"
+   },
+   "rules": [
+    "runs with the Enter, Exit or Transform it serves, never alone as a statement"
+   ],
+   "aliases": [
+    "behaviour:make-room",
+    "displace"
+   ]
+  },
+  {
+   "id": "move:replace",
+   "name": "Replace",
+   "kind": "primitive",
+   "says": "changed: this becomes that, in its place",
+   "meaning": "One thing is rewritten in one slot: the old leaves and the new arrives in the same place. A sign can turn half a turn into its opposite.",
+   "channels": [
+    "opacity",
+    "translateY",
+    "rotate (turn form only)"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms; swap form fast 150ms; turn form morph 600ms"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out (swap: linear; turn: ease-move)"
+   },
+   "forms": {
+    "rise": {
+     "does": "old rises out, new rises in (rise 10px) in one slot",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "distance": "rise",
+     "default": true,
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "swap": {
+     "does": "cross-fade in place over fast 150ms, linear (of becoming x, + becoming - while crossing)",
+     "duration": "fast",
+     "easing": "linear",
+     "sound": null,
+     "ms": 150,
+     "curve": "linear"
+    },
+    "turn": {
+     "does": "a sign turns half a turn into its opposite (> to <) and ends upright",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "rise",
+   "stressed": {
+    "text": "rise + Flash on the new",
+    "does": "rise + Flash on the new",
+    "total": "enter + flash",
+    "ms": 1280
+   },
+   "sound": "sound:tick",
+   "soundText": "tick (turn form: flip, now whoosh family; swap: none)",
+   "endState": "the new in the slot",
+   "end": {
+    "style": {
+     "opacity": "old 0 hidden, new 1"
+    },
+    "attrs": {
+     "data-gone": "on the old"
+    }
+   },
+   "reducedMotion": "the new at once; end sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "rise | swap | turn",
+    "text": "with one target: the new text",
+    "note": "targets [old, new] in one slot, or [node] with text"
+   },
+   "rules": [
+    "a replacement is Exit of the old with Enter of the new, in one slot"
+   ],
+   "aliases": [
+    "move:swapGlyph",
+    "move:turnGlyph"
+   ],
+   "aliasArgs": {
+    "move:swapGlyph": {
+     "form": "swap"
+    },
+    "move:turnGlyph": {
+     "form": "turn"
+    }
+   }
+  },
+  {
+   "id": "move:transform",
+   "name": "Transform",
+   "kind": "primitive",
+   "says": "changed: one thing opens into its parts, or parts become one",
+   "meaning": "From where it stood, one thing opens into its parts, or parts travel together and become one result. A cut whole can open a gap between its parts. A notation can change (over 100 to per cent) with nothing scaling.",
+   "channels": [
+    "opacity",
+    "translate"
+   ],
+   "duration": {
+    "token": "morph",
+    "ms": 600,
+    "text": "morph 600ms (notation form: enter 340ms out, then morph 600ms)"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move (notation: ease-in leaving, ease-move gliding, ease-out arriving)"
+   },
+   "forms": {
+    "split": {
+     "does": "opens from its own centre (18 to 6 x 3); parts take their places, the original leaves",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:pop",
+     "default": true,
+     "note": "targets [whole, ...parts]",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "merge": {
+     "does": "parts travel to one point, fade at .6 of the travel, the result fades in there",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:pop",
+     "land": "sound:drop",
+     "level": "fade-at",
+     "note": "targets [...parts, result]",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "part": {
+     "does": "a gap of 12 board units opens between the parts along an axis, each keeping its place in the whole; bump: opens, holds fast 150ms, closes",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": null,
+     "distance": "part-gap",
+     "bump": "opens, holds fast, closes",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "notation": {
+     "does": "37/100 to 37%: the bar and the 100 fade out in place, the n glides to the middle line as % comes in",
+     "duration": "enter",
+     "then": "morph",
+     "easing": "ease-in then ease-move",
+     "sound": "sound:pop",
+     "total": "enter + morph",
+     "note": "targets [glider]; args out, in, to",
+     "ms": 340
+    }
+   },
+   "standard": "split or merge",
+   "stressed": {
+    "text": "split + Flash on the parts",
+    "does": "split + Flash on the parts",
+    "total": "morph + flash",
+    "ms": 1540
+   },
+   "sound": "sound:pop",
+   "soundText": "split: pop (old pop-drop); merge: pop then drop; part: none; notation: pop",
+   "endState": "the parts in the line, or the result in place",
+   "end": {
+    "style": {
+     "opacity": "parts 1 or result 1; the source hidden"
+    },
+    "attrs": {
+     "data-gap": "part form: the gap offset held"
+    }
+   },
+   "reducedMotion": "at once; end sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "split | merge | part | notation",
+    "axis": "x | y",
+    "back": "play the form back",
+    "bump": "part: open, hold, close"
+   },
+   "rules": [
+    "one whole keeps its size",
+    "every reversal (unpart, unpercent) is the same form played back"
+   ],
+   "aliases": [
+    "move:splitOpen",
+    "move:converge",
+    "move:part",
+    "move:unpart",
+    "move:percent",
+    "move:unpercent"
+   ],
+   "aliasArgs": {
+    "move:splitOpen": {
+     "form": "split"
+    },
+    "move:converge": {
+     "form": "merge"
+    },
+    "move:part": {
+     "form": "part"
+    },
+    "move:unpart": {
+     "form": "part",
+     "back": true
+    },
+    "move:percent": {
+     "form": "notation"
+    },
+    "move:unpercent": {
+     "form": "notation",
+     "back": true
+    }
+   }
+  },
+  {
+   "id": "move:flash",
+   "name": "Flash",
+   "kind": "primitive",
+   "says": "look: this just changed",
+   "meaning": "One gold pop on a stage object that just changed or is being stressed: it takes the gold tint, grows a little and settles back, then the gold goes. Emphasis on demand. Never a verdict, never on buttons, chips or controls.",
+   "channels": [
+    "colour role (gold tint)",
+    "scale (pop to 1.08 and back)"
+   ],
+   "duration": {
+    "token": "fast",
+    "ms": 150,
+    "text": "in fast 150ms, out enter 340ms"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out in, ease out"
+   },
+   "forms": {
+    "pop": {
+     "does": "gold tint + one pop to 1.08 and back",
+     "duration": "fast",
+     "hold": "beat",
+     "out": "enter",
+     "easing": "ease-out",
+     "scale": "pop-scale",
+     "total": "fast + beat + enter",
+     "ms": 940,
+     "default": true,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "times": {
+     "does": "a whole number of pops, each fast + enter",
+     "total": "max(times x 490, 600) + enter"
+    }
+   },
+   "standard": "gold tint, pop, held one beat (450ms), gold released",
+   "stressed": {
+    "text": "gold tint, pop + Ring, held two beats (900ms)",
+    "does": "gold tint, pop + one Ring pulse, held two beats",
+    "total": "fast + 2 beats + enter (ring pulse 1400 alongside)",
+    "ms": 1400
+   },
+   "sound": null,
+   "soundText": "none",
+   "endState": "its own size, where it stood, no gold",
+   "end": {
+    "style": {
+     "scale": "its own size",
+     "tint": "none"
+    }
+   },
+   "reducedMotion": "no pop; resolves at once (U4: whether the gold shows still for the hold)",
+   "gold": true,
+   "attention": true,
+   "args": {
+    "form": "pop | times",
+    "times": "count of pops"
+   },
+   "rules": [
+    "counts as the board's one look-here signal while it plays",
+    "at most one per moment",
+    "scale only while it plays; nothing keeps a new size"
+   ],
+   "aliases": [
+    "move:pulse"
+   ],
+   "aliasArgs": {
+    "move:pulse": {
+     "form": "times"
+    }
+   }
+  },
+  {
+   "id": "move:highlight",
+   "name": "Highlight",
+   "kind": "primitive",
+   "says": "look: this is the idea, while the tutor says it",
+   "meaning": "Gold tint behind a term while the tutor names it, in every place it appears at once (sentence, symbol, model), released before the next term.",
+   "channels": [
+    "colour role (gold tint behind)"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms in and out"
+   },
+   "easing": {
+    "token": "ease",
+    "value": "cubic-bezier(.25,.1,.25,1)",
+    "text": "ease"
+   },
+   "forms": {
+    "element": {
+     "does": "a gold tint behind the element",
+     "duration": "enter",
+     "easing": "ease",
+     "default": true,
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "text": {
+     "does": "a text highlight behind the words",
+     "duration": "enter",
+     "easing": "ease",
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "release": {
+     "does": "",
+     "duration": "enter",
+     "easing": "ease",
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    }
+   },
+   "standard": "tint behind the element (text: text highlight)",
+   "stressed": {
+    "text": "tint + Ring once",
+    "does": "tint + Ring once (one pulse)",
+    "ms": 1400
+   },
+   "sound": null,
+   "soundText": "none",
+   "endState": "released (no gold) when the tutor moves on; held form stays until released",
+   "end": {
+    "attrs": {
+     "data-highlight": "on, held until released"
+    },
+    "paint": "highlight-tint behind (HTML: background + 4 bu spread; SVG: a rounded rect behind), text in highlight-ink"
+   },
+   "reducedMotion": "tint on and off at once",
+   "gold": true,
+   "attention": true,
+   "args": {
+    "form": "element | text | release",
+    "release": "true: the tint goes"
+   },
+   "rules": [
+    "gold is only for the highlight of one thing now; never a group hue, never on a judged thing",
+    "one term at a time; release before the next"
+   ],
+   "aliases": [
+    "move:tint"
+   ]
+  },
+  {
+   "id": "move:ring",
+   "name": "Ring",
+   "kind": "primitive",
+   "says": "look here, act here next",
+   "meaning": "The one next thing to act on takes a gold ring a uniform gap out from the whole element; it pulses twice and holds still. Keyboard focus shows the same ring, held still.",
+   "channels": [
+    "outline (gold)",
+    "SVG stage part: stroke width"
+   ],
+   "duration": {
+    "token": "pulse",
+    "ms": 1400,
+    "text": "pulse 1.4s per pulse, 2 pulses (2.8s), then held"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out"
+   },
+   "forms": {
+    "object": {
+     "does": "3px gold outline, offset 3px growing to 6px at each pulse's top",
+     "duration": "pulse",
+     "pulses": 2,
+     "easing": "ease-out",
+     "ring": "width 3, offset 3 to 6",
+     "default": true,
+     "play": {
+      "dur": "pulse",
+      "iter": 2,
+      "kease": "ease-out",
+      "keys": {
+       "off": [
+        3,
+        6,
+        3
+       ]
+      },
+      "at": [
+       0,
+       0.4,
+       1
+      ]
+     },
+     "ms": 1400,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "control": {
+     "does": "ring 4px out from the whole control, its bottom edge included, growing by 4px at each pulse's top; hides while pressed",
+     "duration": "pulse",
+     "pulses": 2,
+     "easing": "ease-out",
+     "ring": "width 3, gap 4 growing by 4, bottom edge included",
+     "play": {
+      "dur": "pulse",
+      "iter": 2,
+      "kease": "ease-out",
+      "keys": {
+       "off": [
+        4,
+        8,
+        4
+       ]
+      },
+      "at": [
+       0,
+       0.4,
+       1
+      ]
+     },
+     "ms": 1400,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "svg-part": {
+     "does": "the part's stroke swells 2.5px to 5px and back, twice",
+     "duration": "pulse",
+     "pulses": 2,
+     "easing": "ease-out",
+     "ring": "stroke 2.5 to 5 and back",
+     "play": {
+      "dur": "pulse",
+      "iter": 2,
+      "kease": "ease-out",
+      "keys": {
+       "sw": [
+        2.5,
+        5,
+        2.5
+       ]
+      },
+      "at": [
+       0,
+       0.4,
+       1
+      ]
+     },
+     "ms": 1400,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "clear": {
+     "does": "",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    }
+   },
+   "standard": "two pulses, then held still",
+   "stressed": {
+    "text": "two pulses + one sheen pass (morph 600ms, ease-move; white band .55 alpha light room, .18 dark), held at the end",
+    "does": "two pulses + one sheen pass (morph, ease-move), held",
+    "total": "2 x pulse + morph",
+    "ms": 3400
+   },
+   "sound": "sound:nudge",
+   "soundText": "nudge (sine 698 Hz twice, quiet)",
+   "endState": "the ring held still until the act or the step ends",
+   "end": {
+    "attrs": {
+     "data-ring": "on"
+    },
+    "paint": "a held gold ring overlay at rest offset until cleared"
+   },
+   "reducedMotion": "the ring held still at once; nudge once",
+   "gold": true,
+   "attention": true,
+   "args": {
+    "form": "object | control | svg-part | clear (auto: control on data-cc-kind=control)"
+   },
+   "rules": [
+    "one attention target per board",
+    "on the next control, the whole choice group or the stage object, never on one answer option",
+    "no looping pulse, no glow"
+   ],
+   "aliases": [
+    "move:sheen",
+    "behaviour:attention"
+   ],
+   "aliasArgs": {
+    "move:sheen": {
+     "stressed": true
+    }
+   }
+  },
+  {
+   "id": "move:shake",
+   "name": "Shake",
+   "kind": "primitive",
+   "says": "not this; not yet",
+   "meaning": "A small sideways shake with a small rotation carrying the intent, never reaching a neighbour. Negative feedback shakes; it never scales.",
+   "channels": [
+    "translateX",
+    "rotate"
+   ],
+   "duration": {
+    "token": "wiggle",
+    "ms": 320,
+    "text": "wiggle 320ms per cycle"
+   },
+   "easing": {
+    "token": "ease-in-out",
+    "value": "cubic-bezier(.42,0,.58,1)",
+    "text": "ease-in-out"
+   },
+   "forms": {
+    "cycles": {
+     "does": "the standard and stressed counts below",
+     "duration": "wiggle",
+     "cycles": 3,
+     "distance": "shake",
+     "deg": 4,
+     "default": true,
+     "ms": 960,
+     "play": {
+      "dur": "wiggle",
+      "ease": "ease-in-out",
+      "iter": 3,
+      "keys": {
+       "x": [
+        0,
+        "shake",
+        "-shake",
+        0
+       ],
+       "rot": [
+        0,
+        4,
+        -4,
+        0
+       ]
+      }
+     }
+    },
+    "until-hold": {
+     "does": "cycles while the hold lasts",
+     "duration": "wiggle",
+     "ms": 320
+    },
+    "once": {
+     "does": "practice target shake: -1, +1, -.66, +.33 x shake (3px) over morph 600ms, ease-in-out, once",
+     "duration": "morph",
+     "path": [
+      -1,
+      1,
+      -0.66,
+      0.33
+     ],
+     "distance": "shake",
+     "play": {
+      "dur": "morph",
+      "ease": "ease-in-out",
+      "keys": {
+       "x": [
+        0,
+        -3,
+        3,
+        -1.98,
+        0.99,
+        0
+       ]
+      }
+     },
+     "ms": 600
+    }
+   },
+   "standard": "3 cycles, 3px, 4deg",
+   "stressed": {
+    "text": "4 cycles, 4px, 6deg; a beat (450ms), then 1 more cycle",
+    "does": "4 cycles, 4px, 6deg; a beat, then 1 more cycle (U5 kept as the stressed exception)",
+    "total": "4 x wiggle + beat + wiggle",
+    "ms": 2050,
+    "play": [
+     {
+      "dur": "wiggle",
+      "ease": "ease-in-out",
+      "iter": 4,
+      "keys": {
+       "x": [
+        0,
+        4,
+        -4,
+        0
+       ],
+       "rot": [
+        0,
+        6,
+        -6,
+        0
+       ]
+      }
+     },
+     {
+      "wait": "beat"
+     },
+     {
+      "dur": "wiggle",
+      "ease": "ease-in-out",
+      "keys": {
+       "x": [
+        0,
+        4,
+        -4,
+        0
+       ],
+       "rot": [
+        0,
+        6,
+        -6,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "sound": "sound:wrong",
+   "soundText": "wrong (two level triangle notes at 349 Hz, quiet)",
+   "endState": "at rest in its place; any mark stays",
+   "end": {
+    "style": {
+     "translate": "unchanged",
+     "rotate": "unchanged"
+    }
+   },
+   "reducedMotion": "no motion; mark at once; wrong once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "cycles | until-hold | once",
+    "hold": "until-hold: ms"
+   },
+   "rules": [
+    "sideways motion that is not travel stays within 3px (stressed 4px, U5)",
+    "never a fall in pitch, never a penalty"
+   ],
+   "aliases": [
+    "op:shake"
+   ]
+  },
+  {
+   "id": "move:bounce",
+   "name": "Bounce",
+   "kind": "primitive",
+   "says": "yes; this landed",
+   "meaning": "The object lifts and lands where it stands, past its place by a small settle and back. Translate only, never a scale. Positive feedback lifts.",
+   "channels": [
+    "translateY"
+   ],
+   "duration": {
+    "token": "swell",
+    "ms": 900,
+    "text": "swell 900ms"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out (landing as spring)"
+   },
+   "forms": {
+    "lift": {
+     "does": "",
+     "duration": "swell",
+     "distance": "lift",
+     "overshoot": 3.5,
+     "default": true,
+     "play": {
+      "dur": "swell",
+      "kease": "ease-out",
+      "keys": {
+       "y": [
+        0,
+        "-lift",
+        3.5,
+        0
+       ]
+      },
+      "at": [
+       0,
+       0.35,
+       0.68,
+       1
+      ]
+     },
+     "ms": 900
+    }
+   },
+   "standard": "lift 8px, one overshoot of arc-lift x overshoot (3.5px) and back",
+   "stressed": {
+    "text": "lift 12px (1.5 x 8px), two overshoots",
+    "does": "lift 12 (1.5 x 8), two overshoots",
+    "ms": 900,
+    "play": {
+     "dur": "swell",
+     "kease": "ease-out",
+     "keys": {
+      "y": [
+       0,
+       -12,
+       3.5,
+       -2.1,
+       1.05,
+       0
+      ]
+     },
+     "at": [
+      0,
+      0.28,
+      0.52,
+      0.72,
+      0.88,
+      1
+     ]
+    }
+   },
+   "sound": null,
+   "soundText": "none of its own (the recipe brings right or solved)",
+   "endState": "where it stood",
+   "end": {
+    "style": {
+     "translate": "where it stood"
+    }
+   },
+   "reducedMotion": "no motion; resolves at once",
+   "gold": false,
+   "attention": false,
+   "stagger": {
+    "token": "stagger",
+    "ms": 70
+   },
+   "args": {},
+   "rules": [
+    "never a scale",
+    "stagger 70ms when several bounce"
+   ],
+   "aliases": [
+    "move:settle"
+   ]
+  },
+  {
+   "id": "move:draw",
+   "name": "Draw",
+   "kind": "primitive",
+   "says": "connect, underline, construct, cancel, show reach",
+   "meaning": "A line, arc, rule or construction draws from its start. A stroke goes through partners that cancel, then they leave. Dotted arcs show what a multiplier will touch.",
+   "channels": [
+    "stroke draw",
+    "opacity (strike leave, reach arcs)"
+   ],
+   "duration": {
+    "token": "draw",
+    "ms": 900,
+    "text": "draw 900ms; a rule mark or tick: enter 340ms; strike: enter 340ms; reach: morph 600ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move (strike and reach: ease-out)"
+   },
+   "forms": {
+    "line": {
+     "does": "draws from its start",
+     "duration": "draw",
+     "easing": "ease-move",
+     "sound": "sound:scratch",
+     "default": true,
+     "short": "a rule mark or tick (args.short): enter",
+     "ms": 900,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "strike": {
+     "does": "a diagonal stroke through each cancelling partner, then they leave (Exit)",
+     "duration": "enter",
+     "easing": "ease-out",
+     "then": "Exit (enter, ease-in)",
+     "total": "enter + enter",
+     "ms": 680,
+     "sound": "sound:scratch",
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "reach": {
+     "does": "dotted arcs from a multiplier to each term it will touch; they stay until distributed",
+     "duration": "morph",
+     "easing": "ease-out",
+     "sound": "sound:scratch",
+     "note": "dotted arcs from targets[0] to each other target; they stay",
+     "ms": 600,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "dotted": {
+     "does": "a dotted guide (bring-down, reach before distributing)",
+     "duration": "draw",
+     "easing": "ease-move",
+     "sound": "sound:scratch",
+     "note": "the target keeps its own dashes (drawn through a mask)",
+     "ms": 900,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "solid line",
+   "stressed": {
+    "text": "solid, emphasis stroke 3px",
+    "does": "solid, emphasis stroke 3",
+    "ms": 900
+   },
+   "sound": "sound:scratch",
+   "soundText": "scratch (band-pass noise 2.8 kHz)",
+   "endState": "drawn (strike: struck tokens gone, or a 1 left)",
+   "end": {
+    "style": {
+     "visibility": "visible",
+     "opacity": "1"
+    },
+    "attrs": {
+     "data-drawn": "1"
+    }
+   },
+   "reducedMotion": "drawn at once; scratch once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "line | strike | reach | dotted",
+    "short": "line: a rule mark or tick (enter)"
+   },
+   "rules": [
+    "a cut is drawn along the figure's own line"
+   ],
+   "aliases": [
+    "move:strike",
+    "move:reach",
+    "move:toolCut"
+   ],
+   "aliasArgs": {
+    "move:strike": {
+     "form": "strike"
+    },
+    "move:reach": {
+     "form": "reach"
+    }
+   }
+  },
+  {
+   "id": "move:count",
+   "name": "Count",
+   "kind": "primitive",
+   "says": "one, two, three",
+   "meaning": "Each unit is numbered in turn, one beat apart; the numerals then give way to a label naming the result in words.",
+   "channels": [
+    "opacity",
+    "translate"
+   ],
+   "duration": {
+    "token": "fast",
+    "ms": 150,
+    "text": "each badge in over fast 150ms, beat 450ms apart (quick pace: beat-quick 120ms apart)"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out"
+   },
+   "forms": {
+    "badges": {
+     "does": "",
+     "duration": "fast",
+     "gap": "beat",
+     "easing": "ease-out",
+     "sound": "sound:tick per badge",
+     "total": "units x beat + enter",
+     "default": true,
+     "ms": 150,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "pace-quick": {
+     "does": "a count that confirms a number, not one the learner counts along with",
+     "gap": "beat-quick",
+     "total": "max(units x beat-quick, (units - 1) x beat-quick + fast) + enter"
+    },
+    "running": {
+     "does": "one running total, each number replacing the one before",
+     "gap": "beat"
+    }
+   },
+   "standard": "badges + a tick each",
+   "stressed": {
+    "text": "badges + a hop (hop-lift 8px) on each unit",
+    "does": "badges + a hop (hop-lift 8) on each unit",
+    "ms": null
+   },
+   "sound": "sound:tick",
+   "soundText": "tick per badge",
+   "endState": "badges leave; the label naming the result stays",
+   "end": {
+    "paint": "badges gone; the label stays under the group (data-ccr-motion=count-label)"
+   },
+   "reducedMotion": "the label at once; tick once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "pace": "quick",
+    "side": "below | right | inside",
+    "label": "the words naming the result (default: the count)",
+    "form": "badges | running"
+   },
+   "rules": [
+    "units belong to one figure",
+    "one figure per count"
+   ],
+   "aliases": [
+    "move:countBadge"
+   ]
+  },
+  {
+   "id": "move:judge",
+   "name": "Judge",
+   "kind": "system",
+   "says": "yes / not yet, on the thing the learner acted on",
+   "meaning": "Shows the application's verdict on the object: the state hue plus a glyph (tick or cross) plus one motion. Correct: Bounce, siblings recede. Wrong: Shake, the cross kept until the question is solved. On a picture zone the system draws the marks. A model with no right or wrong state gets a tick or cross beside its drawing.",
+   "channels": [
+    "colour role (state correct or wrong)",
+    "glyph",
+    "translate (Bounce or Shake)",
+    "stroke width"
+   ],
+   "duration": {
+    "token": "hold",
+    "ms": 1800,
+    "text": "the hold: until speech end, the next step or the end (given by the author), else hold 1800ms; never estimated from a line's length"
+   },
+   "easing": {
+    "token": "ease-in-out",
+    "value": "cubic-bezier(.42,0,.58,1)",
+    "text": "ease-in-out"
+   },
+   "forms": {
+    "object": {
+     "does": "hue + tick or cross beside (default) or inside",
+     "duration": "hold",
+     "correct": "Bounce + sound:right",
+     "wrong": "Shake for the hold + sound:wrong",
+     "default": true,
+     "ms": 1800
+    },
+    "control": {
+     "does": "verdict in the control's outcome slot; right: a ring in the correct hue spreading 0 to 12px and fading over enter 340ms, ease-out, beside the tick; wrong: no flash (U6)",
+     "correct": "a ring in the correct hue spreading 0 to 12 and fading over enter",
+     "wrong": "no flash, no motion (M2, U6)"
+    },
+    "clear": {
+     "does": "wrong marks fade over enter 340ms, ease-in, and the state returns to default for the next try",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    }
+   },
+   "standard": "correct: mark + Bounce standard + right; wrong: mark + Shake for the hold + wrong",
+   "stressed": {
+    "text": "correct as final result: mark + Bounce stressed + solved (see ladder recipes)",
+    "does": "correct as the final result: Bounce stressed + sound:solved",
+    "ms": 1800
+   },
+   "sound": "sound:right",
+   "soundText": "right (correct), wrong (not yet)",
+   "endState": "hue and glyph stay; a wrong mark stays until solved; a correct mark stays until the stage changes",
+   "end": {
+    "attrs": {
+     "data-state": "correct | wrong (default after clear)",
+     "data-verdict": "correct | wrong"
+    },
+    "paint": "the runtime paints hue + glyph from the state matrix"
+   },
+   "reducedMotion": "hue and glyph at once; sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "verdict": "correct | wrong | clear",
+    "hold": "ms (default hold 1800; 0: motion only)",
+    "siblings": "nodes that recede on correct"
+   },
+   "rules": [
+    "called only after the application judged",
+    "never colour alone: hue + glyph",
+    "wrong never penalises; it means not yet",
+    "gold never on a judged thing",
+    "each entry judged once"
+   ],
+   "aliases": [
+    "move:unjudge",
+    "move:markZone",
+    "move:unmarkZone",
+    "move:targetState"
+   ],
+   "aliasArgs": {
+    "move:unjudge": {
+     "verdict": "clear"
+    },
+    "move:unmarkZone": {
+     "verdict": "clear"
+    }
+   }
+  },
+  {
+   "id": "move:frame",
+   "name": "Frame",
+   "kind": "system",
+   "says": "this is what is being worked on",
+   "meaning": "A surface behind the part a step works on, travelling with it (violet tint by default; gold among grouping surfaces; the gold ring when the focus asks for an act now). On a figure it is drawn in the figure, behind the parts, one frame per run of adjacent parts. The answer form frames the result in the Action role and stays.",
+   "channels": [
+    "opacity",
+    "translate",
+    "frame size"
+   ],
+   "duration": {
+    "token": "fast",
+    "ms": 150,
+    "text": "in fast 150ms; travels between targets over enter 340ms; answer form: enter 340ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move (answer: ease-out)"
+   },
+   "forms": {
+    "focus": {
+     "does": "travels to the next part; one focus frame at a time",
+     "duration": "fast",
+     "travel": "enter",
+     "easing": "ease-move",
+     "sound": "sound:tick",
+     "default": true,
+     "ms": 150,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "answer": {
+     "does": "the result framed in the Action role; stays",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:solved",
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "release": {
+     "does": "",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    }
+   },
+   "standard": "focus",
+   "stressed": {
+    "text": "answer (final result)",
+    "does": "answer (the final result)",
+    "ms": 340
+   },
+   "sound": "sound:tick",
+   "soundText": "focus: tick (old click); answer: solved",
+   "endState": "focus: a surface behind the focus until released; answer: the frame stays",
+   "end": {
+    "paint": "a violet surface behind the targets (in the figure when they are SVG); answer: action edge, stays",
+    "attrs": {
+     "data-framed": "focus | answer"
+    }
+   },
+   "reducedMotion": "at its place at once; sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "focus | answer | release"
+   },
+   "rules": [
+    "one focus frame at a time (its runs move together)",
+    "on a tutored widget the found value fills the place that asked instead of an answer frame"
+   ],
+   "aliases": [
+    "move:focusFrame",
+    "move:answerFrame",
+    "op:unfocusFrame"
+   ],
+   "aliasArgs": {
+    "move:answerFrame": {
+     "form": "answer"
+    },
+    "op:unfocusFrame": {
+     "form": "release"
+    }
+   }
+  },
+  {
+   "id": "move:shade",
+   "name": "Shade",
+   "kind": "system",
+   "says": "this part is the one in use",
+   "meaning": "The part being used takes the concept fill until released, opening from its natural edge or growing from its centre; mirrored in right-to-left text. Released, it sinks back the same way.",
+   "channels": [
+    "fill",
+    "clip"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out (fill colour: ease)"
+   },
+   "forms": {
+    "auto": {
+     "does": "centre for a circle or ellipse, base otherwise",
+     "duration": "enter",
+     "easing": "ease-out",
+     "default": true,
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "base": {
+     "does": ""
+    },
+    "top": {
+     "does": ""
+    },
+    "start": {
+     "does": ""
+    },
+    "end": {
+     "does": ""
+    },
+    "centre": {
+     "does": ""
+    },
+    "release": {
+     "does": "",
+     "duration": "enter",
+     "easing": "ease-out",
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    }
+   },
+   "standard": "fill opens from the part's own edge",
+   "stressed": {
+    "text": "same fill + Flash on the part",
+    "does": "the fill + Flash on the part",
+    "total": "enter + flash",
+    "ms": 1280
+   },
+   "sound": "sound:tick",
+   "soundText": "tick",
+   "endState": "shaded until released",
+   "end": {
+    "attrs": {
+     "data-shaded": "1"
+    },
+    "paint": "concept fill (shade-fill) over the part, its outline kept"
+   },
+   "reducedMotion": "shaded at once; tick once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "from": "base | top | start | end | centre | auto",
+    "release": "true: sinks back the same way"
+   },
+   "rules": [
+    "not the learner's answer of how much is taken: that is the model's own values"
+   ],
+   "aliases": [
+    "move:shadePart"
+   ]
+  },
+  {
+   "id": "move:annotate",
+   "name": "Annotate",
+   "kind": "system",
+   "says": "this is called, grouped or measured so",
+   "meaning": "Ink the system places on parts: text at a worked-out place, braces, outlines, guide lines, end lines, underlines, and the shared hue that says two things are the same thing. Ink, never a fill and never colour alone. Kept through a redraw.",
+   "channels": [
+    "opacity",
+    "stroke draw (solid guide, underline)",
+    "colour role (hue, role)"
+   ],
+   "duration": {
+    "token": "enter",
+    "ms": 340,
+    "text": "enter 340ms"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "ease-out (solid guide: ease-move; hue and role: ease; clear: ease-in)"
+   },
+   "forms": {
+    "note": {
+     "does": "text beside, before, over, under, inside, end or out; role label, name, fraction (stacked) or verdict; at most 24 characters; takes the other side if it would run off",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick (verdict role only)",
+     "default": true,
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "brace": {
+     "does": "curly or square, over, under, beside or before a span of parts, its label written through note",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "outline": {
+     "does": "ring (each run of adjacent parts, Action by default), trace (each part's own shape) or reference (dashed, muted ink: where a piece would match)",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "kinds": "ring | trace | reference",
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "guide": {
+     "does": "a line between places on parts, dashed (default) or solid (draws from its start)",
+     "duration": "enter",
+     "easing": "ease-out (solid: ease-move)",
+     "sound": "solid: sound:scratch",
+     "ms": 340
+    },
+    "end-line": {
+     "does": "dotted line at the far edge of the parts (x, y or radial)",
+     "duration": "enter",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "ms": 340,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "underline": {
+     "does": "a pair or triplet of tokens underlined in its own hue; keeps the hue in history",
+     "duration": "enter",
+     "easing": "ease-move",
+     "sound": "sound:scratch",
+     "ms": 340,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "hue": {
+     "does": "the same thing takes one categorical hue (teal, pink, orange, grape, azure), at most 4 per board (place-value anchored boards excepted); gold is never a group hue",
+     "duration": "enter",
+     "easing": "ease",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "role": {
+     "does": "a value takes its role everywhere: given = Attention role, found value = Action role, history = muted",
+     "duration": "enter",
+     "easing": "ease",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.25,.1,.25,1)"
+    },
+    "clear": {
+     "does": "the marks fade over enter 340ms, ease-in",
+     "duration": "enter",
+     "easing": "ease-in",
+     "sound": null,
+     "ms": 340,
+     "curve": "cubic-bezier(.32,0,.67,0)"
+    }
+   },
+   "standard": "the form named",
+   "stressed": {
+    "text": "the form + Flash on its label",
+    "does": "the form + Flash on its label",
+    "ms": null
+   },
+   "sound": "sound:tick",
+   "soundText": "note (verdict role), brace, outline, end-line: tick; guide (solid), underline: scratch; hue, role, clear: none",
+   "endState": "the mark stands until cleared; a redraw draws it again",
+   "end": {
+    "paint": "ink overlays tied to the targets until cleared",
+    "attrs": {
+     "data-hue": "hue form",
+     "data-role": "role form"
+    }
+   },
+   "reducedMotion": "at once; sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "note | brace | outline | guide | end-line | underline | hue | role | clear",
+    "text": "note or brace label",
+    "side": "under | over | beside | before | inside",
+    "kind": "outline: ring | trace | reference",
+    "solid": "guide: solid line",
+    "hue": "hue form",
+    "role": "role form: given | found | history"
+   },
+   "rules": [
+    "ink, never fill; never colour alone (a brace carries its label, a ring its shape)",
+    "one categorical hue per same-thing",
+    "no side labels on working: the motion carries the meaning"
+   ],
+   "aliases": [
+    "move:note",
+    "move:endLine",
+    "move:braceParts",
+    "move:outlineParts",
+    "move:guideLine",
+    "move:unmark",
+    "move:role",
+    "op:underline"
+   ],
+   "aliasArgs": {
+    "move:note": {
+     "form": "note"
+    },
+    "move:endLine": {
+     "form": "end-line"
+    },
+    "move:braceParts": {
+     "form": "brace"
+    },
+    "move:outlineParts": {
+     "form": "outline"
+    },
+    "move:guideLine": {
+     "form": "guide"
+    },
+    "move:unmark": {
+     "form": "clear"
+    },
+    "move:role": {
+     "form": "role"
+    },
+    "op:underline": {
+     "form": "underline"
+    }
+   }
+  },
+  {
+   "id": "move:drag",
+   "name": "Drag",
+   "kind": "system",
+   "says": "you are holding this; it landed; it cannot go there",
+   "meaning": "The learner picks a thing up (it rises, tilts, its shadow deepens), it seats on its target, it comes to rest with one small overshoot. A refused drop shakes, pauses and goes home with its wrong mark kept; a drop on nothing goes home unmarked. Every drag has a keyboard path.",
+   "channels": [
+    "translate",
+    "rotate",
+    "shadow"
+   ],
+   "duration": {
+    "token": "fast",
+    "ms": 150,
+    "text": "lift fast 150ms; seat fast 150ms; land enter 340ms; home: shake, then travel morph 600ms (+ morph 600ms total for shake and travel)"
+   },
+   "easing": {
+    "token": "ease-out",
+    "value": "cubic-bezier(.33,1,.68,1)",
+    "text": "lift and seat: ease-out; land: spring; home: ease-move"
+   },
+   "forms": {
+    "drop": {
+     "does": "lift, travel to the target, seat, land",
+     "total": "fast + morph + enter",
+     "ms": 1090,
+     "default": true,
+     "sound": "lift, whoosh, drop"
+    },
+    "lift": {
+     "does": "rises lift 8px, tilts 2.5deg from the grab point, shadow 0 10px 22px at .22",
+     "duration": "fast",
+     "easing": "ease-out",
+     "sound": "sound:lift",
+     "distance": "lift",
+     "tilt": "tilt",
+     "ms": 150,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "seat": {
+     "does": "seats on its target",
+     "duration": "fast",
+     "easing": "ease-out",
+     "sound": "sound:tick",
+     "ms": 150,
+     "curve": "cubic-bezier(.33,1,.68,1)"
+    },
+    "land": {
+     "does": "comes to rest level with one overshoot of .07",
+     "duration": "enter",
+     "easing": "spring",
+     "sound": "sound:drop",
+     "ms": 340
+    },
+    "home": {
+     "does": "refused: Shake within 3px, a pause, travels back; the application's wrong mark stays",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:wrong then sound:whoosh",
+     "total": "morph (shake once) + morph (travel)",
+     "ms": 1200,
+     "unmarked": "morph, travel only, whoosh",
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "lift, seat, land",
+   "stressed": {
+    "text": "lift, seat, land + Bounce standard (a right drop given weight)",
+    "does": "lift, seat, land + Bounce standard",
+    "total": "drop + swell",
+    "ms": 1990
+   },
+   "sound": "sound:lift",
+   "soundText": "lift: lift (sine 420 to 540 Hz, 50ms); seat: tick (old click); land: drop; home: wrong then whoosh (old fall)",
+   "endState": "seated and level, or at home",
+   "end": {
+    "style": {
+     "translate": "seated and level, or at home",
+     "rotate": "0 after land",
+     "filter": "held shadow while lifted"
+    },
+    "attrs": {
+     "data-held": "while lifted"
+    }
+   },
+   "reducedMotion": "at the end place at once; end sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "drop | lift | seat | land | home",
+    "to": "node or { x, y } board point",
+    "home": "node or point (default: where it was lifted)",
+    "marked": "home: false for a drop on nothing"
+   },
+   "rules": [
+    "a dragged token moves only by these phases",
+    "a drop is handed to the application unjudged; the board shows its verdict after"
+   ],
+   "aliases": [
+    "move:lift",
+    "move:snap",
+    "move:returnHome",
+    "op:grab",
+    "op:ungrab"
+   ],
+   "aliasArgs": {
+    "move:lift": {
+     "form": "lift"
+    },
+    "op:grab": {
+     "form": "lift"
+    },
+    "move:snap": {
+     "form": "seat"
+    },
+    "op:ungrab": {
+     "form": "land"
+    },
+    "move:returnHome": {
+     "form": "home"
+    }
+   }
+  },
+  {
+   "id": "move:recentre",
+   "name": "Layout",
+   "kind": "system",
+   "says": "nothing (it keeps the board readable)",
+   "meaning": "The board is never authored to move. D7: for each step the layout is packed for that step's rest state; what rests on the board glides once, as one group, straight to where the board will sit centred with the step in, and then the step's own moves play. Nothing glides after a step rests. The first frame opens centred with no motion. A full working scrolls up a line by itself. A widget's columns repack one region gap (40px) apart as controls come and go.",
+   "channels": [
+    "translate (the whole board group)",
+    "opacity (lines leaving the top on scroll)"
+   ],
+   "duration": {
+    "token": "morph",
+    "ms": 600,
+    "text": "morph 600ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move, straight"
+   },
+   "forms": {
+    "repack": {
+     "does": "one glide of the whole content to the step's centred rest layout, before the step's entries",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh (none when nothing moves)",
+     "default": true,
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "scroll": {
+     "does": "the working is full: everything glides up one line pitch; what passes the top leaves",
+     "duration": "morph",
+     "easing": "ease-move",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "balance": {
+     "does": "a widget column packed one region gap (40px) apart and centred; glides when a control comes in or leaves",
+     "duration": "morph",
+     "easing": "ease-move",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "stagger": {
+     "does": "siblings arriving start 70ms apart (learn); practice profile staggers by count",
+     "duration": "enter",
+     "gap": "stagger",
+     "total": "(n - 1) x stagger + enter",
+     "ms": 340
+    }
+   },
+   "standard": "repack",
+   "stressed": null,
+   "sound": "sound:whoosh",
+   "soundText": "whoosh when the board glides; none when nothing moves",
+   "endState": "the step's content centred at rest",
+   "end": {
+    "style": {
+     "translate": "the group centred at rest"
+    }
+   },
+   "reducedMotion": "every placement at once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "by": "{ x, y } the whole group glides by",
+    "pitch": "scroll: one line pitch",
+    "top": "scroll: lines above this y leave"
+   },
+   "rules": [
+    "never authored",
+    "a group laid out once as a whole: one glide straight to where the whole group will sit, none while its parts come in",
+    "resting parts never move among themselves",
+    "when nothing needs to move nothing moves, and no sound",
+    "hidden, waiting and leaving pieces are not counted"
+   ],
+   "aliases": [
+    "move:scroll",
+    "move:staggerByCount",
+    "layout"
+   ],
+   "aliasArgs": {
+    "move:scroll": {
+     "form": "scroll"
+    },
+    "move:staggerByCount": {
+     "form": "stagger"
+    }
+   },
+   "note": "Never authored: the board calls it (D7)."
+  },
+  {
+   "id": "move:point",
+   "name": "Point",
+   "kind": "system",
+   "says": "act here (the learner's own finger)",
+   "meaning": "A simple hand (white with one outline) pressing on what to act on. Not a text or spoken hint and never the tutor's pointer. On a choice group it visits each option once, one press each, and never rests on one. The first-cue form dims the board round where to start the first time a learner meets an act.",
+   "channels": [
+    "translate (the finger press 4px)",
+    "opacity (the press ring; the cue scrim)"
+   ],
+   "duration": {
+    "token": "hint-loop",
+    "ms": 1600,
+    "text": "hint-loop 1.6s per press, 3 presses (4.8s), then rests; first cue: scrim in over enter 340ms, hand on screen cue 3.8s, scrim out over enter 340ms"
+   },
+   "easing": {
+    "token": "ease-in-out",
+    "value": "cubic-bezier(.42,0,.58,1)",
+    "text": "ease-in-out (press ring: ease-out; scrim in ease-out, out ease-in)"
+   },
+   "forms": {
+    "press": {
+     "does": "3 presses then rests, or stops at the first tap there",
+     "duration": "hint-loop",
+     "presses": 3,
+     "total": "3 x hint-loop = 4800",
+     "easing": "ease-in-out",
+     "default": true,
+     "ms": 1600,
+     "curve": "cubic-bezier(.42,0,.58,1)"
+    },
+    "sweep": {
+     "does": "one press on each option in turn, then leaves",
+     "duration": "hint-loop",
+     "total": "options x hint-loop + enter",
+     "ms": 1600
+    },
+    "reveal": {
+     "does": "rests on the answer: show-it rung only",
+     "duration": "hint-loop",
+     "presses": 1,
+     "ms": 1600
+    },
+    "first-cue": {
+     "does": "learn: scrim with a clear hole round the start, hand presses there for 3.8s, scrim lifts; a tap there ends it sooner",
+     "duration": "cue",
+     "in": "enter",
+     "out": "enter",
+     "total": "enter + cue + enter = 4480",
+     "reducedMotion": "scrim and hand stand still for cue 3800ms",
+     "ms": 3800
+    }
+   },
+   "standard": "press (or sweep on a group)",
+   "stressed": {
+    "text": "first-cue",
+    "does": "first-cue",
+    "ms": 4480
+   },
+   "sound": "sound:hint",
+   "soundText": "hint (sine 1047 Hz with a faint 1568 Hz above); practice cue is silent",
+   "endState": "removed on the tap, after the last option, or when the cue ends",
+   "end": {
+    "paint": "press and reveal: the hand rests on the target until a tap there; sweep and first-cue: removed"
+   },
+   "reducedMotion": "the hand stands still on the target; the cue's scrim and hand stand still for 3.8s",
+   "gold": false,
+   "attention": true,
+   "args": {
+    "form": "press | sweep | reveal | first-cue",
+    "size": "hand size (learn 56, practice 47.6)",
+    "profile": "learn | practice",
+    "silent": "true for the practice cue"
+   },
+   "rules": [
+    "one per board; while it shows it is the board's one attention target",
+    "never points at the answer except in the show-it rung",
+    "never while the tutor's pointer shows",
+    "shown again only as the idle ladder's first, silent rung or in show-it"
+   ],
+   "aliases": [
+    "move:tapHint",
+    "move:firstCue"
+   ],
+   "aliasArgs": {
+    "move:firstCue": {
+     "form": "first-cue"
+    }
+   }
+  },
+  {
+   "id": "move:carry",
+   "name": "Carry",
+   "kind": "system",
+   "says": "this value comes from there and goes here",
+   "meaning": "A value travels on an arc from its source to where it is used or where it was asked, keeping its role; the source stays marked, so every number's origin is seen. A given leaves the statement or a figure label; a found value goes into its slot and later comes back; a picked or found value fills the ? that asked.",
+   "channels": [
+    "translate",
+    "opacity"
+   ],
+   "duration": {
+    "token": "morph",
+    "ms": 600,
+    "text": "morph 600ms"
+   },
+   "easing": {
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "ease-move"
+   },
+   "forms": {
+    "fill": {
+     "does": "a copy of the value travels into the ? that asked (the working's blank, a label on the model); the ? reads the value in the Action role; the copy goes; options leave after",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "land": "sound:pop",
+     "default": true,
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "extract": {
+     "does": "a given from the statement or a figure label into the working, arc apex .6 x arc-lift (30px); Attention role; the source stays marked",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "apex": ".6 x arc-lift = 30",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "deposit": {
+     "does": "a found value from the working into its slot in the knowns rail or a table cell; the slot comes to strength in the Action role",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "land": "sound:pop",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    },
+    "recall": {
+     "does": "a known from the rail into a later line; Action role kept",
+     "duration": "morph",
+     "easing": "ease-move",
+     "sound": "sound:whoosh",
+     "ms": 600,
+     "curve": "cubic-bezier(.65,0,.35,1)"
+    }
+   },
+   "standard": "the form named",
+   "stressed": {
+    "text": "fill of the final answer + Flash on the filled ?",
+    "does": "fill of the final answer + Flash on the filled ?",
+    "total": "morph + flash",
+    "ms": 1540
+   },
+   "sound": "sound:whoosh",
+   "soundText": "whoosh; deposit lands with pop (old soft-hit); fill lands with pop",
+   "endState": "the value in its target in its role; the source still marked",
+   "end": {
+    "attrs": {
+     "data-carried": "source on the source",
+     "data-role": "action (found) or support (given) on the target",
+     "data-filled": "fill"
+    },
+    "paint": "the target reads the value; the travelling copy is gone"
+   },
+   "reducedMotion": "at the target at once; end sound once",
+   "gold": false,
+   "attention": false,
+   "args": {
+    "form": "fill | extract | deposit | recall",
+    "value": "the value text (default: the source text)",
+    "note": "targets [source, target]"
+   },
+   "rules": [
+    "givens are extracted and knowns recalled, never retyped",
+    "a value found by working travels back to where it was asked"
+   ],
+   "aliases": [
+    "move:extract",
+    "move:deposit",
+    "move:recall",
+    "move:fillUnknown",
+    "move:fillLabel"
+   ],
+   "aliasArgs": {
+    "move:extract": {
+     "form": "extract"
+    },
+    "move:deposit": {
+     "form": "deposit"
+    },
+    "move:recall": {
+     "form": "recall"
+    },
+    "move:fillUnknown": {
+     "form": "fill"
+    },
+    "move:fillLabel": {
+     "form": "fill"
+    }
+   }
+  }
+ ]
+}
