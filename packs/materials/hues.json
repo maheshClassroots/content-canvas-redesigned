@@ -1,0 +1,79 @@
+{
+ "about": "Material hues (D18, V2): available only when a board loads the materials pack. Same ladder shape as base/tokens.json hues.",
+ "hues": {
+  "cocoa": {
+   "angle": 55,
+   "family": "own",
+   "use": "material-following hue (chocolate, chapati, roti, chikki strokes); D18 candidate for the materials pack",
+   "light": {
+    "tint1": "#FDF1E9",
+    "fill": "#FCD5BC",
+    "fill2": "#EBAF86",
+    "base": "#844F27",
+    "edge": "#55341C",
+    "text": "#55341C",
+    "groupFill": "#FEE8DA",
+    "cardFill": "#F5E6DC",
+    "cardEdge": "#D1966D",
+    "secondaryButtonEdge": "#DBB59D",
+    "optionSelectedFace": "#FFEEE3",
+    "baseHover": "#976038",
+    "basePressed": "#AA714A",
+    "huedPart": "#EBAF86"
+   },
+   "dark": {
+    "tint1": "#FDF1E9",
+    "fill": "#542700",
+    "fill2": "#7B3C00",
+    "base": "#F28E42",
+    "edge": "#C16E2D",
+    "text": "#FDF1E9",
+    "groupFill": "#583924",
+    "cardFill": "#3F2717",
+    "cardEdge": "#5C2C00",
+    "secondaryButtonEdge": "#311400",
+    "optionSelectedFace": "#583F2D",
+    "baseHover": "#FFA566",
+    "basePressed": "#FFC299",
+    "huedPart": "#9C5313"
+   }
+  },
+  "apple": {
+   "angle": 40,
+   "family": "own",
+   "use": "material-ish hue (apple red)",
+   "light": {
+    "tint1": "#FFF0EB",
+    "fill": "#FFD7CA",
+    "fill2": "#FFAD90",
+    "base": "#A94620",
+    "edge": "#692F1A",
+    "text": "#692F1A",
+    "groupFill": "#FFEBE5",
+    "cardFill": "#F6E5DF",
+    "cardEdge": "#E69275",
+    "secondaryButtonEdge": "#E4B5A4",
+    "optionSelectedFace": "#FFF2ED",
+    "baseHover": "#BD5833",
+    "basePressed": "#D26B46",
+    "huedPart": "#FFAD90"
+   },
+   "dark": {
+    "tint1": "#FFF0EB",
+    "fill": "#5D1D03",
+    "fill2": "#843312",
+    "base": "#F9875E",
+    "edge": "#C66846",
+    "text": "#FFF0EB",
+    "groupFill": "#5A372A",
+    "cardFill": "#41261C",
+    "cardEdge": "#671F00",
+    "secondaryButtonEdge": "#370C00",
+    "optionSelectedFace": "#5A3D33",
+    "baseHover": "#FFA383",
+    "basePressed": "#FFC0AA",
+    "huedPart": "#A14D2F"
+   }
+  }
+ }
+}

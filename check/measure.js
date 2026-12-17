@@ -1,0 +1,238 @@
+// In-page measures for the drawn checks (acceptance B). Runs in the browser on a mounted board at rest.
+// measure(board, { hitPx }) -> { findings: [{ check, severity, path, message, fix }], samples: [...], nodes }
+// Samples are pairs of screen points the Node side reads from the screenshot (check:contrast-graphic).
+
+const isOut = (el) => !!el.closest('[data-ccr-out],[data-ccr-dropped]') || getComputedStyle(el).visibility === 'hidden';
+
+export function parseColour(s) {
+  if (!s) return null;
+  let m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/.exec(s);
+  if (m) {
+    let a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+    return [Number(m[1]), Number(m[2]), Number(m[3]), a];
+  }
+  m = /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/.exec(s);
+  if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : Number(m[4])];
+  return null;
+}
+
+export function luminance([r, g, b]) {
+  const f = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+export function contrast(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+const blend = (top, under) => {
+  const a = top[3];
+  return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1);
+};
+
+/** sRGB -> OKLCH { L, C, h } */
+export function oklch([r, g, b]) {
+  const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const R = lin(r), G = lin(g), B = lin(b);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(a, bb);
+  let h = (Math.atan2(bb, a) * 180) / Math.PI;
+  if (h < 0) h += 360;
+  return { L, C, h };
+}
+
+/** The opaque colour behind an element: its own and its ancestors' backgrounds, over the page. */
+export function backdrop(el) {
+  const layers = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const c = parseColour(getComputedStyle(n).backgroundColor);
+    if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; }
+  }
+  let out = [255, 255, 255, 1];
+  for (let i = layers.length - 1; i >= 0; i--) out = blend(layers[i], out);
+  return out;
+}
+
+const px = (v) => parseFloat(v) || 0;
+const where = (el) => {
+  const p = el.closest('[data-part]');
+  const comp = el.closest('[data-comp]');
+  return `${comp ? comp.dataset.comp : 'board'}${p ? `.${p.dataset.part}[${p.dataset.index}]` : ''}`;
+};
+
+function textNodes(root) {
+  const out = [];
+  const w = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !isOut(n.parentElement)) out.push(n);
+  return out;
+}
+
+function rectIn(board, r) {
+  const b = board.el.getBoundingClientRect(), s = board.scale;
+  return { x: (r.left - b.left) / s, y: (r.top - b.top) / s, w: r.width / s, h: r.height / s };
+}
+const right = (r) => r.x + r.w, bottom = (r) => r.y + r.h;
+const inside = (a, b, tol) => a.x >= b.x - tol && a.y >= b.y - tol && right(a) <= right(b) + tol && bottom(a) <= bottom(b) + tol;
+const overlap = (a, b) => Math.max(0, Math.min(right(a), right(b)) - Math.max(a.x, b.x)) * Math.max(0, Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y));
+
+/** The drawn extent of a component host: every visible descendant, edges included, marks and rings excluded. */
+function drawnUnion(board, host) {
+  let u = null;
+  for (const el of host.querySelectorAll('*')) {
+    if (el.closest('.ccr-mark,.ccr-ring') || isOut(el)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'contents') continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const box = rectIn(board, r);
+    box.h += px(cs.getPropertyValue('--p-edge-show')) && el.matches('[data-cc-kind]') ? px(cs.getPropertyValue('--p-edge-h')) : 0;
+    const hasPaint = el.matches('[data-cc-kind]') || el.childNodes.length && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || el instanceof SVGElement;
+    if (!hasPaint) continue;
+    u = u ? { x: Math.min(u.x, box.x), y: Math.min(u.y, box.y), w: 0, h: 0, r: Math.max(right(u), right(box)), b: Math.max(bottom(u), bottom(box)) } : { ...box, r: right(box), b: bottom(box) };
+    u.w = u.r - u.x; u.h = u.b - u.y;
+  }
+  return u;
+}
+
+export function measure(board, { hitPx, decorative = [] } = {}) {
+  const F = [];
+  const add = (check, path, message, fix, severity = 'error') => F.push({ check: `check:${check}`, severity, path, message, fix });
+  const root = board.el;
+  const scale = board.scale;
+  const samples = [];
+  const page = backdrop(root.ownerDocument.body);
+
+  // --- check:text-floor, check:contrast-text, check:text-fit
+  const seen = new Set();
+  for (const t of textNodes(root)) {
+    const el = t.parentElement;
+    if (el.closest('.ccr-mark')) continue;
+    const cs = getComputedStyle(el);
+    let size = px(cs.fontSize);
+    if (el instanceof SVGElement && el.getScreenCTM) size *= el.getScreenCTM().a / scale;
+    if (size < 12 - 0.01) add('text-floor', where(el), `text "${t.textContent.trim().slice(0, 30)}" is ${size.toFixed(2)} board units; the floor is 12`, 'Use a larger role, or give the component a bigger slot.');
+    if (!seen.has(el)) {
+      seen.add(el);
+      const exempt = el.closest('[data-state="disabled"]');
+      const fg = parseColour(cs.color);
+      const bg = backdrop(el);
+      if (fg && !exempt) {
+        const ratio = contrast(blend(fg, bg), bg);
+        const w = Number(cs.fontWeight) || 400;
+        const large = size >= 24 || (size >= 18.66 && w >= 600);
+        const floor = large ? 3 : 4.5;
+        if (ratio < floor - 0.01) add('contrast-text', where(el), `text "${t.textContent.trim().slice(0, 30)}" is ${ratio.toFixed(2)}:1 on its background; needs ${floor}:1`, 'The ink comes from the state matrix: check the state, hue and theme.');
+      }
+    }
+    // ink within 2 of its boxes: the part it is painted on, and its slot
+    const range = root.ownerDocument.createRange();
+    range.selectNodeContents(t);
+    for (const rr of range.getClientRects()) {
+      const ink = rectIn(board, rr);
+      const host = el.closest('[data-cc-kind="control"],[data-cc-kind="surface"]:not([data-look="bare"])');
+      const slot = el.closest('.ccr-slot,.ccr-zone');
+      for (const box of [host, slot]) {
+        if (!box) continue;
+        const b = rectIn(board, box.getBoundingClientRect());
+        if (!inside(ink, b, 2)) { add('text-fit', where(el), `text "${t.textContent.trim().slice(0, 30)}" runs past its ${box === slot ? 'slot' : 'box'} (${fmt(ink)} in ${fmt(b)})`, 'Say less, or use a slot with room; type never shrinks.'); break; }
+      }
+    }
+  }
+
+  // --- check:hit-target (screen px)
+  for (const el of root.querySelectorAll('[data-ccr-hit]')) {
+    if (isOut(el) || el.closest('[data-state="disabled"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < hitPx - 0.5 || r.height < hitPx - 0.5) add('hit-target', where(el), `hit area ${r.width.toFixed(1)} x ${r.height.toFixed(1)} px; the band needs ${hitPx} x ${hitPx}`, 'The runtime sizes controls from --ccr-hit; give the slot room.');
+  }
+
+  // --- check:inside-slot, check:no-overlap, check:focus-largest
+  const drawn = [];
+  for (const host of root.querySelectorAll('.ccr-slot > .ccr-c, .ccr-zone > .ccr-c')) {
+    if (isOut(host)) continue;
+    const u = drawnUnion(board, host);
+    if (!u) continue;
+    const slotEl = host.parentElement;
+    const slot = rectIn(board, slotEl.getBoundingClientRect());
+    const id = host.dataset.comp;
+    if (!inside(u, slot, 1)) add('inside-slot', id, `"${id}" draws ${fmt(u)} outside its slot ${slotEl.dataset.slot} ${fmt(slot)}`, 'Fewer items, or a layout with a bigger slot.');
+    drawn.push({ id, u, info: host.dataset.info, focus: host.hasAttribute('data-focus'), host });
+  }
+  for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) {
+    const a = overlap(drawn[i].u, drawn[j].u);
+    if (a > 1) add('no-overlap', `${drawn[i].id} x ${drawn[j].id}`, `"${drawn[i].id}" and "${drawn[j].id}" overlap by ${a.toFixed(0)} square units`, 'Each thing in its own slot; drop a zone or move one.');
+  }
+  const teach = drawn.filter((d) => d.info === 'explanation');
+  const focus = drawn.find((d) => d.focus);
+  if (focus) {
+    const area = (d) => d.u.w * d.u.h;
+    const bigger = teach.find((d) => d !== focus && area(d) > area(focus) + 1);
+    if (bigger) add('focus-largest', focus.id, `the focus "${focus.id}" is smaller than "${bigger.id}"`, 'Put the focus in the largest slot.', 'warn');
+  }
+
+  // --- check:context-quiet
+  for (const host of root.querySelectorAll('[data-info="context"].ccr-c')) {
+    if (host.querySelector('[data-overlay]')) add('context-quiet', host.dataset.comp, `context "${host.dataset.comp}" carries emphasis or attention`, 'Point at the teaching object instead.');
+  }
+
+  // --- check:verdict-colour
+  const judged = '[data-state="correct"],[data-state="wrong"],[data-flag~="revealed"],.ccr-mark[data-mark="correct"],.ccr-mark[data-mark="wrong"]';
+  for (const el of root.querySelectorAll('*')) {
+    if (isOut(el)) continue;
+    const cs = getComputedStyle(el);
+    const paints = [];
+    if (el.childNodes.length && [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) paints.push(cs.color);
+    paints.push(cs.backgroundColor);
+    if (px(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none') paints.push(cs.outlineColor);
+    if (cs.boxShadow && cs.boxShadow !== 'none') paints.push(cs.boxShadow);
+    if (el instanceof SVGElement) { paints.push(cs.fill, cs.stroke); }
+    for (const p of paints) {
+      const c = parseColour(p);
+      if (!c || c[3] < 0.1) continue;
+      const o = oklch(c);
+      if (o.C < 0.05) continue;
+      const verdictHue = (o.h >= 15 && o.h <= 40) || (o.h >= 130 && o.h <= 170);
+      if (verdictHue && !el.closest(judged) && !el.matches(judged)) {
+        add('verdict-colour', where(el), `green or red (${p}) on something not judged`, 'Verdict hues belong to correct, wrong and revealed only.');
+        break;
+      }
+    }
+  }
+
+  // --- check:contrast-graphic: sample pairs read from the screenshot
+  const dec = new Set(decorative.map((c) => c.toLowerCase()));
+  for (const el of root.querySelectorAll('[data-cc-kind="control"],[data-cc-kind="surface"],.ccr-mark,.ccr-ring')) {
+    if (isOut(el) || el.closest('[data-state="disabled"]') || el.matches('[data-look="bare"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) continue;
+    const cs = getComputedStyle(el);
+    const ys = [0.35, 0.5, 0.65].map((f) => r.top + r.height * f);
+    if (el.matches('.ccr-mark')) {
+      samples.push({ what: 'badge', path: where(el.parentElement || el), a: ys.map((y) => [r.left + r.width * 0.2, y]), b: ys.map((y) => [r.left - 2, y]) });
+      continue;
+    }
+    if (el.matches('.ccr-ring')) {
+      const w = px(cs.outlineWidth) * scale;
+      samples.push({ what: 'ring', path: where(el.parentElement), a: ys.map((y) => [r.left - w / 2, y]), b: ys.map((y) => [r.left - w - 2, y]) });
+      continue;
+    }
+    const bw = px(cs.getPropertyValue('--p-border-w'));
+    const bc = cs.outlineColor;
+    const state = el.dataset.state, flag = el.dataset.flag || '', overlay = el.dataset.overlay || '';
+    const meaningfulBorder = bw > 0 && !dec.has(hex(parseColour(bc))) && (state !== 'default' || overlay.includes('emphasis') || flag);
+    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: ys.map((y) => [r.left + (bw * scale) / 2, y]), b: ys.map((y) => [r.left - 2, y]) });
+    if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
+  }
+
+  return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page) };
+}
+
+function hex(c) {
+  if (!c) return '';
+  return '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+const fmt = (r) => `[${[r.x, r.y, r.w, r.h].map((v) => Math.round(v)).join(', ')}]`;

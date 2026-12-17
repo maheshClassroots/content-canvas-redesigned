@@ -1,0 +1,39 @@
+{
+  "type": "text", "tier": "basic", "status": "core",
+  "purpose": "Every kind of words on the board, one step of the type ladder per role.",
+  "notFor": ["working that changes line by line (use working)", "a stacked number expression (use maths-text)", "a list or a table (use list or table)", "an answer the learner picks (use option)"],
+  "info": ["context", "explanation", "instruction"],
+  "aliases": ["type:text"],
+  "params": {
+    "role": { "type": "enum", "values": ["heading", "statement", "body", "cue", "caption", "aside", "numeral"], "default": "body", "means": "the ladder step and the job of the words" },
+    "text": { "type": "string", "maxLength": 160, "means": "the words; [[ ]] marks one gold highlight run" },
+    "term": { "type": "string", "maxLength": 40, "means": "the eyebrow of a heading, or the term of a definition" },
+    "aside": { "type": "enum", "values": ["key-idea", "note", "definition"], "default": "key-idea", "means": "the kind of aside (role aside only)" },
+    "number": { "type": "integer", "min": 1, "max": 99, "default": 1, "means": "the number a numeral shows" }
+  },
+  "variants": {
+    "line": {
+      "purpose": "one run of words at one role",
+      "params": ["role", "text", "term", "aside", "number"],
+      "parts": ["text", "term", "highlight"],
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
+      "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption"]
+    }
+  },
+  "rules": [
+    { "id": "rule:text-has-words", "test": "role == \"numeral\" || len(text) > 0", "message": "this text has no words", "fix": "Give text, or use role numeral with a number." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["words"], "idea": [] },
+  "presets": {
+    "cue": { "variant": "line", "values": { "role": "cue" } },
+    "heading": { "variant": "line", "values": { "role": "heading" } }
+  },
+  "examples": [
+    { "title": "a heading with an eyebrow", "variant": "line", "values": { "role": "heading", "text": "Equal parts", "term": "Fractions" } },
+    { "title": "a statement with one highlight", "variant": "line", "values": { "role": "statement", "text": "Four equal parts make [[quarters]]." } },
+    { "title": "a footer cue", "variant": "line", "values": { "role": "cue", "text": "Tap the picture that shows one third." } },
+    { "title": "a key idea", "variant": "line", "values": { "role": "aside", "aside": "key-idea", "text": "Equal parts share one whole." } },
+    { "title": "a numeral", "variant": "line", "values": { "role": "numeral", "number": 12 } }
+  ]
+}

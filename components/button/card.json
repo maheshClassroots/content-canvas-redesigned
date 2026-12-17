@@ -1,0 +1,35 @@
+{
+  "type": "button", "tier": "basic", "status": "core",
+  "purpose": "A learning action: check, show, flip, replay, retry, or a maths operation.",
+  "notFor": ["an answer the learner picks (use option)", "navigation (host chrome, never on a board)"],
+  "info": ["instruction"],
+  "aliases": ["type:button"],
+  "params": {
+    "label": { "type": "string", "maxLength": 160, "required": true, "means": "the action in a word or two, or one symbol for a square button" },
+    "primary": { "type": "boolean", "default": true, "means": "solid base face (true) or tint face (false)" },
+    "shape": { "type": "enum", "values": ["rect", "square"], "default": "rect", "means": "rect, or square for one symbol" }
+  },
+  "variants": {
+    "action": {
+      "purpose": "one pressable action with a 5 bottom edge",
+      "params": ["label", "primary", "shape"],
+      "parts": ["face", "label"],
+      "verbs": ["tap"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:button.primary", "variant:button.secondary", "variant:button.symbol"]
+    }
+  },
+  "rules": [
+    { "id": "rule:button-square-symbol", "test": "shape != \"square\" || len(label) <= 2", "message": "a square button holds one symbol", "fix": "Use shape rect for words." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["action"], "idea": [] },
+  "presets": {
+    "check": { "variant": "action", "values": { "label": "Check" } },
+    "show-me": { "variant": "action", "values": { "label": "Show me", "primary": false } }
+  },
+  "examples": [
+    { "title": "a primary action", "variant": "action", "values": { "label": "Fold it" } },
+    { "title": "a secondary action", "variant": "action", "values": { "label": "Show me again", "primary": false } },
+    { "title": "a square symbol", "variant": "action", "values": { "label": "+", "shape": "square" } }
+  ]
+}

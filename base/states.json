@@ -1,0 +1,180 @@
+{
+  "about": "State matrix (tier 0, D4): element kind x look x state -> paint. Components mark parts with a kind and a look; the runtime paints from here. Colour words: a hue stop (tint1 fill fill2 base edge text groupFill cardFill cardEdge secondaryButtonEdge optionSelectedFace baseHover basePressed huedPart) reads the element's hue; other words are neutrals or dotted verdict tokens (correct.mark). A colour may be { light, dark }. border/edge are [width, colour]; badge is correct | wrong | complete.",
+  "states": {
+    "default":  { "means": "in play, untouched" },
+    "selected": { "means": "picked, not judged" },
+    "correct":  { "means": "judged right" },
+    "wrong":    { "means": "judged not yet right; kept until solved" },
+    "muted":    { "means": "stepped back, still readable, still presses" },
+    "disabled": { "means": "out of play, no tap" }
+  },
+  "overlays": {
+    "emphasis":  { "means": "the one to use now", "on": ["default"] },
+    "attention": { "means": "look here now (gold ring, one per step)", "on": ["default", "muted"], "gold": true }
+  },
+  "flags": {
+    "revealed": { "means": "shown as the answer after tries: correct with a dashed border", "on": ["correct"] },
+    "complete": { "means": "checked and inert", "on": ["default", "selected"] }
+  },
+  "allowed": {
+    "text":    ["default", "muted", "emphasis", "complete", "selected", "disabled"],
+    "surface": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+    "figure":  ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+    "control": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"]
+  },
+  "badges": {
+    "correct":  { "fill": "correct.mark", "glyph": "✓" },
+    "wrong":    { "fill": "wrong.mark", "glyph": "✕" },
+    "complete": { "fill": "base", "glyph": "✓" }
+  },
+  "inert": ["disabled", "complete", "revealed"],
+  "matrix": {
+    "text": {
+      "plain": {
+        "default":  {},
+        "muted":    { "text": "muted" },
+        "emphasis": { "text": "text", "weight": 800 },
+        "selected": { "outline": [2, "base"] },
+        "complete": { "prefix": "✓" },
+        "disabled": { "text": "faint" }
+      }
+    },
+    "surface": {
+      "plain": {
+        "default":  { "fill": "fill", "text": "text" },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted" },
+        "disabled": { "text": "faint" },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "badge": "complete" }
+      },
+      "group": {
+        "default":  { "fill": "groupFill", "text": "text" },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted" },
+        "disabled": { "text": "faint" },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "badge": "complete" }
+      },
+      "light": {
+        "default":  { "fill": "cardFill", "text": "text" },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted" },
+        "disabled": { "text": "faint" },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "badge": "complete" }
+      },
+      "none": {
+        "default":  { "fill": "surface", "text": "ink" },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted" },
+        "disabled": { "text": "faint" },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "badge": "complete" }
+      },
+      "tappable": {
+        "default":  { "fill": "fill", "text": "text", "border": [2, "fill2"], "edge": [1, "fill2"] },
+        "selected": { "fill": "fill", "text": "text", "border": [2, "select"], "edge": [0, "fill2"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [1, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted", "edge": [1, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "correct":  { "border": [3, "correct.mark"], "edge": [0, "fill2"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "edge": [0, "fill2"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "edge": [0, "fill2"], "badge": "complete" }
+      },
+      "card": {
+        "default":  { "fill": "fill", "text": "text", "border": [2, "fill2"], "edge": [4, "cardEdge"] },
+        "selected": { "fill": "fill", "text": "text", "border": [3, "select"], "edge": [1, "select"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [4, "edge"] },
+        "muted":    { "fill": "line2", "text": "ink", "edge": [4, "mutedEdge"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [4, "line2"] },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "border": [3, "base"], "edge": [0, "cardEdge"], "badge": "complete" }
+      },
+      "bare": {
+        "default": {}
+      }
+    },
+    "control": {
+      "button-primary": {
+        "default":  { "fill": "base", "text": "onBase", "edge": [5, "edge"] },
+        "hover":    { "fill": "baseHover" },
+        "pressed":  { "fill": "basePressed" },
+        "selected": { "fill": "fill", "text": "text", "border": [3, { "light": "fill2", "dark": "base" }], "edge": [0, "edge"] },
+        "emphasis": { "fill": "base", "text": "onBase", "edge": [5, "edge"] },
+        "muted":    { "fill": "line2", "text": "ink", "edge": [5, "mutedEdge"] },
+        "disabled": { "fill": "surface2", "text": "faint", "edge": [5, "line2"] },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "edge"], "badge": "complete" }
+      },
+      "button-secondary": {
+        "default":  { "fill": "fill", "text": "text", "edge": [5, "secondaryButtonEdge"] },
+        "selected": { "fill": "fill", "text": "text", "border": [3, { "light": "fill2", "dark": "base" }], "edge": [0, "edge"] },
+        "emphasis": { "fill": "base", "text": "onBase", "edge": [5, "edge"] },
+        "muted":    { "fill": "line2", "text": "ink", "edge": [5, "mutedEdge"] },
+        "disabled": { "fill": "surface2", "text": "faint", "edge": [5, "line2"] },
+        "correct":  { "border": [3, "correct.mark"], "badge": "correct" },
+        "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
+        "complete": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "edge"], "badge": "complete" }
+      },
+      "option": {
+        "default":  { "fill": "surface", "text": "ink", "border": [2, "line2"], "edge": [1, "line2"] },
+        "hover":    { "fill": "surface2" },
+        "selected": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "line2"] },
+        "muted":    { "fill": "surface", "text": "muted", "border": [2, "line2"], "edge": [1, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "line2"], "badge": "correct" },
+        "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "line2"], "badge": "wrong" },
+        "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "line2"], "badge": "correct" },
+        "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
+      },
+      "option-raised": {
+        "default":  { "fill": "surface", "text": "body", "border": [2, "line2"], "edge": [1, "line2"] },
+        "hover":    { "fill": "fill" },
+        "selected": { "fill": "optionSelectedFace", "text": "body", "border": [3, "base"], "edge": [0, "line2"] },
+        "muted":    { "fill": "surface2", "text": "muted", "edge": [1, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "line2"], "badge": "correct" },
+        "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "line2"], "badge": "wrong" },
+        "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "line2"], "badge": "correct" },
+        "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
+      },
+      "pill": {
+        "default":  { "fill": "fill", "text": "text", "border": [2, "fill2"], "edge": [1, "fill2"] },
+        "selected": { "fill": "fill", "text": "text", "border": [2, "select"], "edge": [0, "fill2"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [1, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted", "edge": [1, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "fill2"], "badge": "correct" },
+        "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "fill2"], "badge": "wrong" },
+        "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "fill2"], "badge": "correct" },
+        "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "fill2"], "badge": "complete" }
+      }
+    },
+    "figure": {
+      "part": {
+        "default":  { "fill": "huedPart", "outline": "body", "width": 2.5 },
+        "selected": { "fill": "fill", "outline": "body", "width": 2 },
+        "emphasis": { "fill": "fill2", "outline": "base", "width": 3 },
+        "muted":    { "fill": "none", "outline": "faint", "width": 1.5 },
+        "disabled": { "fill": "none", "outline": "line2", "width": 2.5 },
+        "correct":  { "fill": "correct.fill", "outline": "correct.base", "width": 3, "badge": "correct" },
+        "wrong":    { "fill": "wrong.fill", "outline": "wrong.base", "width": 3, "badge": "wrong" },
+        "revealed": { "fill": "correct.fill", "outline": "correct.base", "width": 2.5, "dash": true, "badge": "correct" },
+        "complete": { "fill": "huedPart", "outline": "body", "width": 2.5, "badge": "complete" }
+      }
+    }
+  },
+  "badgeSize": {
+    "large": { "size": 26, "at": -12, "glyph": 15, "looks": ["surface.*", "control.option", "control.button-primary", "control.button-secondary", "figure.*"] },
+    "small": { "size": 22, "at": -10, "glyph": 13, "looks": ["control.option-raised", "control.pill"] }
+  },
+  "attention": { "ring": "attention.ring", "width": 3, "gap": 4, "pulseTo": 6, "pulses": 2, "periodMs": 1400, "hidesWhilePressed": true, "reducedMotion": "held still" },
+  "persistence": { "wrong": "kept until the question is solved", "correct": "kept until the stage changes" }
+}

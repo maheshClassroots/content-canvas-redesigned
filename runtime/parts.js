@@ -1,0 +1,224 @@
+// Parts: what a step may address, and how states are painted on them (architecture §5).
+// A draw module calls ctx.part(node, { name, index, kind, look, data, hit }).
+// The runtime writes data-part, data-index, data-cc-kind, data-look and keeps the record here.
+// States are written as data-state, overlays as data-overlay, flags as data-flag.
+// The stylesheet paints the look; this file only adds the verdict badge and the attention ring.
+
+const STATES = ['default', 'selected', 'correct', 'wrong', 'muted', 'disabled'];
+const OVERLAYS = ['emphasis', 'attention'];
+const FLAGS = ['revealed', 'complete'];
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const isSvg = (n) => typeof SVGElement !== 'undefined' && n instanceof SVGElement;
+
+export class Parts {
+  constructor(board) {
+    this.board = board;
+    this.byComp = new Map(); // component id -> [record]
+    this.overlay = new Map(); // svg node -> { ring, mark }
+  }
+
+  /** register(compId, node, opts) -> record */
+  register(compId, node, { name, index, kind = 'figure', look, data = {}, hit = false } = {}) {
+    const list = this.byComp.get(compId) || [];
+    if (index === undefined) index = list.filter((r) => r.name === name).length;
+    const rec = { comp: compId, node, name, index, kind, look: look || defaultLook(kind), data, hit };
+    node.dataset.part = name;
+    node.dataset.index = String(index);
+    node.dataset.ccKind = kind;
+    node.dataset.look = rec.look;
+    node.dataset.comp = compId;
+    if (!node.dataset.state) node.dataset.state = 'default';
+    if (hit) node.dataset.ccrHit = '';
+    list.push(rec);
+    this.byComp.set(compId, list);
+    return rec;
+  }
+
+  /** Forget a component's parts (before a full redraw). */
+  clear(compId) {
+    for (const r of this.byComp.get(compId) || []) this.dropOverlay(r.node);
+    this.byComp.delete(compId);
+  }
+
+  all(compId) { return compId ? this.byComp.get(compId) || [] : [...this.byComp.values()].flat(); }
+
+  /** find(ref) -> records. ref: { id, part, index: n | [n] | { where }, where } */
+  find(ref) {
+    if (typeof ref === 'string') ref = { id: ref };
+    if (!isObj(ref)) return [];
+    let out = this.all(ref.id);
+    if (ref.part !== undefined) out = out.filter((r) => r.name === String(ref.part).replace(/^part:/, ''));
+    const where = (isObj(ref.index) && ref.index.where) || ref.where;
+    if (where) out = out.filter((r) => Object.entries(where).every(([k, v]) => r.data[k] === v));
+    else if (ref.index !== undefined) {
+      const idx = Array.isArray(ref.index) ? ref.index : [ref.index];
+      out = out.filter((r) => idx.includes(r.index));
+    }
+    return out;
+  }
+
+  /** The record of a node, if it is a part. */
+  of(node) {
+    if (!node || !node.dataset || !node.dataset.comp) return null;
+    return this.all(node.dataset.comp).find((r) => r.node === node) || null;
+  }
+
+  /**
+   * paint(rec, state) applies a state, overlay or flag. 'default' clears overlays and flags.
+   * { off: true } removes an overlay or flag.
+   */
+  paint(rec, state, { off = false } = {}) {
+    const n = rec.node;
+    const tokens = (s) => new Set((s || '').split(' ').filter(Boolean));
+    const overlay = tokens(n.dataset.overlay);
+    const flag = tokens(n.dataset.flag);
+    if (STATES.includes(state)) {
+      n.dataset.state = state;
+      if (state === 'default') { overlay.clear(); flag.clear(); }
+      if (state !== 'correct') flag.delete('revealed');
+      if (!['default', 'muted'].includes(state)) overlay.delete('attention');
+      if (state !== 'default') overlay.delete('emphasis');
+    } else if (OVERLAYS.includes(state)) {
+      if (off) overlay.delete(state); else overlay.add(state);
+    } else if (FLAGS.includes(state)) {
+      if (off) flag.delete(state);
+      else {
+        flag.add(state);
+        if (state === 'revealed') n.dataset.state = 'correct';
+        overlay.delete('attention');
+      }
+    }
+    setTokens(n, 'overlay', overlay);
+    setTokens(n, 'flag', flag);
+    this.syncMarks(rec);
+  }
+
+  /** The look-up of a part's verdict badge from the state matrix. */
+  badgeOf(rec) {
+    const n = rec.node;
+    if (rec.kind === 'text') return null;
+    const flag = n.dataset.flag || '';
+    const s = n.dataset.state;
+    const table = ((this.board.base.states || {}).matrix || {})[rec.kind] || {};
+    const look = table[rec.look] || {};
+    let key = null;
+    if (flag.includes('complete')) key = 'complete';
+    else if (flag.includes('revealed')) key = 'revealed';
+    else if (s === 'correct' || s === 'wrong') key = s;
+    if (!key) return null;
+    const entry = look[key] || (key === 'revealed' ? look.correct : null);
+    if (!entry || !entry.badge) return null;
+    if (this.board.profile === 'practice' && key !== 'wrong' && rec.kind === 'control') return null; // D5: no tick on practice options
+    return entry.badge;
+  }
+
+  syncMarks(rec) {
+    const n = rec.node;
+    const badge = this.badgeOf(rec);
+    const glyphs = (this.board.base.states || {}).badges || {};
+    const attention = (n.dataset.overlay || '').includes('attention');
+    if (isSvg(n)) return this.syncSvgOverlay(rec, badge, attention);
+    let mark = n.querySelector(':scope > .ccr-mark');
+    if (badge) {
+      if (!mark) {
+        mark = n.ownerDocument.createElement('span');
+        mark.className = 'ccr-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        ensurePositioned(n);
+        n.appendChild(mark);
+      }
+      mark.dataset.mark = badge;
+      mark.textContent = (glyphs[badge] || {}).glyph || '';
+      n.setAttribute('aria-description', badge === 'wrong' ? 'not yet' : badge === 'complete' ? 'done' : 'right');
+    } else if (mark) { mark.remove(); n.removeAttribute('aria-description'); }
+    let ring = n.querySelector(':scope > .ccr-ring');
+    if (attention && !ring) {
+      ring = n.ownerDocument.createElement('span');
+      ring.className = 'ccr-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ensurePositioned(n);
+      n.appendChild(ring);
+      this.pulse(ring);
+    } else if (!attention && ring) ring.remove();
+  }
+
+  // SVG parts cannot hold HTML: their badge and ring live in the board's overlay layer.
+  syncSvgOverlay(rec, badge, attention) {
+    const doc = rec.node.ownerDocument;
+    const o = this.overlay.get(rec.node) || {};
+    const layer = this.board.overlayEl;
+    if (badge && !o.mark) {
+      o.mark = doc.createElement('span');
+      o.mark.className = 'ccr-mark';
+      o.mark.dataset.ccKind = 'figure';
+      layer.appendChild(o.mark);
+    }
+    if (o.mark) {
+      if (badge) { o.mark.dataset.mark = badge; o.mark.textContent = (((this.board.base.states || {}).badges || {})[badge] || {}).glyph || ''; }
+      else { o.mark.remove(); delete o.mark; }
+    }
+    if (attention && !o.ring) {
+      o.ring = doc.createElement('span');
+      o.ring.className = 'ccr-ring';
+      layer.appendChild(o.ring);
+      this.pulse(o.ring);
+    } else if (!attention && o.ring) { o.ring.remove(); delete o.ring; }
+    this.overlay.set(rec.node, o);
+    this.placeSvg(rec.node, o);
+  }
+
+  placeSvg(node, o) {
+    const box = this.board.rectOf(node);
+    if (!box) return;
+    if (o.mark) Object.assign(o.mark.style, { left: `${box.x + box.w + 2}px`, top: `${box.y - 13}px`, right: 'auto' });
+    if (o.ring) Object.assign(o.ring.style, { left: `${box.x - 4}px`, top: `${box.y - 4}px`, width: `${box.w + 8}px`, height: `${box.h + 8}px`, right: 'auto', bottom: 'auto' });
+  }
+
+  /** Re-place overlay marks after things moved (at rest). */
+  syncOverlay() {
+    for (const [node, o] of this.overlay) {
+      if (!node.isConnected) { o.mark?.remove(); o.ring?.remove(); this.overlay.delete(node); continue; }
+      this.placeSvg(node, o);
+    }
+  }
+
+  dropOverlay(node) {
+    const o = this.overlay.get(node);
+    if (o) { o.mark?.remove(); o.ring?.remove(); this.overlay.delete(node); }
+  }
+
+  // The attention pulse: the ring swells from 3 to 6 and back, twice over 1.4 s each, then holds.
+  pulse(ring) {
+    if (this.board.reducedMotion || !ring.animate) return;
+    const att = ((this.board.base.tokens || {}).attention || {}).ring || {};
+    const w = att.width || 3, to = att.pulseTo || 6;
+    const a = ring.animate(
+      [{ outlineWidth: `${w}px` }, { outlineWidth: `${to}px` }, { outlineWidth: `${w}px` }],
+      { duration: (att.periodMs || 1400) / (this.board.pacing || 1), iterations: att.pulses || 2, easing: 'ease-out' },
+    );
+    a.id = 'ccr-attention';
+  }
+
+  /** snapshot() -> a plain record of every part's look, for the reduced-motion check. */
+  snapshot() {
+    return this.all().map((r) => ({
+      comp: r.comp, part: r.name, index: r.index,
+      state: r.node.dataset.state, overlay: r.node.dataset.overlay || '', flag: r.node.dataset.flag || '',
+      out: !!r.node.closest('[data-ccr-out]'),
+    }));
+  }
+}
+
+function defaultLook(kind) {
+  return { text: 'plain', surface: 'plain', figure: 'part', control: 'option' }[kind] || 'plain';
+}
+
+function setTokens(n, attr, set) {
+  if (set.size) n.dataset[attr] = [...set].join(' ');
+  else delete n.dataset[attr];
+}
+
+function ensurePositioned(n) {
+  const v = n.ownerDocument.defaultView;
+  if (v && v.getComputedStyle(n).position === 'static') n.style.position = 'relative';
+}

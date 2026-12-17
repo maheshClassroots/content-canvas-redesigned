@@ -1,0 +1,154 @@
+{
+  "type": "surface",
+  "tier": "basic",
+  "status": "core",
+  "purpose": "A tint behind words or things for structure, grouping or a moment's focus; tappable or a card by setting.",
+  "notFor": [
+    "an answer the learner chooses (use option)",
+    "a learning action (use button)",
+    "a short fact aside (use callout)"
+  ],
+  "info": [
+    "context",
+    "explanation",
+    "instruction"
+  ],
+  "aliases": [
+    "type:surface"
+  ],
+  "params": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "group",
+        "card",
+        "tappable",
+        "light",
+        "none"
+      ],
+      "default": "plain",
+      "means": "plain tint, group, card, tappable, light (friend card) or none (white)"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 160,
+      "means": "the words on the surface"
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "statement",
+        "body"
+      ],
+      "default": "statement",
+      "means": "the type step of the words"
+    },
+    "fill": {
+      "type": "boolean",
+      "default": false,
+      "means": "fill the whole slot instead of fitting the words"
+    },
+    "negative": {
+      "type": "boolean",
+      "default": false,
+      "means": "a stated 'not this': drawn in the wrong tone with a cross"
+    }
+  },
+  "variants": {
+    "block": {
+      "purpose": "one surface with optional words",
+      "params": [
+        "kind",
+        "label",
+        "size",
+        "fill",
+        "negative"
+      ],
+      "parts": [
+        "face",
+        "content"
+      ],
+      "verbs": [
+        "tap",
+        "choose"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "correct",
+        "wrong",
+        "muted",
+        "disabled",
+        "emphasis",
+        "attention",
+        "complete"
+      ],
+      "aliases": [
+        "variant:surface.plain",
+        "variant:surface.group",
+        "variant:surface.card",
+        "variant:surface.tappable"
+      ]
+    }
+  },
+  "rules": [],
+  "serves": {
+    "maths-model": [],
+    "visual-model": [
+      "card",
+      "group"
+    ],
+    "idea": []
+  },
+  "presets": {
+    "card": {
+      "variant": "block",
+      "values": {
+        "kind": "card"
+      }
+    },
+    "group": {
+      "variant": "block",
+      "values": {
+        "kind": "group",
+        "fill": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "title": "a plain tint with a statement",
+      "variant": "block",
+      "values": {
+        "label": "One whole cut into four equal parts."
+      }
+    },
+    {
+      "title": "a card",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Three quarters"
+      }
+    },
+    {
+      "title": "a tappable surface",
+      "variant": "block",
+      "values": {
+        "kind": "tappable",
+        "label": "Tap to see",
+        "size": "body"
+      }
+    },
+    {
+      "title": "a group filling its slot",
+      "variant": "block",
+      "values": {
+        "kind": "group",
+        "fill": true,
+        "label": "Both show the same amount."
+      }
+    }
+  ]
+}

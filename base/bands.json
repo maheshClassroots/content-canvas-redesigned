@@ -1,0 +1,11 @@
+{
+  "about": "Bands (tier 0). hit is the learner hit target in screen px (D12); density ceilings per band (D15 tables max 5 rows).",
+  "bands": {
+    "early":  { "id": "band:early",  "grades": "K-2",  "hit": 56, "typeStep": "title", "sentence": { "size": 36, "line": 1.2 }, "density": { "words": 8,  "items": 5,  "steps": 1, "passage": 0 } },
+    "middle": { "id": "band:middle", "grades": "3-5",  "hit": 56, "typeStep": "body",  "sentence": { "size": 24, "line": 1.5 }, "density": { "words": 20, "items": 8,  "steps": 3, "passage": 30 } },
+    "upper":  { "id": "band:upper",  "grades": "6-8",  "hit": 44, "typeStep": "body",  "sentence": { "size": 24, "line": 1.5 }, "density": { "words": 28, "items": 12, "steps": 5, "passage": 30 } },
+    "senior": { "id": "band:senior", "grades": "9-10", "hit": 44, "typeStep": "body",  "sentence": { "size": 24, "line": 1.5 }, "density": { "words": 38, "items": 16, "steps": 7, "passage": 30 } }
+  },
+  "profiles": { "practice": { "hit": 47.6, "why": "D5: the practice tap target" } },
+  "tableRows": 5
+}

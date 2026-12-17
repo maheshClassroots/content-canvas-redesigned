@@ -1,0 +1,35 @@
+{
+  "type": "option", "tier": "basic", "status": "core",
+  "purpose": "A set of 2 to 4 answers the learner chooses one of; judged in place.",
+  "notFor": ["a tap on a picture (use target)", "a value on a scale (use slider)", "a learning action (use button)"],
+  "info": ["instruction"],
+  "aliases": ["type:option"],
+  "params": {
+    "options": { "type": "list", "of": { "type": "string", "maxLength": 160 }, "minItems": 2, "maxItems": 4, "required": true, "means": "the answers, parallel in form; none is 'all' or 'none of the above'" },
+    "surface": { "type": "enum", "values": ["box", "raised"], "default": "box", "means": "box (option card in a row, default) or raised (wide rows in a 2-column grid)" },
+    "badge": { "type": "enum", "values": ["none", "letter"], "default": "none", "means": "a letter badge, only where the learner names options in speech" }
+  },
+  "variants": {
+    "set": {
+      "purpose": "one fair set of options, one width and one rest look",
+      "params": ["options", "surface", "badge"],
+      "parts": ["choice", "label", "letter", "group"],
+      "counts": { "choice": "len(options)", "label": "len(options)", "letter": "len(options)" },
+      "verbs": ["choose"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "attention", "revealed", "complete"],
+      "aliases": ["variant:option.box", "variant:option.raised"]
+    }
+  },
+  "rules": [
+    { "id": "rule:options-fair", "test": "len(options) >= 2 && len(options) <= 4", "message": "a set holds 2 to 4 options", "fix": "Give 2, 3 or 4 options." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["choice"], "idea": [] },
+  "presets": {
+    "two-way": { "variant": "set", "values": { "options": ["Yes", "No"] } }
+  },
+  "examples": [
+    { "title": "three box options", "variant": "set", "values": { "options": ["1/2", "1/3", "1/4"] } },
+    { "title": "lettered options", "variant": "set", "values": { "options": ["Picture A", "Picture B"], "badge": "letter" } },
+    { "title": "raised rows", "variant": "set", "values": { "options": ["They are equal", "The first is bigger"], "surface": "raised" } }
+  ]
+}

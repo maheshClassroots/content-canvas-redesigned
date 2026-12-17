@@ -1,0 +1,36 @@
+{
+  "about": "Type ladder by role (tier 0). Sizes in board units. Rulings V3 (cue weight 600, superscripts 0.7) and V5 (the footer cue uses the cue size).",
+  "families": {
+    "text": "Roboto, 'Helvetica Neue', Arial, sans-serif",
+    "variable": "'Times New Roman', Tinos, 'Liberation Serif', Georgia, serif"
+  },
+  "weights": { "content": 500, "cue": 600, "control": 700, "destination": 800 },
+  "ladder": {
+    "hero":      { "size": 48, "weight": 800, "line": 1.05, "track": "-0.025em", "ink": "ink" },
+    "title":     { "size": 36, "weight": 800, "line": 1.2,  "track": "-0.015em", "ink": "ink" },
+    "heading":   { "size": 36, "weight": 800, "line": 1.15, "track": "-0.01em",  "ink": "ink" },
+    "statement": { "size": 30, "weight": 500, "line": 1.3,  "track": "-0.01em",  "ink": "body" },
+    "body":      { "size": 24, "weight": 500, "line": 1.5,  "track": "0",        "ink": "body" },
+    "cue":       { "size": 24, "weight": 600, "line": 1.35, "track": "0",        "ink": "body" },
+    "label":     { "size": 16, "weight": 700, "line": 1.3,  "track": "0",        "ink": "muted" },
+    "caption":   { "size": 16, "weight": 600, "line": 1.3,  "track": "0",        "ink": "muted" },
+    "figure":    { "size": 44, "weight": 800, "line": 1.1,  "track": "0",        "ink": "ink", "tabular": true },
+    "micro":     { "size": 12, "weight": 700, "line": 1.3,  "track": "0",        "ink": "muted" }
+  },
+  "components": {
+    "button":   { "size": 16, "weight": 800, "line": 1.3 },
+    "option":   { "size": 18, "weight": 600, "line": 1.25 },
+    "optionRaised": { "size": 24, "weight": 500, "line": 1.5 },
+    "chip":     { "size": 16, "weight": 700, "line": 1.3 },
+    "eyebrow":  { "size": 13, "weight": 700, "line": 1.3, "track": "0.08em" },
+    "letter":   { "size": 12, "weight": 700, "line": 1 },
+    "badge":    { "size": 15, "weight": 800, "line": 1 },
+    "input":    { "size": 44, "weight": 800, "line": 1.1 },
+    "key":      { "size": 26, "weight": 800, "line": 1, "tabular": true }
+  },
+  "principal": ["hero", "title", "body", "label"],
+  "mathsOnly": ["figure", "micro"],
+  "microFloor": 12,
+  "supScale": 0.7,
+  "early": { "sentence": "title" }
+}

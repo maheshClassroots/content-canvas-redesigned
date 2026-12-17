@@ -1,0 +1,1436 @@
+{
+ "about": "The 12 layouts by intent (tier 0). Boxes are [x, y, w, h] in board units with no header or footer zone. A board gets a header zone when it has a header, a footer zone when it has a footer; the visualisation then squeezes (fixed slots keep their height, the rest share what is left, gaps kept) and a fixed slot under a zone gives way to it. layoutSettings: mirror (flip left-right), zones (list of zones present, overriding the default), arrangement (pick a named set of boxes). A slot with text: true can take words straight from the spec (a top-level key named after the slot).",
+ "board": {
+  "width": 924,
+  "height": 519.75
+ },
+ "zoneGap": 12,
+ "layouts": {
+  "stage": {
+   "intent": "one model leads; the result label under it",
+   "skeleton": "stack",
+   "aliases": [
+    "layout:single-model",
+    "layout:S01",
+    "layout:S03",
+    "layout:R01",
+    "layout:D07",
+    "layout:G01",
+    "layout:I10",
+    "layout:I11",
+    "layout:S01-S03"
+   ],
+   "slots": {
+    "model": {
+     "box": [
+      82,
+      24,
+      760,
+      419.75
+     ],
+     "info": "explanation"
+    },
+    "label": {
+     "box": [
+      82,
+      463.75,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    }
+   },
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "pair": {
+   "intent": "two models of the same quantity, or compared, with the relation between them",
+   "skeleton": "stack, row",
+   "aliases": [
+    "layout:two-models-relation",
+    "layout:S02",
+    "layout:D03",
+    "layout:D18",
+    "layout:D16",
+    "layout:D17",
+    "layout:G04"
+   ],
+   "slots": {
+    "model-1": {
+     "box": [
+      82,
+      24,
+      320,
+      419.75
+     ],
+     "info": "explanation"
+    },
+    "same": {
+     "box": [
+      422,
+      24,
+      80,
+      419.75
+     ],
+     "info": "explanation"
+    },
+    "model-2": {
+     "box": [
+      522,
+      24,
+      320,
+      419.75
+     ],
+     "info": "explanation"
+    },
+    "label": {
+     "box": [
+      82,
+      463.75,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    }
+   },
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   },
+   "settings": {
+    "compare": "one composed visual; the same unit size"
+   }
+  },
+  "row": {
+   "intent": "a row of 2-4 pictures or models, each its own choice, a lettered option under each optional",
+   "skeleton": "stack, row",
+   "aliases": [
+    "layout:row-of-pictures",
+    "layout:S04",
+    "layout:S05",
+    "layout:M04",
+    "layout:M05",
+    "layout:M06",
+    "layout:I05",
+    "layout:D10",
+    "layout:D11",
+    "layout:G05"
+   ],
+   "slots": {
+    "model-1": {
+     "box": [
+      82,
+      24,
+      240,
+      315.75
+     ],
+     "info": "explanation"
+    },
+    "model-2": {
+     "box": [
+      342,
+      24,
+      240,
+      315.75
+     ],
+     "info": "explanation"
+    },
+    "model-3": {
+     "box": [
+      602,
+      24,
+      240,
+      315.75
+     ],
+     "info": "explanation"
+    },
+    "control-1": {
+     "box": [
+      82,
+      359.75,
+      240,
+      84
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "control-2": {
+     "box": [
+      342,
+      359.75,
+      240,
+      84
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "control-3": {
+     "box": [
+      602,
+      359.75,
+      240,
+      84
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "label": {
+     "box": [
+      82,
+      463.75,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    },
+    "model-4": {
+     "box": [
+      667,
+      24,
+      175,
+      315.75
+     ],
+     "info": "explanation"
+    },
+    "control-4": {
+     "box": [
+      667,
+      359.75,
+      175,
+      84
+     ],
+     "info": "instruction",
+     "fixed": true
+    }
+   },
+   "arrangements": {
+    "3": {
+     "model-1": [
+      82,
+      24,
+      240,
+      315.75
+     ],
+     "model-2": [
+      342,
+      24,
+      240,
+      315.75
+     ],
+     "model-3": [
+      602,
+      24,
+      240,
+      315.75
+     ],
+     "control-1": [
+      82,
+      359.75,
+      240,
+      84
+     ],
+     "control-2": [
+      342,
+      359.75,
+      240,
+      84
+     ],
+     "control-3": [
+      602,
+      359.75,
+      240,
+      84
+     ],
+     "label": [
+      82,
+      463.75,
+      760,
+      36
+     ]
+    },
+    "4": {
+     "model-1": [
+      82,
+      24,
+      175,
+      315.75
+     ],
+     "model-2": [
+      277,
+      24,
+      175,
+      315.75
+     ],
+     "model-3": [
+      472,
+      24,
+      175,
+      315.75
+     ],
+     "model-4": [
+      667,
+      24,
+      175,
+      315.75
+     ],
+     "control-1": [
+      82,
+      359.75,
+      175,
+      84
+     ],
+     "control-2": [
+      277,
+      359.75,
+      175,
+      84
+     ],
+     "control-3": [
+      472,
+      359.75,
+      175,
+      84
+     ],
+     "control-4": [
+      667,
+      359.75,
+      175,
+      84
+     ],
+     "label": [
+      82,
+      463.75,
+      760,
+      36
+     ]
+    },
+    "2": {
+     "model-1": [
+      82,
+      24,
+      370,
+      315.75
+     ],
+     "model-2": [
+      472,
+      24,
+      370,
+      315.75
+     ],
+     "control-1": [
+      82,
+      359.75,
+      370,
+      84
+     ],
+     "control-2": [
+      472,
+      359.75,
+      370,
+      84
+     ],
+     "label": [
+      82,
+      463.75,
+      760,
+      36
+     ]
+    }
+   },
+   "arrangement": "3",
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "cases": {
+   "intent": "cases or steps that share one start line, read down",
+   "skeleton": "stack, column",
+   "aliases": [
+    "layout:column-of-cases",
+    "layout:E05",
+    "layout:F02",
+    "layout:F05",
+    "layout:D06",
+    "layout:E04"
+   ],
+   "slots": {
+    "title": {
+     "box": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "case-1": {
+     "box": [
+      82,
+      88,
+      760,
+      123.92
+     ],
+     "info": "explanation"
+    },
+    "case-2": {
+     "box": [
+      82,
+      231.92,
+      760,
+      123.92
+     ],
+     "info": "explanation"
+    },
+    "case-3": {
+     "box": [
+      82,
+      375.83,
+      760,
+      123.92
+     ],
+     "info": "explanation"
+    }
+   },
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "beside": {
+   "intent": "the model holds one column full height; its explanation (legend, formula, readout, prose, instrument reading) the other",
+   "skeleton": "beside",
+   "aliases": [
+    "layout:model-beside-explanation",
+    "layout:D01",
+    "layout:D02",
+    "layout:D09",
+    "layout:D20",
+    "layout:G02",
+    "layout:G03",
+    "layout:M01",
+    "layout:M02",
+    "layout:M09",
+    "layout:M10",
+    "layout:D14",
+    "layout:D15"
+   ],
+   "slots": {
+    "diagram": {
+     "box": [
+      34,
+      24,
+      489.6,
+      475.75
+     ],
+     "info": "explanation"
+    },
+    "list": {
+     "box": [
+      563.6,
+      24,
+      326.4,
+      475.75
+     ],
+     "info": "instruction"
+    },
+    "chart": {
+     "box": [
+      34,
+      24,
+      408,
+      475.75
+     ],
+     "info": "explanation"
+    },
+    "title": {
+     "box": [
+      482,
+      24,
+      408,
+      44
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "body": {
+     "box": [
+      482,
+      88,
+      408,
+      411.75
+     ],
+     "info": "explanation"
+    },
+    "media": {
+     "box": [
+      34,
+      24,
+      326.4,
+      475.75
+     ],
+     "info": "context"
+    }
+   },
+   "arrangements": {
+    "major": {
+     "diagram": [
+      34,
+      24,
+      489.6,
+      475.75
+     ],
+     "list": [
+      563.6,
+      24,
+      326.4,
+      475.75
+     ]
+    },
+    "half": {
+     "chart": [
+      34,
+      24,
+      408,
+      475.75
+     ],
+     "title": [
+      482,
+      24,
+      408,
+      44
+     ],
+     "body": [
+      482,
+      88,
+      408,
+      411.75
+     ]
+    },
+    "majorMirrored": {
+     "media": [
+      34,
+      24,
+      326.4,
+      475.75
+     ],
+     "title": [
+      400.4,
+      24,
+      489.6,
+      44
+     ],
+     "body": [
+      400.4,
+      88,
+      489.6,
+      411.75
+     ]
+    }
+   },
+   "arrangement": "major",
+   "zones": {
+    "header": [
+     563.6,
+     24,
+     326.4,
+     44
+    ],
+    "footer": [
+     563.6,
+     463.75,
+     326.4,
+     36
+    ]
+   },
+   "settings": {
+    "mirror": "imagery left (default) or right"
+   }
+  },
+  "readout": {
+   "intent": "a model the learner changes with a control, one readout",
+   "skeleton": "stack or beside",
+   "aliases": [
+    "layout:model-control-readout",
+    "layout:I01",
+    "layout:I02",
+    "layout:I03"
+   ],
+   "slots": {
+    "title": {
+     "box": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "diagram": {
+     "box": [
+      82,
+      88,
+      760,
+      149.88
+     ],
+     "info": "explanation"
+    },
+    "control": {
+     "box": [
+      82,
+      257.88,
+      760,
+      72
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "body": {
+     "box": [
+      82,
+      349.88,
+      760,
+      149.88
+     ],
+     "info": "explanation"
+    },
+    "chart": {
+     "box": [
+      34,
+      24,
+      408,
+      475.75
+     ],
+     "info": "explanation"
+    },
+    "control-1": {
+     "box": [
+      82,
+      427.75,
+      370,
+      72
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "control-2": {
+     "box": [
+      472,
+      427.75,
+      370,
+      72
+     ],
+     "info": "instruction",
+     "fixed": true
+    }
+   },
+   "arrangements": {
+    "stack": {
+     "title": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "diagram": [
+      82,
+      88,
+      760,
+      149.88
+     ],
+     "control": [
+      82,
+      257.88,
+      760,
+      72
+     ],
+     "body": [
+      82,
+      349.88,
+      760,
+      149.88
+     ]
+    },
+    "beside": {
+     "chart": [
+      34,
+      24,
+      408,
+      475.75
+     ],
+     "control": [
+      482,
+      24,
+      408,
+      72
+     ],
+     "body": [
+      482,
+      116,
+      408,
+      383.75
+     ]
+    },
+    "twoControls": {
+     "diagram": [
+      82,
+      24,
+      760,
+      383.75
+     ],
+     "control-1": [
+      82,
+      427.75,
+      370,
+      72
+     ],
+     "control-2": [
+      472,
+      427.75,
+      370,
+      72
+     ]
+    }
+   },
+   "arrangement": "stack",
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "ask": {
+   "intent": "the question on its model, then the answer area (option row, answer box, drop zones, tray)",
+   "skeleton": "stack",
+   "aliases": [
+    "layout:stem-and-answer",
+    "layout:P05",
+    "layout:P01",
+    "layout:P02",
+    "layout:P03",
+    "layout:P04",
+    "layout:C01",
+    "layout:C02",
+    "layout:I04",
+    "layout:I06",
+    "layout:I07",
+    "layout:I08",
+    "layout:I09",
+    "layout:I12"
+   ],
+   "slots": {
+    "model": {
+     "box": [
+      82,
+      24,
+      760,
+      231.75
+     ],
+     "info": "explanation"
+    },
+    "stem": {
+     "box": [
+      82,
+      275.75,
+      760,
+      120
+     ],
+     "info": "instruction",
+     "fixed": true,
+     "text": true
+    },
+    "list": {
+     "box": [
+      82,
+      415.75,
+      760,
+      84
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "control": {
+     "box": [
+      82,
+      295.75,
+      760,
+      72
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "label": {
+     "box": [
+      82,
+      387.75,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    },
+    "check": {
+     "box": [
+      82,
+      443.75,
+      760,
+      56
+     ],
+     "info": "instruction",
+     "fixed": true
+    },
+    "diagram": {
+     "box": [
+      34,
+      189.25,
+      856,
+      145.25
+     ],
+     "info": "explanation"
+    }
+   },
+   "arrangements": {
+    "options": {
+     "model": [
+      82,
+      24,
+      760,
+      231.75
+     ],
+     "stem": [
+      82,
+      275.75,
+      760,
+      120
+     ],
+     "list": [
+      82,
+      415.75,
+      760,
+      84
+     ]
+    },
+    "entry": {
+     "stem": [
+      82,
+      24,
+      760,
+      251.75
+     ],
+     "control": [
+      82,
+      295.75,
+      760,
+      72
+     ],
+     "label": [
+      82,
+      387.75,
+      760,
+      36
+     ],
+     "check": [
+      82,
+      443.75,
+      760,
+      56
+     ]
+    },
+    "drag": {
+     "stem": [
+      34,
+      24,
+      856,
+      145.25
+     ],
+     "diagram": [
+      34,
+      189.25,
+      856,
+      145.25
+     ],
+     "list": [
+      34,
+      354.5,
+      856,
+      145.25
+     ]
+    },
+    "onModelBeside": {
+     "model": [
+      34,
+      24,
+      408,
+      475.75
+     ],
+     "stem": [
+      482,
+      24,
+      408,
+      383.75
+     ],
+     "control": [
+      482,
+      427.75,
+      408,
+      72
+     ]
+    }
+   },
+   "arrangement": "options",
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "working": {
+   "intent": "lines of working born from the line above; a multi-step problem with a knowns rail",
+   "skeleton": "stack or beside",
+   "aliases": [
+    "layout:working",
+    "layout:L01",
+    "layout:L02",
+    "layout:D13",
+    "layout:W02"
+   ],
+   "slots": {
+    "model": {
+     "box": [
+      34,
+      24,
+      856,
+      475.75
+     ],
+     "info": "explanation"
+    },
+    "nudge": {
+     "box": [
+      34,
+      24,
+      489.6,
+      36
+     ],
+     "info": "instruction",
+     "fixed": true,
+     "text": true
+    },
+    "givens": {
+     "box": [
+      34,
+      80,
+      489.6,
+      48
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "knowns": {
+     "box": [
+      563.6,
+      24,
+      326.4,
+      475.75
+     ],
+     "info": "context"
+    }
+   },
+   "arrangements": {
+    "lines": {
+     "model": [
+      34,
+      24,
+      856,
+      475.75
+     ]
+    },
+    "multiStep": {
+     "nudge": [
+      34,
+      24,
+      489.6,
+      36
+     ],
+     "givens": [
+      34,
+      80,
+      489.6,
+      48
+     ],
+     "model": [
+      34,
+      148,
+      489.6,
+      351.75
+     ],
+     "knowns": [
+      563.6,
+      24,
+      326.4,
+      475.75
+     ]
+    }
+   },
+   "arrangement": "lines",
+   "zones": {
+    "header": [
+     34,
+     24,
+     856,
+     44
+    ],
+    "footer": [
+     34,
+     463.75,
+     856,
+     36
+    ]
+   },
+   "settings": {
+    "workingSize": 44,
+    "compactSize": 36
+   }
+  },
+  "scene": {
+   "intent": "the story's object built as it is told, the clue as a fact card under it, the working beside",
+   "skeleton": "beside",
+   "aliases": [
+    "layout:story-scene",
+    "layout:W01",
+    "layout:W03"
+   ],
+   "slots": {
+    "model": {
+     "box": [
+      34,
+      24,
+      408,
+      419.75
+     ],
+     "info": "explanation"
+    },
+    "callout": {
+     "box": [
+      34,
+      463.75,
+      408,
+      36
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "body": {
+     "box": [
+      482,
+      24,
+      408,
+      475.75
+     ],
+     "info": "explanation"
+    }
+   },
+   "zones": {
+    "header": [
+     482,
+     24,
+     408,
+     44
+    ],
+    "footer": [
+     482,
+     463.75,
+     408,
+     36
+    ]
+   }
+  },
+  "page": {
+   "intent": "words-only structural board: title with prose, list, table or definition",
+   "skeleton": "stack",
+   "aliases": [
+    "layout:text-page",
+    "layout:E01",
+    "layout:E02",
+    "layout:E03",
+    "layout:E08",
+    "layout:E09",
+    "layout:E12",
+    "layout:T01",
+    "layout:T02",
+    "layout:T04",
+    "layout:T06",
+    "layout:T07",
+    "layout:T08"
+   ],
+   "slots": {
+    "title": {
+     "box": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "body": {
+     "box": [
+      82,
+      88,
+      760,
+      411.75
+     ],
+     "info": "explanation"
+    },
+    "list": {
+     "box": [
+      34,
+      88,
+      856,
+      411.75
+     ],
+     "info": "instruction"
+    },
+    "body-1": {
+     "box": [
+      82,
+      88,
+      760,
+      195.88
+     ],
+     "info": "explanation"
+    },
+    "body-2": {
+     "box": [
+      82,
+      303.88,
+      760,
+      195.88
+     ],
+     "info": "explanation"
+    },
+    "mascot": {
+     "box": [
+      82,
+      24,
+      760,
+      361.75
+     ],
+     "info": "none"
+    },
+    "sub": {
+     "box": [
+      82,
+      469.75,
+      760,
+      30
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    }
+   },
+   "arrangements": {
+    "centred": {
+     "title": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "body": [
+      82,
+      88,
+      760,
+      411.75
+     ]
+    },
+    "table": {
+     "title": [
+      34,
+      24,
+      856,
+      44
+     ],
+     "list": [
+      34,
+      88,
+      856,
+      411.75
+     ]
+    },
+    "definition": {
+     "title": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "body-1": [
+      82,
+      88,
+      760,
+      195.88
+     ],
+     "body-2": [
+      82,
+      303.88,
+      760,
+      195.88
+     ]
+    },
+    "title": {
+     "mascot": [
+      82,
+      24,
+      760,
+      361.75
+     ],
+     "title": [
+      82,
+      405.75,
+      760,
+      44
+     ],
+     "sub": [
+      82,
+      469.75,
+      760,
+      30
+     ]
+    },
+    "statement": {
+     "title": [
+      82,
+      239.88,
+      760,
+      44
+     ]
+    }
+   },
+   "arrangement": "centred",
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "recap": {
+   "intent": "what was learned: ticked list, neutral completion markers, one action",
+   "skeleton": "stack",
+   "aliases": [
+    "layout:recap-closing",
+    "layout:T05",
+    "layout:F04"
+   ],
+   "slots": {
+    "title": {
+     "box": [
+      82,
+      24,
+      760,
+      44
+     ],
+     "info": "context",
+     "fixed": true,
+     "text": true
+    },
+    "list": {
+     "box": [
+      82,
+      88,
+      760,
+      275.75
+     ],
+     "info": "instruction"
+    },
+    "badge": {
+     "box": [
+      82,
+      383.75,
+      760,
+      40
+     ],
+     "info": "none",
+     "fixed": true,
+     "text": true
+    },
+    "action": {
+     "box": [
+      82,
+      443.75,
+      760,
+      56
+     ],
+     "info": "instruction",
+     "fixed": true
+    }
+   },
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  },
+  "feedback": {
+   "intent": "after judgement: the verdict, the kept wrong attempt beside the right one, why, retry or show",
+   "skeleton": "stack",
+   "aliases": [
+    "layout:feedback-hint",
+    "layout:F01",
+    "layout:F03",
+    "layout:C01"
+   ],
+   "slots": {
+    "label-1": {
+     "box": [
+      82,
+      24,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    },
+    "label-2": {
+     "box": [
+      82,
+      80,
+      760,
+      36
+     ],
+     "info": "explanation",
+     "fixed": true,
+     "text": true
+    },
+    "body": {
+     "box": [
+      82,
+      136,
+      760,
+      287.75
+     ],
+     "info": "explanation"
+    },
+    "action": {
+     "box": [
+      82,
+      443.75,
+      760,
+      56
+     ],
+     "info": "instruction",
+     "fixed": true
+    }
+   },
+   "zones": {
+    "header": [
+     82,
+     24,
+     760,
+     44
+    ],
+    "footer": [
+     82,
+     463.75,
+     760,
+     36
+    ]
+   }
+  }
+ }
+}

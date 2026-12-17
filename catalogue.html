@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ccr catalogue</title>
+<style>
+  body{margin:0;padding:24px 32px;font:500 15px/1.45 var(--ccr-font, Arial, sans-serif)}
+  h1{font-size:26px;margin:0 0 4px}
+  section{margin:28px 0;padding-top:16px;border-top:1px solid var(--ccr-line2)}
+  h2{font-size:22px;margin:0}
+  .meta{color:var(--ccr-muted);margin:2px 0 8px}
+  table{border-collapse:collapse;margin:8px 0;font-size:13px}
+  td,th{border-bottom:1px solid var(--ccr-line);padding:3px 10px 3px 0;text-align:left;vertical-align:top}
+  .ex{margin:14px 0}
+  .ex h3{font-size:14px;margin:0 0 6px;color:var(--ccr-body)}
+  .pair{display:flex;gap:16px;flex-wrap:wrap}
+  .pane{width:440px;height:248px;outline:1px solid var(--ccr-line);position:relative;border-radius:8px;overflow:hidden}
+  .pane[data-theme="dark"]{background:var(--ccr-room)}
+  .err{color:var(--ccr-wrong-ink)}
+</style>
+</head>
+<body class="ccr-page">
+<h1>Content Canvas redesigned - catalogue</h1>
+<div class="meta" id="sub">Every component, from its card. Each example drawn in light and dark.</div>
+<main id="list"></main>
+<script type="module">
+  import { mount, loadBase, loadComponent, version } from './runtime/index.js';
+  const FALLBACK = ['text', 'surface', 'button', 'option'];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let types = FALLBACK;
+  try { const r = await fetch('/api/components'); if (r.ok) types = (await r.json()).components; } catch { /* static fallback */ }
+  await loadBase();
+  document.getElementById('sub').textContent += ` Version ${version}. ${types.length} components.`;
+  const list = document.getElementById('list');
+  for (const type of types) {
+    const sec = document.createElement('section');
+    list.append(sec);
+    let card;
+    try { ({ card } = await loadComponent(type)); } catch (e) { sec.innerHTML = `<h2>${esc(type)}</h2><p class="err">${esc(e.message)}</p>`; continue; }
+    const menu = Object.entries(card.params || {}).map(([k, p]) =>
+      `<tr><td><b>${esc(k)}</b></td><td>${esc(p.type)}${p.values ? ': ' + esc(p.values.join(', ')) : ''}${p.min != null ? ` ${p.min}..${p.max}` : ''}${p.maxItems ? ` (up to ${p.maxItems})` : ''}</td><td>${esc(p.default ?? '')}</td><td>${esc(p.means)}</td></tr>`).join('');
+    const variants = Object.entries(card.variants || {}).map(([k, v]) =>
+      `<tr><td><b>${esc(k)}</b></td><td>${esc(v.purpose)}</td><td>parts: ${esc((v.parts || []).join(', '))}</td><td>verbs: ${esc((v.verbs || []).join(', ') || 'none')}</td></tr>`).join('');
+    sec.innerHTML = `<h2>${esc(card.type)}</h2><div class="meta">${esc(card.tier)} · ${esc(card.status)} - ${esc(card.purpose)}</div>
+      <div><b>Not for:</b> ${esc((card.notFor || []).join('; '))}</div>
+      <table><tr><th>param</th><th>type</th><th>default</th><th>means</th></tr>${menu}</table>
+      <table><tr><th>variant</th><th>purpose</th><th></th><th></th></tr>${variants}</table>`;
+    for (const ex of card.examples || []) {
+      const box = document.createElement('div');
+      box.className = 'ex';
+      box.innerHTML = `<h3>${esc(ex.title)}</h3><div class="pair"></div>`;
+      sec.append(box);
+      for (const theme of ['light', 'dark']) {
+        const pane = document.createElement('div');
+        pane.className = 'pane ccr-page';
+        pane.dataset.theme = theme;
+        box.querySelector('.pair').append(pane);
+        const spec = { ccr: 1, key: `${type}-example`, band: 'middle', layout: 'stage', components: [{ id: 'c', slot: 'model', type, variant: ex.variant, values: ex.values }], steps: [] };
+        mount(pane, spec, { theme, reducedMotion: true, sounds: false }).catch((e) => { pane.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+      }
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ccr player</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;box-sizing:border-box}
+  #frame{position:relative;outline:1px dashed var(--ccr-line2)}
+  #bar{display:flex;gap:8px;align-items:center;font:500 14px/1.3 var(--ccr-font);color:var(--ccr-muted)}
+  #bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
+  #line{min-height:1.4em;max-width:760px;text-align:center;font:500 18px/1.4 var(--ccr-font);color:var(--ccr-body)}
+  #line[data-kind="right"]{color:var(--ccr-correct-ink)}
+  #err{color:var(--ccr-wrong-ink);font:500 14px/1.4 var(--ccr-font);white-space:pre-wrap;max-width:760px}
+</style>
+</head>
+<body class="ccr-page">
+<div id="frame"></div>
+<div id="line" aria-live="polite"></div>
+<div id="bar">
+  <button id="next" type="button">Next step</button>
+  <button id="all" type="button">Play</button>
+  <button id="theme" type="button">Theme</button>
+  <span id="where"></span>
+</div>
+<div id="err"></div>
+<script type="module">
+  import { mount, loadBase } from './runtime/index.js';
+  const q = new URLSearchParams(location.search);
+  const FRAMES = { 988: [988, 555], 776: [776, 437], phone: [667, 375] };
+  const [w, h] = FRAMES[q.get('frame') || '988'] || FRAMES[988];
+  const frame = document.getElementById('frame');
+  Object.assign(frame.style, { width: `${w}px`, height: `${h}px` });
+  let theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  document.body.dataset.theme = theme;
+  const $ = (id) => document.getElementById(id);
+  try {
+    await loadBase(); // the page reads --ccr-* tokens too
+    const spec = await (await fetch(q.get('spec') || 'check/examples/ask-pick.json')).json();
+    const board = await mount(frame, spec, { theme, sounds: true });
+    window.board = board;
+    const where = () => { $('where').textContent = board.step ? `step ${board.stepIndex + 1} of ${board.spec.steps.length}: ${board.step.id} (${board.step.by})` : 'ready'; };
+    board.on('line', (d) => { $('line').textContent = d.text; $('line').dataset.kind = d.kind; });
+    board.on('step', where);
+    board.on('error', (e) => { $('err').textContent += `${e.check}: ${e.message}\n`; });
+    $('next').onclick = () => board.next().then(where);
+    $('all').onclick = () => board.play().then(where);
+    $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; board.setTheme(theme); };
+    if (q.get('step')) await board.playTo(q.get('step'));
+    else if (q.has('play')) await board.play();
+    where();
+  } catch (e) {
+    $('err').textContent = String(e.stack || e);
+  }
+</script>
+</body>
+</html>
