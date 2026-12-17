@@ -8,7 +8,8 @@
     "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
     "strip": { "means": "the strip, its terms written at rest hidden until setup (arcs 0 so each arc comes with its step); the chapter pack's preset", "kind": "component", "fits": ["sequence.strip"] },
     "setup": { "means": "the setup line: the terms come in", "kind": "string", "maxLength": 160 },
-    "rule": { "means": "rule presets: the line as the rule is written (give the strip ruleFilled: true); its first slot takes the gold", "kind": "string", "maxLength": 160, "optional": true },
+    "spread": { "means": "list presets (give the strip list: true): the line as the plain list spreads apart and each number gets its box", "kind": "string", "maxLength": 160, "optional": true },
+    "rule": { "means": "rule presets: the learner's turn, the rule with blank slots, its first slot gold; the rule is written in (ruleFilled) as the first test begins", "kind": "string", "maxLength": 160, "optional": true },
     "arcs": { "means": "the step shown on the arc into term `at`, the gold on that term: { id, line, at }", "kind": "list", "max": 7, "optional": true },
     "tests": { "means": "the rule tried on the step into term `at`, its number marked correct: { id, line, at }", "kind": "list", "max": 7, "optional": true },
     "asks": { "means": "learner fills, before the app fills: { id, line, at, value, reply, right } (the value keyed in the open blank)", "kind": "list", "max": 3, "optional": true },
@@ -23,6 +24,8 @@
     "components": [ { "$hole": "strip", "id": "strip", "slot": "model", "role": "explanation", "focus": true } ],
     "steps": [
       { "id": "setup", "by": "app", "line": { "$hole": "setup" }, "do": [ { "move": "enter", "target": { "id": "strip" } } ] },
+      { "$if": "spread", "id": "find-pattern", "by": "app", "line": { "$hole": "spread" },
+        "do": [ { "move": "spread", "target": { "id": "strip" } } ] },
       { "$if": "rule", "id": "your-rule", "by": "app", "line": { "$hole": "rule" },
         "do": [ { "move": "highlight", "target": { "id": "strip", "part": "rule-slot", "index": 0 } } ] },
       { "$each": "arcs", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" },
@@ -31,6 +34,7 @@
                                 { "move": "highlight", "target": { "id": "strip", "part": "term", "index": { "$item": "at" } } } ] } ] },
       { "$each": "tests", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" },
         "do": [ { "move": "highlight", "target": { "id": "strip", "part": "rule-slot" }, "args": { "release": true } },
+                { "set": { "id": "strip", "values": { "ruleFilled": true } } },
                 { "state": "correct", "target": { "id": "strip", "part": "step", "index": { "$item": "at" } } } ] },
       { "$each": "asks", "id": { "$item": "id" }, "by": "learner", "line": { "$item": "line" },
         "expect": { "verb": "fill", "on": { "id": "strip", "part": "blank" }, "answer": { "value": { "$item": "value" } } },
@@ -58,6 +62,6 @@
   },
   "events": ["event:act", "event:judged", "event:rung"],
   "rules": ["check:gold-one", "check:ladder-ends", "check:hole"],
-  "fixed": ["the order: setup, rule, steps on their arcs, tests, learner fills, app fills, the rule makes the next term, result", "arcs violet; the gold passes along one box at a time", "a box is drawn only when its number comes; blanks are dashed until written", "a learner's answer is keyed in the blank it fills and judged on the number"],
+  "fixed": ["the order: setup, the spread (list presets), rule, steps on their arcs, tests, learner fills, app fills, the rule makes the next term, result", "arcs violet; the gold passes along one box at a time", "a box is drawn only when its number comes; blanks are dashed until written", "a learner's answer is keyed in the blank it fills and judged on the number"],
   "pack": "packs/chapters/CBG06P1C01 holds the presets (odd numbers, rule on the steps)"
 }

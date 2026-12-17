@@ -9,6 +9,10 @@
 //   step[i], rise[i]  steps: the step into box i as a chip under the gap; rise[i] the arc from step i - 1
 //   rule, rule-slot[k]  the rule line "The step starts at [a] and goes up by [b] each time"
 //   choice[k]     fill: the numbers to pick from (controls)
+//   list          (list: true) the written terms first as a plain line "1, 3, 5, 7, ..."; the own move spread
+//                 takes it away and each number travels out to its box (blanks wait dashed after it)
+//   close         a closing line under the boxes ("1 + 3 + 5 = 9 = 3 × 3"), hidden until entered; what
+//                 follows its first "=" sits in chips. It takes the sums' row (exit the sums first).
 // Verbs: fill { value, index? } writes into the first open blank (or blank index) and is judged there.
 //        pick { index } (pickable) taps a term.
 // A pad fills it too: pad.blank = this id; the pad calls set({ value }) as it is keyed (update shows it in
@@ -41,6 +45,14 @@ export const css = `
 .ccr-seq-arc[data-state="default"]:not([data-overlay]):not([data-flag]) text{fill:var(--h-text)}
 .ccr-seq-arc .ccr-seq-head{fill:var(--h-base);stroke:none}
 .ccr-seq-arc:not([data-state="default"]) .ccr-seq-head,.ccr-seq-arc[data-overlay] .ccr-seq-head{fill:var(--p-edge)}
+.ccr-seq [data-seq-held]{visibility:hidden}
+.ccr-seq-list{position:absolute;left:0;width:100%;display:flex;justify-content:center;align-items:center;white-space:pre;
+  font-size:var(--ccr-type-title);font-weight:var(--ccr-weight-title);line-height:1;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
+.ccr-seq-list[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
+.ccr-seq-close{position:absolute;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:0.4em;white-space:nowrap;
+  font-size:var(--ccr-type-body);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
+.ccr-seq-close[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
+.ccr-seq-chip{display:inline-flex;align-items:center;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x)}
 `;
 
 const BOX_H = 63.2;
@@ -78,9 +90,12 @@ export function draw(ctx) {
   const stepsH = v.steps ? 14 + 36 + 70 : 0;
   const ruleH = v.rule ? GAP + 60 : 0;
   const choicesH = (v.choices || []).length ? GAP + K + 4 : 0;
-  const total = ARC_H + bh + sumsH + stepsH + ruleH + choicesH;
+  const closeH = (v.close || []).length && !sumsH ? 12 + 40 : 0; // a close line takes the sums' row when there is one
+  // the arcs' room shrinks (never under 56) when the slot is tight, so the strip keeps inside its slot (V9)
+  const arcH = Math.max(56, Math.min(ARC_H, H - (bh + sumsH + stepsH + ruleH + choicesH + closeH)));
+  const total = arcH + bh + sumsH + stepsH + ruleH + choicesH + closeH;
   const top = Math.max(0, (H - total) / 2);
-  const rowY = top + ARC_H; // the boxes' top
+  const rowY = top + arcH; // the boxes' top
   let y = rowY + bh;
 
   const root = h('div', { class: 'ccr-seq', role: 'group', 'aria-label': `Sequence: ${terms.slice(0, shown).join(', ')}${blanks ? ', ' + Array(blanks).fill('blank').join(', ') : ''}` });
@@ -100,7 +115,7 @@ export function draw(ctx) {
     const p = (a, r) => `${fmt(x - L * Math.cos(ang) + r * Math.cos(a))} ${fmt(yy - L * Math.sin(ang) + r * Math.sin(a))}`;
     return s('path', { class: 'ccr-seq-head', d: `M${fmt(x)} ${fmt(yy)} L${p(ang + Math.PI / 2, Wd)} L${p(ang - Math.PI / 2, Wd)} Z` });
   };
-  const lift = Math.max(22, Math.min(28, pitch * 0.2));
+  const lift = Math.max(20, Math.min(28, pitch * 0.2, (arcH - 32) / 1.15));
   for (let i = 1; i < N; i++) {
     const a = arcPath(cx(i - 1) + bw * 0.08, cx(i) - bw * 0.12, rowY - 6, true, lift);
     const label = s('text', { x: fmt((cx(i - 1) + cx(i)) / 2), y: fmt(a.apex - 10), 'text-anchor': 'middle' }, ctx.text(stepText(op, terms[i - 1], terms[i])));
@@ -127,6 +142,24 @@ export function draw(ctx) {
     }
   });
 
+  // ---- list first: the written terms as a plain line, the boxes held back until the spread ----
+  let listEl = null;
+  const listOn = !!v.list && !v.spread;
+  if (v.list) {
+    listEl = h('div', { class: 'ccr-seq-list', 'aria-label': `${terms.slice(0, shown).join(', ')}, and so on` });
+    terms.slice(0, shown).forEach((t, i) => {
+      if (i) listEl.append(h('span', {}, ', '));
+      listEl.append(h('span', { 'data-at': i }, ctx.text(String(t))));
+    });
+    listEl.append(h('span', {}, ', ...'));
+    place(listEl, 0, rowY, undefined, bh);
+    listEl.style.width = '100%';
+    ctx.part(listEl, { name: 'list', index: 0, kind: 'text' });
+    root.append(listEl);
+    if (!listOn) listEl.dataset.seqHeld = '';
+    else for (const b of [...boxes.slice(0, shown), ...Object.values(blankEls)]) b.dataset.seqHeld = '';
+  }
+
   // ---- sums under the later terms (hidden until entered) ----
   if (v.sums) {
     for (let i = Math.max(1, shown); i < N; i++) {
@@ -137,6 +170,26 @@ export function draw(ctx) {
       root.append(out(p, true));
     }
     y += sumsH;
+  }
+
+  // ---- the closing line under the boxes (hidden until entered) ----
+  const close = v.close || [];
+  if (close.length) {
+    const line = h('div', { class: 'ccr-seq-close', role: 'math', 'aria-label': close.join(' ') });
+    let after = false;
+    for (const raw of close) {
+      const t = ctx.text(String(raw).trim());
+      if (/^[=+−×÷-]$/.test(t) || t === 'x') { line.append(h('span', {}, t === 'x' ? '×' : t)); if (t === '=') after = true; continue; }
+      if (after) {
+        const c = h('span', { class: 'ccr-seq-chip' }, t);
+        ctx.part(c, { name: 'close-term', kind: 'surface', look: 'group', data: { value: t } });
+        line.append(c);
+      } else line.append(h('span', {}, t));
+    }
+    line.style.top = `${fmt(rowY + bh + 12)}px`;
+    ctx.part(line, { name: 'close', index: 0, kind: 'text' });
+    root.append(out(line, true));
+    y += closeH;
   }
 
   // ---- steps as chips under the gaps, and how they grow ----
@@ -204,8 +257,39 @@ export function draw(ctx) {
     k.textContent = str;
     k.dataset.look = str === '?' ? 'blank' : 'blank-filled';
   };
+  // spread: the list goes, each number travels out to its box, then the blanks come
+  async function spread() {
+    if (!listEl || v.spread) return;
+    v.spread = true;
+    const held = [...boxes.slice(0, shown), ...Object.values(blankEls)];
+    const { reducedMotion, pacing = 1 } = ctx;
+    const D = ((ctx.tokens || {}).motion || {}).durations || {};
+    const dur = (D.enter || 340) / pacing * 1.6;
+    if (reducedMotion || !root.animate || !root.getBoundingClientRect) {
+      listEl.dataset.seqHeld = '';
+      for (const b of held) delete b.dataset.seqHeld;
+      return;
+    }
+    const R = root.getBoundingClientRect();
+    const k = R.width / (W || 1) || 1;
+    const from = {};
+    for (const sp of listEl.querySelectorAll('[data-at]')) { const r = sp.getBoundingClientRect(); from[sp.dataset.at] = (r.left + r.width / 2 - R.left) / k; }
+    for (const b of held) delete b.dataset.seqHeld;
+    listEl.dataset.seqHeld = '';
+    const anims = boxes.slice(0, shown).map((b, i) => b.animate(
+      [{ translate: `${fmt((from[i] ?? cx(i)) - cx(i))}px 0px`, scale: 0.7, opacity: 0.4 }, { translate: '0px 0px', scale: 1, opacity: 1 }],
+      { duration: dur, delay: i * 60 / pacing, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' }));
+    const blanksIn = Object.values(blankEls).map((b) => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6, delay: dur, easing: 'ease-out', fill: 'backwards' }));
+    await Promise.all([...anims, ...blanksIn].map((a) => a.finished.catch(() => {})));
+  }
+
   return {
-    update(values) { const i = openBlank(); if (i !== undefined && 'value' in values) write(i, values.value); },
+    moves: { spread },
+    update(values) {
+      const i = openBlank(); if (i !== undefined && 'value' in values) write(i, values.value);
+      // the rule's slots are written in place (no redraw, so what has entered stays in)
+      if (values.ruleFilled && v.rule) ruleSlots.forEach((n, k) => { n.textContent = String(v.rule[k]); n.dataset.look = 'blank-filled'; });
+    },
     field: () => ({ part: 'blank', index: openBlank() ?? shown }),
     verbs: {
       fill: ({ value, index } = {}) => {

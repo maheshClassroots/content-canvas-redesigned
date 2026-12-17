@@ -10,6 +10,13 @@
 // Rest looks: facelets in three stops of the cube's hue (lit top, darker sides); a lit region takes its
 // own hue (corner azure, edges orange, faces teal); an unfilled hexagon dot is a muted slot.
 // Every non-default state paints from --p-*.
+// corner with board: true is the whole cube-to-hexagon board (spec 2.7, corner view): the two pictures across the
+// top at one pitch (about half the board's height), the sum line under them (sum: items as hued chips, shown when
+// given), and the strip of cubes 1, 8, 27, ... with the hexagonal steps on its arcs (the sequence strip, drawn
+// here; parts term, blank, arc). Its last box (side^3) waits blank until the close enters it.
+// peeled: the hexagon's dots rest in one hue, the shell's number (the 37 chip).
+
+import { draw as drawStrip, css as stripCss } from '../sequence/draw.js';
 
 export const css = `
 .ccr-fig{width:100%;height:100%;overflow:visible}
@@ -27,10 +34,20 @@ export const css = `
 .ccr-fig .ccr-fig-dot[data-filled][data-state="default"]:not([data-overlay]):not([data-flag]){fill:var(--h-base);stroke:none}
 .ccr-fig .ccr-fig-outline{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width)}
 .ccr-fig .ccr-fig-outline[data-state="default"]:not([data-overlay]):not([data-flag]){stroke:var(--h-base);stroke-width:2.5;stroke-dasharray:none}
+.ccr-fig-board{position:relative;width:100%;height:100%}
+.ccr-fig-board>.ccr-fig{position:absolute;left:0;top:0}
+.ccr-fig-sum{position:absolute;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:0.45em;white-space:nowrap;
+  font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
+.ccr-fig-sum[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
+.ccr-fig-chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);
+  padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x)}
+.ccr-fig-strip{position:absolute;left:0;width:100%}
 .ccr-fig .ccr-fig-cap{fill:var(--ccr-body);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label)}
-`;
+` + stripCss;
 
 const HUE = { corner: 'azure', edge: 'orange', face: 'teal' };
+const SHELL = 'pink'; // the hexagonal number as one thing (the shell taken away, its chip)
+const SUM_H = 56, STRIP_H = 126;
 const CAP_H = 34;
 const r3 = Math.sqrt(3) / 2;
 
@@ -49,12 +66,15 @@ export function draw(ctx) {
   const filled = new Set(v.filled || []);
   const caps = v.captions || [];
   const pics = variant === 'corner' ? 2 : 1;
-  const room = H - (caps.length ? CAP_H : 0) - 12;
+  const whole = variant === 'corner' && !!v.board;
+  const picH = whole ? H - SUM_H - STRIP_H : H;
+  const room = picH - (caps.length ? CAP_H : 0) - 12;
   // one unit for both pictures: the cube's outline radius is n units; a picture is 2 n units tall, 2 n r3 wide
   const colW = (W - (pics - 1) * 40) / pics;
   const u = Math.min(132 / n, (room - 8) / (2 * n), (colW - 16) / (2 * n * r3));
   const cy = 6 + room / 2;
   const centres = pics === 2 ? [W / 2 - (colW + 40) / 2, W / 2 + (colW + 40) / 2] : [W / 2];
+  if (whole) { centres[0] = W * 0.26; centres[1] = W * 0.74; } // the status-quo pitch: cube left, hexagon right
   const P = (c, i, j, k) => [c[0] + (i - j) * r3 * u, c[1] - (i + j) * 0.5 * u + k * u]; // i e30 + j e150 + k e270
   const pts = (list) => list.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
   let fi = 0, di = 0;
@@ -94,7 +114,7 @@ export function draw(ctx) {
     for (const d of spots) {
       const [x, y] = P(c, d.i, d.j, d.k);
       const dot = s('circle', { class: 'ccr-fig-dot', cx: x.toFixed(2), cy: y.toFixed(2), r: (0.28 * u).toFixed(2) });
-      if (filled.has(d.region)) { dot.dataset.filled = ''; dot.dataset.hue = HUE[d.region]; }
+      if (filled.has(d.region)) { dot.dataset.filled = ''; dot.dataset.hue = v.peeled ? SHELL : HUE[d.region]; }
       ctx.part(dot, { name: 'dot', index: di++, kind: 'figure', data: { region: d.region } });
       g.append(dot);
     }
@@ -107,7 +127,7 @@ export function draw(ctx) {
   if (variant === 'corner') svg.append(hexagon([centres[1], cy]));
   caps.slice(0, pics).forEach((t, k) => {
     // under its picture, never below the slot (V9)
-    const y = Math.min(cy + n * u + 26, H - 8);
+    const y = Math.min(cy + n * u + 26, picH - 8);
     const cap = s('text', { class: 'ccr-fig-cap', x: centres[k].toFixed(2), y: y.toFixed(2), 'text-anchor': 'middle' }, ctx.text(t));
     ctx.part(cap, { name: 'caption', index: k, kind: 'text' });
     svg.append(cap);
@@ -115,6 +135,48 @@ export function draw(ctx) {
   const hex = 3 * n * (n - 1) + 1;
   svg.setAttribute('aria-label', variant === 'hexagon' ? `A hexagon of ${hex} dots`
     : `A ${side} by ${side} by ${side} cube seen from its corner${variant === 'corner' ? `, and a hexagon of ${hex} dots in the same colours` : ''}`);
-  ctx.el.append(svg);
+  if (!whole) { ctx.el.append(svg); return {}; }
+
+  // ---- the whole board: pictures, the sum line, the strip of cubes ----
+  svg.setAttribute('viewBox', `0 0 ${W} ${picH}`);
+  svg.setAttribute('height', String(picH));
+  svg.style.height = `${picH}px`;
+  const host = ctx.h('div', { class: 'ccr-fig-board' });
+  host.append(svg);
+  // the shell's sum (1 + 9 + 27 = 37): each number in its part's hue; the close (64 = 27 + 37): the cubes in the
+  // cube's own hue, the hexagonal number in the shell's (so 27 reads as the cube left, never as the faces)
+  const closing = Number((v.sum || []).find((t) => /^\d+$/.test(String(t).trim()))) === n ** 3;
+  const hueOf = (t) => {
+    const x = Number(t);
+    if (closing) return x === hex ? SHELL : null;
+    if (x === 1) return HUE.corner;
+    if (x === 3 * (n - 1)) return HUE.edge;
+    if (x === 3 * (n - 1) * (n - 1)) return HUE.face;
+    if (x === hex) return SHELL;
+    return null; // a cube (64, 27): the cube's own hue
+  };
+  const sum = v.sum || [];
+  if (sum.length) {
+    const line = ctx.h('div', { class: 'ccr-fig-sum', role: 'math', 'aria-label': sum.join(' ') });
+    line.style.top = `${picH + 6}px`;
+    line.style.height = `${SUM_H - 12}px`;
+    for (const raw of sum) {
+      const t = ctx.text(String(raw).trim());
+      if (/^[=+−×]$/.test(t)) { line.append(ctx.h('span', {}, t)); continue; }
+      const c = ctx.h('span', { class: 'ccr-fig-chip', 'data-hue': hueOf(t) }, t);
+      ctx.part(c, { name: 'sum-term', kind: 'surface', look: 'group', data: { value: t } });
+      line.append(c);
+    }
+    ctx.part(line, { name: 'sum', index: 0, kind: 'text' });
+    host.append(line);
+  }
+  const strip = ctx.h('div', { class: 'ccr-fig-strip' });
+  strip.style.top = `${picH + SUM_H}px`;
+  strip.style.height = `${STRIP_H}px`;
+  host.append(strip);
+  ctx.el.append(host);
+  const terms = Array.from({ length: n }, (_, i) => (i + 1) ** 3);
+  drawStrip({ ...ctx, el: strip, box: { w: W, h: STRIP_H }, variant: 'strip',
+    values: { terms, shown: n - 1, blanks: 1, arcs: -1, op: '+' } });
   return {};
 }

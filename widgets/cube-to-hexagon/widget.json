@@ -1,44 +1,315 @@
 {
-  "widget": "cube-to-hexagon", "tier": "widget", "status": "core",
+  "widget": "cube-to-hexagon",
+  "tier": "widget",
+  "status": "core",
   "purpose": "A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges, faces), is summed, travels to a hexagon of dots, and is peeled to leave the cube before; the strip of cubes closes on n x n x n = the last cube + a hexagonal number.",
-  "notFor": ["a growing picture of dots (use growing-picture)", "a solid's faces, edges and corners named (a board with figure)", "a number sequence alone (use sequence-strip)"],
-  "aliases": ["widget:cube-to-hexagon", "sequence:cube-to-hexagon"],
+  "notFor": [
+    "a growing picture of dots (use growing-picture)",
+    "a solid's faces, edges and corners named (a board with figure)",
+    "a number sequence alone (use sequence-strip)"
+  ],
+  "aliases": [
+    "widget:cube-to-hexagon",
+    "sequence:cube-to-hexagon"
+  ],
   "holes": {
-    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
-    "figure": { "means": "the cube beside its hexagon (side 3 to 5), nothing lit or filled at rest; the chapter pack's preset", "kind": "component", "fits": ["figure.corner"] },
-    "strip": { "means": "the strip of cubes 1, 8, 27, ... with its hexagonal steps on the arcs; the last box blank until the close", "kind": "component", "fits": ["sequence.strip"] },
-    "last": { "means": "the index of the strip's last box (the cube built here)", "kind": "integer", "min": 1, "max": 7 },
-    "sum": { "means": "the sum line of the shell, as hued chips (1 + 9 + 27 = 37)", "kind": "list", "of": "string", "min": 3, "max": 8 },
-    "close": { "means": "the closing line (64 = 27 + 37)", "kind": "list", "of": "string", "min": 3, "max": 8 },
-    "peeled": { "means": "the two captions once the shell is taken away (27 cubes left, 37 dots)", "kind": "list", "of": "string", "min": 2, "max": 2 },
-    "lines": { "means": "what the tutor says at each fixed step", "kind": "object", "keys": ["cube", "corner", "edges", "faces", "sum", "travel", "peel", "close"] }
+    "claim": {
+      "means": "the one sentence the board shows",
+      "kind": "string",
+      "maxLength": 200
+    },
+    "figure": {
+      "means": "the cube beside its hexagon (side 3 to 5) as the whole board (board: true), nothing lit or filled at rest; it draws the sum line and the strip of cubes 1, 8, 27, ... with the hexagonal steps on the arcs, the last box blank until the close; the chapter pack's preset",
+      "kind": "component",
+      "fits": [
+        "figure.corner"
+      ]
+    },
+    "last": {
+      "means": "the index of the strip's last box (the cube built here: side - 1)",
+      "kind": "integer",
+      "min": 1,
+      "max": 7
+    },
+    "sum": {
+      "means": "the sum line of the shell, as hued chips (1 + 9 + 27 = 37)",
+      "kind": "list",
+      "of": "string",
+      "min": 3,
+      "max": 8
+    },
+    "close": {
+      "means": "the closing line (64 = 27 + 37)",
+      "kind": "list",
+      "of": "string",
+      "min": 3,
+      "max": 8
+    },
+    "peeled": {
+      "means": "the two captions once the shell is taken away (27 cubes left, 37 dots)",
+      "kind": "list",
+      "of": "string",
+      "min": 2,
+      "max": 2
+    },
+    "lines": {
+      "means": "what the tutor says at each fixed step",
+      "kind": "object",
+      "keys": [
+        "cube",
+        "corner",
+        "edges",
+        "faces",
+        "sum",
+        "travel",
+        "peel",
+        "close"
+      ]
+    }
   },
   "template": {
-    "ccr": 1, "layout": "readout", "layoutSettings": { "arrangement": "stack" }, "moment": "model",
-    "claim": { "$hole": "claim" },
+    "ccr": 1,
+    "layout": "working",
+    "layoutSettings": {
+      "arrangement": "lines"
+    },
+    "moment": "model",
+    "claim": {
+      "$hole": "claim"
+    },
     "components": [
-      { "$hole": "figure", "id": "fig", "slot": "diagram", "role": "explanation", "focus": true },
-      { "id": "sum", "slot": "control", "type": "maths-text", "variant": "expression", "role": "explanation", "values": { "items": { "$hole": "sum" } } },
-      { "$hole": "strip", "id": "strip", "slot": "body", "role": "explanation" }
+      {
+        "$hole": "figure",
+        "id": "fig",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      }
     ],
     "steps": [
-      { "id": "cube", "by": "app", "line": { "$hole": "lines.cube" }, "do": [ { "move": "enter", "target": { "id": "fig" } } ] },
-      { "id": "corner", "by": "app", "line": { "$hole": "lines.corner" }, "do": [ { "set": { "id": "fig", "values": { "lit": ["corner"] } } } ] },
-      { "id": "edges", "by": "app", "line": { "$hole": "lines.edges" }, "do": [ { "set": { "id": "fig", "values": { "lit": ["corner", "edge"] } } } ] },
-      { "id": "faces", "by": "app", "line": { "$hole": "lines.faces" }, "do": [ { "set": { "id": "fig", "values": { "lit": ["corner", "edge", "face"] } } } ] },
-      { "id": "sum", "by": "app", "line": { "$hole": "lines.sum" }, "do": [ { "move": "enter", "target": { "id": "sum" } } ] },
-      { "id": "travel", "by": "app", "line": { "$hole": "lines.travel" }, "do": [ { "set": { "id": "fig", "values": { "filled": ["corner", "edge", "face"], "outline": true } } } ] },
-      { "id": "peel", "by": "app", "line": { "$hole": "lines.peel" }, "do": [ { "set": { "id": "fig", "values": { "peeled": true, "lit": [], "captions": { "$hole": "peeled" } } } } ] },
-      { "id": "close", "by": "app", "line": { "$hole": "lines.close" },
-        "do": [ { "set": { "id": "sum", "values": { "items": { "$hole": "close" } } } },
-                { "together": [ { "move": "exit", "target": { "id": "strip", "part": "blank", "index": { "$hole": "last" } } },
-                                { "move": "enter", "target": { "id": "strip", "part": "term", "index": { "$hole": "last" } } },
-                                { "move": "enter", "target": { "id": "strip", "part": "arc", "index": { "$hole": "last" } } } ] },
-                { "move": "highlight", "target": { "id": "strip", "part": "term", "index": { "$hole": "last" } } } ] }
+      {
+        "id": "cube",
+        "by": "app",
+        "line": {
+          "$hole": "lines.cube"
+        },
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "fig"
+            }
+          }
+        ]
+      },
+      {
+        "id": "corner",
+        "by": "app",
+        "line": {
+          "$hole": "lines.corner"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "lit": [
+                  "corner"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "edges",
+        "by": "app",
+        "line": {
+          "$hole": "lines.edges"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "lit": [
+                  "corner",
+                  "edge"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "faces",
+        "by": "app",
+        "line": {
+          "$hole": "lines.faces"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "lit": [
+                  "corner",
+                  "edge",
+                  "face"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "sum",
+        "by": "app",
+        "line": {
+          "$hole": "lines.sum"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "sum": {
+                  "$hole": "sum"
+                }
+              }
+            }
+          },
+          {
+            "move": "enter",
+            "target": {
+              "id": "fig",
+              "part": "sum"
+            }
+          }
+        ]
+      },
+      {
+        "id": "travel",
+        "by": "app",
+        "line": {
+          "$hole": "lines.travel"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "filled": [
+                  "corner",
+                  "edge",
+                  "face"
+                ],
+                "outline": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "peel",
+        "by": "app",
+        "line": {
+          "$hole": "lines.peel"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "peeled": true,
+                "lit": [],
+                "captions": {
+                  "$hole": "peeled"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "by": "app",
+        "line": {
+          "$hole": "lines.close"
+        },
+        "do": [
+          {
+            "set": {
+              "id": "fig",
+              "values": {
+                "sum": {
+                  "$hole": "close"
+                }
+              }
+            }
+          },
+          {
+            "together": [
+              {
+                "move": "exit",
+                "target": {
+                  "id": "fig",
+                  "part": "blank",
+                  "index": {
+                    "$hole": "last"
+                  }
+                }
+              },
+              {
+                "move": "enter",
+                "target": {
+                  "id": "fig",
+                  "part": "term",
+                  "index": {
+                    "$hole": "last"
+                  }
+                }
+              },
+              {
+                "move": "enter",
+                "target": {
+                  "id": "fig",
+                  "part": "arc",
+                  "index": {
+                    "$hole": "last"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "move": "highlight",
+            "target": {
+              "id": "fig",
+              "part": "term",
+              "index": {
+                "$hole": "last"
+              }
+            }
+          }
+        ]
+      }
     ]
   },
-  "events": ["event:act"],
-  "rules": ["check:gold-one", "check:hole", "rule:labels-inside-board"],
-  "fixed": ["the order: cube, corner, edges, faces, sum, travel, peel, close", "the cube and its hexagon at one pitch", "the last strip box blank until the close", "labels never fall past the board foot (V9)"],
+  "events": [
+    "event:act"
+  ],
+  "rules": [
+    "check:gold-one",
+    "check:hole",
+    "rule:labels-inside-board"
+  ],
+  "fixed": [
+    "the order: cube, corner, edges, faces, sum, travel, peel, close",
+    "the cube and its hexagon at one pitch, across the top of the board",
+    "the sum line under the pictures, the strip of cubes under it",
+    "the last strip box blank until the close",
+    "labels never fall past the board foot (V9)"
+  ],
   "pack": "packs/chapters/CBG06P1C01 holds the preset (side 4)"
 }

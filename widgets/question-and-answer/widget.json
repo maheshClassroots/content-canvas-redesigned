@@ -33,7 +33,7 @@
       { "$if": "entry", "id": "keys", "slot": "stem", "type": "pad", "variant": "keys", "role": "instruction",
         "values": { "mode": { "$hole": "entry.mode" }, "digits": { "$hole": "entry.digits" }, "blank": "answer", "point": "down" } },
       { "$if": "entry", "id": "answer", "slot": "control", "type": "blank", "variant": "slot", "role": "instruction",
-        "values": { "lead": { "$hole": "entry.lead" }, "form": { "$hole": "entry.form" }, "size": "statement" } }
+        "values": { "lead": { "$hole": "entry.lead" }, "form": { "$hole": "entry.form" }, "size": "figure" } }
     ],
     "steps": [
       { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": { "$hole": "look" } },

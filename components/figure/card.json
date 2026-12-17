@@ -10,7 +10,9 @@
     "filled": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "hexagon dots filled by part: corner the centre, edges the spokes, faces the diamonds" },
     "peeled": { "type": "boolean", "default": false, "means": "the shell taken away: the cube of side - 1 is left" },
     "outline": { "type": "boolean", "default": false, "means": "the hexagon's outline drawn round its dots" },
-    "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board" }
+    "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board" },
+    "board": { "type": "boolean", "default": false, "means": "corner: the whole board, the pictures over a sum line and the strip of cubes 1, 8, 27, ... (its last box blank until entered)" },
+    "sum": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 9, "means": "board: the sum line under the pictures, numbers in hued chips (corner, edges, faces, the hexagon), empty = none" }
   },
   "variants": {
     "cubes": {
@@ -31,9 +33,9 @@
     },
     "corner": {
       "purpose": "the cube beside its hexagon at one pitch: the shell seen is a hexagonal number",
-      "params": ["side", "lit", "filled", "peeled", "outline", "captions"],
-      "parts": ["facelet", "dot", "outline", "caption"],
-      "counts": { "caption": "2" },
+      "params": ["side", "lit", "filled", "peeled", "outline", "captions", "board", "sum"],
+      "parts": ["facelet", "dot", "outline", "caption", "sum", "sum-term", "term", "blank", "arc"],
+      "counts": { "caption": "2", "term": "side", "arc": "side" },
       "verbs": [],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:figure.cube-to-hexagon"]
@@ -45,10 +47,11 @@
   ],
   "serves": { "maths-model": ["cubes", "hexagonal-numbers"], "visual-model": ["isometric", "dots"], "idea": ["shell", "cube-is-sum-of-hexagons"] },
   "presets": {
-    "cube-to-hexagon": { "variant": "corner", "values": { "side": 4, "captions": ["64 cubes", "37 dots"] } }
+    "cube-to-hexagon": { "variant": "corner", "values": { "side": 4, "captions": ["64 cubes", "37 dots"], "board": true } }
   },
   "examples": [
     { "title": "a 4-cube from its corner beside its hexagon", "preset": "cube-to-hexagon", "values": { "lit": ["corner", "edge", "face"], "filled": ["corner", "edge", "face"] } },
+    { "title": "the whole board: a 3-cube, its shell summed", "variant": "corner", "values": { "side": 3, "board": true, "lit": ["corner", "edge", "face"], "sum": ["1", "+", "6", "+", "12", "=", "19"], "captions": ["27 cubes", "19 dots"] } },
     { "title": "a 3-cube, corner lit", "variant": "cubes", "values": { "side": 3, "lit": ["corner"], "captions": ["27 cubes"] } },
     { "title": "a hexagon of 19 dots", "variant": "hexagon", "values": { "side": 3, "filled": ["corner", "edge", "face"], "outline": true } }
   ]

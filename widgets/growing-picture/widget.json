@@ -14,6 +14,7 @@
     "labels": { "means": "what each picture is, under it at the close (a square of side 1, ...)", "kind": "list", "of": "string", "min": 2, "max": 8 },
     "notes": { "means": "a bold line under each label at the close (1 times 1 = 1, ...)", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },
     "named": { "means": "the line as the labels come", "kind": "string", "maxLength": 160 },
+    "close": { "means": "the closing sum under the boxes as the labels come: the new parts added up to the last total, = what it is (1 + 3 + 5 + 7 + 9 = 25 = 5 times 5); the running sums leave for it", "kind": "list", "of": "string", "min": 3, "max": 16, "optional": true },
     "shows": { "means": "what it shows, said and written over the pictures", "kind": "string", "maxLength": 120 }
   },
   "template": {
@@ -22,7 +23,7 @@
     "components": [
       { "$hole": "picture", "id": "pics", "slot": "body-1", "role": "explanation", "focus": true },
       { "id": "strip", "slot": "body-2", "type": "sequence", "variant": "strip", "role": "explanation",
-        "values": { "terms": { "$hole": "totals" }, "shown": 0, "blanks": { "$hole": "boxes" }, "arcs": 0, "sums": true } }
+        "values": { "terms": { "$hole": "totals" }, "shown": 0, "blanks": { "$hole": "boxes" }, "arcs": 0, "sums": true, "close": { "$hole": "close" } } }
     ],
     "steps": [
       { "id": "picture-1", "by": "app", "line": { "$hole": "start.picture" },
@@ -50,13 +51,15 @@
         "do": [ { "move": "highlight", "target": { "id": "strip", "part": "term" }, "args": { "release": true } },
                 { "state": "default", "target": { "id": "pics", "part": "dot" } } ] },
       { "id": "squares", "by": "app", "line": { "$hole": "named" },
-        "do": [ { "set": { "id": "pics", "values": { "labels": { "$hole": "labels" }, "notes": { "$hole": "notes" } } } } ] },
+        "do": [ { "set": { "id": "pics", "values": { "labels": { "$hole": "labels" }, "notes": { "$hole": "notes" } } } },
+                { "$if": "close", "move": "exit", "target": { "id": "strip", "part": "sum" } },
+                { "$if": "close", "move": "enter", "target": { "id": "strip", "part": "close" } } ] },
       { "id": "what-it-shows", "by": "app", "line": { "$hole": "shows" },
         "do": [ { "text": { "slot": "title", "caption": { "$hole": "shows" } } } ] }
     ]
   },
   "events": ["event:act"],
   "rules": ["check:gold-one", "check:hole"],
-  "fixed": ["the order per picture: grow (old part grey, new part gold, its size on the arc), count (old total + new part), drop (the total into its box)", "only the new part is gold (with its arc: the reviewed exception)", "one strip box lit at a time", "the result: the pictures at rest, named, and what it shows"],
+  "fixed": ["the order per picture: grow (old part grey, new part gold, its size on the arc), count (old total + new part), drop (the total into its box)", "only the new part is gold (with its arc: the reviewed exception)", "one strip box lit at a time", "the result: the pictures at rest, named, the closing sum under the boxes, and what it shows"],
   "pack": "packs/chapters/CBG06P1C01 holds the preset (squares as dots)"
 }

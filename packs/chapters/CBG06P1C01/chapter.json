@@ -12,7 +12,7 @@
         "odd-numbers": { "file": "presets/sequence-strip-odd-numbers.json", "board": "widgets/sequence-strip/boards/odd-numbers.json", "idea": "add", "status-quo": "Odd numbers 1, 3, 5, 7" },
         "rule-on-the-steps": { "file": "presets/sequence-strip-rule-on-the-steps.json", "board": "widgets/sequence-strip/boards/rule-on-the-steps.json", "idea": "rule", "status-quo": "Test a rule on the steps" }
       },
-      "sequence": ["setup", "your-rule (rule presets)", "arcs: one per step, the gold on its term", "tests: the rule tried on each step", "asks: the learner keys the next term in its blank", "fills: the app writes the next term", "makes: the rule makes the next step and term", "result"],
+      "sequence": ["setup (list presets: the plain list)", "find-pattern (list presets: the list spreads into boxes)", "your-rule (rule presets: blank slots; the rule is written as the first test begins)", "arcs: one per step, the gold on its term", "tests: the rule tried on each step", "asks: the learner keys the next term in its blank", "fills: the app writes the next term", "makes: the rule makes the next step and term", "result"],
       "learner": "Learners answer: put the kit's questions in the asks hole (value, reply), before the fills they precede."
     },
     "growing-picture": {
@@ -34,7 +34,7 @@
     }
   },
   "moves": {
-    "about": "Kit-only moves: none. Every step is a base move (enter, exit, highlight, carry), a state, or a set of the component's values. The status quo's own travel curve and bounce are not kept: the base curve plays (an open question for the chapter look).",
+    "about": "Kit-only moves: none (sequence.strip owns spread, for list presets). Every step is a base move (enter, exit, highlight, carry), a state, or a set of the component's values. The status quo's own travel curve and bounce are not kept: the base curve plays (an open question for the chapter look).",
     "list": []
   },
   "look": {

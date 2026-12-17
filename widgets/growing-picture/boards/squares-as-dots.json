@@ -24,6 +24,7 @@
     "labels": ["a square of side 1", "a square of side 2", "a square of side 3", "a square of side 4", "a square of side 5"],
     "notes": ["1 times 1 = 1", "2 times 2 = 4", "3 times 3 = 9", "4 times 4 = 16", "5 times 5 = 25"],
     "named": "These are squares: 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5.",
-    "shows": "Each square number adds an L, and the L's are the odd numbers."
+    "close": ["1", "+", "3", "+", "5", "+", "7", "+", "9", "=", "25", "=", "5 times 5"],
+    "shows": "What it shows: each square number adds an L, and the L's are the odd numbers."
   }
 }

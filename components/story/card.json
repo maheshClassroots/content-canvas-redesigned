@@ -1,55 +1,73 @@
 {
   "type": "story", "tier": "domain", "status": "core",
-  "purpose": "A word problem's own object drawn so it carries the maths: a road in parts, or a tank filled part by part.",
-  "notFor": ["an abstract parts line (use number-line)", "a bar of parts shaded (use fraction)", "a bar model of unknowns (use tape)"],
+  "purpose": "A word problem's own object drawn to carry the maths (road, tank, box), and its working.",
+  "notFor": ["a parts line (use number-line)", "a shaded bar (use fraction)", "a bar model (use tape)"],
   "info": ["context", "explanation"],
   "aliases": ["type:story", "type:story-object"],
   "params": {
     "parts": { "type": "integer", "min": 1, "max": 12, "default": 3, "means": "equal parts of the road or the tank" },
-    "split": { "type": "boolean", "default": true, "means": "the parts are marked on the object" },
-    "done": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "road: parts travelled; tank: parts filled" },
-    "labels": { "type": "list", "of": { "type": "string", "maxLength": 12 }, "maxItems": 12, "means": "one label per part" },
-    "total": { "type": "string", "maxLength": 36, "default": "", "means": "the total's label; a ? is the unknown" },
-    "from": { "type": "string", "maxLength": 14, "default": "", "means": "road: the start place" },
-    "to": { "type": "string", "maxLength": 14, "default": "", "means": "road: the end place" },
-    "vehicle": { "type": "enum", "values": ["bus", "car", "none"], "default": "bus", "means": "road: what travels" },
-    "at": { "type": "number", "min": 0, "max": 12, "default": 0, "means": "road: where the vehicle is, in parts" },
-    "water": { "type": "string", "maxLength": 13, "default": "", "means": "tank: the water's label" },
-    "name": { "type": "string", "maxLength": 24, "default": "", "means": "tank: its name, over it" },
-    "hue": { "type": "enum", "values": ["orange", "teal", "pink", "grape", "azure"], "default": "orange", "means": "the object's hue (road orange, tank azure by custom)" }
+    "split": { "type": "boolean", "default": true, "means": "the parts are marked" },
+    "done": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "parts travelled, filled, opened" },
+    "labels": { "type": "list", "of": { "type": "string", "maxLength": 12 }, "maxItems": 12, "means": "a label per part" },
+    "total": { "type": "string", "maxLength": 36, "default": "", "means": "the total's label; ? is the unknown" },
+    "from": { "type": "string", "maxLength": 14, "default": "", "means": "road: start" },
+    "to": { "type": "string", "maxLength": 14, "default": "", "means": "road: end" },
+    "vehicle": { "type": "enum", "values": ["bus", "car", "none"], "default": "bus", "means": "road: the vehicle" },
+    "at": { "type": "number", "min": 0, "max": 12, "default": 0, "means": "road: the vehicle's place, in parts" },
+    "water": { "type": "string", "maxLength": 13, "default": "", "means": "tank: water label" },
+    "name": { "type": "string", "maxLength": 24, "default": "", "means": "tank, box: its name over it" },
+    "hue": { "type": "enum", "values": ["orange", "teal", "pink", "grape", "azure"], "default": "orange", "means": "the object's hue" },
+    "per": { "type": "integer", "min": 0, "max": 24, "default": 12, "means": "box: things per holder" },
+    "thing": { "type": "enum", "values": ["sweet", "cookie", "dot"], "default": "sweet", "means": "box: the thing" },
+    "lines": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "minItems": 1, "maxItems": 4, "means": "working: lines; ? is the answer box" },
+    "found": { "type": "boolean", "default": false, "means": "working: the answer box filled" }
   },
   "variants": {
     "road": {
-      "purpose": "a road from one place to another in equal parts, the part travelled dashed",
+      "purpose": "a road in equal parts, the part travelled dashed",
       "params": ["parts", "split", "done", "labels", "total", "from", "to", "vehicle", "at", "hue"],
       "parts": ["road", "mark", "travelled", "part-label", "total-span", "total", "place", "vehicle"],
       "counts": { "mark": "parts + 1", "part-label": "parts", "place": "2" },
-      "verbs": [],
-      "states": ["default", "muted", "disabled", "correct", "wrong", "complete"],
+      "verbs": [], "states": ["default", "muted", "disabled", "correct", "wrong", "complete"],
       "aliases": ["variant:story.road"]
     },
     "tank": {
-      "purpose": "a tank of equal parts from the bottom, water to a whole number of parts",
+      "purpose": "a tank of equal parts, water to a whole number of parts",
       "params": ["parts", "split", "done", "labels", "total", "water", "name", "hue"],
       "parts": ["tank", "part", "mark", "water", "part-label", "total-span", "total", "name"],
       "counts": { "part": "parts", "part-label": "parts" },
-      "verbs": [],
-      "states": ["default", "muted", "disabled", "correct", "wrong", "complete"],
+      "verbs": [], "states": ["default", "muted", "disabled", "correct", "wrong", "complete"],
       "aliases": ["variant:story.tank"]
+    },
+    "box": {
+      "purpose": "things in equal holders; an opened one shows them",
+      "params": ["parts", "done", "labels", "total", "name", "hue", "per", "thing"],
+      "parts": ["box", "part", "thing", "part-label", "total-span", "total", "name"],
+      "counts": { "part": "parts", "part-label": "parts" },
+      "verbs": [], "states": ["default", "muted", "correct", "complete"],
+      "aliases": ["variant:story.box"]
+    },
+    "working": {
+      "purpose": "the scene's working, terms in boxes",
+      "params": ["lines", "found"],
+      "parts": ["line", "term", "answer"],
+      "verbs": [], "states": ["default", "muted", "correct", "complete"],
+      "aliases": ["variant:story.working"]
     }
   },
   "rules": [
-    { "id": "rule:story-done", "test": "done <= parts", "message": "more parts done than there are", "fix": "Make done at most parts." },
-    { "id": "rule:road-at", "test": "at <= parts", "variants": ["road"], "message": "the vehicle is past the end of the road", "fix": "Make at at most parts." },
-    { "id": "rule:labels-per-part", "test": "len(labels) <= parts", "message": "more labels than parts", "fix": "One label per part." }
+    { "id": "rule:story-done", "test": "done <= parts", "message": "done is past the parts", "fix": "Lower done." },
+    { "id": "rule:road-at", "test": "at <= parts", "variants": ["road"], "message": "past the road's end", "fix": "Lower at." },
+    { "id": "rule:labels-per-part", "test": "len(labels) <= parts", "message": "too many labels", "fix": "A label per part." }
   ],
-  "serves": { "maths-model": ["part-whole", "fraction-of-quantity"], "visual-model": ["road", "tank"], "idea": ["word-problem"] },
+  "serves": { "maths-model": ["part-whole", "fraction-of-quantity"], "visual-model": ["road", "tank", "box"], "idea": ["word-problem"] },
   "presets": {
     "road-thirds": { "variant": "road", "values": { "parts": 3, "done": 1, "at": 1, "from": "Home", "to": "School", "total": "Total = ?" } },
     "tank-quarters": { "variant": "tank", "values": { "parts": 4, "done": 3, "hue": "azure", "water": "3/4 full", "total": "Total = 20 L" } }
   },
   "examples": [
-    { "title": "a road in thirds, one travelled", "preset": "road-thirds", "values": { "labels": ["4 km", "4 km", "4 km"] } },
-    { "title": "a tank three quarters full", "preset": "tank-quarters", "values": { "name": "Water tank", "labels": ["5 L", "5 L", "5 L", "5 L"] } }
+    { "title": "a road in thirds", "preset": "road-thirds", "values": { "labels": ["4 km", "4 km", "4 km"] } },
+    { "title": "a box of sweets", "variant": "box", "values": { "parts": 4, "done": 1, "name": "A box of sweets", "labels": ["", "12 sweets", "12 sweets", "12 sweets"] } },
+    { "title": "a tank three quarters full", "preset": "tank-quarters", "values": { "name": "Water tank" } }
   ]
 }

@@ -1,13 +1,58 @@
 {
-  "ccr": 1, "widget": "story-scene", "key": "story-scene", "band": "middle",
+  "ccr": 1,
+  "widget": "story-scene",
+  "key": "story-scene",
+  "band": "middle",
   "holes": {
-    "title": "A box of sweets",
     "claim": "A quarter of the sweets is 12, so the box holds 12 × 4 = 48 sweets.",
-    "object": { "type": "story", "variant": "tank", "values": { "parts": 4, "done": 0, "hue": "orange", "name": "Box of sweets" } },
-    "known": [ { "set": { "id": "object", "values": { "done": 1, "water": "12 sweets" } } } ],
-    "ask": [ { "set": { "id": "object", "values": { "total": "Total sweets = ?" } } } ],
+    "object": {
+      "type": "story",
+      "variant": "box",
+      "values": {
+        "parts": 4,
+        "done": 0,
+        "per": 12,
+        "thing": "sweet",
+        "hue": "orange",
+        "name": "A box of sweets"
+      }
+    },
+    "known": [
+      {
+        "set": {
+          "id": "object",
+          "values": {
+            "done": 1
+          }
+        }
+      }
+    ],
+    "ask": [
+      {
+        "set": {
+          "id": "object",
+          "values": {
+            "total": "Total sweets = ?"
+          }
+        }
+      }
+    ],
     "clue": "A quarter of the sweets = 12 sweets",
-    "same": [ { "set": { "id": "object", "values": { "labels": ["12 sweets", "12 sweets", "12 sweets", "12 sweets"] } } } ],
+    "same": [
+      {
+        "set": {
+          "id": "object",
+          "values": {
+            "labels": [
+              "",
+              "12 sweets",
+              "12 sweets",
+              "12 sweets"
+            ]
+          }
+        }
+      }
+    ],
     "part": "1/4 × Total = 12",
     "whole": "Total = 12 × 4 = ?",
     "worked": "Total = 12 × 4 = 48",

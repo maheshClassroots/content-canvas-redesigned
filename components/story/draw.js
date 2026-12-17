@@ -5,7 +5,17 @@
 //   tank (420 x 320 space): the tank x 150 to 270, y 40 to 250; parts stacked from the bottom on surface 2;
 //        water to `done` parts in the hue; part labels on the right (thinned under 28 high); the water's
 //        brace and label on the left; the total's span y 268 and label y 294; the name over it.
+//   box (420 x 420 space): the story's name as a header chip over it (y 8 to 44); a box x 40 to 380, y 60 to 330,
+//        its equal holders in a grid (2 x 2 for quarters); an opened holder (index < done) shows its `per` things
+//        (sweets) in the hue; a closed holder shows its label; the total's span y 352 and label y 384.
+//   working: the scene's working, lines of terms in boxes (the working look) and operators in ink, centred
+//        down the slot; a "?" is the answer box (part answer); with found, the last line's last term sits in
+//        the answer box, filled in the result hue. Tokens between "=" that are numbers and an operator stay one
+//        box ("12 × 4"); a word splits ("1/4", "×", "Total").
 // Scaled whole into the slot. Parts are figures and texts with rest looks; other states from --p-*.
+
+import { thing } from '../../packs/materials/things.js';
+import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 
 export const css = `
 .ccr-story{width:100%;height:100%;overflow:visible;font-family:var(--ccr-font)}
@@ -30,17 +40,84 @@ export const css = `
 .ccr-story .ccr-st-surface{fill:none;stroke:var(--h-base);stroke-width:2.5}
 .ccr-story .ccr-st-brace{fill:none;stroke:var(--h-base);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .ccr-story .ccr-st-water{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
-`;
+.ccr-story .ccr-st-boxbody[data-state="default"]:not([data-flag]){fill:var(--ccr-surface2);stroke:var(--ccr-ink);stroke-width:2.5}
+.ccr-story .ccr-st-holder{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width)}
+.ccr-story .ccr-st-holder[data-state="default"]:not([data-flag]){fill:var(--ccr-surface);stroke:var(--ccr-body);stroke-width:1.5}
+.ccr-story .ccr-st-holder[data-open][data-state="default"]:not([data-flag]){fill:var(--h-fill2);stroke:var(--h-edge);stroke-width:2.5}
+.ccr-story .ccr-thing-face{fill:var(--h-fill);stroke:var(--h-edge);stroke-width:1.5}
+.ccr-story .ccr-thing-mark{fill:var(--h-edge);stroke:none}
+.ccr-story .ccr-st-label{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-story .ccr-st-namebg{fill:var(--h-fill);stroke:none}
+.ccr-story .ccr-st-name{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-stw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ccr-space-block);width:100%;height:100%;
+  font-family:var(--ccr-font)}
+.ccr-stw-line{display:flex;align-items:center;justify-content:center;gap:0.4em;white-space:nowrap;font-size:var(--ccr-type-statement);font-weight:800;
+  line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
+.ccr-stw-line[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
+.ccr-stw-term{display:inline-flex;align-items:center;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);padding:0.12em 0.36em}
+.ccr-stw-op{font-weight:800;color:var(--ccr-ink)}
+.ccr-stw-answer{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;min-height:1.6em;padding:0 0.3em;
+  --p-radius:0.3em;border-radius:var(--p-radius)}
+` + mathsCss;
 
 const fmt = (n) => +Number(n).toFixed(2);
+
+const OPS = { '+': '+', '-': '−', '−': '−', 'x': '×', '×': '×', '÷': '÷', '=': '=' };
+
+// a working line in tokens: "=" splits it into sides; a side of numbers and operators is one box, else each token
+function tokens(line) {
+  const out = [];
+  const words = String(line).trim().split(/\s+/);
+  let side = [];
+  const flush = () => {
+    if (!side.length) return;
+    const numeric = side.every((t) => OPS[t] || /^[\d.]+$/.test(t)) && side.some((t) => OPS[t]);
+    if (numeric) out.push({ term: side.map((t) => OPS[t] || t).join(' ') });
+    else for (const t of side) out.push(OPS[t] ? { op: OPS[t] } : { term: t });
+    side = [];
+  };
+  for (const w of words) { if (w === '=') { flush(); out.push({ op: '=' }); } else side.push(w); }
+  flush();
+  return out;
+}
+
+function working(ctx) {
+  const v = ctx.values;
+  const lines = v.lines || [];
+  const root = ctx.h('div', { class: 'ccr-stw', role: 'group', 'aria-label': lines.join('; ') });
+  lines.forEach((line, k) => {
+    const row = ctx.h('div', { class: 'ccr-stw-line', role: 'math', 'aria-label': line });
+    const toks = tokens(line);
+    const lastTerm = toks.map((t) => !!t.term).lastIndexOf(true);
+    toks.forEach((t, i) => {
+      if (t.op) { row.append(ctx.h('span', { class: 'ccr-stw-op' }, t.op)); return; }
+      const found = v.found && k === lines.length - 1 && i === lastTerm;
+      if (t.term === '?' || found) {
+        const a = ctx.h('span', { class: 'ccr-stw-answer', 'data-hue': found ? 'blue' : null, 'aria-label': found ? t.term : 'blank' }, found ? ctx.text(t.term) : '?');
+        ctx.part(a, { name: 'answer', index: 0, kind: 'surface', look: found ? 'blank-filled' : 'blank' });
+        row.append(a);
+        return;
+      }
+      const c = ctx.h('span', { class: 'ccr-stw-term' }, ...mathsInline(ctx, t.term));
+      ctx.part(c, { name: 'term', kind: 'surface', look: 'group', data: { line: k, value: t.term } });
+      row.append(c);
+    });
+    ctx.part(row, { name: 'line', index: k, kind: 'text' });
+    root.append(row);
+  });
+  ctx.el.append(root);
+  return {};
+}
 
 export function draw(ctx) {
   const v = ctx.values;
   const s = ctx.s;
+  if (ctx.variant === 'working') return working(ctx);
   const road = ctx.variant === 'road';
-  const VW = 420, VH = road ? 240 : 320;
+  const box = ctx.variant === 'box';
+  const VW = 420, VH = road ? 240 : box ? 420 : 320;
   const svg = ctx.svg(VW, VH);
-  svg.setAttribute('class', `ccr-story ${road ? 'ccr-st-roadv' : 'ccr-st-tank'}`);
+  svg.setAttribute('class', `ccr-story ${road ? 'ccr-st-roadv' : box ? 'ccr-st-box' : 'ccr-st-tank'}`);
   svg.setAttribute('role', 'img');
   svg.dataset.hue = v.hue || (road ? 'orange' : 'azure');
   const n = v.parts || 1;
@@ -50,7 +127,45 @@ export function draw(ctx) {
   const text = (cls, x, y, str, anchor = 'middle') => s('text', { class: cls, x: fmt(x), y: fmt(y), 'text-anchor': anchor }, ctx.text(str));
   const span = (x1, x2, y) => s('path', { class: 'ccr-st-span', d: `M${fmt(x1)} ${fmt(y - 6)} V${fmt(y + 6)} M${fmt(x1)} ${fmt(y)} H${fmt(x2)} M${fmt(x2)} ${fmt(y - 6)} V${fmt(y + 6)}` });
 
-  if (road) {
+  if (box) {
+    // the name as the scene's header, attached over the box
+    if (v.name) {
+      const w = Math.min(380, 24 + v.name.length * 9.2);
+      const g = s('g', { 'data-hue': 'violet' },
+        s('rect', { class: 'ccr-st-namebg', x: fmt(VW / 2 - w / 2), y: 8, width: fmt(w), height: 36, rx: 12 }),
+        text('ccr-st-name', VW / 2, 31.5, v.name));
+      svg.append(part(g, 'name', 0, 'text'));
+    }
+    const x0 = 40, y0 = 60, BW = 340, BH = 270, pad = 14;
+    svg.append(part(s('rect', { class: 'ccr-st-f ccr-st-boxbody', x: x0, y: y0, width: BW, height: BH, rx: 10 }), 'box', 0));
+    const cols = n === 4 ? 2 : Math.min(n, n > 6 ? 4 : 3);
+    const rows = Math.ceil(n / cols);
+    const hw = (BW - pad * (cols + 1)) / cols, hh = (BH - pad * (rows + 1)) / rows;
+    const per = Math.max(0, Math.min(v.per || 0, 24));
+    for (let i = 0; i < n; i++) {
+      const c = i % cols, r = Math.floor(i / cols);
+      const hx = x0 + pad + c * (hw + pad), hy = y0 + pad + r * (hh + pad);
+      const open = i < done;
+      const rect = s('rect', { class: 'ccr-st-holder', x: fmt(hx), y: fmt(hy), width: fmt(hw), height: fmt(hh), rx: 8, 'data-open': open ? '' : null });
+      svg.append(part(rect, 'part', i, 'figure', { index: i, open }));
+      if (open && per) {
+        // the things in a grid that fills the holder
+        const gc = Math.ceil(Math.sqrt(per * hw / hh)), gr = Math.ceil(per / gc);
+        const cw = hw / gc, ch = hh / gr, rr = Math.min(cw, ch) * 0.36;
+        for (let k = 0; k < per; k++) {
+          const g = s('g', { transform: `translate(${fmt(hx + (k % gc + 0.5) * cw)} ${fmt(hy + (Math.floor(k / gc) + 0.5) * ch)})` }, ...thing(s, v.thing || 'sweet', rr));
+          svg.append(part(g, 'thing', k, 'figure', { holder: i }));
+        }
+      } else if (labels[i]) {
+        svg.append(part(text('ccr-st-label', hx + hw / 2, hy + hh / 2 + 6, labels[i]), 'part-label', i, 'text'));
+      }
+    }
+    if (v.total) {
+      svg.append(part(span(x0, x0 + BW, 352), 'total-span', 0));
+      svg.append(part(text('ccr-st-total', x0 + BW / 2, 386, v.total), 'total', 0, 'text'));
+    }
+    svg.setAttribute('aria-label', `${v.name || 'A box'} in ${n} equal holders, ${done} open${per && done ? `, ${per} in each` : ''}${v.total ? `; ${v.total}` : ''}`);
+  } else if (road) {
     const x0 = 40, L = 340, pw = L / n;
     if (v.from) svg.append(part(text('ccr-st-text', x0, 70, v.from, 'start'), 'place', 0, 'text'));
     if (v.to) svg.append(part(text('ccr-st-text', x0 + L, 70, v.to, 'end'), 'place', 1, 'text'));

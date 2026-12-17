@@ -2,7 +2,7 @@
   "ccr": 1, "widget": "sequence-strip", "key": "sequence-strip-rule-on-the-steps", "band": "upper",
   "holes": {
     "claim": "The rule holds on every step, so it makes the next term 10 + 5 = 15.",
-    "strip": { "type": "sequence", "variant": "strip", "values": { "terms": [1, 3, 6, 10, 15], "shown": 4, "blanks": 0, "steps": true, "sums": true, "rule": [2, 1], "ruleFilled": true } },
+    "strip": { "type": "sequence", "variant": "strip", "values": { "terms": [1, 3, 6, 10, 15], "shown": 4, "blanks": 0, "steps": true, "sums": true, "rule": [2, 1] } },
     "setup": "The terms come in: 1, 3, 6, 10.",
     "rule": "Your turn: write the rule. The step starts at 2 and goes up by 1 each time.",
     "tests": [
