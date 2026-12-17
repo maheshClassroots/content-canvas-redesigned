@@ -1,0 +1,2037 @@
+{
+ "about": "Bench targets for the Content Canvas rebuild (SPEC.md section 7; study/intent-kits-and-boards.md sections 2 to 5). Content as neutral data: header, claim, components with values by slot, steps (id, by, line, what happens, expect, after-wrong, after-right), acceptance as observable checks. Text and numbers come from the status-quo board specs and kit specs (content_canvas at c16b8849); the structure here is restated, not the old schema. statusQuoScreenshots name the black-box captures (paths relative to bench/; <key>-<rest|end>-<light|dark>.png at a 1280x800 viewport, Board-Player at frame=988; kits also have a -stage crop), null where none exists. Measures per target are in status-quo/measures.json; the capture script is tools/capture-status-quo.mjs.",
+ "feedbackLadder": {
+  "wrong-1": "reply: the after-wrong line is said, nothing moves (unless the step says moves)",
+  "wrong-2": "demonstrate: the tutor shows the answer (on options, the right option is revealed)",
+  "right": "the after-right line, then the closing moves"
+ },
+ "targetCount": 15,
+ "targets": [
+  {
+   "key": "target-option-states",
+   "tier": "base",
+   "statusQuoKey": "target-option-states",
+   "opens": "board-player",
+   "teaches": "One of three equal parts is one third; the board also shows every state an option target can take.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "three pictures in a row, one option under each (S04)",
+   "claim": "One of three equal parts is one third.",
+   "components": [
+    {
+     "id": "pic-a",
+     "slot": "model 1",
+     "is": "fraction bar",
+     "values": {
+      "parts": 2,
+      "shaded": 1,
+      "countShown": false
+     }
+    },
+    {
+     "id": "pic-b",
+     "slot": "model 2",
+     "is": "fraction bar",
+     "values": {
+      "parts": 3,
+      "shaded": 1,
+      "countShown": false
+     }
+    },
+    {
+     "id": "pic-c",
+     "slot": "model 3",
+     "is": "fraction bar",
+     "values": {
+      "parts": 4,
+      "shaded": 1,
+      "countShown": false
+     }
+    },
+    {
+     "id": "opt-a",
+     "slot": "control 1",
+     "is": "option (box surface)",
+     "values": {
+      "label": "Picture A",
+      "letter": "A"
+     }
+    },
+    {
+     "id": "opt-b",
+     "slot": "control 2",
+     "is": "option (box surface)",
+     "values": {
+      "label": "Picture B",
+      "letter": "B"
+     }
+    },
+    {
+     "id": "opt-c",
+     "slot": "control 3",
+     "is": "option (box surface)",
+     "values": {
+      "label": "Picture C",
+      "letter": "C"
+     }
+    },
+    {
+     "id": "result",
+     "slot": "label",
+     "is": "text",
+     "values": {
+      "text": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "selected",
+     "by": "app",
+     "line": "The first option is picked: selected.",
+     "happens": "opt-a takes the selected state"
+    },
+    {
+     "id": "correct",
+     "by": "app",
+     "line": "The second option is right: correct.",
+     "happens": "opt-b takes the correct state"
+    },
+    {
+     "id": "wrong",
+     "by": "app",
+     "line": "The third option is wrong: wrong.",
+     "happens": "opt-c takes the wrong state"
+    },
+    {
+     "id": "revealed",
+     "by": "app",
+     "line": "The right option is shown as the answer: revealed.",
+     "happens": "opt-b takes the revealed state"
+    },
+    {
+     "id": "muted",
+     "by": "app",
+     "line": "The first option steps back: muted.",
+     "happens": "opt-a takes the muted state"
+    },
+    {
+     "id": "disabled",
+     "by": "app",
+     "line": "The third option is out of play: disabled.",
+     "happens": "opt-c takes the disabled state"
+    },
+    {
+     "id": "reset",
+     "by": "app",
+     "line": "Every option goes back to its default state.",
+     "happens": "all three options return to default"
+    },
+    {
+     "id": "pick",
+     "by": "learner",
+     "line": "Which picture has one third of its bar shaded?",
+     "happens": "the learner picks an option",
+     "expect": {
+      "kind": "choose",
+      "right": "opt-b"
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Find the bar cut into three equal parts."
+     },
+     "demonstrate": {
+      "line": "Watch: picture B is cut into three equal parts, and one is shaded.",
+      "does": "opt-b revealed"
+     },
+     "afterRight": {
+      "line": "Picture B: one of three equal parts, one third.",
+      "does": "the label reads \"one third\""
+     }
+    }
+   ],
+   "acceptance": [
+    "Seven option states (selected, correct, wrong, revealed, muted, disabled, default after reset) each look different from the others in both themes.",
+    "Each option sits under its own picture; the letters A, B, C are shown.",
+    "Verdict colours: correct green, wrong red; revealed is distinct from correct.",
+    "Each option meets the minimum hit size.",
+    "After reset all three options look identical to the board at rest.",
+    "Picking B ends with \"one third\" written in the label slot; picking A or C says the reply and nothing moves."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/target-option-states-rest-light.png",
+    "rest-dark": "status-quo/target-option-states-rest-dark.png",
+    "end-light": "status-quo/target-option-states-end-light.png",
+    "end-dark": "status-quo/target-option-states-end-dark.png"
+   }
+  },
+  {
+   "key": "target-zone-states",
+   "tier": "base",
+   "statusQuoKey": "target-zone-states",
+   "opens": "board-player",
+   "teaches": "The third piece from the left is the third quarter; the board also shows every state of a zone target and how a zone opens.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "one model, full stage (S01)",
+   "claim": "The third piece from the left is the third quarter.",
+   "components": [
+    {
+     "id": "bar",
+     "slot": "model",
+     "is": "fraction bar",
+     "values": {
+      "parts": 4,
+      "shaded": 0,
+      "countShown": false
+     }
+    },
+    {
+     "id": "zones",
+     "slot": "model (laid over the bar)",
+     "is": "zone targets",
+     "values": {
+      "zones": [
+       {
+        "x": 20,
+        "y": 95,
+        "w": 100,
+        "h": 80
+       },
+       {
+        "x": 120,
+        "y": 95,
+        "w": 100,
+        "h": 80
+       },
+       {
+        "x": 220,
+        "y": 95,
+        "w": 100,
+        "h": 80
+       },
+       {
+        "x": 320,
+        "y": 95,
+        "w": 100,
+        "h": 80
+       }
+      ],
+      "labels": [
+       "first quarter",
+       "second quarter",
+       "third quarter",
+       "fourth quarter"
+      ]
+     }
+    },
+    {
+     "id": "result",
+     "slot": "label",
+     "is": "text",
+     "values": {
+      "text": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "selected",
+     "by": "app",
+     "line": "The first zone is picked: selected.",
+     "happens": "zone 1 selected"
+    },
+    {
+     "id": "correct",
+     "by": "app",
+     "line": "The second zone is right: correct.",
+     "happens": "zone 2 judged correct"
+    },
+    {
+     "id": "wrong",
+     "by": "app",
+     "line": "The third zone is wrong: a cross on a red disc at its corner, one wiggle, then still.",
+     "happens": "zone 3 judged wrong"
+    },
+    {
+     "id": "revealed",
+     "by": "app",
+     "line": "The first zone is shown as the answer: revealed.",
+     "happens": "zone 1 revealed"
+    },
+    {
+     "id": "muted",
+     "by": "app",
+     "line": "The second zone steps back: muted.",
+     "happens": "zone 2 muted"
+    },
+    {
+     "id": "disabled",
+     "by": "app",
+     "line": "The third zone is out of play: disabled.",
+     "happens": "zone 3 disabled"
+    },
+    {
+     "id": "reset",
+     "by": "app",
+     "line": "Every zone goes back to its default state.",
+     "happens": "all verdicts cleared, all zones default"
+    },
+    {
+     "id": "open",
+     "by": "app",
+     "line": "A zone opens from the edge it is given: base, top, start, end.",
+     "happens": "zone 1 fills from the base, zone 2 from the top, zone 3 from the start, zone 4 from the end"
+    },
+    {
+     "id": "close",
+     "by": "app",
+     "line": "And closes again.",
+     "happens": "all four zone fills withdraw"
+    },
+    {
+     "id": "right",
+     "by": "app",
+     "line": "A right zone takes the right hue, with no tick.",
+     "happens": "zone 4 filled in the right hue, no tick"
+    },
+    {
+     "id": "unright",
+     "by": "app",
+     "line": "Back to its default.",
+     "happens": "zone 4 back to default"
+    },
+    {
+     "id": "tap",
+     "by": "learner",
+     "line": "Tap the third quarter from the left.",
+     "happens": "the learner taps a zone",
+     "expect": {
+      "kind": "on-model tap",
+      "right": "zone 3 (index 2)",
+      "hint": "Count the pieces from the left: one, two, three."
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Count the pieces from the left: one, two, three."
+     },
+     "afterRight": {
+      "line": "third quarter",
+      "does": "the label reads \"third quarter\""
+     }
+    }
+   ],
+   "acceptance": [
+    "Every zone is at least 28 units each way.",
+    "Each state (selected, correct, wrong, revealed, muted, disabled, default) is visibly distinct.",
+    "Wrong shows a cross on a red disc at the zone corner, wiggles once, then stays still.",
+    "A zone opens from the named edge: base, top, start, end, each visibly growing from that edge.",
+    "A right zone takes the right hue and shows no tick.",
+    "A tap on the third quarter writes \"third quarter\" in the label; any other tap says the reply."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/target-zone-states-rest-light.png",
+    "rest-dark": "status-quo/target-zone-states-rest-dark.png",
+    "end-light": "status-quo/target-zone-states-end-light.png",
+    "end-dark": "status-quo/target-zone-states-end-dark.png"
+   }
+  },
+  {
+   "key": "three-quarters-keyed",
+   "tier": "basic",
+   "statusQuoKey": "three-quarters-keyed",
+   "opens": "board-player",
+   "teaches": "Three of four equal parts shaded is three quarters, written as a fraction.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "model above, the answer under it (P03)",
+   "claim": "Three of four equal parts is three quarters.",
+   "components": [
+    {
+     "id": "model",
+     "slot": "model",
+     "is": "fraction bar",
+     "values": {
+      "parts": 4,
+      "shaded": 3
+     }
+    },
+    {
+     "id": "answer",
+     "slot": "stem",
+     "is": "fraction pad (top over bottom)",
+     "values": {
+      "digitsPerBox": 2
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "look",
+     "by": "app",
+     "line": "The bar is cut into four equal parts. Three are shaded.",
+     "happens": "the bar is emphasised, then back to default"
+    },
+    {
+     "id": "write",
+     "by": "learner",
+     "line": "What fraction is shaded? Key the top number, then the bottom.",
+     "happens": "the learner keys the top and bottom on the pad",
+     "expect": {
+      "kind": "fraction",
+      "right": {
+       "top": 3,
+       "bottom": 4
+      },
+      "judged": "as the boxes fill, no Check"
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Count the shaded parts for the top, all the parts for the bottom."
+     },
+     "afterRight": {
+      "line": "Three of four equal parts: three quarters."
+     }
+    }
+   ],
+   "acceptance": [
+    "The pad stacks the top box over the bottom box with a fraction bar between.",
+    "Tapping either box opens the keypad for it.",
+    "The answer is judged as the boxes fill: 3 over 4 is right with no Check button.",
+    "A wrong fill says the reply; nothing else moves."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/three-quarters-keyed-rest-light.png",
+    "rest-dark": "status-quo/three-quarters-keyed-rest-dark.png",
+    "end-light": "status-quo/three-quarters-keyed-end-light.png",
+    "end-dark": "status-quo/three-quarters-keyed-end-dark.png"
+   }
+  },
+  {
+   "key": "roti-in-quarters",
+   "tier": "domain",
+   "statusQuoKey": "roti-in-quarters",
+   "opens": "board-player",
+   "teaches": "One of four equal parts of a round whole is one quarter.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "one model, full stage (S01)",
+   "claim": "One of four equal parts is one quarter.",
+   "components": [
+    {
+     "id": "roti",
+     "slot": "model",
+     "is": "fraction circle (food look: a roti drawn as the pizza material)",
+     "values": {
+      "parts": 4,
+      "shaded": 0,
+      "startsWhole": true
+     }
+    },
+    {
+     "id": "result",
+     "slot": "label",
+     "is": "text",
+     "values": {
+      "text": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "cut",
+     "by": "app",
+     "line": "Watch: we cut the roti into four equal parts.",
+     "happens": "a wheel cutter slices the whole into 4 equal parts"
+    },
+    {
+     "id": "take",
+     "by": "learner",
+     "line": "Shade one part.",
+     "happens": "the parts become tappable; the learner shades a part",
+     "expect": {
+      "kind": "on-model shade",
+      "right": "any one part shaded"
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Tap one of the four parts."
+     },
+     "afterRight": {
+      "line": "One of four equal parts: one quarter.",
+      "does": "the label reads \"1 of 4 equal parts\""
+     }
+    }
+   ],
+   "acceptance": [
+    "The whole is drawn uncut at rest and slices into 4 equal parts on the cut step.",
+    "A tap shades exactly the part tapped.",
+    "Wrong says the reply only.",
+    "On right the label \"1 of 4 equal parts\" is written under the model."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/roti-in-quarters-rest-light.png",
+    "rest-dark": "status-quo/roti-in-quarters-rest-dark.png",
+    "end-light": "status-quo/roti-in-quarters-end-light.png",
+    "end-dark": "status-quo/roti-in-quarters-end-dark.png"
+   }
+  },
+  {
+   "key": "cookies-one-dealt-group",
+   "tier": "domain",
+   "statusQuoKey": "cookies-one-dealt-group",
+   "opens": "board-player",
+   "teaches": "Twelve things dealt into 3 equal groups: one whole group is one third of the collection.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "one model, full stage (S01)",
+   "claim": "One of 3 equal groups is one third of the cookies.",
+   "components": [
+    {
+     "id": "set",
+     "slot": "model",
+     "is": "collection of things in groups",
+     "values": {
+      "thing": "cookie",
+      "total": 12,
+      "groups": 3,
+      "perGroup": 4,
+      "arrange": "columns",
+      "startsAs": "scatter",
+      "shadeable": true,
+      "countsShown": false,
+      "sentenceShown": false
+     }
+    },
+    {
+     "id": "result",
+     "slot": "label",
+     "is": "text",
+     "values": {
+      "text": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "deal",
+     "by": "app",
+     "line": "Deal the 12 cookies into 3 equal groups.",
+     "happens": "the scattered cookies are dealt one at a time into 3 columns"
+    },
+    {
+     "id": "count",
+     "by": "app",
+     "line": "Each group has 4 cookies.",
+     "happens": "a count badge on group 1 shows 4"
+    },
+    {
+     "id": "take",
+     "by": "learner",
+     "line": "Shade the cookies of one group.",
+     "happens": "the learner taps cookies to shade them",
+     "expect": {
+      "kind": "on-model tap (set)",
+      "right": "the shaded cookies lie within one dealt group",
+      "until": "the shaded cookies are exactly one whole dealt group",
+      "hint": "Tap the cookies of one group."
+     },
+     "afterWrong": {
+      "kind": "moves",
+      "line": "Keep to one group: the cookies dealt together.",
+      "does": "the wrongly tapped cookie is unshaded"
+     },
+     "demonstrate": {
+      "line": "Watch: these four were dealt together: one group.",
+      "does": "cookies 0, 3, 6, 9 shaded (one dealt group); label \"4 of 12 = 1/3\""
+     },
+     "afterRight": {
+      "line": "One whole group: one third of the cookies.",
+      "does": "the label reads \"4 of 12 = 1/3\""
+     }
+    }
+   ],
+   "acceptance": [
+    "Twelve cookies start scattered and end in 3 columns of 4 after the deal.",
+    "The groups judged are the deal's own groups (which cookie went to which group), not screen columns.",
+    "A tap outside the group being built is undone (wrong plays a move), with the reply line.",
+    "The step is complete only when one whole group of 4 is shaded; the label then reads \"4 of 12 = 1/3\"."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/cookies-one-dealt-group-rest-light.png",
+    "rest-dark": "status-quo/cookies-one-dealt-group-rest-dark.png",
+    "end-light": "status-quo/cookies-one-dealt-group-end-light.png",
+    "end-dark": "status-quo/cookies-one-dealt-group-end-dark.png"
+   }
+  },
+  {
+   "key": "mo-12-hundred-grid",
+   "tier": "domain",
+   "statusQuoKey": "mo-12-hundred-grid",
+   "opens": "board-player",
+   "note": "Found at reference/boards/visual-models/mo-12-hundred-grid.board.json; the key is the same.",
+   "teaches": "0.37 is 3 tenths and 7 hundredths: 37 hundredths of one whole.",
+   "boardKind": "explore",
+   "band": "upper",
+   "form": "see (app only)",
+   "layout": "one model, full stage (S01)",
+   "claim": "0.37 is 37 hundredths, 37 out of 100.",
+   "components": [
+    {
+     "id": "grid",
+     "slot": "model",
+     "is": "hundred grid (one whole as a 10 by 10 square)",
+     "values": {
+      "cells": 100,
+      "shaded": 0,
+      "ruled": "none at rest",
+      "legend": false
+     }
+    },
+    {
+     "id": "result",
+     "slot": "label",
+     "is": "text",
+     "values": {
+      "text": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "tenths",
+     "by": "app",
+     "line": "Rule the whole into tenths.",
+     "happens": "tenth lines are ruled across the whole"
+    },
+    {
+     "id": "three",
+     "by": "app",
+     "line": "Shade three tenths.",
+     "happens": "30 cells shaded in hue A (orange)"
+    },
+    {
+     "id": "hundredths",
+     "by": "app",
+     "line": "Rule hundredths, and shade seven more.",
+     "happens": "hundredth lines ruled; 7 more cells shaded in hue B (pink); the label reads \"0.37 = 37/100 = 37%\""
+    }
+   ],
+   "acceptance": [
+    "At rest the grid is one unruled whole.",
+    "Tenths are ruled before any shade; hundredths are ruled only in the last step.",
+    "Three tenths (30 cells) and seven hundredths (7 cells) are in two different hues.",
+    "The end label reads \"0.37 = 37/100 = 37%\"."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/mo-12-hundred-grid-rest-light.png",
+    "rest-dark": "status-quo/mo-12-hundred-grid-rest-dark.png",
+    "end-light": "status-quo/mo-12-hundred-grid-end-light.png",
+    "end-dark": "status-quo/mo-12-hundred-grid-end-dark.png"
+   }
+  },
+  {
+   "key": "question-and-answer-number-line",
+   "tier": "widget",
+   "widget": "question-and-answer",
+   "statusQuoKey": "question-and-answer-number-line",
+   "opens": "board-player",
+   "teaches": "6/7 - 4/7 = 2/7: four hops of one seventh back from 6/7 on a sevenths line.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "wide model, working stem, option row (P05)",
+   "claim": "Six sevenths take away four sevenths is two sevenths: four hops of one seventh back from 6/7.",
+   "components": [
+    {
+     "id": "line",
+     "slot": "model",
+     "is": "number line with a point",
+     "values": {
+      "from": 0,
+      "to": 1,
+      "parts": 7,
+      "pointAt": "6/7",
+      "tickLabels": "fractions under the line, 0 and 1 over it",
+      "frame": "wide",
+      "hue": "teal",
+      "pointLabel": false
+     }
+    },
+    {
+     "id": "work",
+     "slot": "stem",
+     "is": "expression",
+     "values": {
+      "items": [
+       "6/7",
+       "-",
+       "4/7",
+       "=",
+       "?"
+      ]
+     }
+    },
+    {
+     "id": "opt-1",
+     "slot": "option row",
+     "is": "option (unlettered)",
+     "values": {
+      "label": "10/7"
+     }
+    },
+    {
+     "id": "opt-2",
+     "slot": "option row",
+     "is": "option (unlettered)",
+     "values": {
+      "label": "2/7"
+     }
+    },
+    {
+     "id": "opt-3",
+     "slot": "option row",
+     "is": "option (unlettered)",
+     "values": {
+      "label": "2/0"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "start",
+     "by": "app",
+     "line": "The point stands on six sevenths.",
+     "happens": "the 6/7 tick label is tinted teal"
+    },
+    {
+     "id": "back",
+     "by": "app",
+     "line": "Take away four sevenths: four hops of one seventh, back.",
+     "happens": "the point hops back 4 times by 1/7 to 2/7, each hop drawn"
+    },
+    {
+     "id": "pick",
+     "by": "learner",
+     "line": "Where did the point land? Pick the card that shows what is left.",
+     "happens": "the learner picks a card",
+     "expect": {
+      "kind": "choose",
+      "right": "opt-2 (2/7)"
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Read the fraction under the point."
+     },
+     "demonstrate": {
+      "line": "The point landed on two sevenths.",
+      "does": "opt-2 revealed"
+     },
+     "afterRight": {
+      "line": "Two sevenths are left.",
+      "does": "2/7 travels into the ? of the working; all three cards leave"
+     }
+    }
+   ],
+   "acceptance": [
+    "Wide frame: the line spans the model slot; fractions are under the line, 0 and 1 over it.",
+    "The four hops are visible as hops, ending on 2/7.",
+    "Option cards are unlettered, with no badge and no panel behind them; no Check.",
+    "The working always shows \"?\" until the right pick; on right 2/7 flies into it and the option cards leave.",
+    "The board ends on the complete working 6/7 - 4/7 = 2/7."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/question-and-answer-number-line-rest-light.png",
+    "rest-dark": "status-quo/question-and-answer-number-line-rest-dark.png",
+    "end-light": "status-quo/question-and-answer-number-line-end-light.png",
+    "end-dark": "status-quo/question-and-answer-number-line-end-dark.png"
+   }
+  },
+  {
+   "key": "story-scene",
+   "tier": "widget",
+   "widget": "story-scene",
+   "statusQuoKey": "story-scene",
+   "opens": "board-player",
+   "teaches": "A quarter of the sweets is 12, so the whole box holds 12 x 4 = 48.",
+   "boardKind": "word-problem",
+   "band": "middle",
+   "form": "steps",
+   "layout": "story object left, callout and working right (W01)",
+   "header": "A box of sweets",
+   "claim": "A quarter of the sweets is 12, so the box holds 12 x 4 = 48 sweets.",
+   "referents": {
+    "part": "orange"
+   },
+   "components": [
+    {
+     "id": "box",
+     "slot": "model",
+     "is": "box of things in 4 holders (quarters)",
+     "values": {
+      "thing": "laddoo (sweet)",
+      "container": "box",
+      "holders": 4,
+      "perHolder": 12,
+      "hue": "part",
+      "thingsHiddenAtRest": true
+     },
+     "hiddenAtRest": true
+    },
+    {
+     "id": "clue",
+     "slot": "callout",
+     "is": "fact card",
+     "values": {
+      "text": "1/4 of the sweets = 12 sweets"
+     },
+     "hiddenAtRest": true
+    },
+    {
+     "id": "part",
+     "slot": "body",
+     "is": "expression",
+     "values": {
+      "items": [
+       "1/4",
+       "x",
+       "Total",
+       "=",
+       "12"
+      ]
+     },
+     "hiddenAtRest": true
+    },
+    {
+     "id": "whole",
+     "slot": "body",
+     "is": "expression",
+     "values": {
+      "items": [
+       "Total",
+       "=",
+       "12 x 4",
+       "=",
+       "?"
+      ]
+     },
+     "hiddenAtRest": true
+    },
+    {
+     "id": "pad",
+     "slot": "body (in place on the whole line)",
+     "is": "numpad",
+     "values": {
+      "digits": 2,
+      "answer": 48,
+      "check": false
+     },
+     "hiddenAtRest": true
+    }
+   ],
+   "steps": [
+    {
+     "id": "box",
+     "by": "app",
+     "line": "A box of sweets.",
+     "happens": "the box appears"
+    },
+    {
+     "id": "open",
+     "by": "app",
+     "line": "One quarter opens.",
+     "happens": "holder 1 opens; its 12 sweets fade in"
+    },
+    {
+     "id": "ask",
+     "by": "app",
+     "line": "How many sweets are in the whole box?",
+     "happens": "a note \"Total sweets = ?\" appears under the box"
+    },
+    {
+     "id": "clue",
+     "by": "app",
+     "line": "The clue: a quarter of the sweets is 12 sweets.",
+     "happens": "the fact card appears in the callout"
+    },
+    {
+     "id": "same",
+     "by": "app",
+     "line": "Every quarter holds the same.",
+     "happens": "holders 2, 3, 4 each get the note \"12 sweets\" in the part hue"
+    },
+    {
+     "id": "part",
+     "by": "app",
+     "line": "A quarter of the total is 12.",
+     "happens": "the line 1/4 x Total = 12 appears"
+    },
+    {
+     "id": "whole",
+     "by": "app",
+     "line": "Twelve, four times.",
+     "happens": "the line Total = 12 x 4 = ? and the numpad appear"
+    },
+    {
+     "id": "found",
+     "by": "app",
+     "line": "Forty-eight.",
+     "happens": "48 fills the ? of the whole line; the numpad leaves"
+    },
+    {
+     "id": "label",
+     "by": "app",
+     "line": "So the box holds 48 sweets.",
+     "happens": "\"48 sweets\" travels into the box note, which is judged correct",
+     "judged": {
+      "what": "the label on the object",
+      "answer": "48 sweets",
+      "by": "app (reference board plays it)"
+     }
+    }
+   ],
+   "acceptance": [
+    "Scene first: only the box is shown before the quarter opens.",
+    "Exactly one holder opens; its sweets appear.",
+    "\"Total sweets = ?\" sits under the box.",
+    "The clue is a fact card in the callout, not a printed question; no \"Given / To find\" card and no Step row.",
+    "Each other quarter is labelled \"12 sweets\".",
+    "48 fills the working's ?, then \"48 sweets\" travels into the box label and is marked correct there; no separate answer card; no Check on the numpad."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/story-scene-rest-light.png",
+    "rest-dark": "status-quo/story-scene-rest-dark.png",
+    "end-light": "status-quo/story-scene-end-light.png",
+    "end-dark": "status-quo/story-scene-end-dark.png"
+   }
+  },
+  {
+   "key": "claim-and-judge-fraction-chart",
+   "tier": "widget",
+   "widget": "claim-and-judge",
+   "statusQuoKey": "claim-and-judge-fraction-chart",
+   "opens": "board-player",
+   "teaches": "2/3 + 1/4 is 11/12, not 3/7: tops and bottoms are not added.",
+   "boardKind": "practice",
+   "band": "middle",
+   "form": "steps",
+   "layout": "wide model, stem with claim card, option row (P05)",
+   "header": "2/3 of a strip and 1/4 of the same strip",
+   "claim": "Two thirds and one quarter make eleven twelfths, not three sevenths: tops and bottoms are not added.",
+   "referents": {
+    "two-thirds": "grape",
+    "one-quarter": "teal",
+    "spark": "pink"
+   },
+   "components": [
+    {
+     "id": "chart",
+     "slot": "model",
+     "is": "fraction chart (rows on one whole)",
+     "values": {
+      "rows": [
+       {
+        "row": 1,
+        "parts": 3,
+        "shaded": 2,
+        "hue": "grape",
+        "label": "2/3"
+       },
+       {
+        "row": 2,
+        "parts": 4,
+        "shaded": 1,
+        "hue": "teal",
+        "label": "1/4"
+       },
+       {
+        "row": 3,
+        "parts": 7,
+        "shaded": 3,
+        "hue": "pink",
+        "label": "3/7",
+        "atRest": "waiting, uncut"
+       },
+       {
+        "row": 4,
+        "parts": 12,
+        "shaded": 8,
+        "hue": "grape",
+        "label": "8/12",
+        "atRest": "waiting, uncut"
+       },
+       {
+        "row": 5,
+        "parts": 12,
+        "shaded": 3,
+        "hue": "teal",
+        "label": "3/12",
+        "atRest": "waiting, uncut"
+       }
+      ],
+      "rowHeight": 28,
+      "rowGap": 6
+     }
+    },
+    {
+     "id": "spark",
+     "slot": "stem",
+     "is": "claim card (attention role, \"?\" badge)",
+     "values": {
+      "text": "2/3 + 1/4 = 3/7",
+      "who": "Spark"
+     }
+    },
+    {
+     "id": "work",
+     "slot": "stem",
+     "is": "expression",
+     "values": {
+      "items": [
+       "8/12",
+       "+",
+       "3/12",
+       "=",
+       "?"
+      ]
+     },
+     "hiddenAtRest": true
+    },
+    {
+     "id": "yes",
+     "slot": "option row",
+     "is": "option (no badge)",
+     "values": {
+      "label": "Spark is right"
+     }
+    },
+    {
+     "id": "no",
+     "slot": "option row",
+     "is": "option (no badge)",
+     "values": {
+      "label": "Spark is not right"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "id": "claim",
+     "by": "app",
+     "line": "Spark adds the tops and the bottoms: three sevenths.",
+     "happens": "the claim card is shown"
+    },
+    {
+     "id": "spark-row",
+     "by": "app",
+     "line": "Spark's three sevenths, on the same whole: shorter than two thirds alone.",
+     "happens": "row 1 is copied to row 3 and cut into sevenths with a knife; 3/7 shaded"
+    },
+    {
+     "id": "judge",
+     "by": "learner",
+     "line": "Is Spark right?",
+     "happens": "the learner picks an option",
+     "expect": {
+      "kind": "choose",
+      "right": "no (\"Spark is not right\")"
+     },
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Compare Spark's three sevenths with two thirds alone."
+     },
+     "demonstrate": {
+      "line": "Adding a quarter cannot make two thirds smaller: Spark is not right.",
+      "does": "\"Spark is not right\" revealed"
+     },
+     "afterRight": {
+      "line": "Three sevenths is less than two thirds alone, so Spark is not right.",
+      "does": "the claim card is judged wrong (red border, cross badge); \"Spark is not right\" correct; \"Spark is right\" disabled"
+     }
+    },
+    {
+     "id": "thirds",
+     "by": "app",
+     "line": "Cut a copy of the whole into twelfths: two thirds is eight twelfths.",
+     "happens": "row 1 copied to row 4 and cut into twelfths: 8/12"
+    },
+    {
+     "id": "quarters",
+     "by": "app",
+     "line": "And one quarter is three twelfths.",
+     "happens": "row 2 copied to row 5 and cut into twelfths: 3/12"
+    },
+    {
+     "id": "add",
+     "by": "app",
+     "line": "Eight twelfths and three twelfths.",
+     "happens": "the working 8/12 + 3/12 = ? appears; the 3 twelfths of row 5 are laid on after the 8 of row 4 and stay"
+    },
+    {
+     "id": "sum",
+     "by": "app",
+     "line": "Eleven twelfths, not three sevenths.",
+     "happens": "the working becomes 8/12 + 3/12 = 11/12"
+    }
+   ],
+   "acceptance": [
+    "The claim is on its own card, never written into the working.",
+    "The 3/7 row, on the same whole, is visibly shorter than the 2/3 row.",
+    "On right the claim card takes the wrong border and the cross badge; it is never struck through and stays marked while later rows build.",
+    "The right option takes its tick; the other dims.",
+    "8/12 + 3/12 = 11/12 is worked beside the card; the layed-on twelfths stay.",
+    "Row labels sit at the board's least type size or larger."
+   ],
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/claim-and-judge-fraction-chart-rest-light.png",
+    "rest-dark": "status-quo/claim-and-judge-fraction-chart-rest-dark.png",
+    "end-light": "status-quo/claim-and-judge-fraction-chart-end-light.png",
+    "end-dark": "status-quo/claim-and-judge-fraction-chart-end-dark.png"
+   }
+  },
+  {
+   "key": "sequence-strip-odd-numbers",
+   "tier": "kit-sequence",
+   "kit": "sequence-strip",
+   "chapter": "CBG06P1C01",
+   "preset": "Odd numbers 1, 3, 5, 7",
+   "opens": "chapter-kits",
+   "teaches": "A sequence goes on by a step you can see between terms: the odd numbers go on + 2 each time, so after 7 come 9 and 11.",
+   "board": {
+    "is": "sequence strip: a row of term boxes with step arcs between them",
+    "idea": "the same step added",
+    "settings": {
+     "start": 1,
+     "step": 2,
+     "termsShown": 4,
+     "blanks": 2,
+     "listFirst": true
+    },
+    "terms": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "blanksAnswer": [
+     9,
+     11
+    ],
+    "steps": [
+     "+ 2",
+     "+ 2",
+     "+ 2",
+     "+ 2",
+     "+ 2"
+    ]
+   },
+   "learnerQuestions": [
+    {
+     "key": "step",
+     "askedBefore": "arc-1",
+     "line": "From 1 to 3: what is added?",
+     "judged": "2",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "How far is it from 1 to 3?"
+     }
+    },
+    {
+     "key": "next",
+     "askedBefore": "fill-5",
+     "line": "What comes after 7?",
+     "judged": "9",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Use the step: 7 + 2."
+     }
+    },
+    {
+     "key": "next",
+     "askedBefore": "fill-6",
+     "line": "What comes after 9?",
+     "judged": "11",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Use the step: 9 + 2."
+     }
+    }
+   ],
+   "acceptance": [
+    "The numbers first come in as a plain list \"1, 3, 5, 7, ...\" then spread apart and each gets its box.",
+    "Every box in the row is one width (fits the widest term, never under one touch target).",
+    "Each step \"+ 2\" is drawn on a violet arc from a term to the next; the gold passes along one box at a time.",
+    "The two blanks are dashed empty boxes until 9 and 11 are written; a box is drawn only when its number comes.",
+    "Learner answers are typed in the blank they fill, judged on the number.",
+    "Both themes."
+   ],
+   "sequence": [
+    {
+     "id": "list-in",
+     "by": "app",
+     "line": "the numbers, as a plain list: 1, 3, 5, 7, ...",
+     "moment": "setup",
+     "mode": "step"
+    },
+    {
+     "id": "find-pattern",
+     "by": "app",
+     "line": "find the pattern: the line comes into focus, the numbers spread apart, and each number gets its box; empty boxes wait for the next numbers",
+     "moment": "spread",
+     "mode": "step"
+    },
+    {
+     "id": "arc-1",
+     "by": "app",
+     "line": "from the 1st term to the 2nd, 1 to 3: + 2",
+     "moment": "steps",
+     "mode": "step"
+    },
+    {
+     "id": "arc-2",
+     "by": "app",
+     "line": "from the 2nd term to the 3rd, 3 to 5: + 2",
+     "moment": "steps",
+     "mode": "step"
+    },
+    {
+     "id": "arc-3",
+     "by": "app",
+     "line": "from the 3rd term to the 4th, 5 to 7: + 2",
+     "moment": "steps",
+     "mode": "step"
+    },
+    {
+     "id": "fill-5",
+     "by": "app",
+     "line": "the board writes the next term: 7 + 2 = 9",
+     "moment": "next",
+     "mode": "step"
+    },
+    {
+     "id": "fill-6",
+     "by": "app",
+     "line": "the board writes the next term: 9 + 2 = 11",
+     "moment": "next",
+     "mode": "step"
+    }
+   ],
+   "sequenceSource": "status-quo kit page, preset applied with \"I show\" (all steps by the app); learner questions listed apart, asked before the step they precede when \"Learners answer\" is on",
+   "learnerQuestionsSource": "status-quo kit page with \"Learners answer\" on; each is asked before the step it names, typed in place (or picked), judged on the value; after a wrong try the reply line is said; \"Show me how\" solves it",
+   "statusQuoNote": "Status-quo kit captures come from Chapter-Kits.html (Board-Player cannot open kits): the viewport is scrolled to the kit stage and the stage alone is saved as the -stage variant. \"rest\" is the kit at step 0 after the preset is picked; for presets that bring the numbers in as a list first, the board is empty at step 0. \"end\" is after \"Play to the end\" with \"I show\" (no learner answers).",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/sequence-strip-odd-numbers-rest-light.png",
+    "rest-light-stage": "status-quo/sequence-strip-odd-numbers-rest-light-stage.png",
+    "rest-dark": "status-quo/sequence-strip-odd-numbers-rest-dark.png",
+    "rest-dark-stage": "status-quo/sequence-strip-odd-numbers-rest-dark-stage.png",
+    "end-light": "status-quo/sequence-strip-odd-numbers-end-light.png",
+    "end-light-stage": "status-quo/sequence-strip-odd-numbers-end-light-stage.png",
+    "end-dark": "status-quo/sequence-strip-odd-numbers-end-dark.png",
+    "end-dark-stage": "status-quo/sequence-strip-odd-numbers-end-dark-stage.png"
+   }
+  },
+  {
+   "key": "sequence-strip-rule-on-the-steps",
+   "tier": "kit-sequence",
+   "kit": "sequence-strip",
+   "chapter": "CBG06P1C01",
+   "preset": "Test a rule on the steps",
+   "opens": "chapter-kits",
+   "teaches": "A rule must be tested on every step: for 1, 3, 6, 10 the rule \"the step starts at 2 and goes up by 1\" holds on every step, and it makes the next term 10 + 5 = 15.",
+   "board": {
+    "is": "sequence strip with a rule line under it",
+    "idea": "test a rule",
+    "settings": {
+     "start": 1,
+     "firstStep": 2,
+     "stepGrowsBy": 1,
+     "termsShown": 4,
+     "ruleOn": "steps",
+     "ruleStart": 2,
+     "ruleStep": 1
+    },
+    "terms": [
+     1,
+     3,
+     6,
+     10
+    ],
+    "steps": [
+     2,
+     3,
+     4
+    ],
+    "rule": "step starts at 2, goes up by 1",
+    "ruleGives": [
+     2,
+     3,
+     4
+    ],
+    "nextStep": 5,
+    "nextTerm": 15
+   },
+   "learnerQuestions": [
+    {
+     "key": "ruleGives",
+     "askedBefore": "step-1",
+     "line": "The rule's 1st step is?",
+     "judged": "2",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Start at 2 and go up by 1 each time."
+     }
+    },
+    {
+     "key": "holds",
+     "askedBefore": "step-1",
+     "line": "The real step is 2. The same as the rule's 2?",
+     "judged": "The same",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Compare 2 and 2."
+     },
+     "choices": [
+      "The same",
+      "Not the same"
+     ]
+    },
+    {
+     "key": "ruleGives",
+     "askedBefore": "step-2",
+     "line": "The rule's 2nd step is?",
+     "judged": "3",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Start at 2 and go up by 1 each time."
+     }
+    },
+    {
+     "key": "holds",
+     "askedBefore": "step-2",
+     "line": "The real step is 3. The same as the rule's 3?",
+     "judged": "The same",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Compare 3 and 3."
+     },
+     "choices": [
+      "The same",
+      "Not the same"
+     ]
+    },
+    {
+     "key": "ruleGives",
+     "askedBefore": "step-3",
+     "line": "The rule's 3rd step is?",
+     "judged": "4",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Start at 2 and go up by 1 each time."
+     }
+    },
+    {
+     "key": "holds",
+     "askedBefore": "step-3",
+     "line": "The real step is 4. The same as the rule's 4?",
+     "judged": "The same",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Compare 4 and 4."
+     },
+     "choices": [
+      "The same",
+      "Not the same"
+     ]
+    },
+    {
+     "key": "next",
+     "askedBefore": "next",
+     "line": "So what comes after 10?",
+     "judged": "15",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Make the next step with the rule, then add it."
+     }
+    }
+   ],
+   "acceptance": [
+    "The rule is written with blank slots, the first slot selected (gold).",
+    "The rule is tried under each step in turn; each match is marked correct on the rule's number with the verdict fill and edge, no corner badge.",
+    "Because it holds on every step, the rule makes the next step (+ 5) and the next term 15; that box appears only when the rule makes it, by Next or Back.",
+    "The result frames the rule as holding.",
+    "Arcs violet; gold on one thing at a time.",
+    "Both themes."
+   ],
+   "sequence": [
+    {
+     "id": "terms-in",
+     "by": "app",
+     "line": "the terms come in: 1, 3, 6, 10",
+     "moment": "setup",
+     "mode": "step"
+    },
+    {
+     "id": "your-rule",
+     "by": "app",
+     "line": "your turn: write the rule, the step starts at __ and goes up by __ each time",
+     "moment": "rule",
+     "mode": "instant"
+    },
+    {
+     "id": "step-1",
+     "by": "app",
+     "line": "the 1st step, 1 to 3, is + 2; the rule gives 2: the same",
+     "moment": "test",
+     "mode": "step"
+    },
+    {
+     "id": "step-2",
+     "by": "app",
+     "line": "the 2nd step, 3 to 6, is + 3; the rule gives 3: the same",
+     "moment": "test",
+     "mode": "step"
+    },
+    {
+     "id": "step-3",
+     "by": "app",
+     "line": "the 3rd step, 6 to 10, is + 4; the rule gives 4: the same",
+     "moment": "test",
+     "mode": "step"
+    },
+    {
+     "id": "next",
+     "by": "app",
+     "line": "the rule makes the next step, 5, and the next term: 10 + 5 = 15",
+     "moment": "next",
+     "mode": "step"
+    },
+    {
+     "id": "result",
+     "by": "app",
+     "line": "the rule gives every step, and the next term",
+     "moment": "result",
+     "mode": "step"
+    }
+   ],
+   "sequenceSource": "status-quo kit page, preset applied with \"I show\" (all steps by the app); learner questions listed apart, asked before the step they precede when \"Learners answer\" is on",
+   "learnerQuestionsSource": "status-quo kit page with \"Learners answer\" on; each is asked before the step it names, typed in place (or picked), judged on the value; after a wrong try the reply line is said; \"Show me how\" solves it",
+   "statusQuoNote": "Status-quo kit captures come from Chapter-Kits.html (Board-Player cannot open kits): the viewport is scrolled to the kit stage and the stage alone is saved as the -stage variant. \"rest\" is the kit at step 0 after the preset is picked; for presets that bring the numbers in as a list first, the board is empty at step 0. \"end\" is after \"Play to the end\" with \"I show\" (no learner answers).",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/sequence-strip-rule-on-the-steps-rest-light.png",
+    "rest-light-stage": "status-quo/sequence-strip-rule-on-the-steps-rest-light-stage.png",
+    "rest-dark": "status-quo/sequence-strip-rule-on-the-steps-rest-dark.png",
+    "rest-dark-stage": "status-quo/sequence-strip-rule-on-the-steps-rest-dark-stage.png",
+    "end-light": "status-quo/sequence-strip-rule-on-the-steps-end-light.png",
+    "end-light-stage": "status-quo/sequence-strip-rule-on-the-steps-end-light-stage.png",
+    "end-dark": "status-quo/sequence-strip-rule-on-the-steps-end-dark.png",
+    "end-dark-stage": "status-quo/sequence-strip-rule-on-the-steps-end-dark-stage.png"
+   }
+  },
+  {
+   "key": "growing-picture-squares-as-dots",
+   "tier": "kit-sequence",
+   "kit": "growing-picture",
+   "chapter": "CBG06P1C01",
+   "preset": "Square numbers as dots 1, 4, 9, 16, 25",
+   "opens": "chapter-kits",
+   "teaches": "Each square picture is the last plus a new L; count only the L and add it to the old total; the L's are the odd numbers 1, 3, 5, 7, 9 and the totals are the squares 1, 4, 9, 16, 25.",
+   "board": {
+    "is": "growing dot picture with a running-sum line and a strip of total boxes",
+    "idea": "squares",
+    "settings": {
+     "picture": "dot square",
+     "pictures": 5
+    },
+    "newParts": [
+     1,
+     3,
+     5,
+     7,
+     9
+    ],
+    "totals": [
+     1,
+     4,
+     9,
+     16,
+     25
+    ],
+    "sides": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "learnerQuestions": [
+    {
+     "key": "part",
+     "askedBefore": "grow-2",
+     "line": "Picture 2: how many dots in the new part?",
+     "judged": "3",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Look at what is added to picture 1."
+     }
+    },
+    {
+     "key": "total",
+     "askedBefore": "count-2",
+     "line": "1 + 3 = ?",
+     "judged": "4",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "The old total, 1, and the new part, 3."
+     }
+    },
+    {
+     "key": "part",
+     "askedBefore": "grow-3",
+     "line": "Picture 3: how many dots in the new part?",
+     "judged": "5",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Look at what is added to picture 2."
+     }
+    },
+    {
+     "key": "total",
+     "askedBefore": "count-3",
+     "line": "4 + 5 = ?",
+     "judged": "9",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "The old total, 4, and the new part, 5."
+     }
+    },
+    {
+     "key": "part",
+     "askedBefore": "grow-4",
+     "line": "Picture 4: how many dots in the new part?",
+     "judged": "7",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Look at what is added to picture 3."
+     }
+    },
+    {
+     "key": "total",
+     "askedBefore": "count-4",
+     "line": "9 + 7 = ?",
+     "judged": "16",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "The old total, 9, and the new part, 7."
+     }
+    },
+    {
+     "key": "part",
+     "askedBefore": "grow-5",
+     "line": "Picture 5: how many dots in the new part?",
+     "judged": "9",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Look at what is added to picture 4."
+     }
+    },
+    {
+     "key": "total",
+     "askedBefore": "count-5",
+     "line": "16 + 9 = ?",
+     "judged": "25",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "The old total, 16, and the new part, 9."
+     }
+    }
+   ],
+   "acceptance": [
+    "The new part and only it is gold (reviewed exception: the new part, its count and its arc may be gold together); the old part is grey.",
+    "The running sum line sits under the picture: old total + new part.",
+    "Each total flies as its own surface in the ledger hue and lands violet in its strip box; one strip box lit at a time.",
+    "Five pictures fit the picture area at design size with the strip below.",
+    "Result: the pictures at rest in the hue of their numbers; \"these are squares\" with side 1, 2, 3, 4, 5 under each; the claim in one sentence.",
+    "Both themes."
+   ],
+   "sequence": [
+    {
+     "id": "picture-1",
+     "by": "app",
+     "line": "picture 1: one dot (1); the running sum starts under it: 1",
+     "moment": "setup",
+     "mode": "step"
+    },
+    {
+     "id": "drop-1",
+     "by": "app",
+     "line": "1 goes into the first box",
+     "moment": "setup",
+     "mode": "step"
+    },
+    {
+     "id": "grow-2",
+     "by": "app",
+     "line": "picture 2: the old part greys, an L of 3 dots comes in gold, +3 on the arc",
+     "moment": "grow",
+     "mode": "step"
+    },
+    {
+     "id": "count-2",
+     "by": "app",
+     "line": "the running sum grows: 1 + 3 = 4: the new part is 3, the next odd number",
+     "moment": "count",
+     "mode": "step"
+    },
+    {
+     "id": "drop-2",
+     "by": "app",
+     "line": "4 goes into box 2",
+     "moment": "drop",
+     "mode": "step"
+    },
+    {
+     "id": "grow-3",
+     "by": "app",
+     "line": "picture 3: the old part greys, an L of 5 dots comes in gold, +5 on the arc",
+     "moment": "grow",
+     "mode": "step"
+    },
+    {
+     "id": "count-3",
+     "by": "app",
+     "line": "the running sum grows: 1 + 3 + 5 = 9: the new part is 5, the next odd number",
+     "moment": "count",
+     "mode": "step"
+    },
+    {
+     "id": "drop-3",
+     "by": "app",
+     "line": "9 goes into box 3",
+     "moment": "drop",
+     "mode": "step"
+    },
+    {
+     "id": "grow-4",
+     "by": "app",
+     "line": "picture 4: the old part greys, an L of 7 dots comes in gold, +7 on the arc",
+     "moment": "grow",
+     "mode": "step"
+    },
+    {
+     "id": "count-4",
+     "by": "app",
+     "line": "the running sum grows: 1 + 3 + 5 + 7 = 16: the new part is 7, the next odd number",
+     "moment": "count",
+     "mode": "step"
+    },
+    {
+     "id": "drop-4",
+     "by": "app",
+     "line": "16 goes into box 4",
+     "moment": "drop",
+     "mode": "step"
+    },
+    {
+     "id": "grow-5",
+     "by": "app",
+     "line": "picture 5: the old part greys, an L of 9 dots comes in gold, +9 on the arc",
+     "moment": "grow",
+     "mode": "step"
+    },
+    {
+     "id": "count-5",
+     "by": "app",
+     "line": "the running sum grows: 1 + 3 + 5 + 7 + 9 = 25: the new part is 9, the next odd number",
+     "moment": "count",
+     "mode": "step"
+    },
+    {
+     "id": "drop-5",
+     "by": "app",
+     "line": "25 goes into box 5",
+     "moment": "drop",
+     "mode": "step"
+    },
+    {
+     "id": "result",
+     "by": "app",
+     "line": "at rest: the pictures and their numbers 1, 4, 9, 16, 25, the picture in the colour of the squares",
+     "moment": "result",
+     "mode": "step"
+    },
+    {
+     "id": "squares",
+     "by": "app",
+     "line": "these are squares: under each picture, a square of side 1, 2, 3 ...; 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5",
+     "moment": "squares",
+     "mode": "step"
+    },
+    {
+     "id": "what-it-shows",
+     "by": "app",
+     "line": "what it shows: each square number adds an L, and the L's are the odd numbers",
+     "moment": "shows",
+     "mode": "step"
+    }
+   ],
+   "sequenceSource": "status-quo kit page, preset applied with \"I show\" (all steps by the app); learner questions listed apart, asked before the step they precede when \"Learners answer\" is on",
+   "learnerQuestionsSource": "status-quo kit page with \"Learners answer\" on; each is asked before the step it names, typed in place (or picked), judged on the value; after a wrong try the reply line is said; \"Show me how\" solves it",
+   "statusQuoNote": "Status-quo kit captures come from Chapter-Kits.html (Board-Player cannot open kits): the viewport is scrolled to the kit stage and the stage alone is saved as the -stage variant. \"rest\" is the kit at step 0 after the preset is picked; for presets that bring the numbers in as a list first, the board is empty at step 0. \"end\" is after \"Play to the end\" with \"I show\" (no learner answers).",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/growing-picture-squares-as-dots-rest-light.png",
+    "rest-light-stage": "status-quo/growing-picture-squares-as-dots-rest-light-stage.png",
+    "rest-dark": "status-quo/growing-picture-squares-as-dots-rest-dark.png",
+    "rest-dark-stage": "status-quo/growing-picture-squares-as-dots-rest-dark-stage.png",
+    "end-light": "status-quo/growing-picture-squares-as-dots-end-light.png",
+    "end-light-stage": "status-quo/growing-picture-squares-as-dots-end-light-stage.png",
+    "end-dark": "status-quo/growing-picture-squares-as-dots-end-dark.png",
+    "end-dark-stage": "status-quo/growing-picture-squares-as-dots-end-dark-stage.png"
+   }
+  },
+  {
+   "key": "cube-to-hexagon-side-4",
+   "tier": "open",
+   "kit": "cube-to-hexagon",
+   "chapter": "CBG06P1C01",
+   "preset": "A cube from its corner (side 4)",
+   "opens": "chapter-kits",
+   "teaches": "A 4 x 4 x 4 cube seen from its corner shows a shell of 1 corner + 9 edge cubes + 27 face cubes = 37, a hexagonal number; 64 = 27 + 37.",
+   "board": {
+    "is": "cube of unit cubes in corner view beside a flat hexagon of dots, with a sum line and a strip of cubes",
+    "idea": "shell",
+    "settings": {
+     "side": 4
+    },
+    "corner": 1,
+    "edges": "3 x 3 = 9",
+    "faces": "3 x 9 = 27",
+    "shell": 37,
+    "left": 27,
+    "close": "64 = 27 + 37"
+   },
+   "learnerQuestions": [
+    {
+     "key": "edges",
+     "askedBefore": "edges",
+     "line": "Three edges of 3: how many cubes?",
+     "judged": "9",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Each edge has 3 cubes: 3 × 3."
+     }
+    },
+    {
+     "key": "faces",
+     "askedBefore": "faces",
+     "line": "Three faces of 3 × 3: how many cubes?",
+     "judged": "27",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "Each face has 9 cubes: 3 × 9."
+     }
+    },
+    {
+     "key": "shell",
+     "askedBefore": "sum",
+     "line": "1 + 9 + 27 = ?",
+     "judged": "37",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "The corner, the edges and the faces together."
+     }
+    },
+    {
+     "key": "left",
+     "askedBefore": "peel",
+     "line": "Take the 37 away: how many cubes are left?",
+     "judged": "27",
+     "afterWrong": {
+      "kind": "reply",
+      "line": "64 - 37, or a 3 by 3 by 3 cube."
+     }
+    }
+   ],
+   "acceptance": [
+    "The cube and the hexagon stand side by side at the same pitch.",
+    "Faces are shaded in three stops of one hue (lit top, darker sides).",
+    "Numbers in the sum line are hued chips.",
+    "Each shell cube's colour travels to its own dot of the hexagon (corner to centre, edges to spokes, faces to diamonds), staggered on one curve.",
+    "The last strip box stays blank until the close.",
+    "Known status-quo defect: step labels fall below the board foot (the rebuild should not reproduce it unless decided).",
+    "Both themes."
+   ],
+   "sequence": [
+    {
+     "id": "cube",
+     "by": "app",
+     "line": "a 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes",
+     "moment": "setup",
+     "mode": "step"
+    },
+    {
+     "id": "corner",
+     "by": "app",
+     "line": "the corner cube lights: 1",
+     "moment": "parts",
+     "mode": "step"
+    },
+    {
+     "id": "edges",
+     "by": "app",
+     "line": "the three edges light: 3 edges of 3, 3 × 3 = 9",
+     "moment": "parts",
+     "mode": "step"
+    },
+    {
+     "id": "faces",
+     "by": "app",
+     "line": "the three faces light: 3 faces of 3 × 3, 3 × 9 = 27",
+     "moment": "parts",
+     "mode": "step"
+    },
+    {
+     "id": "sum",
+     "by": "app",
+     "line": "the cubes seen: 1 + 9 + 27 = 37",
+     "moment": "sum",
+     "mode": "step"
+    },
+    {
+     "id": "travel",
+     "by": "app",
+     "line": "the colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the three spokes, the faces to the three diamonds",
+     "moment": "travel",
+     "mode": "step"
+    },
+    {
+     "id": "peel",
+     "by": "app",
+     "line": "take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes",
+     "moment": "peel",
+     "mode": "step"
+    },
+    {
+     "id": "close",
+     "by": "app",
+     "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number",
+     "moment": "close",
+     "mode": "step"
+    }
+   ],
+   "sequenceSource": "status-quo kit page, preset applied with \"I show\" (all steps by the app); learner questions listed apart, asked before the step they precede when \"Learners answer\" is on",
+   "learnerQuestionsSource": "status-quo kit page with \"Learners answer\" on; each is asked before the step it names, typed in place (or picked), judged on the value; after a wrong try the reply line is said; \"Show me how\" solves it",
+   "statusQuoNote": "Status-quo kit captures come from Chapter-Kits.html (Board-Player cannot open kits): the viewport is scrolled to the kit stage and the stage alone is saved as the -stage variant. \"rest\" is the kit at step 0 after the preset is picked; for presets that bring the numbers in as a list first, the board is empty at step 0. \"end\" is after \"Play to the end\" with \"I show\" (no learner answers).",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/cube-to-hexagon-side-4-rest-light.png",
+    "rest-light-stage": "status-quo/cube-to-hexagon-side-4-rest-light-stage.png",
+    "rest-dark": "status-quo/cube-to-hexagon-side-4-rest-dark.png",
+    "rest-dark-stage": "status-quo/cube-to-hexagon-side-4-rest-dark-stage.png",
+    "end-light": "status-quo/cube-to-hexagon-side-4-end-light.png",
+    "end-light-stage": "status-quo/cube-to-hexagon-side-4-end-light-stage.png",
+    "end-dark": "status-quo/cube-to-hexagon-side-4-end-dark.png",
+    "end-dark-stage": "status-quo/cube-to-hexagon-side-4-end-dark-stage.png"
+   }
+  },
+  {
+   "key": "intent-i6",
+   "tier": "routing",
+   "intent": "I6",
+   "opens": "board-player router (window.__board.build(need))",
+   "name": "the learner's shading checked",
+   "request": "Check the learner's three quarters: they shade, the board judges it.",
+   "need": {
+    "idea": "idea:fraction-of-whole",
+    "model": "maths-model:part-whole",
+    "numbers": {
+     "numerator": 3,
+     "denominator": 4
+    },
+    "grade": 4,
+    "moment": "moment:check",
+    "claim": "Three quarters is three of four equal parts.",
+    "items": [
+     {
+      "role": "info:explanation",
+      "about": "maths-model:part-whole"
+     },
+     {
+      "role": "info:instruction",
+      "text": "Shade three quarters."
+     }
+    ]
+   },
+   "mustRouteTo": {
+    "layout": "layout:S03",
+    "components": [
+     {
+      "component": "variant:fraction.bar",
+      "slot": "model",
+      "role": "info:explanation",
+      "focus": true
+     }
+    ],
+    "steps": [
+     {
+      "id": "look",
+      "by": "by:app"
+     },
+     {
+      "id": "answer",
+      "by": "by:learner"
+     }
+    ],
+    "said": {
+     "answer": "Shade three quarters."
+    },
+    "judged": "answer"
+   },
+   "acceptance": [
+    "The router returns exactly layout layout:S03 and the listed components in their slots; it refuses any board that differs.",
+    "The made board validates.",
+    "Every board has one focus; one call to the eye per step; the scene is at rest at the end.",
+    "The instruction \"Shade three quarters.\" is said, not written; the learner's shading is judged."
+   ],
+   "statusQuoRouted": {
+    "layout": "layout:S03",
+    "component": "variant:fraction.bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4,
+     "wholes": 1,
+     "lay": "stack",
+     "whole": false,
+     "cuts": [],
+     "parted": false,
+     "shaded": [],
+     "shadeable": false,
+     "bare": false,
+     "material": "plain",
+     "unshaded": "faded",
+     "loose": false,
+     "count": true,
+     "hue": "",
+     "hues": [],
+     "names": [],
+     "fine": false,
+     "units": 0,
+     "scored": false,
+     "square": false,
+     "pickParts": false,
+     "partsPicked": [],
+     "joined": false,
+     "heads": [],
+     "ends": [],
+     "spans": [],
+     "fits": [],
+     "fillHue": "",
+     "strokeHue": ""
+    },
+    "because": [
+     "serves maths-model:part-whole",
+     "serves idea:fraction-of-whole",
+     "route:bar-is-the-default-fraction (+3)",
+     "route:interaction-on-variant",
+     "route:learner-needs-an-interaction",
+     "route:numbers-bind",
+     "route:layout-answer-on-model"
+    ],
+    "built": true,
+    "validatorErrors": [],
+    "linesPlayed": [
+     "Shade three quarters."
+    ]
+   },
+   "statusQuoNote": "Captured by calling the Board-Player router with the intent need (window.__board.build(need)); rest is the routed board as built, end is after playing it as video. firstRenderMs in measures.json is the Board-Player default board, not the routed one.",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/intent-i6-rest-light.png",
+    "rest-dark": "status-quo/intent-i6-rest-dark.png",
+    "end-light": "status-quo/intent-i6-end-light.png",
+    "end-dark": "status-quo/intent-i6-end-dark.png"
+   }
+  },
+  {
+   "key": "intent-i10",
+   "tier": "routing",
+   "intent": "I10",
+   "opens": "board-player router (window.__board.build(need))",
+   "name": "a growing pattern, each term the one before plus 2",
+   "request": "Introduce a pattern that starts at 1 and grows by 2 each time (G06C01 sequence strip; Canvas draws it as a growing pattern).",
+   "need": {
+    "idea": "idea:pattern",
+    "model": "maths-model:pattern",
+    "numbers": {
+     "start": 1,
+     "step": 2
+    },
+    "grade": 6,
+    "moment": "moment:introduce",
+    "claim": "Each term is the one before plus 2.",
+    "items": [
+     {
+      "role": "info:explanation",
+      "about": "maths-model:pattern"
+     }
+    ]
+   },
+   "mustRouteTo": {
+    "layout": "layout:S01",
+    "components": [
+     {
+      "component": "variant:structure.pattern",
+      "slot": "model",
+      "role": "info:explanation",
+      "focus": true
+     }
+    ],
+    "steps": [
+     {
+      "id": "look",
+      "by": "by:app"
+     }
+    ],
+    "said": null,
+    "judged": null
+   },
+   "acceptance": [
+    "The router returns exactly layout layout:S01 and the listed components in their slots; it refuses any board that differs.",
+    "The made board validates.",
+    "Every board has one focus; one call to the eye per step; the scene is at rest at the end.",
+    "The request names the sequence strip, but the route is the growing-pattern model (structure.pattern), not sequence.strip."
+   ],
+   "statusQuoRouted": {
+    "layout": "layout:S01",
+    "component": "variant:structure.pattern",
+    "values": {
+     "patternStart": 1,
+     "patternStep": 2,
+     "hue": "",
+     "fillHue": "",
+     "strokeHue": "",
+     "material": "plain"
+    },
+    "because": [
+     "serves maths-model:pattern",
+     "serves idea:pattern",
+     "route:numbers-bind",
+     "route:layout-one-model"
+    ],
+    "built": true,
+    "validatorErrors": [],
+    "linesPlayed": []
+   },
+   "statusQuoNote": "Captured by calling the Board-Player router with the intent need (window.__board.build(need)); rest is the routed board as built, end is after playing it as video. firstRenderMs in measures.json is the Board-Player default board, not the routed one.",
+   "statusQuoScreenshots": {
+    "rest-light": "status-quo/intent-i10-rest-light.png",
+    "rest-dark": "status-quo/intent-i10-rest-dark.png",
+    "end-light": "status-quo/intent-i10-end-light.png",
+    "end-dark": "status-quo/intent-i10-end-dark.png"
+   }
+  }
+ ]
+}

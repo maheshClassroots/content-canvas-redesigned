@@ -1,0 +1,4353 @@
+{
+ "targets": {
+  "roti-in-quarters": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "roti-in-quarters-rest-light.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 73,
+     "domNodes": 237,
+     "boardNodes": 43,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "roti-in-quarters-end-light.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 72,
+     "domNodes": 233,
+     "boardNodes": 38,
+     "lines": [
+      "Watch: we cut the roti into four equal parts.",
+      "Shade one part.",
+      "One of four equal parts: one quarter."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "roti-in-quarters-rest-dark.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 72,
+     "domNodes": 237,
+     "boardNodes": 43,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "roti-in-quarters-end-dark.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 72,
+     "domNodes": 233,
+     "boardNodes": 38,
+     "lines": [
+      "Watch: we cut the roti into four equal parts.",
+      "Shade one part.",
+      "One of four equal parts: one quarter."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "sequence-strip-odd-numbers": {
+   "page": "Chapter-Kits.html",
+   "kit": "sequence-strip",
+   "preset": "Odd numbers 1, 3, 5, 7",
+   "runs": {
+    "rest-light": {
+     "file": "sequence-strip-odd-numbers-rest-light.png",
+     "stageFile": "sequence-strip-odd-numbers-rest-light-stage.png",
+     "preset": "Odd numbers 1, 3, 5, 7ST1J1: the same step, + 2, each time, so the learner fills 9 and 11 (judged)",
+     "firstRenderMs": 100,
+     "loadEventMs": 101,
+     "presetRenderMs": 5,
+     "domNodes": 1752,
+     "boardNodes": 27,
+     "state": {
+      "cur": 0,
+      "n": 7,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 3, 5, 7, ...: what is the pattern?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "list-in",
+       "line": "the numbers, as a plain list: 1, 3, 5, 7, ...",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "find-pattern",
+       "line": "find the pattern: the line comes into focus, the numbers spread apart, and each number gets its box; empty boxes wait for the next numbers",
+       "moment": "spread",
+       "mode": "step"
+      },
+      {
+       "id": "arc-1",
+       "line": "from the 1st term to the 2nd, 1 to 3: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-2",
+       "line": "from the 2nd term to the 3rd, 3 to 5: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-3",
+       "line": "from the 3rd term to the 4th, 5 to 7: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "fill-5",
+       "line": "the board writes the next term: 7 + 2 = 9",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "fill-6",
+       "line": "the board writes the next term: 9 + 2 = 11",
+       "moment": "next",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "arc-1",
+       "key": "step",
+       "zone": {
+        "auto": true
+       },
+       "line": "From 1 to 3: what is added?",
+       "answer": "2",
+       "reply": "How far is it from 1 to 3?"
+      },
+      {
+       "before": "fill-5",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 4
+       },
+       "line": "What comes after 7?",
+       "answer": "9",
+       "reply": "Use the step: 7 + 2."
+      },
+      {
+       "before": "fill-6",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 5
+       },
+       "line": "What comes after 9?",
+       "answer": "11",
+       "reply": "Use the step: 9 + 2."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-light": {
+     "file": "sequence-strip-odd-numbers-end-light.png",
+     "stageFile": "sequence-strip-odd-numbers-end-light-stage.png",
+     "preset": "Odd numbers 1, 3, 5, 7ST1J1: the same step, + 2, each time, so the learner fills 9 and 11 (judged)",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 5,
+     "domNodes": 1774,
+     "boardNodes": 49,
+     "state": {
+      "cur": 7,
+      "n": 7,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "The board writes the next term: 9 + 2 = 11.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "list-in",
+       "line": "the numbers, as a plain list: 1, 3, 5, 7, ...",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "find-pattern",
+       "line": "find the pattern: the line comes into focus, the numbers spread apart, and each number gets its box; empty boxes wait for the next numbers",
+       "moment": "spread",
+       "mode": "step"
+      },
+      {
+       "id": "arc-1",
+       "line": "from the 1st term to the 2nd, 1 to 3: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-2",
+       "line": "from the 2nd term to the 3rd, 3 to 5: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-3",
+       "line": "from the 3rd term to the 4th, 5 to 7: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "fill-5",
+       "line": "the board writes the next term: 7 + 2 = 9",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "fill-6",
+       "line": "the board writes the next term: 9 + 2 = 11",
+       "moment": "next",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "arc-1",
+       "key": "step",
+       "zone": {
+        "auto": true
+       },
+       "line": "From 1 to 3: what is added?",
+       "answer": "2",
+       "reply": "How far is it from 1 to 3?"
+      },
+      {
+       "before": "fill-5",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 4
+       },
+       "line": "What comes after 7?",
+       "answer": "9",
+       "reply": "Use the step: 7 + 2."
+      },
+      {
+       "before": "fill-6",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 5
+       },
+       "line": "What comes after 9?",
+       "answer": "11",
+       "reply": "Use the step: 9 + 2."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "rest-dark": {
+     "file": "sequence-strip-odd-numbers-rest-dark.png",
+     "stageFile": "sequence-strip-odd-numbers-rest-dark-stage.png",
+     "preset": "Odd numbers 1, 3, 5, 7ST1J1: the same step, + 2, each time, so the learner fills 9 and 11 (judged)",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 6,
+     "domNodes": 1752,
+     "boardNodes": 27,
+     "state": {
+      "cur": 0,
+      "n": 7,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 3, 5, 7, ...: what is the pattern?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "list-in",
+       "line": "the numbers, as a plain list: 1, 3, 5, 7, ...",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "find-pattern",
+       "line": "find the pattern: the line comes into focus, the numbers spread apart, and each number gets its box; empty boxes wait for the next numbers",
+       "moment": "spread",
+       "mode": "step"
+      },
+      {
+       "id": "arc-1",
+       "line": "from the 1st term to the 2nd, 1 to 3: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-2",
+       "line": "from the 2nd term to the 3rd, 3 to 5: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-3",
+       "line": "from the 3rd term to the 4th, 5 to 7: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "fill-5",
+       "line": "the board writes the next term: 7 + 2 = 9",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "fill-6",
+       "line": "the board writes the next term: 9 + 2 = 11",
+       "moment": "next",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "arc-1",
+       "key": "step",
+       "zone": {
+        "auto": true
+       },
+       "line": "From 1 to 3: what is added?",
+       "answer": "2",
+       "reply": "How far is it from 1 to 3?"
+      },
+      {
+       "before": "fill-5",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 4
+       },
+       "line": "What comes after 7?",
+       "answer": "9",
+       "reply": "Use the step: 7 + 2."
+      },
+      {
+       "before": "fill-6",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 5
+       },
+       "line": "What comes after 9?",
+       "answer": "11",
+       "reply": "Use the step: 9 + 2."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-dark": {
+     "file": "sequence-strip-odd-numbers-end-dark.png",
+     "stageFile": "sequence-strip-odd-numbers-end-dark-stage.png",
+     "preset": "Odd numbers 1, 3, 5, 7ST1J1: the same step, + 2, each time, so the learner fills 9 and 11 (judged)",
+     "firstRenderMs": 99,
+     "loadEventMs": 100,
+     "presetRenderMs": 5,
+     "domNodes": 1774,
+     "boardNodes": 49,
+     "state": {
+      "cur": 7,
+      "n": 7,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "The board writes the next term: 9 + 2 = 11.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "list-in",
+       "line": "the numbers, as a plain list: 1, 3, 5, 7, ...",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "find-pattern",
+       "line": "find the pattern: the line comes into focus, the numbers spread apart, and each number gets its box; empty boxes wait for the next numbers",
+       "moment": "spread",
+       "mode": "step"
+      },
+      {
+       "id": "arc-1",
+       "line": "from the 1st term to the 2nd, 1 to 3: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-2",
+       "line": "from the 2nd term to the 3rd, 3 to 5: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "arc-3",
+       "line": "from the 3rd term to the 4th, 5 to 7: + 2",
+       "moment": "steps",
+       "mode": "step"
+      },
+      {
+       "id": "fill-5",
+       "line": "the board writes the next term: 7 + 2 = 9",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "fill-6",
+       "line": "the board writes the next term: 9 + 2 = 11",
+       "moment": "next",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "arc-1",
+       "key": "step",
+       "zone": {
+        "auto": true
+       },
+       "line": "From 1 to 3: what is added?",
+       "answer": "2",
+       "reply": "How far is it from 1 to 3?"
+      },
+      {
+       "before": "fill-5",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 4
+       },
+       "line": "What comes after 7?",
+       "answer": "9",
+       "reply": "Use the step: 7 + 2."
+      },
+      {
+       "before": "fill-6",
+       "key": "next",
+       "zone": {
+        "part": "blank",
+        "i": 5
+       },
+       "line": "What comes after 9?",
+       "answer": "11",
+       "reply": "Use the step: 9 + 2."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    }
+   }
+  },
+  "intent-i6": {
+   "page": "Board-Player.html (router: window.__board.build(need))",
+   "intent": "the learner's shading checked",
+   "runs": {
+    "rest-light": {
+     "file": "intent-i6-rest-light.png",
+     "firstRenderMs": 80,
+     "loadEventMs": 80,
+     "domNodes": 219,
+     "boardNodes": 12,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S03",
+      "choice": {
+       "offer": "variant:fraction.bar",
+       "type": "fraction",
+       "variant": "bar",
+       "order": 0,
+       "score": 18,
+       "because": [
+        "serves maths-model:part-whole",
+        "serves idea:fraction-of-whole",
+        "route:bar-is-the-default-fraction (+3)",
+        "route:interaction-on-variant",
+        "route:learner-needs-an-interaction",
+        "route:numbers-bind",
+        "route:layout-answer-on-model"
+       ],
+       "values": {
+        "numerator": 3,
+        "denominator": 4,
+        "wholes": 1,
+        "lay": "stack",
+        "whole": false,
+        "cuts": [],
+        "parted": false,
+        "shaded": [],
+        "shadeable": false,
+        "bare": false,
+        "material": "plain",
+        "unshaded": "faded",
+        "loose": false,
+        "count": true,
+        "hue": "",
+        "hues": [],
+        "names": [],
+        "fine": false,
+        "units": 0,
+        "scored": false,
+        "square": false,
+        "pickParts": false,
+        "partsPicked": [],
+        "joined": false,
+        "heads": [],
+        "ends": [],
+        "spans": [],
+        "fits": [],
+        "fillHue": "",
+        "strokeHue": ""
+       },
+       "interaction": "interaction:fraction.shade",
+       "limits": [
+        "limit:fraction.wholes",
+        "limit:fraction.lay",
+        "limit:fraction.hidden",
+        "limit:fraction.parts",
+        "limit:fraction.part-pick",
+        "limit:fraction.cut-one-whole",
+        "limit:fraction.loose",
+        "limit:fraction.part-size",
+        "limit:fraction.tones",
+        "limit:fraction.name-fits",
+        "limit:fraction.tints",
+        "limit:fraction.fine",
+        "limit:fraction.bar-marks",
+        "limit:fraction.bar-heads",
+        "limit:fraction.bar-spans",
+        "limit:fraction.bar-fits",
+        "limit:fraction.bar-joined"
+       ],
+       "bind": {
+        "numerator": "numbers.numerator",
+        "denominator": "numbers.denominator",
+        "whole": {
+         "includes": [
+          "need.gives",
+          {
+           "lit": "gives:whole-to-cut"
+          }
+         ]
+        }
+       },
+       "layout": "layout:S03",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "end-light": {
+     "file": "intent-i6-end-light.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 223,
+     "boardNodes": 15,
+     "lines": [
+      "Shade three quarters."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S03",
+      "choice": {
+       "offer": "variant:fraction.bar",
+       "type": "fraction",
+       "variant": "bar",
+       "order": 0,
+       "score": 18,
+       "because": [
+        "serves maths-model:part-whole",
+        "serves idea:fraction-of-whole",
+        "route:bar-is-the-default-fraction (+3)",
+        "route:interaction-on-variant",
+        "route:learner-needs-an-interaction",
+        "route:numbers-bind",
+        "route:layout-answer-on-model"
+       ],
+       "values": {
+        "numerator": 3,
+        "denominator": 4,
+        "wholes": 1,
+        "lay": "stack",
+        "whole": false,
+        "cuts": [],
+        "parted": false,
+        "shaded": [],
+        "shadeable": false,
+        "bare": false,
+        "material": "plain",
+        "unshaded": "faded",
+        "loose": false,
+        "count": true,
+        "hue": "",
+        "hues": [],
+        "names": [],
+        "fine": false,
+        "units": 0,
+        "scored": false,
+        "square": false,
+        "pickParts": false,
+        "partsPicked": [],
+        "joined": false,
+        "heads": [],
+        "ends": [],
+        "spans": [],
+        "fits": [],
+        "fillHue": "",
+        "strokeHue": ""
+       },
+       "interaction": "interaction:fraction.shade",
+       "limits": [
+        "limit:fraction.wholes",
+        "limit:fraction.lay",
+        "limit:fraction.hidden",
+        "limit:fraction.parts",
+        "limit:fraction.part-pick",
+        "limit:fraction.cut-one-whole",
+        "limit:fraction.loose",
+        "limit:fraction.part-size",
+        "limit:fraction.tones",
+        "limit:fraction.name-fits",
+        "limit:fraction.tints",
+        "limit:fraction.fine",
+        "limit:fraction.bar-marks",
+        "limit:fraction.bar-heads",
+        "limit:fraction.bar-spans",
+        "limit:fraction.bar-fits",
+        "limit:fraction.bar-joined"
+       ],
+       "bind": {
+        "numerator": "numbers.numerator",
+        "denominator": "numbers.denominator",
+        "whole": {
+         "includes": [
+          "need.gives",
+          {
+           "lit": "gives:whole-to-cut"
+          }
+         ]
+        }
+       },
+       "layout": "layout:S03",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "rest-dark": {
+     "file": "intent-i6-rest-dark.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 219,
+     "boardNodes": 12,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S03",
+      "choice": {
+       "offer": "variant:fraction.bar",
+       "type": "fraction",
+       "variant": "bar",
+       "order": 0,
+       "score": 18,
+       "because": [
+        "serves maths-model:part-whole",
+        "serves idea:fraction-of-whole",
+        "route:bar-is-the-default-fraction (+3)",
+        "route:interaction-on-variant",
+        "route:learner-needs-an-interaction",
+        "route:numbers-bind",
+        "route:layout-answer-on-model"
+       ],
+       "values": {
+        "numerator": 3,
+        "denominator": 4,
+        "wholes": 1,
+        "lay": "stack",
+        "whole": false,
+        "cuts": [],
+        "parted": false,
+        "shaded": [],
+        "shadeable": false,
+        "bare": false,
+        "material": "plain",
+        "unshaded": "faded",
+        "loose": false,
+        "count": true,
+        "hue": "",
+        "hues": [],
+        "names": [],
+        "fine": false,
+        "units": 0,
+        "scored": false,
+        "square": false,
+        "pickParts": false,
+        "partsPicked": [],
+        "joined": false,
+        "heads": [],
+        "ends": [],
+        "spans": [],
+        "fits": [],
+        "fillHue": "",
+        "strokeHue": ""
+       },
+       "interaction": "interaction:fraction.shade",
+       "limits": [
+        "limit:fraction.wholes",
+        "limit:fraction.lay",
+        "limit:fraction.hidden",
+        "limit:fraction.parts",
+        "limit:fraction.part-pick",
+        "limit:fraction.cut-one-whole",
+        "limit:fraction.loose",
+        "limit:fraction.part-size",
+        "limit:fraction.tones",
+        "limit:fraction.name-fits",
+        "limit:fraction.tints",
+        "limit:fraction.fine",
+        "limit:fraction.bar-marks",
+        "limit:fraction.bar-heads",
+        "limit:fraction.bar-spans",
+        "limit:fraction.bar-fits",
+        "limit:fraction.bar-joined"
+       ],
+       "bind": {
+        "numerator": "numbers.numerator",
+        "denominator": "numbers.denominator",
+        "whole": {
+         "includes": [
+          "need.gives",
+          {
+           "lit": "gives:whole-to-cut"
+          }
+         ]
+        }
+       },
+       "layout": "layout:S03",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "end-dark": {
+     "file": "intent-i6-end-dark.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 223,
+     "boardNodes": 15,
+     "lines": [
+      "Shade three quarters."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S03",
+      "choice": {
+       "offer": "variant:fraction.bar",
+       "type": "fraction",
+       "variant": "bar",
+       "order": 0,
+       "score": 18,
+       "because": [
+        "serves maths-model:part-whole",
+        "serves idea:fraction-of-whole",
+        "route:bar-is-the-default-fraction (+3)",
+        "route:interaction-on-variant",
+        "route:learner-needs-an-interaction",
+        "route:numbers-bind",
+        "route:layout-answer-on-model"
+       ],
+       "values": {
+        "numerator": 3,
+        "denominator": 4,
+        "wholes": 1,
+        "lay": "stack",
+        "whole": false,
+        "cuts": [],
+        "parted": false,
+        "shaded": [],
+        "shadeable": false,
+        "bare": false,
+        "material": "plain",
+        "unshaded": "faded",
+        "loose": false,
+        "count": true,
+        "hue": "",
+        "hues": [],
+        "names": [],
+        "fine": false,
+        "units": 0,
+        "scored": false,
+        "square": false,
+        "pickParts": false,
+        "partsPicked": [],
+        "joined": false,
+        "heads": [],
+        "ends": [],
+        "spans": [],
+        "fits": [],
+        "fillHue": "",
+        "strokeHue": ""
+       },
+       "interaction": "interaction:fraction.shade",
+       "limits": [
+        "limit:fraction.wholes",
+        "limit:fraction.lay",
+        "limit:fraction.hidden",
+        "limit:fraction.parts",
+        "limit:fraction.part-pick",
+        "limit:fraction.cut-one-whole",
+        "limit:fraction.loose",
+        "limit:fraction.part-size",
+        "limit:fraction.tones",
+        "limit:fraction.name-fits",
+        "limit:fraction.tints",
+        "limit:fraction.fine",
+        "limit:fraction.bar-marks",
+        "limit:fraction.bar-heads",
+        "limit:fraction.bar-spans",
+        "limit:fraction.bar-fits",
+        "limit:fraction.bar-joined"
+       ],
+       "bind": {
+        "numerator": "numbers.numerator",
+        "denominator": "numbers.denominator",
+        "whole": {
+         "includes": [
+          "need.gives",
+          {
+           "lit": "gives:whole-to-cut"
+          }
+         ]
+        }
+       },
+       "layout": "layout:S03",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    }
+   }
+  },
+  "intent-i10": {
+   "page": "Board-Player.html (router: window.__board.build(need))",
+   "intent": "a growing pattern, each term the one before plus 2",
+   "runs": {
+    "rest-light": {
+     "file": "intent-i10-rest-light.png",
+     "firstRenderMs": 80,
+     "loadEventMs": 81,
+     "domNodes": 225,
+     "boardNodes": 25,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S01",
+      "choice": {
+       "offer": "variant:structure.pattern",
+       "type": "structure",
+       "variant": "pattern",
+       "order": 36,
+       "score": 15,
+       "because": [
+        "serves maths-model:pattern",
+        "serves idea:pattern",
+        "route:numbers-bind",
+        "route:layout-one-model"
+       ],
+       "values": {
+        "patternStart": 1,
+        "patternStep": 2,
+        "hue": "",
+        "fillHue": "",
+        "strokeHue": "",
+        "material": "plain"
+       },
+       "limits": [],
+       "bind": {
+        "patternStart": "numbers.start",
+        "patternStep": "numbers.step"
+       },
+       "layout": "layout:S01",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "end-light": {
+     "file": "intent-i10-end-light.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 226,
+     "boardNodes": 25,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S01",
+      "choice": {
+       "offer": "variant:structure.pattern",
+       "type": "structure",
+       "variant": "pattern",
+       "order": 36,
+       "score": 15,
+       "because": [
+        "serves maths-model:pattern",
+        "serves idea:pattern",
+        "route:numbers-bind",
+        "route:layout-one-model"
+       ],
+       "values": {
+        "patternStart": 1,
+        "patternStep": 2,
+        "hue": "",
+        "fillHue": "",
+        "strokeHue": "",
+        "material": "plain"
+       },
+       "limits": [],
+       "bind": {
+        "patternStart": "numbers.start",
+        "patternStep": "numbers.step"
+       },
+       "layout": "layout:S01",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "rest-dark": {
+     "file": "intent-i10-rest-dark.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 225,
+     "boardNodes": 25,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S01",
+      "choice": {
+       "offer": "variant:structure.pattern",
+       "type": "structure",
+       "variant": "pattern",
+       "order": 36,
+       "score": 15,
+       "because": [
+        "serves maths-model:pattern",
+        "serves idea:pattern",
+        "route:numbers-bind",
+        "route:layout-one-model"
+       ],
+       "values": {
+        "patternStart": 1,
+        "patternStep": 2,
+        "hue": "",
+        "fillHue": "",
+        "strokeHue": "",
+        "material": "plain"
+       },
+       "limits": [],
+       "bind": {
+        "patternStart": "numbers.start",
+        "patternStep": "numbers.step"
+       },
+       "layout": "layout:S01",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    },
+    "end-dark": {
+     "file": "intent-i10-end-dark.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 79,
+     "domNodes": 226,
+     "boardNodes": 25,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": {
+      "layout": "layout:S01",
+      "choice": {
+       "offer": "variant:structure.pattern",
+       "type": "structure",
+       "variant": "pattern",
+       "order": 36,
+       "score": 15,
+       "because": [
+        "serves maths-model:pattern",
+        "serves idea:pattern",
+        "route:numbers-bind",
+        "route:layout-one-model"
+       ],
+       "values": {
+        "patternStart": 1,
+        "patternStep": 2,
+        "hue": "",
+        "fillHue": "",
+        "strokeHue": "",
+        "material": "plain"
+       },
+       "limits": [],
+       "bind": {
+        "patternStart": "numbers.start",
+        "patternStep": "numbers.step"
+       },
+       "layout": "layout:S01",
+       "rank": 1
+      },
+      "built": true,
+      "errors": []
+     }
+    }
+   }
+  },
+  "target-option-states": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "target-option-states-rest-light.png",
+     "firstRenderMs": 81,
+     "loadEventMs": 82,
+     "domNodes": 238,
+     "boardNodes": 44,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "target-option-states-end-light.png",
+     "firstRenderMs": 79,
+     "loadEventMs": 80,
+     "domNodes": 239,
+     "boardNodes": 44,
+     "lines": [
+      "The first option is picked: selected.",
+      "The second option is right: correct.",
+      "The third option is wrong: wrong.",
+      "The right option is shown as the answer: revealed.",
+      "The first option steps back: muted.",
+      "The third option is out of play: disabled.",
+      "Every option goes back to its default state.",
+      "Which picture has one third of its bar shaded?",
+      "Picture B: one of three equal parts, one third."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "target-option-states-rest-dark.png",
+     "firstRenderMs": 79,
+     "loadEventMs": 80,
+     "domNodes": 238,
+     "boardNodes": 44,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "target-option-states-end-dark.png",
+     "firstRenderMs": 81,
+     "loadEventMs": 82,
+     "domNodes": 239,
+     "boardNodes": 44,
+     "lines": [
+      "The first option is picked: selected.",
+      "The second option is right: correct.",
+      "The third option is wrong: wrong.",
+      "The right option is shown as the answer: revealed.",
+      "The first option steps back: muted.",
+      "The third option is out of play: disabled.",
+      "Every option goes back to its default state.",
+      "Which picture has one third of its bar shaded?",
+      "Picture B: one of three equal parts, one third."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "target-zone-states": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "target-zone-states-rest-light.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 73,
+     "domNodes": 221,
+     "boardNodes": 27,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "target-zone-states-end-light.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 72,
+     "domNodes": 222,
+     "boardNodes": 27,
+     "lines": [
+      "The first zone is picked: selected.",
+      "The second zone is right: correct.",
+      "The third zone is wrong: a cross on a red disc at its corner, one wiggle, then still.",
+      "The first zone is shown as the answer: revealed.",
+      "The second zone steps back: muted.",
+      "The third zone is out of play: disabled.",
+      "Every zone goes back to its default state.",
+      "A zone opens from the edge it is given: base, top, start, end.",
+      "And closes again.",
+      "A right zone takes the right hue, with no tick.",
+      "Back to its default.",
+      "Tap the third quarter from the left.",
+      "third quarter"
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "target-zone-states-rest-dark.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 73,
+     "domNodes": 221,
+     "boardNodes": 27,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "target-zone-states-end-dark.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 73,
+     "domNodes": 222,
+     "boardNodes": 27,
+     "lines": [
+      "The first zone is picked: selected.",
+      "The second zone is right: correct.",
+      "The third zone is wrong: a cross on a red disc at its corner, one wiggle, then still.",
+      "The first zone is shown as the answer: revealed.",
+      "The second zone steps back: muted.",
+      "The third zone is out of play: disabled.",
+      "Every zone goes back to its default state.",
+      "A zone opens from the edge it is given: base, top, start, end.",
+      "And closes again.",
+      "A right zone takes the right hue, with no tick.",
+      "Back to its default.",
+      "Tap the third quarter from the left.",
+      "third quarter"
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "three-quarters-keyed": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "three-quarters-keyed-rest-light.png",
+     "firstRenderMs": 79,
+     "loadEventMs": 80,
+     "domNodes": 220,
+     "boardNodes": 23,
+     "lines": [],
+     "errors": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "fit": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "three-quarters-keyed-end-light.png",
+     "firstRenderMs": 81,
+     "loadEventMs": 82,
+     "domNodes": 221,
+     "boardNodes": 23,
+     "lines": [
+      "The bar is cut into four equal parts. Three are shaded.",
+      "What fraction is shaded? Key the top number, then the bottom.",
+      "Three of four equal parts: three quarters."
+     ],
+     "errors": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "fit": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "three-quarters-keyed-rest-dark.png",
+     "firstRenderMs": 79,
+     "loadEventMs": 80,
+     "domNodes": 220,
+     "boardNodes": 23,
+     "lines": [],
+     "errors": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "fit": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "three-quarters-keyed-end-dark.png",
+     "firstRenderMs": 79,
+     "loadEventMs": 80,
+     "domNodes": 221,
+     "boardNodes": 23,
+     "lines": [
+      "The bar is cut into four equal parts. Three are shaded.",
+      "What fraction is shaded? Key the top number, then the bottom.",
+      "Three of four equal parts: three quarters."
+     ],
+     "errors": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "fit": [
+      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+     ],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "cookies-one-dealt-group": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "cookies-one-dealt-group-rest-light.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 73,
+     "domNodes": 265,
+     "boardNodes": 71,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "cookies-one-dealt-group-end-light.png",
+     "firstRenderMs": 78,
+     "loadEventMs": 78,
+     "domNodes": 266,
+     "boardNodes": 71,
+     "lines": [
+      "Deal the 12 cookies into 3 equal groups.",
+      "Each group has 4 cookies.",
+      "Shade the cookies of one group.",
+      "One whole group: one third of the cookies."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "cookies-one-dealt-group-rest-dark.png",
+     "firstRenderMs": 71,
+     "loadEventMs": 72,
+     "domNodes": 265,
+     "boardNodes": 71,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "cookies-one-dealt-group-end-dark.png",
+     "firstRenderMs": 72,
+     "loadEventMs": 72,
+     "domNodes": 266,
+     "boardNodes": 71,
+     "lines": [
+      "Deal the 12 cookies into 3 equal groups.",
+      "Each group has 4 cookies.",
+      "Shade the cookies of one group.",
+      "One whole group: one third of the cookies."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "mo-12-hundred-grid": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "mo-12-hundred-grid-rest-light.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 73,
+     "domNodes": 303,
+     "boardNodes": 109,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "mo-12-hundred-grid-end-light.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 74,
+     "domNodes": 304,
+     "boardNodes": 109,
+     "lines": [
+      "Rule the whole into tenths.",
+      "Shade three tenths.",
+      "Rule hundredths, and shade seven more."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "mo-12-hundred-grid-rest-dark.png",
+     "firstRenderMs": 74,
+     "loadEventMs": 74,
+     "domNodes": 303,
+     "boardNodes": 109,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "mo-12-hundred-grid-end-dark.png",
+     "firstRenderMs": 73,
+     "loadEventMs": 73,
+     "domNodes": 304,
+     "boardNodes": 109,
+     "lines": [
+      "Rule the whole into tenths.",
+      "Shade three tenths.",
+      "Rule hundredths, and shade seven more."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "question-and-answer-number-line": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "question-and-answer-number-line-rest-light.png",
+     "firstRenderMs": 82,
+     "loadEventMs": 84,
+     "domNodes": 261,
+     "boardNodes": 67,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "question-and-answer-number-line-end-light.png",
+     "firstRenderMs": 83,
+     "loadEventMs": 85,
+     "domNodes": 270,
+     "boardNodes": 75,
+     "lines": [
+      "The point stands on six sevenths.",
+      "Take away four sevenths: four hops of one seventh, back.",
+      "Where did the point land? Pick the card that shows what is left.",
+      "Two sevenths are left."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "question-and-answer-number-line-rest-dark.png",
+     "firstRenderMs": 83,
+     "loadEventMs": 85,
+     "domNodes": 261,
+     "boardNodes": 67,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "question-and-answer-number-line-end-dark.png",
+     "firstRenderMs": 83,
+     "loadEventMs": 85,
+     "domNodes": 270,
+     "boardNodes": 75,
+     "lines": [
+      "The point stands on six sevenths.",
+      "Take away four sevenths: four hops of one seventh, back.",
+      "Where did the point land? Pick the card that shows what is left.",
+      "Two sevenths are left."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "story-scene": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "story-scene-rest-light.png",
+     "firstRenderMs": 81,
+     "loadEventMs": 83,
+     "domNodes": 315,
+     "boardNodes": 121,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "story-scene-end-light.png",
+     "firstRenderMs": 82,
+     "loadEventMs": 83,
+     "domNodes": 327,
+     "boardNodes": 132,
+     "lines": [
+      "A box of sweets.",
+      "One quarter opens.",
+      "How many sweets are in the whole box?",
+      "The clue: a quarter of the sweets is 12 sweets.",
+      "Every quarter holds the same.",
+      "A quarter of the total is 12.",
+      "Twelve, four times.",
+      "Forty-eight.",
+      "So the box holds 48 sweets."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "story-scene-rest-dark.png",
+     "firstRenderMs": 81,
+     "loadEventMs": 82,
+     "domNodes": 315,
+     "boardNodes": 121,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "story-scene-end-dark.png",
+     "firstRenderMs": 82,
+     "loadEventMs": 83,
+     "domNodes": 327,
+     "boardNodes": 132,
+     "lines": [
+      "A box of sweets.",
+      "One quarter opens.",
+      "How many sweets are in the whole box?",
+      "The clue: a quarter of the sweets is 12 sweets.",
+      "Every quarter holds the same.",
+      "A quarter of the total is 12.",
+      "Twelve, four times.",
+      "Forty-eight.",
+      "So the box holds 48 sweets."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "claim-and-judge-fraction-chart": {
+   "page": "Board-Player.html",
+   "runs": {
+    "rest-light": {
+     "file": "claim-and-judge-fraction-chart-rest-light.png",
+     "firstRenderMs": 84,
+     "loadEventMs": 86,
+     "domNodes": 249,
+     "boardNodes": 55,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-light": {
+     "file": "claim-and-judge-fraction-chart-end-light.png",
+     "firstRenderMs": 84,
+     "loadEventMs": 86,
+     "domNodes": 306,
+     "boardNodes": 111,
+     "lines": [
+      "Spark adds the tops and the bottoms: three sevenths.",
+      "Spark's three sevenths, on the same whole: shorter than two thirds alone.",
+      "Is Spark right?",
+      "Three sevenths is less than two thirds alone, so Spark is not right.",
+      "Cut a copy of the whole into twelfths: two thirds is eight twelfths.",
+      "And one quarter is three twelfths.",
+      "Eight twelfths and three twelfths.",
+      "Eleven twelfths, not three sevenths."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "rest-dark": {
+     "file": "claim-and-judge-fraction-chart-rest-dark.png",
+     "firstRenderMs": 84,
+     "loadEventMs": 86,
+     "domNodes": 249,
+     "boardNodes": 55,
+     "lines": [],
+     "errors": [],
+     "fit": [],
+     "done": false,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    },
+    "end-dark": {
+     "file": "claim-and-judge-fraction-chart-end-dark.png",
+     "firstRenderMs": 85,
+     "loadEventMs": 86,
+     "domNodes": 306,
+     "boardNodes": 111,
+     "lines": [
+      "Spark adds the tops and the bottoms: three sevenths.",
+      "Spark's three sevenths, on the same whole: shorter than two thirds alone.",
+      "Is Spark right?",
+      "Three sevenths is less than two thirds alone, so Spark is not right.",
+      "Cut a copy of the whole into twelfths: two thirds is eight twelfths.",
+      "And one quarter is three twelfths.",
+      "Eight twelfths and three twelfths.",
+      "Eleven twelfths, not three sevenths."
+     ],
+     "errors": [],
+     "fit": [],
+     "done": true,
+     "bytes": {
+      "total": 2990866,
+      "htmlFile": 2990866,
+      "inlineJs": 1683296,
+      "inlineCss": 265728,
+      "inlineJsonData": 1039757,
+      "markupAndInlineData": 2085,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": [],
+     "routed": null
+    }
+   }
+  },
+  "sequence-strip-rule-on-the-steps": {
+   "page": "Chapter-Kits.html",
+   "kit": "sequence-strip",
+   "preset": "Test a rule on the steps",
+   "runs": {
+    "rest-light": {
+     "file": "sequence-strip-rule-on-the-steps-rest-light.png",
+     "stageFile": "sequence-strip-rule-on-the-steps-rest-light-stage.png",
+     "preset": "Test a rule on the stepsST1J1: the step starts at 2 and goes up by 1 (2, 3, 4), so 1, 3, 6, 10 goes on 10 + 5 = 15",
+     "firstRenderMs": 99,
+     "loadEventMs": 100,
+     "presetRenderMs": 6,
+     "domNodes": 1762,
+     "boardNodes": 23,
+     "state": {
+      "cur": 0,
+      "n": 6,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 3, 6, 10: does the rule \"the step starts at 2 and goes up by 1\" hold?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "terms-in",
+       "line": "the terms come in: 1, 3, 6, 10",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "your-rule",
+       "line": "your turn: write the rule, the step starts at __ and goes up by __ each time",
+       "moment": "rule",
+       "mode": "instant"
+      },
+      {
+       "id": "step-1",
+       "line": "the 1st step, 1 to 3, is + 2; the rule gives 2: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-2",
+       "line": "the 2nd step, 3 to 6, is + 3; the rule gives 3: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-3",
+       "line": "the 3rd step, 6 to 10, is + 4; the rule gives 4: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "next",
+       "line": "the rule makes the next step, 5, and the next term: 10 + 5 = 15",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "the rule gives every step, and the next term",
+       "moment": "result",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "step-1",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 1st step is?",
+       "answer": "2",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-1",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 2. The same as the rule's 2?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 2 and 2."
+      },
+      {
+       "before": "step-2",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 2nd step is?",
+       "answer": "3",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-2",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 3. The same as the rule's 3?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 3 and 3."
+      },
+      {
+       "before": "step-3",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 3rd step is?",
+       "answer": "4",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-3",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 4. The same as the rule's 4?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 4 and 4."
+      },
+      {
+       "before": "next",
+       "key": "next",
+       "zone": {
+        "auto": true
+       },
+       "line": "So what comes after 10?",
+       "answer": "15",
+       "reply": "Make the next step with the rule, then add it."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-light": {
+     "file": "sequence-strip-rule-on-the-steps-end-light.png",
+     "stageFile": "sequence-strip-rule-on-the-steps-end-light-stage.png",
+     "preset": "Test a rule on the stepsST1J1: the step starts at 2 and goes up by 1 (2, 3, 4), so 1, 3, 6, 10 goes on 10 + 5 = 15",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 6,
+     "domNodes": 1807,
+     "boardNodes": 68,
+     "state": {
+      "cur": 6,
+      "n": 6,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "The rule gives every step, and the next term.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "terms-in",
+       "line": "the terms come in: 1, 3, 6, 10",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "your-rule",
+       "line": "your turn: write the rule, the step starts at __ and goes up by __ each time",
+       "moment": "rule",
+       "mode": "instant"
+      },
+      {
+       "id": "step-1",
+       "line": "the 1st step, 1 to 3, is + 2; the rule gives 2: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-2",
+       "line": "the 2nd step, 3 to 6, is + 3; the rule gives 3: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-3",
+       "line": "the 3rd step, 6 to 10, is + 4; the rule gives 4: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "next",
+       "line": "the rule makes the next step, 5, and the next term: 10 + 5 = 15",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "the rule gives every step, and the next term",
+       "moment": "result",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "step-1",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 1st step is?",
+       "answer": "2",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-1",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 2. The same as the rule's 2?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 2 and 2."
+      },
+      {
+       "before": "step-2",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 2nd step is?",
+       "answer": "3",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-2",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 3. The same as the rule's 3?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 3 and 3."
+      },
+      {
+       "before": "step-3",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 3rd step is?",
+       "answer": "4",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-3",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 4. The same as the rule's 4?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 4 and 4."
+      },
+      {
+       "before": "next",
+       "key": "next",
+       "zone": {
+        "auto": true
+       },
+       "line": "So what comes after 10?",
+       "answer": "15",
+       "reply": "Make the next step with the rule, then add it."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "rest-dark": {
+     "file": "sequence-strip-rule-on-the-steps-rest-dark.png",
+     "stageFile": "sequence-strip-rule-on-the-steps-rest-dark-stage.png",
+     "preset": "Test a rule on the stepsST1J1: the step starts at 2 and goes up by 1 (2, 3, 4), so 1, 3, 6, 10 goes on 10 + 5 = 15",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 5,
+     "domNodes": 1762,
+     "boardNodes": 23,
+     "state": {
+      "cur": 0,
+      "n": 6,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 3, 6, 10: does the rule \"the step starts at 2 and goes up by 1\" hold?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "terms-in",
+       "line": "the terms come in: 1, 3, 6, 10",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "your-rule",
+       "line": "your turn: write the rule, the step starts at __ and goes up by __ each time",
+       "moment": "rule",
+       "mode": "instant"
+      },
+      {
+       "id": "step-1",
+       "line": "the 1st step, 1 to 3, is + 2; the rule gives 2: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-2",
+       "line": "the 2nd step, 3 to 6, is + 3; the rule gives 3: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-3",
+       "line": "the 3rd step, 6 to 10, is + 4; the rule gives 4: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "next",
+       "line": "the rule makes the next step, 5, and the next term: 10 + 5 = 15",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "the rule gives every step, and the next term",
+       "moment": "result",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "step-1",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 1st step is?",
+       "answer": "2",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-1",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 2. The same as the rule's 2?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 2 and 2."
+      },
+      {
+       "before": "step-2",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 2nd step is?",
+       "answer": "3",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-2",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 3. The same as the rule's 3?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 3 and 3."
+      },
+      {
+       "before": "step-3",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 3rd step is?",
+       "answer": "4",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-3",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 4. The same as the rule's 4?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 4 and 4."
+      },
+      {
+       "before": "next",
+       "key": "next",
+       "zone": {
+        "auto": true
+       },
+       "line": "So what comes after 10?",
+       "answer": "15",
+       "reply": "Make the next step with the rule, then add it."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-dark": {
+     "file": "sequence-strip-rule-on-the-steps-end-dark.png",
+     "stageFile": "sequence-strip-rule-on-the-steps-end-dark-stage.png",
+     "preset": "Test a rule on the stepsST1J1: the step starts at 2 and goes up by 1 (2, 3, 4), so 1, 3, 6, 10 goes on 10 + 5 = 15",
+     "firstRenderMs": 103,
+     "loadEventMs": 104,
+     "presetRenderMs": 5,
+     "domNodes": 1807,
+     "boardNodes": 68,
+     "state": {
+      "cur": 6,
+      "n": 6,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "The rule gives every step, and the next term.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "terms-in",
+       "line": "the terms come in: 1, 3, 6, 10",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "your-rule",
+       "line": "your turn: write the rule, the step starts at __ and goes up by __ each time",
+       "moment": "rule",
+       "mode": "instant"
+      },
+      {
+       "id": "step-1",
+       "line": "the 1st step, 1 to 3, is + 2; the rule gives 2: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-2",
+       "line": "the 2nd step, 3 to 6, is + 3; the rule gives 3: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "step-3",
+       "line": "the 3rd step, 6 to 10, is + 4; the rule gives 4: the same",
+       "moment": "test",
+       "mode": "step"
+      },
+      {
+       "id": "next",
+       "line": "the rule makes the next step, 5, and the next term: 10 + 5 = 15",
+       "moment": "next",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "the rule gives every step, and the next term",
+       "moment": "result",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "step-1",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 1st step is?",
+       "answer": "2",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-1",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 2. The same as the rule's 2?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 2 and 2."
+      },
+      {
+       "before": "step-2",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 2nd step is?",
+       "answer": "3",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-2",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 3. The same as the rule's 3?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 3 and 3."
+      },
+      {
+       "before": "step-3",
+       "key": "ruleGives",
+       "zone": {
+        "auto": true
+       },
+       "line": "The rule's 3rd step is?",
+       "answer": "4",
+       "reply": "Start at 2 and go up by 1 each time."
+      },
+      {
+       "before": "step-3",
+       "key": "holds",
+       "zone": {
+        "auto": true
+       },
+       "line": "The real step is 4. The same as the rule's 4?",
+       "answer": "The same",
+       "options": [
+        "The same",
+        "Not the same"
+       ],
+       "reply": "Compare 4 and 4."
+      },
+      {
+       "before": "next",
+       "key": "next",
+       "zone": {
+        "auto": true
+       },
+       "line": "So what comes after 10?",
+       "answer": "15",
+       "reply": "Make the next step with the rule, then add it."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    }
+   }
+  },
+  "growing-picture-squares-as-dots": {
+   "page": "Chapter-Kits.html",
+   "kit": "growing-picture",
+   "preset": "Square numbers as dots",
+   "runs": {
+    "rest-light": {
+     "file": "growing-picture-squares-as-dots-rest-light.png",
+     "stageFile": "growing-picture-squares-as-dots-rest-light-stage.png",
+     "preset": "Square numbers as dots 1, 4, 9, 16, 25ST2J1: each adds an L, and the L's are the odd numbers",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 8,
+     "domNodes": 1838,
+     "boardNodes": 96,
+     "state": {
+      "cur": 0,
+      "n": 17,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 4, 9, 16, 25: how does each picture grow from the last?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "picture-1",
+       "line": "picture 1: one dot (1); the running sum starts under it: 1",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "drop-1",
+       "line": "1 goes into the first box",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "grow-2",
+       "line": "picture 2: the old part greys, an L of 3 dots comes in gold, +3 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-2",
+       "line": "the running sum grows: 1 + 3 = 4: the new part is 3, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-2",
+       "line": "4 goes into box 2",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-3",
+       "line": "picture 3: the old part greys, an L of 5 dots comes in gold, +5 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-3",
+       "line": "the running sum grows: 1 + 3 + 5 = 9: the new part is 5, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-3",
+       "line": "9 goes into box 3",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-4",
+       "line": "picture 4: the old part greys, an L of 7 dots comes in gold, +7 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-4",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 = 16: the new part is 7, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-4",
+       "line": "16 goes into box 4",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-5",
+       "line": "picture 5: the old part greys, an L of 9 dots comes in gold, +9 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-5",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 + 9 = 25: the new part is 9, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-5",
+       "line": "25 goes into box 5",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "at rest: the pictures and their numbers 1, 4, 9, 16, 25, the picture in the colour of the squares",
+       "moment": "result",
+       "mode": "step"
+      },
+      {
+       "id": "squares",
+       "line": "these are squares: under each picture, a square of side 1, 2, 3 ...; 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5",
+       "moment": "squares",
+       "mode": "step"
+      },
+      {
+       "id": "what-it-shows",
+       "line": "what it shows: each square number adds an L, and the L's are the odd numbers",
+       "moment": "shows",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "grow-2",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 2: how many dots in the new part?",
+       "answer": "3",
+       "reply": "Look at what is added to picture 1."
+      },
+      {
+       "before": "count-2",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 3 = ?",
+       "answer": "4",
+       "reply": "The old total, 1, and the new part, 3."
+      },
+      {
+       "before": "grow-3",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 3: how many dots in the new part?",
+       "answer": "5",
+       "reply": "Look at what is added to picture 2."
+      },
+      {
+       "before": "count-3",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "4 + 5 = ?",
+       "answer": "9",
+       "reply": "The old total, 4, and the new part, 5."
+      },
+      {
+       "before": "grow-4",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 4: how many dots in the new part?",
+       "answer": "7",
+       "reply": "Look at what is added to picture 3."
+      },
+      {
+       "before": "count-4",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "9 + 7 = ?",
+       "answer": "16",
+       "reply": "The old total, 9, and the new part, 7."
+      },
+      {
+       "before": "grow-5",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 5: how many dots in the new part?",
+       "answer": "9",
+       "reply": "Look at what is added to picture 4."
+      },
+      {
+       "before": "count-5",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "16 + 9 = ?",
+       "answer": "25",
+       "reply": "The old total, 16, and the new part, 9."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-light": {
+     "file": "growing-picture-squares-as-dots-end-light.png",
+     "stageFile": "growing-picture-squares-as-dots-end-light-stage.png",
+     "preset": "Square numbers as dots 1, 4, 9, 16, 25ST2J1: each adds an L, and the L's are the odd numbers",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 10,
+     "domNodes": 1945,
+     "boardNodes": 203,
+     "state": {
+      "cur": 17,
+      "n": 17,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "What it shows: each square number adds an L, and the L's are the odd numbers.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "picture-1",
+       "line": "picture 1: one dot (1); the running sum starts under it: 1",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "drop-1",
+       "line": "1 goes into the first box",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "grow-2",
+       "line": "picture 2: the old part greys, an L of 3 dots comes in gold, +3 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-2",
+       "line": "the running sum grows: 1 + 3 = 4: the new part is 3, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-2",
+       "line": "4 goes into box 2",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-3",
+       "line": "picture 3: the old part greys, an L of 5 dots comes in gold, +5 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-3",
+       "line": "the running sum grows: 1 + 3 + 5 = 9: the new part is 5, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-3",
+       "line": "9 goes into box 3",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-4",
+       "line": "picture 4: the old part greys, an L of 7 dots comes in gold, +7 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-4",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 = 16: the new part is 7, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-4",
+       "line": "16 goes into box 4",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-5",
+       "line": "picture 5: the old part greys, an L of 9 dots comes in gold, +9 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-5",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 + 9 = 25: the new part is 9, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-5",
+       "line": "25 goes into box 5",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "at rest: the pictures and their numbers 1, 4, 9, 16, 25, the picture in the colour of the squares",
+       "moment": "result",
+       "mode": "step"
+      },
+      {
+       "id": "squares",
+       "line": "these are squares: under each picture, a square of side 1, 2, 3 ...; 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5",
+       "moment": "squares",
+       "mode": "step"
+      },
+      {
+       "id": "what-it-shows",
+       "line": "what it shows: each square number adds an L, and the L's are the odd numbers",
+       "moment": "shows",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "grow-2",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 2: how many dots in the new part?",
+       "answer": "3",
+       "reply": "Look at what is added to picture 1."
+      },
+      {
+       "before": "count-2",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 3 = ?",
+       "answer": "4",
+       "reply": "The old total, 1, and the new part, 3."
+      },
+      {
+       "before": "grow-3",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 3: how many dots in the new part?",
+       "answer": "5",
+       "reply": "Look at what is added to picture 2."
+      },
+      {
+       "before": "count-3",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "4 + 5 = ?",
+       "answer": "9",
+       "reply": "The old total, 4, and the new part, 5."
+      },
+      {
+       "before": "grow-4",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 4: how many dots in the new part?",
+       "answer": "7",
+       "reply": "Look at what is added to picture 3."
+      },
+      {
+       "before": "count-4",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "9 + 7 = ?",
+       "answer": "16",
+       "reply": "The old total, 9, and the new part, 7."
+      },
+      {
+       "before": "grow-5",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 5: how many dots in the new part?",
+       "answer": "9",
+       "reply": "Look at what is added to picture 4."
+      },
+      {
+       "before": "count-5",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "16 + 9 = ?",
+       "answer": "25",
+       "reply": "The old total, 16, and the new part, 9."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "rest-dark": {
+     "file": "growing-picture-squares-as-dots-rest-dark.png",
+     "stageFile": "growing-picture-squares-as-dots-rest-dark-stage.png",
+     "preset": "Square numbers as dots 1, 4, 9, 16, 25ST2J1: each adds an L, and the L's are the odd numbers",
+     "firstRenderMs": 98,
+     "loadEventMs": 100,
+     "presetRenderMs": 10,
+     "domNodes": 1838,
+     "boardNodes": 96,
+     "state": {
+      "cur": 0,
+      "n": 17,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "1, 4, 9, 16, 25: how does each picture grow from the last?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "picture-1",
+       "line": "picture 1: one dot (1); the running sum starts under it: 1",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "drop-1",
+       "line": "1 goes into the first box",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "grow-2",
+       "line": "picture 2: the old part greys, an L of 3 dots comes in gold, +3 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-2",
+       "line": "the running sum grows: 1 + 3 = 4: the new part is 3, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-2",
+       "line": "4 goes into box 2",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-3",
+       "line": "picture 3: the old part greys, an L of 5 dots comes in gold, +5 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-3",
+       "line": "the running sum grows: 1 + 3 + 5 = 9: the new part is 5, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-3",
+       "line": "9 goes into box 3",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-4",
+       "line": "picture 4: the old part greys, an L of 7 dots comes in gold, +7 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-4",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 = 16: the new part is 7, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-4",
+       "line": "16 goes into box 4",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-5",
+       "line": "picture 5: the old part greys, an L of 9 dots comes in gold, +9 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-5",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 + 9 = 25: the new part is 9, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-5",
+       "line": "25 goes into box 5",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "at rest: the pictures and their numbers 1, 4, 9, 16, 25, the picture in the colour of the squares",
+       "moment": "result",
+       "mode": "step"
+      },
+      {
+       "id": "squares",
+       "line": "these are squares: under each picture, a square of side 1, 2, 3 ...; 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5",
+       "moment": "squares",
+       "mode": "step"
+      },
+      {
+       "id": "what-it-shows",
+       "line": "what it shows: each square number adds an L, and the L's are the odd numbers",
+       "moment": "shows",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "grow-2",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 2: how many dots in the new part?",
+       "answer": "3",
+       "reply": "Look at what is added to picture 1."
+      },
+      {
+       "before": "count-2",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 3 = ?",
+       "answer": "4",
+       "reply": "The old total, 1, and the new part, 3."
+      },
+      {
+       "before": "grow-3",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 3: how many dots in the new part?",
+       "answer": "5",
+       "reply": "Look at what is added to picture 2."
+      },
+      {
+       "before": "count-3",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "4 + 5 = ?",
+       "answer": "9",
+       "reply": "The old total, 4, and the new part, 5."
+      },
+      {
+       "before": "grow-4",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 4: how many dots in the new part?",
+       "answer": "7",
+       "reply": "Look at what is added to picture 3."
+      },
+      {
+       "before": "count-4",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "9 + 7 = ?",
+       "answer": "16",
+       "reply": "The old total, 9, and the new part, 7."
+      },
+      {
+       "before": "grow-5",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 5: how many dots in the new part?",
+       "answer": "9",
+       "reply": "Look at what is added to picture 4."
+      },
+      {
+       "before": "count-5",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "16 + 9 = ?",
+       "answer": "25",
+       "reply": "The old total, 16, and the new part, 9."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-dark": {
+     "file": "growing-picture-squares-as-dots-end-dark.png",
+     "stageFile": "growing-picture-squares-as-dots-end-dark-stage.png",
+     "preset": "Square numbers as dots 1, 4, 9, 16, 25ST2J1: each adds an L, and the L's are the odd numbers",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 10,
+     "domNodes": 1945,
+     "boardNodes": 203,
+     "state": {
+      "cur": 17,
+      "n": 17,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "What it shows: each square number adds an L, and the L's are the odd numbers.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "picture-1",
+       "line": "picture 1: one dot (1); the running sum starts under it: 1",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "drop-1",
+       "line": "1 goes into the first box",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "grow-2",
+       "line": "picture 2: the old part greys, an L of 3 dots comes in gold, +3 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-2",
+       "line": "the running sum grows: 1 + 3 = 4: the new part is 3, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-2",
+       "line": "4 goes into box 2",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-3",
+       "line": "picture 3: the old part greys, an L of 5 dots comes in gold, +5 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-3",
+       "line": "the running sum grows: 1 + 3 + 5 = 9: the new part is 5, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-3",
+       "line": "9 goes into box 3",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-4",
+       "line": "picture 4: the old part greys, an L of 7 dots comes in gold, +7 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-4",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 = 16: the new part is 7, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-4",
+       "line": "16 goes into box 4",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "grow-5",
+       "line": "picture 5: the old part greys, an L of 9 dots comes in gold, +9 on the arc",
+       "moment": "grow",
+       "mode": "step"
+      },
+      {
+       "id": "count-5",
+       "line": "the running sum grows: 1 + 3 + 5 + 7 + 9 = 25: the new part is 9, the next odd number",
+       "moment": "count",
+       "mode": "step"
+      },
+      {
+       "id": "drop-5",
+       "line": "25 goes into box 5",
+       "moment": "drop",
+       "mode": "step"
+      },
+      {
+       "id": "result",
+       "line": "at rest: the pictures and their numbers 1, 4, 9, 16, 25, the picture in the colour of the squares",
+       "moment": "result",
+       "mode": "step"
+      },
+      {
+       "id": "squares",
+       "line": "these are squares: under each picture, a square of side 1, 2, 3 ...; 1 + 3 + 5 + 7 + 9 = 25 = 5 times 5",
+       "moment": "squares",
+       "mode": "step"
+      },
+      {
+       "id": "what-it-shows",
+       "line": "what it shows: each square number adds an L, and the L's are the odd numbers",
+       "moment": "shows",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "grow-2",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 2: how many dots in the new part?",
+       "answer": "3",
+       "reply": "Look at what is added to picture 1."
+      },
+      {
+       "before": "count-2",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 3 = ?",
+       "answer": "4",
+       "reply": "The old total, 1, and the new part, 3."
+      },
+      {
+       "before": "grow-3",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 3: how many dots in the new part?",
+       "answer": "5",
+       "reply": "Look at what is added to picture 2."
+      },
+      {
+       "before": "count-3",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "4 + 5 = ?",
+       "answer": "9",
+       "reply": "The old total, 4, and the new part, 5."
+      },
+      {
+       "before": "grow-4",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 4: how many dots in the new part?",
+       "answer": "7",
+       "reply": "Look at what is added to picture 3."
+      },
+      {
+       "before": "count-4",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "9 + 7 = ?",
+       "answer": "16",
+       "reply": "The old total, 9, and the new part, 7."
+      },
+      {
+       "before": "grow-5",
+       "key": "part",
+       "zone": {
+        "auto": true
+       },
+       "line": "Picture 5: how many dots in the new part?",
+       "answer": "9",
+       "reply": "Look at what is added to picture 4."
+      },
+      {
+       "before": "count-5",
+       "key": "total",
+       "zone": {
+        "auto": true
+       },
+       "line": "16 + 9 = ?",
+       "answer": "25",
+       "reply": "The old total, 16, and the new part, 9."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    }
+   }
+  },
+  "cube-to-hexagon-side-4": {
+   "page": "Chapter-Kits.html",
+   "kit": "cube-to-hexagon",
+   "preset": "A cube from its corner",
+   "runs": {
+    "rest-light": {
+     "file": "cube-to-hexagon-side-4-rest-light.png",
+     "stageFile": "cube-to-hexagon-side-4-rest-light-stage.png",
+     "preset": "A cube from its cornerST3J1: 1 + 9 + 27 = 37, a hexagonal number (64 = 27 + 37)",
+     "firstRenderMs": 99,
+     "loadEventMs": 100,
+     "presetRenderMs": 5,
+     "domNodes": 1752,
+     "boardNodes": 135,
+     "state": {
+      "cur": 0,
+      "n": 8,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "A 4 by 4 by 4 cube, seen from its corner: what do we see?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "cube",
+       "line": "a 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "corner",
+       "line": "the corner cube lights: 1",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "edges",
+       "line": "the three edges light: 3 edges of 3, 3 × 3 = 9",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "faces",
+       "line": "the three faces light: 3 faces of 3 × 3, 3 × 9 = 27",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "sum",
+       "line": "the cubes seen: 1 + 9 + 27 = 37",
+       "moment": "sum",
+       "mode": "step"
+      },
+      {
+       "id": "travel",
+       "line": "the colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the three spokes, the faces to the three diamonds",
+       "moment": "travel",
+       "mode": "step"
+      },
+      {
+       "id": "peel",
+       "line": "take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes",
+       "moment": "peel",
+       "mode": "step"
+      },
+      {
+       "id": "close",
+       "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number",
+       "moment": "close",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "edges",
+       "key": "edges",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three edges of 3: how many cubes?",
+       "answer": "9",
+       "reply": "Each edge has 3 cubes: 3 × 3."
+      },
+      {
+       "before": "faces",
+       "key": "faces",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three faces of 3 × 3: how many cubes?",
+       "answer": "27",
+       "reply": "Each face has 9 cubes: 3 × 9."
+      },
+      {
+       "before": "sum",
+       "key": "shell",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 9 + 27 = ?",
+       "answer": "37",
+       "reply": "The corner, the edges and the faces together."
+      },
+      {
+       "before": "peel",
+       "key": "left",
+       "zone": {
+        "auto": true
+       },
+       "line": "Take the 37 away: how many cubes are left?",
+       "answer": "27",
+       "reply": "64 - 37, or a 3 by 3 by 3 cube."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-light": {
+     "file": "cube-to-hexagon-side-4-end-light.png",
+     "stageFile": "cube-to-hexagon-side-4-end-light-stage.png",
+     "preset": "A cube from its cornerST3J1: 1 + 9 + 27 = 37, a hexagonal number (64 = 27 + 37)",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 6,
+     "domNodes": 1776,
+     "boardNodes": 159,
+     "state": {
+      "cur": 8,
+      "n": 8,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "64 = 27 + 37: each cube is the last cube plus a hexagonal number.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "cube",
+       "line": "a 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "corner",
+       "line": "the corner cube lights: 1",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "edges",
+       "line": "the three edges light: 3 edges of 3, 3 × 3 = 9",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "faces",
+       "line": "the three faces light: 3 faces of 3 × 3, 3 × 9 = 27",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "sum",
+       "line": "the cubes seen: 1 + 9 + 27 = 37",
+       "moment": "sum",
+       "mode": "step"
+      },
+      {
+       "id": "travel",
+       "line": "the colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the three spokes, the faces to the three diamonds",
+       "moment": "travel",
+       "mode": "step"
+      },
+      {
+       "id": "peel",
+       "line": "take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes",
+       "moment": "peel",
+       "mode": "step"
+      },
+      {
+       "id": "close",
+       "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number",
+       "moment": "close",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "edges",
+       "key": "edges",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three edges of 3: how many cubes?",
+       "answer": "9",
+       "reply": "Each edge has 3 cubes: 3 × 3."
+      },
+      {
+       "before": "faces",
+       "key": "faces",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three faces of 3 × 3: how many cubes?",
+       "answer": "27",
+       "reply": "Each face has 9 cubes: 3 × 9."
+      },
+      {
+       "before": "sum",
+       "key": "shell",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 9 + 27 = ?",
+       "answer": "37",
+       "reply": "The corner, the edges and the faces together."
+      },
+      {
+       "before": "peel",
+       "key": "left",
+       "zone": {
+        "auto": true
+       },
+       "line": "Take the 37 away: how many cubes are left?",
+       "answer": "27",
+       "reply": "64 - 37, or a 3 by 3 by 3 cube."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "rest-dark": {
+     "file": "cube-to-hexagon-side-4-rest-dark.png",
+     "stageFile": "cube-to-hexagon-side-4-rest-dark-stage.png",
+     "preset": "A cube from its cornerST3J1: 1 + 9 + 27 = 37, a hexagonal number (64 = 27 + 37)",
+     "firstRenderMs": 98,
+     "loadEventMs": 99,
+     "presetRenderMs": 5,
+     "domNodes": 1752,
+     "boardNodes": 135,
+     "state": {
+      "cur": 0,
+      "n": 8,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "A 4 by 4 by 4 cube, seen from its corner: what do we see?",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "cube",
+       "line": "a 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "corner",
+       "line": "the corner cube lights: 1",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "edges",
+       "line": "the three edges light: 3 edges of 3, 3 × 3 = 9",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "faces",
+       "line": "the three faces light: 3 faces of 3 × 3, 3 × 9 = 27",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "sum",
+       "line": "the cubes seen: 1 + 9 + 27 = 37",
+       "moment": "sum",
+       "mode": "step"
+      },
+      {
+       "id": "travel",
+       "line": "the colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the three spokes, the faces to the three diamonds",
+       "moment": "travel",
+       "mode": "step"
+      },
+      {
+       "id": "peel",
+       "line": "take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes",
+       "moment": "peel",
+       "mode": "step"
+      },
+      {
+       "id": "close",
+       "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number",
+       "moment": "close",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "edges",
+       "key": "edges",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three edges of 3: how many cubes?",
+       "answer": "9",
+       "reply": "Each edge has 3 cubes: 3 × 3."
+      },
+      {
+       "before": "faces",
+       "key": "faces",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three faces of 3 × 3: how many cubes?",
+       "answer": "27",
+       "reply": "Each face has 9 cubes: 3 × 9."
+      },
+      {
+       "before": "sum",
+       "key": "shell",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 9 + 27 = ?",
+       "answer": "37",
+       "reply": "The corner, the edges and the faces together."
+      },
+      {
+       "before": "peel",
+       "key": "left",
+       "zone": {
+        "auto": true
+       },
+       "line": "Take the 37 away: how many cubes are left?",
+       "answer": "27",
+       "reply": "64 - 37, or a 3 by 3 by 3 cube."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    },
+    "end-dark": {
+     "file": "cube-to-hexagon-side-4-end-dark.png",
+     "stageFile": "cube-to-hexagon-side-4-end-dark-stage.png",
+     "preset": "A cube from its cornerST3J1: 1 + 9 + 27 = 37, a hexagonal number (64 = 27 + 37)",
+     "firstRenderMs": 98,
+     "loadEventMs": 100,
+     "presetRenderMs": 6,
+     "domNodes": 1776,
+     "boardNodes": 159,
+     "state": {
+      "cur": 8,
+      "n": 8,
+      "pre": 0,
+      "playing": false,
+      "loading": false,
+      "asking": false,
+      "say": "64 = 27 + 37: each cube is the last cube plus a hexagonal number.",
+      "err": ""
+     },
+     "kitErrors": [],
+     "steps": [
+      {
+       "id": "cube",
+       "line": "a 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes",
+       "moment": "setup",
+       "mode": "step"
+      },
+      {
+       "id": "corner",
+       "line": "the corner cube lights: 1",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "edges",
+       "line": "the three edges light: 3 edges of 3, 3 × 3 = 9",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "faces",
+       "line": "the three faces light: 3 faces of 3 × 3, 3 × 9 = 27",
+       "moment": "parts",
+       "mode": "step"
+      },
+      {
+       "id": "sum",
+       "line": "the cubes seen: 1 + 9 + 27 = 37",
+       "moment": "sum",
+       "mode": "step"
+      },
+      {
+       "id": "travel",
+       "line": "the colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the three spokes, the faces to the three diamonds",
+       "moment": "travel",
+       "mode": "step"
+      },
+      {
+       "id": "peel",
+       "line": "take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes",
+       "moment": "peel",
+       "mode": "step"
+      },
+      {
+       "id": "close",
+       "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number",
+       "moment": "close",
+       "mode": "step"
+      }
+     ],
+     "asked": [
+      {
+       "before": "edges",
+       "key": "edges",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three edges of 3: how many cubes?",
+       "answer": "9",
+       "reply": "Each edge has 3 cubes: 3 × 3."
+      },
+      {
+       "before": "faces",
+       "key": "faces",
+       "zone": {
+        "auto": true
+       },
+       "line": "Three faces of 3 × 3: how many cubes?",
+       "answer": "27",
+       "reply": "Each face has 9 cubes: 3 × 9."
+      },
+      {
+       "before": "sum",
+       "key": "shell",
+       "zone": {
+        "auto": true
+       },
+       "line": "1 + 9 + 27 = ?",
+       "answer": "37",
+       "reply": "The corner, the edges and the faces together."
+      },
+      {
+       "before": "peel",
+       "key": "left",
+       "zone": {
+        "auto": true
+       },
+       "line": "Take the 37 away: how many cubes are left?",
+       "answer": "27",
+       "reply": "64 - 37, or a 3 by 3 by 3 cube."
+      }
+     ],
+     "bytes": {
+      "total": 2139119,
+      "htmlFile": 2139119,
+      "inlineJs": 1628392,
+      "inlineCss": 347064,
+      "inlineJsonData": 161997,
+      "markupAndInlineData": 1666,
+      "externalJs": 0,
+      "externalCss": 0,
+      "externalData": 0,
+      "externalOther": 0,
+      "loaded": []
+     },
+     "pageErrors": []
+    }
+   }
+  }
+ },
+ "about": "Status-quo Content Canvas (design-system/content_canvas, upstream c16b8849) measured black-box in Chromium (Playwright) at a 1280x800 viewport, file:// only. firstRenderMs: navigation start to the board first drawn (Board-Player: its player made and measured; Chapter-Kits: the first board drawn on the page, which draws all six kits of the chapter; presetRenderMs is the click on the preset to its board drawn). bytes: the page file plus every file it loaded, split by inline script, inline style and the rest (markup and inline data). domNodes: elements in the page; boardNodes: elements under the board root.",
+ "measuredAt": "2026-12-17T13:47:54.361Z"
+}
