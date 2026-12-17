@@ -1,0 +1,112 @@
+{
+  "ccr": 1,
+  "key": "layout-row-3",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "row",
+  "layoutSettings": {
+    "arrangement": "3"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "model-1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "model-2",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 1,
+        "denominator": 3
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "c",
+      "slot": "model-3",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 1,
+        "denominator": 4
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "x",
+      "slot": "control-1",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "A"
+      }
+    },
+    {
+      "id": "y",
+      "slot": "control-2",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "B"
+      }
+    },
+    {
+      "id": "z",
+      "slot": "control-3",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "C"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            },
+            {
+              "move": "enter",
+              "target": "c"
+            },
+            {
+              "move": "enter",
+              "target": "x"
+            },
+            {
+              "move": "enter",
+              "target": "y"
+            },
+            {
+              "move": "enter",
+              "target": "z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

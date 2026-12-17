@@ -1,0 +1,43 @@
+{
+  "ccr": 1,
+  "key": "layout-ask-options-no-stem",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "ask",
+  "layoutSettings": {
+    "arrangement": "options"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "model",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

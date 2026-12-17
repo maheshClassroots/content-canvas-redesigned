@@ -14,6 +14,7 @@
     { "id": "wrong", "by": "app", "line": "The third option is wrong: wrong.", "do": [ { "state": "wrong", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },
     { "id": "revealed", "by": "app", "line": "The right option is shown as the answer: revealed.", "do": [ { "state": "correct", "flag": "revealed", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
     { "id": "muted", "by": "app", "line": "Picture A steps back: muted.", "do": [ { "state": "muted", "target": { "id": "pic-a" } } ] },
+    { "id": "muted-option", "by": "app", "line": "The second option steps back: muted, and it still presses.", "do": [ { "state": "default", "target": { "id": "pic-a" } }, { "state": "muted", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
     { "id": "disabled", "by": "app", "line": "The third option is out of play: disabled.", "do": [ { "state": "disabled", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },
     { "id": "reset", "by": "app", "line": "Every option goes back to its default state.", "do": [ { "state": "default", "target": { "id": "opts", "part": "choice" } }, { "state": "default", "target": { "id": "pic-a" } } ] },
     { "id": "pick", "by": "learner", "line": "Which picture has one third of its bar shaded?",

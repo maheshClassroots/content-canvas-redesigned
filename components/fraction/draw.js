@@ -16,6 +16,11 @@ const W = 440, H = 280;
 export const css = `
 .ccr-frac{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
 .ccr-frac .ccr-fw,.ccr-frac .ccr-fs,.ccr-frac .ccr-fr{fill:none;pointer-events:none}
+.ccr-frac[data-v="circle"] .ccr-fw{--p-radius:50%}
+/* a ruled grid draws each cell line once (two cells' own edges on one line read heavier); a cell in a state keeps its edge */
+.ccr-board .ccr-frac[data-lines] .ccr-fp[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-width:0}
+.ccr-frac .ccr-fgl{fill:none;stroke:var(--h-base);stroke-width:1.5;pointer-events:none}
+.ccr-frac .ccr-fgl[data-on]{stroke:var(--ccr-surface)}
 .ccr-frac[data-tap] .ccr-fp{cursor:pointer}
 .ccr-frac[data-tap] .ccr-fp:not([data-ccr-judged]):not([data-state="disabled"]){pointer-events:visible}
 .ccr-frac .ccr-ft{fill:currentColor;color:var(--ccr-ink);font-family:var(--ccr-font);font-weight:700}
@@ -163,9 +168,21 @@ function wanted(expect) {
 export function draw(ctx) {
   const v = ctx.values;
   const variant = ctx.variant;
-  const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.max(16, Math.ceil(13 / sc)); // model text never under 12 after scale
+  let sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
+  let fs = Math.max(16, Math.ceil(13 / sc)); // model text never under 12 after scale
   const L = layout(variant, v, fs);
+  // a bar in a slot wider than the model space: the view keeps the bar and room for a stacked label under it,
+  // not the space's empty height, so the bar reads as large as the slot allows
+  let view = null;
+  if (variant === 'bar' && ctx.box.w / ctx.box.h > W / H) {
+    for (let i = 0; i < 2; i++) {
+      const top = Math.min(...L.wholes.map((w) => w.shape.y)) - 24, bottom = L.under + 14 + 2 * fs * 1.08 + 16;
+      const hv = Math.min(H, Math.max(bottom - top, (W * ctx.box.h) / ctx.box.w));
+      view = [0, (top + bottom) / 2 - hv / 2, W, hv];
+      sc = Math.min(ctx.box.w / W, ctx.box.h / hv);
+      fs = Math.max(16, Math.ceil(13 / sc));
+    }
+  }
   const total = L.pieces.length;
   const mat = variant === 'bar' || variant === 'circle' ? material(v.material) : null;
   if (mat) ensureMaterialCss(ctx.el.ownerDocument);
@@ -173,6 +190,7 @@ export function draw(ctx) {
   const cut = v.cut !== false;
   const parted = !!v.parted && cut;
   const svg = ctx.svg(W, H);
+  if (view) svg.setAttribute('viewBox', view.map((n) => +n.toFixed(2)).join(' '));
   svg.setAttribute('class', 'ccr-frac');
   Object.assign(svg.dataset, { v: variant, cut: cut ? '1' : '0', parted: parted ? '1' : '0' });
   if (mat) svg.dataset.mat = v.material;
@@ -228,6 +246,20 @@ export function draw(ctx) {
     ctx.part(el, { name: 'score', index: i, kind: 'figure' });
     svg.append(el);
   });
+  // grid lines, once each: white between two shaded cells, the hue's base where either is not
+  const lines = variant === 'grid' && L.grid && !(v.denominator === 100 && v.ruled !== 'hundredths') ? [ctx.s('path', { class: 'ccr-fgl' }), ctx.s('path', { class: 'ccr-fgl', 'data-on': '' })] : null;
+  const drawLines = () => {
+    if (!lines) return;
+    const [rows, cols] = gridShape(total), side = L.grid.gw / cols, { x0, y0 } = L.grid;
+    const on = (c, r) => pieceEls[c * rows + r].dataset.shaded === '1';
+    const d = ['', ''];
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      if (r > 0) d[on(c, r) && on(c, r - 1) ? 1 : 0] += `M${x0 + c * side} ${y0 + r * side}h${side}`;
+      if (c > 0) d[on(c, r) && on(c - 1, r) ? 1 : 0] += `M${x0 + c * side} ${y0 + r * side}v${side}`;
+    }
+    lines.forEach((el, i) => el.setAttribute('d', d[i] || 'M0 0'));
+  };
+  if (lines) { svg.dataset.lines = ''; svg.append(...lines); drawLines(); }
   if (variant === 'grid' && v.denominator === 100 && v.ruled === 'tenths') {
     L.rules.forEach((d, i) => {
       const el = ctx.s('path', { class: 'ccr-fr', d });
@@ -281,6 +313,7 @@ export function draw(ctx) {
     });
     v.shaded = [...set].sort((a, b) => a - b);
     v.numerator = v.shaded.length;
+    drawLines();
   };
   const dur = (k) => (((ctx.tokens.motion || {}).durations || {})[k] || 340) / (ctx.pacing || 1);
   const ease = () => ((ctx.tokens.motion || {}).easings || {}).move || 'ease-in-out';

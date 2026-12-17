@@ -182,7 +182,7 @@
         "default":  { "fill": "surface", "text": "ink", "border": [2, "line2"], "edge": [1, "line2"] },
         "hover":    { "fill": "surface2" },
         "selected": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "line2"] },
-        "muted":    { "fill": "surface", "text": "muted", "border": [2, "line2"], "edge": [1, "line2"] },
+        "muted":    { "fill": "surface", "text": "muted", "border": [2, "muted"], "edge": [1, "muted"] },
         "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
         "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "line2"], "badge": "correct" },
         "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "line2"], "badge": "wrong" },

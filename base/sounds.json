@@ -1,899 +1,289 @@
 {
- "about": "The 20 sounds, each synthesised live with WebAudio (no files). A recipe is a list of layers: tone (oscillator wave, freq in Hz or [from, to] glide, partials [[ratio, gain]]) or noise (white noise through a biquad filter, freq or [from, to]); at and ms in ms (ms \"travel\" = the move's travel, opts.ms, else the recipe travel); gain is the layer peak; attack in ms or a percent of ms; every layer decays exponentially to silence at its end. The master peak never passes sfx-peak .35.",
- "version": "0.1.0",
- "rules": {
-  "synthesis": "every sound synthesised live (noise, a glide or a bell); no files",
-  "peak": "sfx-peak .35",
-  "repeat": "the same pitch on repeats",
-  "mute": "host mute honoured on every call",
-  "verdicts": "a rising pair is correct only; a wrong answer is two level notes, never a fall",
-  "reducedMotion": "the end sound plays once",
-  "open": "a seat's own synthesised sound only inside the open slot, checked (D8)"
- },
- "peak": 0.35,
- "sounds": [
-  {
-   "id": "sound:right",
-   "group": "feedback",
-   "when": "a judged answer is right",
-   "voice": "two bells, G5 then C6, a fourth up, short ring so it clears the voice",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 784,
-      "at": 0,
-      "ms": 300,
-      "gain": 0.3,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 1047,
-      "at": 110,
-      "ms": 360,
-      "gain": 0.3,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     }
-    ]
-   },
-   "aliases": [
-    "right"
-   ]
+  "about": "The 20 sounds, each synthesised live with WebAudio (no files). A recipe is a list of layers: tone (oscillator wave, freq in Hz or [from, to] glide, partials [[ratio, gain]]) or noise (white noise through a biquad filter, freq or [from, to]); at and ms in ms (ms \"travel\" = the move's travel, opts.ms, else the recipe travel); gain is the layer peak; attack in ms or a percent of ms; every layer decays exponentially to silence at its end. The master peak never passes sfx-peak .35.",
+  "version": "0.1.0",
+  "rules": {
+    "synthesis": "every sound synthesised live (noise, a glide or a bell); no files",
+    "peak": "sfx-peak .35",
+    "repeat": "the same pitch on repeats",
+    "mute": "host mute honoured on every call",
+    "verdicts": "a rising pair is correct only; a wrong answer is two level notes, never a fall",
+    "reducedMotion": "the end sound plays once",
+    "open": "a seat's own synthesised sound only inside the open slot, checked (D8)"
   },
-  {
-   "id": "sound:right-small",
-   "group": "feedback",
-   "when": "a small step right inside a longer problem",
-   "voice": "sine 880 Hz, 140ms, quiet",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 880,
-      "at": 0,
-      "ms": 140,
-      "gain": 0.14,
-      "attack": 4
-     }
-    ]
-   },
-   "aliases": [
-    "right-small"
-   ]
-  },
-  {
-   "id": "sound:solved",
-   "group": "feedback",
-   "when": "the whole problem solved; the answer framed; an activity complete",
-   "voice": "four bells rising, C5, E5, G5, C6",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 523,
-      "at": 0,
-      "ms": 320,
-      "gain": 0.26,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 659,
-      "at": 110,
-      "ms": 320,
-      "gain": 0.26,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 784,
-      "at": 220,
-      "ms": 320,
-      "gain": 0.26,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 1047,
-      "at": 330,
-      "ms": 560,
-      "gain": 0.26,
-      "attack": 4,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        2,
-        0.32
-       ],
-       [
-        3,
-        0.12
-       ]
-      ]
-     }
-    ]
-   },
-   "aliases": [
-    "solved",
-    "complete"
-   ]
-  },
-  {
-   "id": "sound:wrong",
-   "group": "feedback",
-   "when": "not yet: look again",
-   "voice": "two level triangle notes at 349 Hz, quiet",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "triangle",
-      "freq": 349,
-      "at": 0,
-      "ms": 120,
-      "gain": 0.14,
-      "attack": 6
-     },
-     {
-      "kind": "tone",
-      "wave": "triangle",
-      "freq": 349,
-      "at": 170,
-      "ms": 120,
-      "gain": 0.14,
-      "attack": 6
-     }
-    ]
-   },
-   "aliases": [
-    "wrong"
-   ]
-  },
-  {
-   "id": "sound:hint",
-   "group": "prompt",
-   "when": "the tap hint or the first cue appears; a notice",
-   "voice": "sine 1047 Hz with a faint 1568 Hz above",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 1047,
-      "at": 0,
-      "ms": 240,
-      "gain": 0.18,
-      "attack": 4
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 1568,
-      "at": 0,
-      "ms": 240,
-      "gain": 0.05,
-      "attack": 4
-     }
-    ]
-   },
-   "aliases": [
-    "hint",
-    "notify"
-   ]
-  },
-  {
-   "id": "sound:nudge",
-   "group": "prompt",
-   "when": "your turn; the attention ring; an idle nudge; a step begins",
-   "voice": "sine 698 Hz twice, quiet",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 698,
-      "at": 0,
-      "ms": 100,
-      "gain": 0.13,
-      "attack": 4
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 698,
-      "at": 160,
-      "ms": 100,
-      "gain": 0.13,
-      "attack": 4
-     }
-    ]
-   },
-   "aliases": [
-    "nudge",
-    "start"
-   ]
-  },
-  {
-   "id": "sound:select",
-   "group": "interface",
-   "when": "an option chosen (arg off: cleared, sine 520 Hz)",
-   "voice": "sine 740 Hz, 40ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 740,
-      "at": 0,
-      "ms": 40,
-      "gain": 0.2,
-      "attack": 2
-     }
-    ],
-    "args": {
-     "off": {
-      "layers": [
-       {
-        "kind": "tone",
-        "wave": "sine",
-        "freq": 520,
-        "at": 0,
-        "ms": 40,
-        "gain": 0.2,
-        "attack": 2
-       }
-      ]
-     }
-    }
-   },
-   "aliases": [
-    "select",
+  "peak": 0.35,
+  "sounds": [
     {
-     "id": "deselect",
-     "arg": "off"
-    }
-   ]
-  },
-  {
-   "id": "sound:toggle",
-   "group": "interface",
-   "when": "a switch on (sine 600 Hz) or off (sine 440 Hz), each with a click; a tab chosen",
-   "voice": "a click and a sine",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "highpass",
-      "freq": 2000,
-      "at": 0,
-      "ms": 10,
-      "gain": 0.18,
-      "attack": 1,
-      "q": 1
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 600,
-      "at": 8,
-      "ms": 70,
-      "gain": 0.17,
-      "attack": 4
-     }
-    ],
-    "args": {
-     "on": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "highpass",
-        "freq": 2000,
-        "at": 0,
-        "ms": 10,
-        "gain": 0.18,
-        "attack": 1,
-        "q": 1
-       },
-       {
-        "kind": "tone",
-        "wave": "sine",
-        "freq": 600,
-        "at": 8,
-        "ms": 70,
-        "gain": 0.17,
-        "attack": 4
-       }
-      ]
-     },
-     "off": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "highpass",
-        "freq": 2000,
-        "at": 0,
-        "ms": 10,
-        "gain": 0.18,
-        "attack": 1,
-        "q": 1
-       },
-       {
-        "kind": "tone",
-        "wave": "sine",
-        "freq": 440,
-        "at": 8,
-        "ms": 70,
-        "gain": 0.17,
-        "attack": 4
-       }
-      ]
-     }
-    }
-   },
-   "aliases": [
-    {
-     "id": "toggle-on",
-     "arg": "on"
+      "id": "sound:right",
+      "group": "feedback",
+      "when": "a judged answer is right",
+      "voice": "two bells, G5 then C6, a fourth up, short ring so it clears the voice",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "sine", "freq": 784, "at": 0, "ms": 300, "gain": 0.3, "attack": 4, "partials": [[1, 1], [2, 0.32], [3, 0.12]] },
+          { "kind": "tone", "wave": "sine", "freq": 1047, "at": 110, "ms": 360, "gain": 0.3, "attack": 4, "partials": [[1, 1], [2, 0.32], [3, 0.12]] }
+        ]
+      },
+      "aliases": ["right"]
     },
     {
-     "id": "toggle-off",
-     "arg": "off"
+      "id": "sound:right-small",
+      "group": "feedback",
+      "when": "a small step right inside a longer problem",
+      "voice": "sine 880 Hz, 140ms, quiet",
+      "recipe": { "layers": [{ "kind": "tone", "wave": "sine", "freq": 880, "at": 0, "ms": 140, "gain": 0.14, "attack": 4 }] },
+      "aliases": ["right-small"]
     },
-    "tab"
-   ]
-  },
-  {
-   "id": "sound:open",
-   "group": "interface",
-   "when": "a panel opening (arg close: 1700 to 700 Hz, 140ms)",
-   "voice": "band-pass noise 700 to 1700 Hz, 160ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": [
-       700,
-       1700
-      ],
-      "at": 0,
-      "ms": 160,
-      "gain": 0.2,
-      "attack": 20,
-      "q": 1.2
-     }
-    ],
-    "args": {
-     "close": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "bandpass",
-        "freq": [
-         1700,
-         700
-        ],
-        "at": 0,
-        "ms": 140,
-        "gain": 0.2,
-        "attack": 20,
-        "q": 1.2
-       }
-      ]
-     }
-    }
-   },
-   "aliases": [
-    "open",
     {
-     "id": "close",
-     "arg": "close"
-    }
-   ]
-  },
-  {
-   "id": "sound:blocked",
-   "group": "interface",
-   "when": "a control that cannot be used yet",
-   "voice": "triangle 150 to 125 Hz with low noise, quiet",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "triangle",
-      "freq": [
-       150,
-       125
-      ],
-      "at": 0,
-      "ms": 150,
-      "gain": 0.14,
-      "attack": 4
-     },
-     {
-      "kind": "noise",
-      "filter": "lowpass",
-      "freq": 300,
-      "at": 0,
-      "ms": 100,
-      "gain": 0.08,
-      "attack": 3,
-      "q": 1
-     }
-    ]
-   },
-   "aliases": [
-    "blocked"
-   ]
-  },
-  {
-   "id": "sound:tick",
-   "group": "motion",
-   "when": "a tap; one unit counted; a symbol written; a part seating; a hop step; a turn every 15 degrees",
-   "voice": "high-pass noise 3.2 kHz, 12ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "highpass",
-      "freq": 3200,
-      "at": 0,
-      "ms": 12,
-      "gain": 0.25,
-      "attack": 1,
-      "q": 1
-     }
-    ]
-   },
-   "aliases": [
-    "tick",
-    "click",
-    "ratchet",
-    "rattle",
-    "brush"
-   ]
-  },
-  {
-   "id": "sound:pop",
-   "group": "motion",
-   "when": "a point or mark appearing; a split; a merge; a value landing in its slot",
-   "voice": "sine 660 Hz, 30ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 660,
-      "at": 0,
-      "ms": 30,
-      "gain": 0.25,
-      "attack": 2
-     }
-    ]
-   },
-   "aliases": [
-    "pop",
-    "pop-drop",
-    "soft-hit",
-    "stagger"
-   ]
-  },
-  {
-   "id": "sound:whoosh",
-   "group": "motion",
-   "when": "an object travelling; the board gliding; a card or sign turning; a return home",
-   "voice": "band-pass noise 500 to 1800 Hz over the travel",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": [
-       500,
-       1800
-      ],
-      "at": 0,
-      "ms": "travel",
-      "gain": 0.18,
-      "attack": "40%",
-      "q": 0.9
-     }
-    ],
-    "travel": 600
-   },
-   "aliases": [
-    "whoosh",
-    "whip",
-    "flip",
-    "fall",
-    "sweep",
-    "card-up",
-    "card-down",
-    "shimmer",
-    "rustle",
-    "zip"
-   ]
-  },
-  {
-   "id": "sound:drop",
-   "group": "motion",
-   "when": "a soft stop on arrival; a landing (gain by impact for heavy things)",
-   "voice": "sine 300 to 220 Hz, 70ms + low noise",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": [
-       300,
-       220
-      ],
-      "at": 0,
-      "ms": 70,
-      "gain": 0.28,
-      "attack": 2
-     },
-     {
-      "kind": "noise",
-      "filter": "lowpass",
-      "freq": 220,
-      "at": 0,
-      "ms": 60,
-      "gain": 0.12,
-      "attack": 1,
-      "q": 1
-     }
-    ],
-    "impact": "opts.impact scales the gain (heavy things)"
-   },
-   "aliases": [
-    "drop",
-    "thud",
-    "slap",
-    "tock"
-   ]
-  },
-  {
-   "id": "sound:lift",
-   "group": "motion",
-   "when": "an object picked up",
-   "voice": "sine 420 to 540 Hz, 50ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": [
-       420,
-       540
-      ],
-      "at": 0,
-      "ms": 50,
-      "gain": 0.2,
-      "attack": 3
-     }
-    ]
-   },
-   "aliases": [
-    "lift"
-   ]
-  },
-  {
-   "id": "sound:scratch",
-   "group": "motion",
-   "when": "a line, guide, strike, reach or construction drawing",
-   "voice": "band-pass noise 2.8 kHz over the stroke",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": 2800,
-      "at": 0,
-      "ms": "travel",
-      "gain": 0.1,
-      "attack": 30,
-      "q": 2
-     }
-    ],
-    "travel": 900
-   },
-   "aliases": [
-    "scratch",
-    "pen"
-   ]
-  },
-  {
-   "id": "sound:crease",
-   "group": "material",
-   "when": "a paper fold landing",
-   "voice": "band-pass 3 to 4.2 kHz, 60ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": [
-       3000,
-       4200
-      ],
-      "at": 0,
-      "ms": 60,
-      "gain": 0.2,
-      "attack": 3,
-      "q": 2
-     }
-    ]
-   },
-   "aliases": [
-    "crease"
-   ]
-  },
-  {
-   "id": "sound:crunch",
-   "group": "material",
-   "when": "food cut or broken (chocolate: a crack and a triangle 240 to 110 Hz)",
-   "voice": "low-pass noise 900 to 500 Hz, 120ms",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "lowpass",
-      "freq": [
-       900,
-       500
-      ],
-      "at": 0,
-      "ms": 120,
-      "gain": 0.3,
-      "attack": 2,
-      "q": 1
-     }
-    ],
-    "args": {
-     "chocolate": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "highpass",
-        "freq": 2500,
-        "at": 0,
-        "ms": 15,
-        "gain": 0.25,
-        "attack": 1,
-        "q": 1
-       },
-       {
-        "kind": "tone",
-        "wave": "triangle",
-        "freq": [
-         240,
-         110
+      "id": "sound:solved",
+      "group": "feedback",
+      "when": "the whole problem solved; the answer framed; an activity complete",
+      "voice": "four bells rising, C5, E5, G5, C6",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "sine", "freq": 523, "at": 0, "ms": 320, "gain": 0.26, "attack": 4, "partials": [[1, 1], [2, 0.32], [3, 0.12]] },
+          { "kind": "tone", "wave": "sine", "freq": 659, "at": 110, "ms": 320, "gain": 0.26, "attack": 4, "partials": [[1, 1], [2, 0.32], [3, 0.12]] },
+          { "kind": "tone", "wave": "sine", "freq": 784, "at": 220, "ms": 320, "gain": 0.26, "attack": 4, "partials": [[1, 1], [2, 0.32], [3, 0.12]] },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 1047,
+            "at": 330,
+            "ms": 560,
+            "gain": 0.26,
+            "attack": 4,
+            "partials": [[1, 1], [2, 0.32], [3, 0.12]]
+          }
+        ]
+      },
+      "aliases": ["solved", "complete"]
+    },
+    {
+      "id": "sound:wrong",
+      "group": "feedback",
+      "when": "not yet: look again",
+      "voice": "two level triangle notes at 349 Hz, quiet",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "triangle", "freq": 349, "at": 0, "ms": 120, "gain": 0.14, "attack": 6 },
+          { "kind": "tone", "wave": "triangle", "freq": 349, "at": 170, "ms": 120, "gain": 0.14, "attack": 6 }
+        ]
+      },
+      "aliases": ["wrong"]
+    },
+    {
+      "id": "sound:hint",
+      "group": "prompt",
+      "when": "the tap hint or the first cue appears; a notice",
+      "voice": "sine 1047 Hz with a faint 1568 Hz above",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "sine", "freq": 1047, "at": 0, "ms": 240, "gain": 0.18, "attack": 4 },
+          { "kind": "tone", "wave": "sine", "freq": 1568, "at": 0, "ms": 240, "gain": 0.05, "attack": 4 }
+        ]
+      },
+      "aliases": ["hint", "notify"]
+    },
+    {
+      "id": "sound:nudge",
+      "group": "prompt",
+      "when": "your turn; the attention ring; an idle nudge; a step begins",
+      "voice": "sine 698 Hz twice, quiet",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "sine", "freq": 698, "at": 0, "ms": 100, "gain": 0.13, "attack": 4 },
+          { "kind": "tone", "wave": "sine", "freq": 698, "at": 160, "ms": 100, "gain": 0.13, "attack": 4 }
+        ]
+      },
+      "aliases": ["nudge", "start"]
+    },
+    {
+      "id": "sound:select",
+      "group": "interface",
+      "when": "an option chosen (arg off: cleared, sine 520 Hz)",
+      "voice": "sine 740 Hz, 40ms",
+      "recipe": {
+        "layers": [{ "kind": "tone", "wave": "sine", "freq": 740, "at": 0, "ms": 40, "gain": 0.2, "attack": 2 }],
+        "args": { "off": { "layers": [{ "kind": "tone", "wave": "sine", "freq": 520, "at": 0, "ms": 40, "gain": 0.2, "attack": 2 }] } }
+      },
+      "aliases": ["select", { "id": "deselect", "arg": "off" }]
+    },
+    {
+      "id": "sound:toggle",
+      "group": "interface",
+      "when": "a switch on (sine 600 Hz) or off (sine 440 Hz), each with a click; a tab chosen",
+      "voice": "a click and a sine",
+      "recipe": {
+        "layers": [
+          { "kind": "noise", "filter": "highpass", "freq": 2000, "at": 0, "ms": 10, "gain": 0.18, "attack": 1, "q": 1 },
+          { "kind": "tone", "wave": "sine", "freq": 600, "at": 8, "ms": 70, "gain": 0.17, "attack": 4 }
         ],
-        "at": 10,
-        "ms": 90,
-        "gain": 0.2,
-        "attack": 2
-       }
-      ]
-     }
-    }
-   },
-   "aliases": [
-    "crunch",
-    "snap"
-   ]
-  },
-  {
-   "id": "sound:blade",
-   "group": "material",
-   "when": "a knife, scissors or wheel cutting",
-   "voice": "rising air with a blade hiss, then a short metallic ring",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": [
-       800,
-       3000
-      ],
-      "at": 0,
-      "ms": 300,
-      "gain": 0.12,
-      "attack": "70%",
-      "q": 0.8
-     },
-     {
-      "kind": "noise",
-      "filter": "highpass",
-      "freq": 6000,
-      "at": 60,
-      "ms": 240,
-      "gain": 0.05,
-      "attack": 40,
-      "q": 1
-     },
-     {
-      "kind": "tone",
-      "wave": "sine",
-      "freq": 2400,
-      "at": 300,
-      "ms": 260,
-      "gain": 0.09,
-      "attack": 2,
-      "partials": [
-       [
-        1,
-        1
-       ],
-       [
-        1.5,
-        0.4
-       ]
-      ]
-     }
-    ]
-   },
-   "aliases": [
-    "blade",
-    "snip",
-    "rumble"
-   ]
-  },
-  {
-   "id": "sound:pour",
-   "group": "material",
-   "when": "liquid rising or falling",
-   "voice": "band-pass 600 to 1400 Hz rising, or 1400 to 600 Hz falling, over the change",
-   "recipe": {
-    "layers": [
-     {
-      "kind": "noise",
-      "filter": "bandpass",
-      "freq": [
-       600,
-       1400
-      ],
-      "at": 0,
-      "ms": "travel",
-      "gain": 0.15,
-      "attack": "30%",
-      "q": 3
-     }
-    ],
-    "travel": 900,
-    "args": {
-     "rising": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "bandpass",
-        "freq": [
-         600,
-         1400
+        "args": {
+          "on": {
+            "layers": [
+              { "kind": "noise", "filter": "highpass", "freq": 2000, "at": 0, "ms": 10, "gain": 0.18, "attack": 1, "q": 1 },
+              { "kind": "tone", "wave": "sine", "freq": 600, "at": 8, "ms": 70, "gain": 0.17, "attack": 4 }
+            ]
+          },
+          "off": {
+            "layers": [
+              { "kind": "noise", "filter": "highpass", "freq": 2000, "at": 0, "ms": 10, "gain": 0.18, "attack": 1, "q": 1 },
+              { "kind": "tone", "wave": "sine", "freq": 440, "at": 8, "ms": 70, "gain": 0.17, "attack": 4 }
+            ]
+          }
+        }
+      },
+      "aliases": [{ "id": "toggle-on", "arg": "on" }, { "id": "toggle-off", "arg": "off" }, "tab"]
+    },
+    {
+      "id": "sound:open",
+      "group": "interface",
+      "when": "a panel opening (arg close: 1700 to 700 Hz, 140ms)",
+      "voice": "band-pass noise 700 to 1700 Hz, 160ms",
+      "recipe": {
+        "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [700, 1700], "at": 0, "ms": 160, "gain": 0.2, "attack": 20, "q": 1.2 }],
+        "args": {
+          "close": {
+            "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [1700, 700], "at": 0, "ms": 140, "gain": 0.2, "attack": 20, "q": 1.2 }]
+          }
+        }
+      },
+      "aliases": ["open", { "id": "close", "arg": "close" }]
+    },
+    {
+      "id": "sound:blocked",
+      "group": "interface",
+      "when": "a control that cannot be used yet",
+      "voice": "triangle 150 to 125 Hz with low noise, quiet",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "triangle", "freq": [150, 125], "at": 0, "ms": 150, "gain": 0.14, "attack": 4 },
+          { "kind": "noise", "filter": "lowpass", "freq": 300, "at": 0, "ms": 100, "gain": 0.08, "attack": 3, "q": 1 }
+        ]
+      },
+      "aliases": ["blocked"]
+    },
+    {
+      "id": "sound:tick",
+      "group": "motion",
+      "when": "a tap; one unit counted; a symbol written; a part seating; a hop step; a turn every 15 degrees",
+      "voice": "high-pass noise 3.2 kHz, 12ms",
+      "recipe": { "layers": [{ "kind": "noise", "filter": "highpass", "freq": 3200, "at": 0, "ms": 12, "gain": 0.25, "attack": 1, "q": 1 }] },
+      "aliases": ["tick", "click", "ratchet", "rattle", "brush"]
+    },
+    {
+      "id": "sound:pop",
+      "group": "motion",
+      "when": "a point or mark appearing; a split; a merge; a value landing in its slot",
+      "voice": "sine 660 Hz, 30ms",
+      "recipe": { "layers": [{ "kind": "tone", "wave": "sine", "freq": 660, "at": 0, "ms": 30, "gain": 0.25, "attack": 2 }] },
+      "aliases": ["pop", "pop-drop", "soft-hit", "stagger"]
+    },
+    {
+      "id": "sound:whoosh",
+      "group": "motion",
+      "when": "an object travelling; the board gliding; a card or sign turning; a return home",
+      "voice": "band-pass noise 500 to 1800 Hz over the travel",
+      "recipe": {
+        "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [500, 1800], "at": 0, "ms": "travel", "gain": 0.18, "attack": "40%", "q": 0.9 }],
+        "travel": 600
+      },
+      "aliases": ["whoosh", "whip", "flip", "fall", "sweep", "card-up", "card-down", "shimmer", "rustle", "zip"]
+    },
+    {
+      "id": "sound:drop",
+      "group": "motion",
+      "when": "a soft stop on arrival; a landing (gain by impact for heavy things)",
+      "voice": "sine 300 to 220 Hz, 70ms + low noise",
+      "recipe": {
+        "layers": [
+          { "kind": "tone", "wave": "sine", "freq": [300, 220], "at": 0, "ms": 70, "gain": 0.28, "attack": 2 },
+          { "kind": "noise", "filter": "lowpass", "freq": 220, "at": 0, "ms": 60, "gain": 0.12, "attack": 1, "q": 1 }
         ],
-        "at": 0,
-        "ms": "travel",
-        "gain": 0.15,
-        "attack": "30%",
-        "q": 3
-       }
-      ]
-     },
-     "falling": {
-      "layers": [
-       {
-        "kind": "noise",
-        "filter": "bandpass",
-        "freq": [
-         1400,
-         600
-        ],
-        "at": 0,
-        "ms": "travel",
-        "gain": 0.15,
-        "attack": "30%",
-        "q": 3
-       }
-      ]
-     }
+        "impact": "opts.impact scales the gain (heavy things)"
+      },
+      "aliases": ["drop", "thud", "slap", "tock"]
+    },
+    {
+      "id": "sound:lift",
+      "group": "motion",
+      "when": "an object picked up",
+      "voice": "sine 420 to 540 Hz, 50ms",
+      "recipe": { "layers": [{ "kind": "tone", "wave": "sine", "freq": [420, 540], "at": 0, "ms": 50, "gain": 0.2, "attack": 3 }] },
+      "aliases": ["lift"]
+    },
+    {
+      "id": "sound:scratch",
+      "group": "motion",
+      "when": "a line, guide, strike, reach or construction drawing",
+      "voice": "band-pass noise 2.8 kHz over the stroke",
+      "recipe": {
+        "layers": [{ "kind": "noise", "filter": "bandpass", "freq": 2800, "at": 0, "ms": "travel", "gain": 0.1, "attack": 30, "q": 2 }],
+        "travel": 900
+      },
+      "aliases": ["scratch", "pen"]
+    },
+    {
+      "id": "sound:crease",
+      "group": "material",
+      "when": "a paper fold landing",
+      "voice": "band-pass 3 to 4.2 kHz, 60ms",
+      "recipe": { "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [3000, 4200], "at": 0, "ms": 60, "gain": 0.2, "attack": 3, "q": 2 }] },
+      "aliases": ["crease"]
+    },
+    {
+      "id": "sound:crunch",
+      "group": "material",
+      "when": "food cut or broken (chocolate: a crack and a triangle 240 to 110 Hz)",
+      "voice": "low-pass noise 900 to 500 Hz, 120ms",
+      "recipe": {
+        "layers": [{ "kind": "noise", "filter": "lowpass", "freq": [900, 500], "at": 0, "ms": 120, "gain": 0.3, "attack": 2, "q": 1 }],
+        "args": {
+          "chocolate": {
+            "layers": [
+              { "kind": "noise", "filter": "highpass", "freq": 2500, "at": 0, "ms": 15, "gain": 0.25, "attack": 1, "q": 1 },
+              { "kind": "tone", "wave": "triangle", "freq": [240, 110], "at": 10, "ms": 90, "gain": 0.2, "attack": 2 }
+            ]
+          }
+        }
+      },
+      "aliases": ["crunch", "snap"]
+    },
+    {
+      "id": "sound:blade",
+      "group": "material",
+      "when": "a knife, scissors or wheel cutting",
+      "voice": "rising air with a blade hiss, then a short metallic ring",
+      "recipe": {
+        "layers": [
+          { "kind": "noise", "filter": "bandpass", "freq": [800, 3000], "at": 0, "ms": 300, "gain": 0.12, "attack": "70%", "q": 0.8 },
+          { "kind": "noise", "filter": "highpass", "freq": 6000, "at": 60, "ms": 240, "gain": 0.05, "attack": 40, "q": 1 },
+          { "kind": "tone", "wave": "sine", "freq": 2400, "at": 300, "ms": 260, "gain": 0.09, "attack": 2, "partials": [[1, 1], [1.5, 0.4]] }
+        ]
+      },
+      "aliases": ["blade", "snip", "rumble"]
+    },
+    {
+      "id": "sound:pour",
+      "group": "material",
+      "when": "liquid rising or falling",
+      "voice": "band-pass 600 to 1400 Hz rising, or 1400 to 600 Hz falling, over the change",
+      "recipe": {
+        "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [600, 1400], "at": 0, "ms": "travel", "gain": 0.15, "attack": "30%", "q": 3 }],
+        "travel": 900,
+        "args": {
+          "rising": {
+            "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [600, 1400], "at": 0, "ms": "travel", "gain": 0.15, "attack": "30%", "q": 3 }]
+          },
+          "falling": {
+            "layers": [{ "kind": "noise", "filter": "bandpass", "freq": [1400, 600], "at": 0, "ms": "travel", "gain": 0.15, "attack": "30%", "q": 3 }]
+          }
+        }
+      },
+      "aliases": ["pour"]
     }
-   },
-   "aliases": [
-    "pour"
-   ]
+  ],
+  "nearest": {
+    "creak": { "to": "sound:tick", "why": "pack sound (physics beam); nearest palette: a ratchet tick" },
+    "ring": { "to": "sound:hint", "why": "pack sound (instruments: metal on contact); nearest palette: a sine bell" }
   }
- ],
- "nearest": {
-  "creak": {
-   "to": "sound:tick",
-   "why": "pack sound (physics beam); nearest palette: a ratchet tick"
-  },
-  "ring": {
-   "to": "sound:hint",
-   "why": "pack sound (instruments: metal on contact); nearest palette: a sine bell"
-  }
- }
 }

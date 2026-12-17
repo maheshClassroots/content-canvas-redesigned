@@ -5,6 +5,7 @@
     "model": { "type": "fraction", "variant": "bar", "values": { "numerator": 3, "denominator": 4 } },
     "look": [ { "state": "emphasis", "target": { "id": "model", "part": "whole" } } ],
     "entry": { "mode": "fraction", "form": "fraction", "answer": "3/4", "lead": "", "digits": 2 },
+    "label": "3/4",
     "lines": {
       "look": "The bar is cut into four equal parts. Three are shaded.",
       "ask": "What fraction is shaded? Key the top number, then the bottom.",

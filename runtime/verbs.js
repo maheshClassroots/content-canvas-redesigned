@@ -12,9 +12,8 @@
 
 import { createLadder } from './ladder.js';
 import { notate } from './text.js';
-import { bare } from './lib.js';
+import { bare, isObj, CHECK } from './resolve.js';
 
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 export class Verbs {
   constructor(board) {
@@ -42,6 +41,7 @@ export class Verbs {
     const expect = live && live.step.expect;
     const on = expect && (typeof expect.on === 'string' ? { id: expect.on } : expect.on);
     const open = !!(live && on && on.id === id && bare(expect.verb) === verb && !live.ladder.done);
+    if (id === CHECK && b.checkMode) return this.commit();
     b.emit('act', { id, verb, detail, step: live ? live.step.id : null, open });
     if (!open) return null;
     // One judgement at a time: a second tap waits for the first to finish its acts.
@@ -56,6 +56,8 @@ export class Verbs {
     const rec = b.comps.get(id);
     const fn = rec && rec.api.verbs && rec.api.verbs[verb];
     const out = fn ? fn(detail, { expect: live.step.expect }) || {} : { value: detail };
+    // Practice (M6): the act is held, and judged when the learner presses Check.
+    if (b.checkMode) return this.hold(live, id, out);
     // A verb may return { wait: true } while the learner is still building an answer (e.g. shading one of
     // several parts): nothing is judged and no try is spent.
     if (out.wait) { b.emit('judged', { id, step: live.step.id, value: out.value, result: 'wait' }); return { result: 'wait' }; }
@@ -64,7 +66,42 @@ export class Verbs {
       b.emit('judged', { id, step: live.step.id, value: out.value, result: 'pending', pending: true });
       return { result: 'pending' };
     }
+    return this.verdict(live, id, rec, out);
+  }
+
+  /** Practice: keep the latest entry (selected) and wake Check. */
+  hold(live, id, out) {
+    const b = this.board;
+    const tref = this.trefOf(id, out);
+    const sel = (ref) => b.parts.find(ref.part !== undefined ? ref : { ...ref, part: b.rootPart(b.comps.get(ref.id)) });
+    if (live.held) for (const p of sel(live.held.tref)) if (p.node.dataset.state === 'selected') b.parts.paint(p, 'default');
+    const states = ((b.comps.get(tref.id).card.variants || {})[b.comps.get(tref.id).variantId] || {}).states || [];
+    if (states.includes('selected')) for (const p of sel(tref)) if (p.node.dataset.state === 'default') b.parts.paint(p, 'selected');
+    live.held = { id, out, tref };
+    b.setState(CHECK, 'default');
+    b.emit('judged', { id, step: live.step.id, value: out.value, result: 'held' });
+    return { result: 'held' };
+  }
+
+  /** Practice: Check judges the held entry. */
+  async commit() {
+    const live = this.live;
+    if (!live || !live.held || live.ladder.done) return null;
+    const { id, out } = live.held;
+    live.held = null;
+    this.board.setState(CHECK, 'disabled');
+    const run = live.busy.then(() => this.verdict(live, id, this.board.comps.get(id), out));
+    live.busy = run.catch(() => {});
+    return run;
+  }
+
+  trefOf(id, out) {
     const target = out.target || {};
+    return { id: target.id || id, ...(target.part !== undefined ? { part: target.part, index: target.index } : {}) };
+  }
+
+  async verdict(live, id, rec, out) {
+    const b = this.board;
     const r = live.ladder.judge(out.value);
     const step = live.step;
     if (r.result === 'repeat' || r.result === 'closed') {
@@ -73,7 +110,7 @@ export class Verbs {
     }
     const right = r.result === 'right';
     // target.id: the verdict lands on another component (the pad judges into its linked blank).
-    const tref = { id: target.id || id, ...(target.part !== undefined ? { part: target.part, index: target.index } : {}) };
+    const tref = this.trefOf(id, out);
     live.lastTarget = tref;
     b.releaseAttention();
     // { quiet: true }: the ladder closes the act but no verdict mark is painted (flip, commit: "not judged").
@@ -124,6 +161,7 @@ export class Verbs {
   finish(live) {
     if (this.live !== live) return;
     this.live = null;
+    this.board.showCheck();
     live.resolve();
   }
 
@@ -162,6 +200,7 @@ export class Verbs {
     for (const c of order) {
       if (this.live !== live) break;
       await this.act(on.id, bare(step.expect.verb), c.detail);
+      if (b.checkMode) await this.commit();
       if (onEach) await onEach(c);
     }
   }

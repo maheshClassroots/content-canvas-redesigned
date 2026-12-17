@@ -8,6 +8,8 @@
 // With a full answer ({ assign } or { order }) a right drop that does not finish the answer is held (not a try);
 // a wrong drop is judged and goes home with its wrong mark kept.
 
+import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
+
 export const css = `
 .ccr-arrange{display:flex;flex-direction:column;align-items:center;gap:var(--ccr-space-surface);width:100%}
 .ccr-arrange-places{display:flex;justify-content:center;align-items:flex-end;gap:var(--ccr-space-block);flex-wrap:wrap}
@@ -33,7 +35,7 @@ export const css = `
   font-size:var(--ccr-type-c-chip);font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);white-space:nowrap;position:relative}
 .ccr-arrange-item[data-held]{z-index:3;rotate:2.5deg;filter:drop-shadow(var(--ccr-shadow-held));cursor:grabbing}
 .ccr-arrange-item[data-held="picked"]{translate:0 calc(var(--ccr-space-tight) * -1)}
-`;
+` + mathsCss;
 
 const VERB = { place: 'place', sort: 'sort', order: 'order', match: 'match' };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -55,7 +57,7 @@ export function draw(ctx) {
   const slots = [], holds = [];
   names.forEach((name, k) => {
     const slot = ctx.h('div', { class: 'ccr-arrange-slot', role: 'button', tabindex: '0', 'aria-label': ctx.text(name), 'data-k': String(k) });
-    const label = ctx.h('p', { class: 'ccr-arrange-label' }, ctx.text(name));
+    const label = ctx.h('p', { class: 'ccr-arrange-label' }, ...mathsInline(ctx, name));
     if (kind === 'sort') {
       slot.dataset.bin = '';
       ctx.part(slot, { name: 'slot', index: k, kind: 'surface', look: 'slot', data: { index: k, label: name } });
@@ -75,7 +77,7 @@ export function draw(ctx) {
 
   // items: tap pills in the tray
   const items = options.map((text, i) => {
-    const b = ctx.h('button', { class: 'ccr-arrange-item', type: 'button', 'data-i': String(i) }, ctx.text(text));
+    const b = ctx.h('button', { class: 'ccr-arrange-item', type: 'button', 'data-i': String(i) }, ...mathsInline(ctx, text));
     ctx.part(b, { name: 'item', index: i, kind: 'control', look: 'pill', hit: true, data: { index: i, label: text } });
     tray.append(b);
     return b;

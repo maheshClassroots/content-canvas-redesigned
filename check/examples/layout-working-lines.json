@@ -1,0 +1,43 @@
+{
+  "ccr": 1,
+  "key": "layout-working-lines",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "working",
+  "layoutSettings": {
+    "arrangement": "lines"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "model",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Working goes here."
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

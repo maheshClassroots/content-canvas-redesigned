@@ -26,6 +26,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:notation | Maths text uses U+2212 minus, U+00D7 times, no bare leading point, no letter x for times, no `*` | error | I-FND, I-DEM |
 | check:answer-hidden | The picture never shows the answer it asks for at the moment it asks | error | I-SYS |
 | check:one-scale | Components compared (same `compare` group) share one unit size | error | I-LAY |
+| check:alias | An old id (a layout's, card's or variant's `aliases`) is read as its new id; the warn names the new id | warn | I-TAX |
 | check:density | Words per text slot and items per list or table stay under the band's ceilings (table rows max 5) | warn | I-LAY, D15 |
 | check:css-tokens-only | Component CSS uses only `var(--ccr-*)` and `var(--h-*)` values | error | I-FND |
 | check:route-deterministic | The router gives one top answer, the same twice and in any key order | error | I-RTE |

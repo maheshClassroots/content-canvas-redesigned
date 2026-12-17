@@ -11,6 +11,7 @@ const bare = (id) => String(id).replace(/^sound:/, '');
 
 /** Use this sounds.json (an object). Called by the runtime or a bundle; otherwise loaded on demand. */
 export function useSounds(json) {
+  if (DATA && DATA.src === json) return DATA;
   const byId = {};
   const alias = {};
   for (const s of json.sounds || []) {
@@ -23,7 +24,7 @@ export function useSounds(json) {
     }
   }
   for (const [name, n] of Object.entries(json.nearest || {})) alias[name] = { id: n.to };
-  DATA = { byId, alias, peak: json.peak || 0.35 };
+  DATA = { byId, alias, peak: json.peak || 0.35, src: json };
   return DATA;
 }
 

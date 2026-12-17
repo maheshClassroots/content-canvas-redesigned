@@ -11,6 +11,6 @@
     { "id": "take", "by": "learner", "line": "Shade the cookies of one group.",
       "expect": { "verb": "pick", "on": { "id": "set", "part": "thing" }, "answer": { "whole": true } },
       "ladder": { "reply": "Keep to one group: the cookies dealt together.", "hints": ["Tap the cookies of one group."], "show": "auto" },
-      "right": { "line": "One whole group: one third of the cookies.", "do": [ { "text": { "slot": "label", "caption": "4 of 12 = one third" } } ] } }
+      "right": { "line": "One whole group: one third of the cookies.", "do": [ { "text": { "slot": "label", "caption": "4 of 12 = 1/3" } } ] } }
   ]
 }

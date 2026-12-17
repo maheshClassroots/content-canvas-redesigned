@@ -8,9 +8,9 @@
 //   { "$item": "field" }         -> inside $each: the entry's field ("." for the entry itself)
 //   { "$index": true }           -> inside $each: the entry's index
 
+import { isObj } from './resolve.js';
 const INSTANCE_KEYS = ['ccr', 'widget', 'key', 'band', 'profile', 'holes'];
 const err = (path, message, fix) => ({ check: 'check:hole', severity: 'error', path, message, fix });
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 function get(obj, dotted) {
   let v = obj;

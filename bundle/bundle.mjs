@@ -22,6 +22,8 @@ import { expand } from '../runtime/expand.js';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds'];
+// loaded on first use by runtime/index.js and never by a mounted board: specs are expanded here
+const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const bare = (id) => String(id).replace(/^[a-z-]+:/, '');
 const readJSON = (root, rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
@@ -92,7 +94,12 @@ export function strip(src, minify = true) {
     if (minify && (c === ' ' || c === '\t' || c === '\r' || c === '\n')) {
       let j = i, nl = false;
       while (j < n && /[ \t\r\n]/.test(src[j])) { if (src[j] === '\n') nl = true; j++; }
-      if (out.length && !out.endsWith('\n')) emit(nl ? '\n' : ' ');
+      // a lone space stays only between two word characters, or between + and - signs (a - -b)
+      const lc = out[out.length - 1] || '', nc = src[j] || '';
+      if (out.length && !out.endsWith('\n')) {
+        if (nl) emit('\n');
+        else if ((/[\w$\\]/.test(lc) && /[\w$\\]/.test(nc)) || ('+-'.includes(lc) && '+-'.includes(nc))) emit(' ');
+      }
       i = j;
       continue;
     }
@@ -268,6 +275,10 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   // --- component types (text always: the board renders its text slots with it)
   const types = new Set(['text']);
   const presetsUsed = new Map();
+  // a Practice board with a learner step adds its Check button (button preset check)
+  for (const b of boards) if (b.profile === 'practice' && (b.steps || []).some((st) => st.by === 'learner')) {
+    types.add('button'); presetsUsed.set('button', new Set([...(presetsUsed.get('button') || []), 'check']));
+  }
   for (const b of boards) for (const c of b.components || []) {
     const t = bare(c.type);
     types.add(t);
@@ -288,7 +299,22 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   }
   const specMoves = new Set();
   const unknownMoves = new Set();
-  walk(boards, (o) => { if (typeof o.move === 'string') { const id = alias[o.move] || alias[bare(o.move)]; if (id) specMoves.add(id); else unknownMoves.add(o.move); } });
+  // a component's own moves (its variant's "moves" in the card) are played by its draw module, not moves.js
+  const ownMoves = (b, o) => {
+    const ref = typeof o.target === 'string' ? o.target : o.target && o.target.id;
+    const c = (b.components || []).find((x) => x.id === ref);
+    if (!c) return [];
+    const card = readJSON(root, `components/${bare(c.type)}/card.json`);
+    const vs = card.variants || {};
+    const v = vs[c.variant ? bare(c.variant).replace(`${card.type}.`, '') : Object.keys(vs)[0]] || {};
+    return (v.moves || []).map(bare);
+  };
+  for (const b of boards) walk([b], (o) => {
+    if (typeof o.move !== 'string') return;
+    if (ownMoves(b, o).includes(bare(o.move))) return;
+    const id = alias[o.move] || alias[bare(o.move)];
+    if (id) specMoves.add(id); else unknownMoves.add(o.move);
+  });
 
   // --- the module graph
   const coreSrc = fs.readFileSync(path.join(root, 'runtime/moves.js'), 'utf8');
@@ -306,7 +332,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
     m.raw = raw.length;
     mods.set(key, m);
     for (const d of m.deps) visit(d, [...stack, key]);
-    for (const d of m.dyn) if (d !== 'runtime/moves-more.js' || needMore) visit(d, [...stack, key]);
+    for (const d of m.dyn) if ((d !== 'runtime/moves-more.js' || needMore) && !BUILD_ONLY.has(d)) visit(d, [...stack, key]);
     order.push(key);
   };
   visit('runtime/index.js');
@@ -343,6 +369,9 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
     }
   }
   const states = unprose(base.states || {});
+  // the matrix cut to the looks a kept module or a spec names (quoted), plus each kind's default look
+  const named = (l) => ['plain', 'part', 'option'].includes(l) || new RegExp(`['"\`]${l}['"\`]`).test(code + specText);
+  if (isObj(states.matrix)) states.matrix = Object.fromEntries(Object.entries(states.matrix).map(([k, looks]) => [k, Object.fromEntries(Object.entries(looks).filter(([l]) => named(l)))]));
   const type = unprose(base.type || {});
   const bands = unprose(base.bands || {});
   const { hues: _h, hueOrder: _o, roles: _r, infoHues: _i, families: _f, ...tokRest } = tokens;
@@ -388,8 +417,10 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   if (mods.has('packs/materials/index.js') && exists(root, 'packs/materials/hues.json')) files['packs/materials/hues.json'] = unprose(readJSON(root, 'packs/materials/hues.json'));
   const profiles = {};
   for (const b of boards) {
-    const p = b.profile || 'learn';
-    if (exists(root, `profiles/${p}.json`)) profiles[p] = unprose(readJSON(root, `profiles/${p}.json`));
+    for (let p = b.profile || 'learn'; p && exists(root, `profiles/${bare(p)}.json`) && !profiles[bare(p)];) {
+      profiles[bare(p)] = unprose(readJSON(root, `profiles/${bare(p)}.json`));
+      p = profiles[bare(p)].extends; // practice ships with learn under it
+    }
   }
   for (const [p, j] of Object.entries(profiles)) files[`profiles/${p}.json`] = j;
 
@@ -452,7 +483,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
     },
     notes: [
       'css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js).',
-      ...(unknownMoves.size ? [`moves not in base/moves.json: ${[...unknownMoves].join(', ')} (fine when the component's own moves give them, else they fail at run time)`] : []),
+      ...(unknownMoves.size ? [`unknown moves (not in base/moves.json nor the target's own moves): ${[...unknownMoves].join(', ')}`] : []),
     ],
   };
   if (out) {

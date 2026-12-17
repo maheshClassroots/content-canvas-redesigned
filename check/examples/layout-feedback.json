@@ -1,0 +1,55 @@
+{
+  "ccr": 1,
+  "key": "layout-feedback",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "feedback",
+  "label-1": "Not yet.",
+  "label-2": "Count the parts.",
+  "components": [
+    {
+      "id": "a",
+      "slot": "body",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "x",
+      "slot": "action",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "Try again"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "x"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

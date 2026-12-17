@@ -18,9 +18,9 @@ Each module becomes an async factory in one registry. `import ... from` becomes 
 
 `applet-template.html` is the page shell: one board at a time, `?theme=dark`, `?board=<n|key>`, `?play`, `?bare` (no bar). It posts every board event to a parent frame as `{ source: 'ccr', event, detail }` and exposes `window.ccr = { specs, show(i), board }`. With `--js` a module is written beside the page: `export { Canvas, specs, mount(host, i|spec, opts) }`.
 
-## Suggested runtime changes (not made: runtime/ belongs to its builders)
+## Runtime changes the bundle relies on (made)
 
-1. **`mount()` should honour `opts.loader`.** `runtime/index.js` sets `loader: (type) => loadComponent(type, root)` after `...opts`, so a host cannot supply components. Change to `loader: opts.loader || ((type) => loadComponent(type, root))`. The bundle does not need it (it serves `fetch` and `import()` from its registry), but a host with its own component store would.
-2. **Move `resolveComponent` and `paramDefs` out of `validate.js`** (into `lib.js` or a small `resolve.js`). `board.js` imports `validate.js` only for `resolveComponent`, which pulls in all of validation plus `expr.js`: about 30 KB of a 190 KB page.
-3. **`moves.js` and `sound.js` should take their data from the board** (`ctx.moves` / `useSounds(base.sounds)` at mount) rather than fetching `../base/*.json` beside themselves. The bundle covers this with its scoped fetch.
-4. **Profiles:** `profiles/*.json` are data now; the board still reads only `bands.profiles[profile].hit`. When it reads the profile file, the bundle already ships it.
+1. `mount()` honours `opts.loader` (a host can supply its own components).
+2. `resolveComponent`, `paramDefs` and `bare` live in `runtime/resolve.js`; `validate`, `expand` and `lib` load lazily and the bundler leaves them out of the page.
+3. `moves.js` and `sound.js` take their data from the board (`useMoves(base.moves)`, `useSounds(base.sounds)` at mount).
+4. Profiles: `mount()` reads `profiles/<name>.json` along its `extends` chain and the board uses it (hit size, practice Check); the bundle ships the chain.

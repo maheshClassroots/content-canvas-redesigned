@@ -6,8 +6,7 @@
     "look": [ { "state": "emphasis", "target": { "id": "model", "part": "tick-label", "index": 6 } } ],
     "acts": [
       { "id": "back", "line": "Take away four sevenths: four hops of one seventh, back.",
-        "do": [ { "state": "default", "target": { "id": "model", "part": "tick-label", "index": 6 } },
-                { "move": "hop", "target": { "id": "model" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } } ] }
+        "do": [ { "move": "hop", "target": { "id": "model" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } } ] }
     ],
     "working": ["6/7", "−", "4/7", "=", "?"],
     "worked": ["6/7", "−", "4/7", "=", "2/7"],

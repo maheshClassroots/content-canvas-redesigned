@@ -212,6 +212,8 @@ const FIXED = `
   outline:var(--ccr-ring-w) solid var(--ccr-ring);outline-offset:0;pointer-events:none;z-index:1}
 :active>.ccr-ring{visibility:hidden}
 .ccr-overlay .ccr-ring,.ccr-overlay .ccr-mark{position:absolute}
+/* a figure's badge may sit on its drawing: a surface halo keeps it apart */
+.ccr-overlay .ccr-mark{box-shadow:0 0 0 3px var(--ccr-surface)}
 /* keyboard focus: the same ring, held still */
 .ccr-board [data-cc-kind]:not(svg *):focus{outline-color:var(--p-border)}
 .ccr-board [data-cc-kind]:not(svg *):focus-visible::after{content:"";position:absolute;pointer-events:none;

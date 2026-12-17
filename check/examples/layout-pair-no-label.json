@@ -1,0 +1,55 @@
+{
+  "ccr": 1,
+  "key": "layout-pair-no-label",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "pair",
+  "components": [
+    {
+      "id": "a",
+      "slot": "model-1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "model-2",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

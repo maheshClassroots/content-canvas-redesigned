@@ -25,6 +25,7 @@ export const css = `
   font-weight:var(--ccr-weight-c-eyebrow);line-height:var(--ccr-line-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
 .ccr-text[data-aside="definition"] .ccr-text-term{font-size:inherit;letter-spacing:0;text-transform:none;font-weight:var(--ccr-weight-label)}
 .ccr-text sup,.ccr-text sub{font-size:calc(1em * var(--ccr-sup-scale));line-height:0}
+.ccr-text[data-role="caption"] .ccr-frac{font-size:0.85em}
 ` + mathsCss; // stacked fractions (V12)
 
 /** Split "a [[b]] c" into runs: [{ text, hl }]. */

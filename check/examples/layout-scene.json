@@ -1,0 +1,56 @@
+{
+  "ccr": 1,
+  "key": "layout-scene",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "scene",
+  "callout": "A tank holds 12 litres.",
+  "components": [
+    {
+      "id": "a",
+      "slot": "model",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "body",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "The story goes here."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

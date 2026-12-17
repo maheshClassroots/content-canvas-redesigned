@@ -8,7 +8,7 @@
 //
 // Each entry is judged once: giving the same entry again is not a new try.
 
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+import { isObj } from './resolve.js';
 
 /** Does a learner's value match the expected answer? An object answer matches when every key it names matches. */
 export function matches(answer, value) {
@@ -66,10 +66,4 @@ export function createLadder(step) {
       return { result: 'wrong', tries: state.wrongs, ...r };
     },
   };
-}
-
-/** The ladder a step would climb, for docs and checks: e.g. ['reply', 'hint', 'show']. */
-export function ladderShape(step) {
-  const hints = ((step.ladder || {}).hints || []).slice(0, 2);
-  return ['reply', ...hints.map(() => 'hint'), 'show'];
 }

@@ -3,15 +3,13 @@
 
 import { Parts } from './parts.js';
 import { ensureStyle, addComponentCss } from './style.js';
-import { resolveComponent } from './validate.js';
 import { notate } from './text.js';
 import { Verbs } from './verbs.js';
-import { bare } from './lib.js';
+import { bare, isObj, resolveComponent, CHECK } from './resolve.js';
 
 const BOARD_W = 924;
 const BOARD_H = 519.75;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- layout (pure) ----------
@@ -24,7 +22,30 @@ const hits = (a, b) => overlapX(a, b) && overlapY(a, b);
  * layoutBoxes(layout, settings, present) -> { slots: { name: box }, zones: { header, footer }, dropped: [names] }
  * present: { header: bool, footer: bool }. Boxes are [x, y, w, h] in board units.
  */
-export function layoutBoxes(layout, settings = {}, present = {}, zoneGap = 12) {
+/** Stacks: slots joined (transitively) by horizontal overlap, so a full-width slot joins every column it spans. */
+function stacksOf(boxes) {
+  const names = Object.keys(boxes);
+  const group = new Map(names.map((n) => [n, n]));
+  const root = (n) => (group.get(n) === n ? n : root(group.get(n)));
+  for (const a of names) for (const b of names) if (a < b && overlapX(boxes[a], boxes[b])) group.set(root(a), root(b));
+  const stacks = {};
+  for (const n of names) (stacks[root(n)] ||= []).push(n);
+  return Object.values(stacks);
+}
+
+/** Rows of a stack, top down: slots that share height. */
+function rowsOf(boxes, members) {
+  const rows = [];
+  for (const n of [...members].sort((a, b) => boxes[a][1] - boxes[b][1])) {
+    const b = boxes[n];
+    const row = rows.find((r) => b[1] < r.y + r.h - 0.5 && r.y < b[1] + b[3] - 0.5);
+    if (row) { row.members.push(n); row.h = Math.max(row.h, b[1] + b[3] - row.y); }
+    else rows.push({ y: b[1], h: b[3], members: [n] });
+  }
+  return rows;
+}
+
+export function layoutBoxes(layout, settings = {}, present = {}, zoneGap = 12, checkH = 84) {
   const arr = settings.arrangement || layout.arrangement;
   const set = (layout.arrangements && layout.arrangements[arr]) || null;
   const slots = {};
@@ -41,14 +62,15 @@ export function layoutBoxes(layout, settings = {}, present = {}, zoneGap = 12) {
   for (const [name, s] of Object.entries(slots)) {
     if (Object.values(zones).some((z) => hits(z, s.box)) && s.fixed && s.text) { dropped.push(name); delete slots[name]; }
   }
+  // Practice (M6): a Check zone under the answer area, unless the arrangement has its own check slot.
+  if (present.check && !slots.check) {
+    const a = (slots[present.check] || {}).box || [82, 0, 760, 0];
+    const bottom = zones.footer && overlapX(zones.footer, a) ? zones.footer[1] - zoneGap : BOARD_H - 20;
+    zones.check = [a[0], bottom - checkH, a[2], checkH];
+  }
   // Squeeze each stack (slots joined by horizontal overlap) between the zones.
-  const names = Object.keys(slots);
-  const group = new Map(names.map((n) => [n, n]));
-  const root = (n) => (group.get(n) === n ? n : root(group.get(n)));
-  for (const a of names) for (const b of names) if (a < b && overlapX(slots[a].box, slots[b].box)) group.set(root(a), root(b));
-  const stacks = {};
-  for (const n of names) (stacks[root(n)] ||= []).push(n);
-  for (const members of Object.values(stacks)) {
+  const boxOf = Object.fromEntries(Object.entries(slots).map(([n, s]) => [n, s.box]));
+  for (const members of stacksOf(boxOf)) {
     const boxes = members.map((n) => slots[n].box);
     const top = Math.min(...boxes.map((b) => b[1]));
     const bottom = Math.max(...boxes.map((b) => b[1] + b[3]));
@@ -56,16 +78,10 @@ export function layoutBoxes(layout, settings = {}, present = {}, zoneGap = 12) {
     const span = [Math.min(...boxes.map((b) => b[0])), 0, 0, 0];
     span[2] = Math.max(...boxes.map((b) => b[0] + b[2])) - span[0];
     if (zones.header && overlapX(zones.header, span)) nTop = Math.max(top, zones.header[1] + zones.header[3] + zoneGap);
-    if (zones.footer && overlapX(zones.footer, span)) nBottom = Math.min(bottom, zones.footer[1] - zoneGap);
+    for (const z of [zones.footer, zones.check]) if (z && overlapX(z, span)) nBottom = Math.min(nBottom, z[1] - zoneGap);
     if (nTop === top && nBottom === bottom) continue;
-    // rows: slots that share height
-    const rows = [];
-    for (const n of members.sort((a, b) => slots[a].box[1] - slots[b].box[1])) {
-      const b = slots[n].box;
-      const row = rows.find((r) => b[1] < r.y + r.h - 0.5 && r.y < b[1] + b[3] - 0.5);
-      if (row) { row.members.push(n); row.h = Math.max(row.h, b[1] + b[3] - row.y); row.fixed = row.fixed && slots[n].fixed; }
-      else rows.push({ y: b[1], h: b[3], members: [n], fixed: slots[n].fixed });
-    }
+    const rows = rowsOf(boxOf, members);
+    for (const r of rows) r.fixed = r.members.every((n) => slots[n].fixed);
     const gaps = rows.slice(1).map((r, i) => r.y - (rows[i].y + rows[i].h));
     const fixedH = rows.filter((r) => r.fixed).reduce((s, r) => s + r.h, 0);
     const freeH = rows.filter((r) => !r.fixed).reduce((s, r) => s + r.h, 0);
@@ -147,6 +163,8 @@ export class Board {
     this.doc = host.ownerDocument;
     this.theme = opts.theme === 'dark' ? 'dark' : 'light';
     this.profile = spec.profile || 'learn';
+    this.prof = opts.profile || {}; // the profile file, merged over learn (runtime/index.js)
+    this.checkMode = ((this.prof.commit || {}).mode) === 'check';
     this.band = spec.band || 'middle';
     this.pacing = opts.pacing || 1;
     this.listeners = {};
@@ -186,7 +204,12 @@ export class Board {
     if (!layout) throw new Error(`layout "${this.spec.layout}" is not defined`);
     this.layout = layout;
     const present = { header: !!this.spec.header, footer: !!this.spec.footer };
-    const boxes = layoutBoxes(layout, this.spec.layoutSettings || {}, present, (this.base.layouts || {}).zoneGap || 12);
+    // Practice commits with Check (M6): find the answer area (the first learner step's component)
+    const ask = (this.spec.steps || []).find((st) => st.by === 'learner' && st.expect);
+    const on = ask && (typeof ask.expect.on === 'string' ? ask.expect.on : (ask.expect.on || {}).id);
+    const ans = (this.spec.components || []).find((c) => c.id === on);
+    if (this.checkMode && ans && !(this.spec.components || []).some((c) => c.slot === 'check')) present.check = ans.slot;
+    const boxes = layoutBoxes(layout, this.spec.layoutSettings || {}, present, (this.base.layouts || {}).zoneGap || 12, (this.base.layouts || {}).checkH || 84);
     this.boxes = boxes;
 
     // zones and slots
@@ -214,8 +237,10 @@ export class Board {
     }
 
     // components
-    const comps = this.spec.components || [];
+    const comps = [...(this.spec.components || [])];
+    if (present.check) comps.push({ id: CHECK, slot: 'check', type: 'button', preset: 'check', role: 'instruction' });
     await Promise.all(comps.map((c) => this.addComponent(c)));
+    if (present.check) this.showCheck();
     this.hideLateEntries();
     await this.rest();
     this.emit('mounted', { key: this.spec.key });
@@ -241,6 +266,8 @@ export class Board {
   }
 
   hitPx() {
+    const own = (this.prof.hit || {}).size;
+    if (typeof own === 'number') return own;
     const bands = (this.base.bands || {}).bands || this.base.bands || {};
     const prof = ((this.base.bands || {}).profiles || {})[this.profile];
     if (prof && prof.hit) return prof.hit;
@@ -299,6 +326,7 @@ export class Board {
       variant: rec.variantId,
       values: rec.values,
       band: this.band, theme: this.theme, profile: this.profile,
+      checkMode: this.checkMode, // Practice: acts are held until Check (M6)
       hue: rec.el.dataset.hue || 'violet',
       part: (node, o) => board.parts.register(rec.spec.id, node, o),
       svg: (w, hh) => s(doc, 'svg', { viewBox: `0 0 ${w} ${hh}`, width: '100%', height: '100%', preserveAspectRatio: 'xMidYMid meet', overflow: 'visible' }),
@@ -309,13 +337,13 @@ export class Board {
       emit: (event, detail) => board.emit(event, { id: rec.spec.id, ...detail }),
       act: (verb, detail) => board.verbs.act(rec.spec.id, verb, detail),
       state: (ref, state) => board.setState({ id: rec.spec.id, ...ref }, state),
-      // Added for domain models (fraction, number-line): own moves read the motion settings and may set new values.
+      // own moves read the motion settings and may set new values
       get reducedMotion() { return board.reducedMotion; },
       get pacing() { return board.pacing; },
       set: (values) => board.setValues(rec.spec.id, values),
-      // Added for counting, dot-field, sequence: the band hit size in board units at the current scale.
+      // the band hit size in board units at the current scale
       hitUnits: () => board.hitPx() / (board.scale || 1),
-      // Added for pad -> blank: another component on this board by id, read when used (not at draw time).
+      // another component on this board by id, read when used (not at draw time)
       // -> { id, type, values, api, set(values) } or null. A verdict can land on it: verbs return target { id, part, index }.
       peer: (id) => {
         const o = board.comps.get(id);
@@ -386,8 +414,19 @@ export class Board {
     }
     let targets = ref.part !== undefined ? this.parts.find(ref) : this.parts.all(ref.id).filter((p) => p.name === this.rootPart(rec));
     if (!targets.length) targets = this.parts.all(ref.id).slice(0, 1);
+    // one verdict badge per judged thing: when a verdict paints several parts, only the top-right one carries it
+    if (['correct', 'wrong', 'revealed', 'complete'].includes(st)) {
+      const r = (p) => this.rectOf(p.node) || { x: 0, y: 0, w: 0 };
+      const lead = targets.length > 1 ? targets.reduce((a, p) => (r(p).x + r(p).w - r(p).y > r(a).x + r(a).w - r(a).y ? p : a)) : targets[0];
+      for (const p of targets) { if (p === lead) delete p.node.dataset.ccrNoBadge; else p.node.dataset.ccrNoBadge = ''; }
+    }
     for (const p of targets) this.parts.paint(p, st, opts);
     return [];
+  }
+
+  /** Practice: Check stays in its place (no layout jump), disabled until a learner step holds an entry. */
+  showCheck() {
+    if (this.comps.has(CHECK)) this.setState(CHECK, 'disabled');
   }
 
   /** The part a whole-component ref paints: the variant's first part. */
@@ -432,7 +471,7 @@ export class Board {
   moveCtx() {
     return {
       board: this.el, host: this.host, scale: this.scale, theme: this.theme, profile: this.profile,
-      reducedMotion: this.reducedMotion, pacing: this.pacing, tokens: this.base.tokens, base: this.base,
+      reducedMotion: this.reducedMotion, pacing: this.pacing, tokens: this.base.tokens, base: this.base, moves: this.base.moves,
       play: (id) => this.sound(id), sound: (id) => this.sound(id),
       setState: (ref, st) => this.setState(ref, st),
       rectOf: (n) => this.rectOf(n),
@@ -456,7 +495,7 @@ export class Board {
       let nodes = this.targets(ref);
       const args = { ...(a.args || {}) };
       // args.to may be a target ref ({ id, part, index }): its nodes join the targets (carry: [source, target])
-      // and args.to becomes its first node (move: travel to it). Added with the widgets; see components/README.md.
+      // and args.to becomes its first node (move: travel to it).
       if (isObj(args.to) && typeof args.to.id === 'string') {
         const to = this.targets(args.to);
         if (!to.length) { this.fail('check:part-exists', `move "${id}": nothing to go to at ${JSON.stringify(args.to)}`, 'Name a part that is drawn.'); return; }
@@ -507,20 +546,21 @@ export class Board {
    * A slot with nothing in view gives its room; nothing glides (applied at once).
    */
   pack() {
-    const entries = Object.entries(this.boxes.slots);
-    const groups = [];
-    for (const [name, b] of entries) {
-      const g = groups.find((gr) => gr.some(([, bb]) => overlapX(b, bb)));
-      if (g) g.push([name, b]); else groups.push([[name, b]]);
-    }
-    for (const g of groups) {
-      const shown = g.filter(([n]) => this.inView(n));
-      for (const [n] of g) this.slotEls[n].style.translate = '';
-      if (!shown.length || shown.length === g.length) continue;
-      const top = Math.min(...g.map(([, b]) => b[1])), bottom = Math.max(...g.map(([, b]) => b[1] + b[3]));
-      const sTop = Math.min(...shown.map(([, b]) => b[1])), sBottom = Math.max(...shown.map(([, b]) => b[1] + b[3]));
-      const dy = (top + bottom) / 2 - (sTop + sBottom) / 2;
-      for (const [n] of shown) this.slotEls[n].style.translate = `0 ${dy}px`;
+    const boxes = this.boxes.slots;
+    for (const n of Object.keys(boxes)) this.slotEls[n].style.translate = '';
+    for (const members of stacksOf(boxes)) {
+      const rows = rowsOf(boxes, members);
+      const shown = rows.filter((r) => r.members.some((n) => this.inView(n)));
+      if (!shown.length || shown.length === rows.length) continue;
+      // the shown rows, the layout's own gap apart, centred in the stack
+      const gaps = rows.slice(1).map((r, i) => r.y - (rows[i].y + rows[i].h)).filter((g) => g > 0);
+      const gap = gaps.length ? Math.min(...gaps) : 0;
+      const top = rows[0].y, bottom = Math.max(...rows.map((r) => r.y + r.h));
+      let y = (top + bottom) / 2 - (shown.reduce((t, r) => t + r.h, 0) + gap * (shown.length - 1)) / 2;
+      for (const r of shown) {
+        for (const n of r.members) this.slotEls[n].style.translate = `0 ${y - r.y}px`;
+        y += r.h + gap;
+      }
     }
   }
 

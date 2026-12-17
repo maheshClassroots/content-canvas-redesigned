@@ -5,7 +5,9 @@
 import { compile, refs } from './expr.js';
 import { notationErrors } from './text.js';
 import { tryExpand } from './expand.js';
-import { bare } from './lib.js';
+import { bare, isObj, paramDefs, resolveComponent } from './resolve.js';
+
+export { paramDefs, resolveComponent };
 
 const TOP = ['ccr', 'key', 'band', 'profile', 'layout', 'layoutSettings', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
 const REQUIRED = ['ccr', 'key', 'band', 'layout', 'components', 'steps'];
@@ -25,32 +27,8 @@ const CEILINGS = { early: [8, 5, 1], middle: [20, 8, 3], upper: [28, 12, 5], sen
 const HEADER_WORDS = 12;
 const TABLE_ROWS = 5; // D15
 
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const list = (x) => (Array.isArray(x) ? x.map((e) => (typeof e === 'string' ? bare(e) : bare(e.id || e.name))) : Object.keys(x || {}));
 const words = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
-
-/** Param definition for a variant: the card's param, with the variant's override on top. */
-export function paramDefs(card, variantId) {
-  const v = (card.variants || {})[variantId] || {};
-  const out = {};
-  const names = Array.isArray(v.params) ? v.params : Object.keys(v.params || {});
-  for (const n of names) {
-    const over = Array.isArray(v.params) ? {} : v.params[n] || {};
-    out[n] = { ...(card.params || {})[n], ...over };
-  }
-  return out;
-}
-
-/** The values a component draws with: param defaults, then preset values, then its own values. */
-export function resolveComponent(c, card) {
-  const preset = c.preset ? (card.presets || {})[bare(c.preset)] : null;
-  const variants = Object.keys(card.variants || {});
-  const variantId = c.variant ? bare(c.variant).replace(`${card.type}.`, '') : (preset && preset.variant) || (variants.length === 1 ? variants[0] : null);
-  const defs = variantId ? paramDefs(card, variantId) : {};
-  const defaults = {};
-  for (const [n, d] of Object.entries(defs)) if (d.default !== undefined) defaults[n] = d.default;
-  return { variantId, defs, values: { ...defaults, ...((preset && preset.values) || {}), ...(c.values || {}) } };
-}
 
 /** Check one value against its param definition. Returns [message, fix] or null. */
 export function checkValue(def, v, lib) {
@@ -137,11 +115,35 @@ export function validate(spec, lib = {}) {
     const known = lib.profiles ? Object.keys(lib.profiles) : ['learn', 'practice'];
     if (!known.includes(spec.profile)) add('id-defined', '$.profile', `profile "${spec.profile}" is not defined`, `Use one of: ${known.join(', ')}.`);
   }
+  if (layout && lib.layouts && !lib.layouts[spec.layout]) {
+    const now = Object.keys(lib.layouts).find((k) => lib.layouts[k] === layout);
+    add('alias', '$.layout', `layout "${spec.layout}" is an old id; it is now "${now}"`, `Write "layout": "${now}".`, 'warn');
+  }
   if (spec.layout !== undefined && layout === null) add('id-defined', '$.layout', `layout "${spec.layout}" is not defined`, `Use one of: ${Object.keys(lib.layouts).join(', ')}.`);
 
   // --- components
   const byId = {};
   const slotUse = {};
+  // check:alias: an old type or variant id (a card's or variant's aliases) is read as its new id, with a warn
+  const aliases = { type: {}, variant: {} };
+  for (const card of Object.values(lib.cards || {})) {
+    for (const a of card.aliases || []) if (bare(a) !== card.type) aliases.type[bare(a)] = card.type;
+    for (const [vid, v] of Object.entries(card.variants || {})) for (const a of v.aliases || []) aliases.variant[bare(a)] = [card.type, vid];
+  }
+  function unalias(c, p) {
+    const t = bare(c.type), v = c.variant === undefined ? undefined : bare(c.variant).replace(`${t}.`, '');
+    const card = (lib.cards || {})[t];
+    const hit = v !== undefined && !(card && (card.variants || {})[v]) && aliases.variant[`${t}.${v}`];
+    if (hit) {
+      add('alias', `${p}.variant`, `"${t}.${v}" is an old id; it is now type "${hit[0]}", variant "${hit[1]}"`, `Write "type": "${hit[0]}", "variant": "${hit[1]}".`, 'warn');
+      return { ...c, type: hit[0], variant: hit[1] };
+    }
+    if (!card && aliases.type[t]) {
+      add('alias', `${p}.type`, `type "${t}" is an old id; it is now "${aliases.type[t]}"`, `Write "type": "${aliases.type[t]}".`, 'warn');
+      return unalias({ ...c, type: aliases.type[t] }, p);
+    }
+    return c;
+  }
   comps.forEach((c, i) => {
     const p = `$.components[${i}]`;
     if (!isObj(c)) { add('spec-shape', p, 'a component is an object', 'Give { id, slot, type, variant, values }.'); return; }
@@ -161,6 +163,7 @@ export function validate(spec, lib = {}) {
         if (slotUse[c.slot] > cap) add('slot-exists', `${p}.slot`, `slot "${c.slot}" already holds a component`, 'Put it in another slot, or use a layout with more slots.');
       }
     }
+    if (c.type) c = unalias(c, p);
     const entry = { i, c, p };
     if (c.id) byId[c.id] = entry;
     if (!c.type) return;

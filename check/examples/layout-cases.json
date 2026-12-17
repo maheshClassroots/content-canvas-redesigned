@@ -1,0 +1,71 @@
+{
+  "ccr": 1,
+  "key": "layout-cases",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "cases",
+  "title": "Three cases",
+  "components": [
+    {
+      "id": "a",
+      "slot": "case-1",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Case one."
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "case-2",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Case two."
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "c",
+      "slot": "case-3",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Case three."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            },
+            {
+              "move": "enter",
+              "target": "c"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

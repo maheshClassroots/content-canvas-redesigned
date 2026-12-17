@@ -1,7 +1,7 @@
 // pad - a number pad (whole, decimal) or fraction pad a child enters a number with.
 // The entry fills a linked blank (param blank: its id) or the pad's own answer box. One entry, one verdict:
 // judged when full (as many digits as the answer, when given), or on put in; a fraction when its bottom is put in.
-// Learn has no Check (D5): put in is a key, not a judgement.
+// Learn has no Check (D5): put in is a key, not a judgement. Practice holds each change until Check (M6).
 // Parts: callout (the panel), pointer, answer (own box), digit, decimal, remove, put.
 // Keys: 6 columns at the hit size, gap 8, digits 26/800. Remove and put in are disabled while the entry is empty.
 
@@ -107,16 +107,19 @@ export function draw(ctx) {
       st.boxes[st.at] = c;
       show(); sync();
       const want = String(answer);
-      if (!frac && want && c.replace('.', '').length >= want.replace('.', '').length) submit();
+      if (ctx.checkMode) hold();
+      else if (!frac && want && c.replace('.', '').length >= want.replace('.', '').length) submit();
       return;
     }
-    if (k === 'remove') { st.boxes[st.at] = cur().slice(0, -1); show(); sync(); return; }
+    if (k === 'remove') { st.boxes[st.at] = cur().slice(0, -1); show(); sync(); if (ctx.checkMode) hold(); return; }
     if (k === 'put') {
       if (!cur()) return;
       if (frac && st.at === 0) { st.at = 1; sync(); return; }
       submit();
     }
   }
+  // Practice: every change is the held entry; Check judges it
+  function hold() { if (!frac || st.boxes[1]) ctx.act('key', { value: text() }); }
   function submit() {
     if (frac && (!st.boxes[0] || !st.boxes[1])) return;
     ctx.act('key', { value: text() });

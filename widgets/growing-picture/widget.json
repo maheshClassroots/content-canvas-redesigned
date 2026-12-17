@@ -12,6 +12,7 @@
     "stages": { "means": "pictures 2 onward, each { at (the stage index, from 1), grow { id, line }, count { id, line }, drop { id, line } }: the old part greys and the new part comes in gold with its size on the arc; the running sum (old total + new part) comes under its box; the total drops into its box", "kind": "list", "min": 1, "max": 7 },
     "result": { "means": "the pictures at rest in the hue of their numbers", "kind": "string", "maxLength": 160 },
     "labels": { "means": "what each picture is, under it at the close (a square of side 1, ...)", "kind": "list", "of": "string", "min": 2, "max": 8 },
+    "notes": { "means": "a bold line under each label at the close (1 times 1 = 1, ...)", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },
     "named": { "means": "the line as the labels come", "kind": "string", "maxLength": 160 },
     "shows": { "means": "what it shows, said and written over the pictures", "kind": "string", "maxLength": 120 }
   },
@@ -49,7 +50,7 @@
         "do": [ { "move": "highlight", "target": { "id": "strip", "part": "term" }, "args": { "release": true } },
                 { "state": "default", "target": { "id": "pics", "part": "dot" } } ] },
       { "id": "squares", "by": "app", "line": { "$hole": "named" },
-        "do": [ { "set": { "id": "pics", "values": { "labels": { "$hole": "labels" } } } } ] },
+        "do": [ { "set": { "id": "pics", "values": { "labels": { "$hole": "labels" }, "notes": { "$hole": "notes" } } } } ] },
       { "id": "what-it-shows", "by": "app", "line": { "$hole": "shows" },
         "do": [ { "text": { "slot": "title", "caption": { "$hole": "shows" } } } ] }
     ]

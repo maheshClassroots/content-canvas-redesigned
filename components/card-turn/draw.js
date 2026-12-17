@@ -4,6 +4,8 @@
 // a tap on the cover slides it away. Both acts are not judged (quiet): the ladder closes, no mark is painted.
 // Parts: card (surface, look card), face[0 front, 1 back] or cover (control, button-primary), content[i] (text).
 
+import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
+
 export const css = `
 .ccr-cardturn{position:relative;flex:none;--p-radius:var(--ccr-radius-media);border-radius:var(--p-radius);margin:0;margin-bottom:var(--p-edge-h);
   appearance:none;-webkit-appearance:none;border:0;font:inherit;padding:var(--ccr-space-inner);display:flex;align-items:center;justify-content:center;
@@ -18,7 +20,7 @@ export const css = `
   border-radius:var(--p-radius);display:flex;align-items:center;justify-content:center;padding:var(--ccr-space-inner);cursor:pointer;
   font-size:var(--ccr-type-title);font-weight:var(--ccr-weight-title);line-height:var(--ccr-line-title)}
 .ccr-cardturn-cover[data-open]{visibility:hidden}
-`;
+` + mathsCss;
 
 export function draw(ctx) {
   const v = ctx.values;
@@ -38,7 +40,7 @@ export function draw(ctx) {
     [['front', v.front, 'ccr-cardturn-big'], ['back', v.back, 'ccr-cardturn-small']].forEach(([name, words, cls], i) => {
       const face = ctx.h('div', { class: 'ccr-cardturn-face', 'data-face': name });
       ctx.part(face, { name: 'face', index: i, kind: 'text', data: { side: name } });
-      const c = ctx.h('span', { class: cls }, ctx.text(words || ''));
+      const c = ctx.h('span', { class: cls }, ...mathsInline(ctx, words || ''));
       ctx.part(c, { name: 'content', index: i, kind: 'text', data: { side: name } });
       face.append(c);
       card.append(face);
@@ -61,11 +63,11 @@ export function draw(ctx) {
   }
 
   const face = ctx.h('div', { class: 'ccr-cardturn-face' });
-  const a = ctx.h('span', { class: 'ccr-cardturn-answer' }, ctx.text(v.answer || ''));
+  const a = ctx.h('span', { class: 'ccr-cardturn-answer' }, ...mathsInline(ctx, v.answer || ''));
   ctx.part(a, { name: 'content', index: 0, kind: 'text' });
   face.append(a);
   if (v.detail) {
-    const d = ctx.h('span', { class: 'ccr-cardturn-detail' }, ctx.text(v.detail));
+    const d = ctx.h('span', { class: 'ccr-cardturn-detail' }, ...mathsInline(ctx, v.detail));
     ctx.part(d, { name: 'content', index: 1, kind: 'text' });
     face.append(d);
   }

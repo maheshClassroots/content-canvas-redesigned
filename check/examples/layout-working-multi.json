@@ -1,0 +1,60 @@
+{
+  "ccr": 1,
+  "key": "layout-working-multi",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "working",
+  "layoutSettings": {
+    "arrangement": "multiStep"
+  },
+  "nudge": "Find the missing part.",
+  "givens": "Total 12, one part 5.",
+  "components": [
+    {
+      "id": "a",
+      "slot": "model",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Working."
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "knowns",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "card",
+        "label": "Known: 12."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

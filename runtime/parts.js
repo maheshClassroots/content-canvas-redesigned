@@ -4,10 +4,11 @@
 // States are written as data-state, overlays as data-overlay, flags as data-flag.
 // The stylesheet paints the look; this file only adds the verdict badge and the attention ring.
 
+import { isObj } from './resolve.js';
 const STATES = ['default', 'selected', 'correct', 'wrong', 'muted', 'disabled'];
 const OVERLAYS = ['emphasis', 'attention'];
 const FLAGS = ['revealed', 'complete'];
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const view = (n) => n.ownerDocument.defaultView;
 const isSvg = (n) => typeof SVGElement !== 'undefined' && n instanceof SVGElement;
 
 export class Parts {
@@ -74,7 +75,7 @@ export class Parts {
     const flag = tokens(n.dataset.flag);
     if (STATES.includes(state)) {
       n.dataset.state = state;
-      if (state === 'default') { overlay.clear(); flag.clear(); }
+      if (state === 'default') { overlay.clear(); flag.clear(); delete n.dataset.ccrNoBadge; }
       if (state !== 'correct') flag.delete('revealed');
       if (!['default', 'muted'].includes(state)) overlay.delete('attention');
       if (state !== 'default') overlay.delete('emphasis');
@@ -96,7 +97,7 @@ export class Parts {
   /** The look-up of a part's verdict badge from the state matrix. */
   badgeOf(rec) {
     const n = rec.node;
-    if (rec.kind === 'text') return null;
+    if (rec.kind === 'text' || n.dataset.ccrNoBadge !== undefined) return null;
     const flag = n.dataset.flag || '';
     const s = n.dataset.state;
     const table = ((this.board.base.states || {}).matrix || {})[rec.kind] || {};
@@ -168,13 +169,34 @@ export class Parts {
   }
 
   placeSvg(node, o) {
-    const box = this.board.rectOf(node);
+    const box = this.drawnRect(node);
     if (!box) return;
-    if (o.mark) Object.assign(o.mark.style, { left: `${box.x + box.w + 2}px`, top: `${box.y - 13}px`, right: 'auto' });
+    if (o.mark) {
+      // centred on the drawn box's top-right corner, as an HTML part's badge (--ccr-mark-at, --ccr-mark-size)
+      const size = parseFloat(view(node).getComputedStyle(o.mark).width) || 26;
+      // a round part (--p-radius 50%) takes it on its outline at the top-right (45 degrees)
+      const round = view(node).getComputedStyle(node).getPropertyValue('--p-radius').trim() === '50%';
+      const k = round ? (1 - Math.SQRT1_2) / 2 : 0;
+      Object.assign(o.mark.style, { left: `${box.x + box.w * (1 - k) - size / 2}px`, top: `${box.y + box.h * k - size / 2}px`, right: 'auto' });
+    }
     if (o.ring) Object.assign(o.ring.style, { left: `${box.x - 4}px`, top: `${box.y - 4}px`, width: `${box.w + 8}px`, height: `${box.h + 8}px`, right: 'auto', bottom: 'auto' });
     // the ring follows the part's corners: an SVG part may give --p-radius (e.g. 50% for a dot or a thumb)
-    const rad = o.ring && node.ownerDocument.defaultView.getComputedStyle(node).getPropertyValue('--p-radius').trim();
+    const rad = o.ring && view(node).getComputedStyle(node).getPropertyValue('--p-radius').trim();
     if (rad) o.ring.style.setProperty('--p-radius', rad);
+  }
+
+  /** The box of what an SVG part draws, in board units: its visible shapes, not its hit areas. */
+  drawnRect(node) {
+    const shapes = node.matches('g,svg') ? [...node.querySelectorAll('path,circle,ellipse,rect,line,polygon,polyline,text,image,use')] : [];
+    const seen = shapes.filter((n) => {
+      if (n.closest('[data-ccr-hit],[data-ccr-motion]')) return false;
+      const cs = view(n).getComputedStyle(n);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false;
+      return !((cs.fill === 'none' || +cs.fillOpacity === 0) && (cs.stroke === 'none' || +cs.strokeOpacity === 0 || parseFloat(cs.strokeWidth) === 0));
+    }).map((n) => this.board.rectOf(n)).filter((r) => r && (r.w || r.h));
+    if (!seen.length) return this.board.rectOf(node);
+    const x = Math.min(...seen.map((r) => r.x)), y = Math.min(...seen.map((r) => r.y));
+    return { x, y, w: Math.max(...seen.map((r) => r.x + r.w)) - x, h: Math.max(...seen.map((r) => r.y + r.h)) - y };
   }
 
   /** Re-place overlay marks after things moved (at rest). */

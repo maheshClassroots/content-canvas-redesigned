@@ -1,0 +1,69 @@
+{
+  "ccr": 1,
+  "key": "layout-readout-two",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "layout": "readout",
+  "layoutSettings": {
+    "arrangement": "twoControls"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "diagram",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "x",
+      "slot": "control-1",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "Less"
+      }
+    },
+    {
+      "id": "y",
+      "slot": "control-2",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "More"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "x"
+            },
+            {
+              "move": "enter",
+              "target": "y"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

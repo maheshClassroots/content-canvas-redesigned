@@ -399,7 +399,7 @@ function hand(a, r, el) {
   const { o } = lay(r), s = a.size || J.T.hint[a.profile === 'practice' ? 'practice' : 'learn'], w = (s * 40) / 48, c = cen(bx(r, el));
   let h = o.querySelector('[data-ccr-motion=hint-hand]');
   if (!h) { h = o.appendChild(mk('div', '', { 'data-ccr-motion': 'hint-hand' })); h.innerHTML = HAND; }
-  h.style.cssText = place({ x: c.x - (w * 14) / 40, y: c.y - s / 24, w, h: s }, `--hf:${pt(r, 'hint-hand')};--hi:${pt(r, 'ink')};filter:drop-shadow(0 2px 3px rgb(0 0 0/.18))`);
+  h.style.cssText = place({ x: c.x - (w * 14) / 40, y: c.y - s / 24, w, h: s }, `--hf:${pt(r, 'hint-hand')};--hi:${pt(r, 'ink')};filter:drop-shadow(0 2px 3px ${pt(r, 'hand-shadow')})`);
   return h;
 }
 async function press(r, h, el, ms = loop()) {

@@ -39,7 +39,8 @@ window.ccr = {
     const c = which === 'right' ? list.find((x) => x.right) : list.filter((x) => !x.right)[which];
     if (!c) return { done: false, none: true };
     const on = typeof live.step.expect.on === 'string' ? { id: live.step.expect.on } : live.step.expect.on;
-    const r = await board.verbs.act(on.id, live.step.expect.verb.replace(/^interaction:/, ''), c.detail);
+    let r = await board.verbs.act(on.id, live.step.expect.verb.replace(/^interaction:/, ''), c.detail);
+    if (r && r.result === 'held') { await board.rest(); r = await board.verbs.commit(); } // Practice: press Check
     await board.rest();
     const done = !board.verbs.live;
     if (done && pending) { await pending; pending = null; }

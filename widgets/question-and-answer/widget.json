@@ -16,6 +16,7 @@
     "options": { "means": "2 to 4 option cards, unlettered, parallel in form", "kind": "list", "of": "string", "min": 2, "max": 4, "optional": true },
     "right": { "means": "with options: the index of the right option, from 0", "kind": "integer", "min": 0, "max": 3, "optional": true },
     "entry": { "means": "instead of options: a pad beside the model; mode whole | decimal | fraction, form whole | fraction (the box: one slot, or top over bottom), answer (a number for whole, \"3/4\" for fraction), lead (the working before the box, \"\" for none), digits (most digits per box)", "kind": "object", "keys": ["mode", "form", "answer", "lead", "digits"], "optional": true },
+    "label": { "means": "with entry: the label the model takes when the answer is right (3/4 under the bar)", "kind": "string", "maxLength": 24, "optional": true },
     "lines": { "means": "what the tutor says", "kind": "object", "keys": ["look", "ask", "right"] },
     "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
     "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the right option is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
@@ -48,10 +49,13 @@
       { "$if": "entry", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
         "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "entry.answer" } },
         "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
-        "right": { "line": { "$hole": "lines.right" } } }
+        "right": { "line": { "$hole": "lines.right" }, "do": [
+          { "move": "exit", "target": { "id": "keys" } },
+          { "$if": "label", "set": { "id": "model", "values": { "label": { "$hole": "label" } } } }
+        ] } }
     ]
   },
   "events": ["event:act", "event:judged", "event:rung"],
   "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
-  "fixed": ["the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the value travels into the ?, the working completes and the cards leave", "a keyed answer is judged as its boxes fill"]
+  "fixed": ["the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the value travels into the ?, the working completes and the cards leave", "a keyed answer is judged as its boxes fill; on right the pad leaves (and the model takes its label)"]
 }

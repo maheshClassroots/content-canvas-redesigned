@@ -6,8 +6,9 @@
 const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
 
-/** Strip a kind prefix: "move:enter" -> "enter". */
-export const bare = (id) => (typeof id === 'string' ? id.replace(/^[a-z-]+:/, '') : id);
+import { bare } from './resolve.js';
+
+export { bare };
 
 /** Turn an array of records, or an object keyed by id, or { <kind>: ... }, into { id: record }. */
 export function byId(x, kind) {

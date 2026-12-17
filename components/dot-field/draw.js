@@ -3,9 +3,10 @@
 //             bottom-left (ring k = the k-th L: col == k or row == k).
 //   triangle: triangles side by side, rows left-aligned, bottoms on one line; dot data { triangle, row, col }.
 //   growing:  stages 1..terms of a shape in a row, bottoms on one line, one pitch for all;
-//             dot data { stage, new } (new: not in the stage before). label[k] and count[k] under each stage.
+//             dot data { stage, new } (new: not in the stage before). label[k], note[k] and count[k] under each stage.
+//             The last `blank` stages are empty dashed boxes (look target) for the learner.
 // Parts: dot[i] (figure), stage[k] (growing: the stage's group, with a hit area; the tap target for pick),
-//        label[k], count[k] (text; count hidden unless counts: true).
+//        label[k], note[k], count[k] (text; count hidden unless counts: true).
 // Rest looks only: a dot at rest is the hue's base; every other state paints from --p-* (muted: an empty
 // grey ring for the old part). Gold comes from moves (highlight, flash), never from here.
 
@@ -18,6 +19,9 @@ export const css = `
 .ccr-df [data-part="stage"]{cursor:pointer}
 .ccr-df [data-part="stage"] .ccr-df-dot[data-state="default"]:not([data-overlay]):not([data-flag]){fill:var(--h-base);stroke:none}
 .ccr-df .ccr-df-label{fill:var(--ccr-muted);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label)}
+.ccr-df .ccr-df-note{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-label);font-weight:800}
+.ccr-df .ccr-df-blank{cursor:pointer}
+.ccr-board .ccr-df .ccr-df-blank[data-state="default"]:not([data-overlay]):not([data-flag]){fill:none;stroke-width:var(--ccr-stroke-emphasis);stroke-dasharray:var(--ccr-dash-ghost)}
 .ccr-df .ccr-df-count{fill:var(--h-text);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:800;font-variant-numeric:tabular-nums}
 `;
 
@@ -30,6 +34,9 @@ export function stageDots(shape, k) {
   if (shape === 'triangle') {
     // rows from the top: 1, 2, ..., k dots, centred; the new part is the bottom row
     for (let r = 0; r < k; r++) for (let c = 0; c <= r; c++) out.push({ col: c + (k - 1 - r) / 2, row: k - 1 - r, new: r === k - 1 });
+  } else if (shape === 'odd') {
+    // 2k - 1 dots in two columns, filled row by row from the top; the new part is the last two
+    for (let i = 0; i < 2 * k - 1; i++) out.push({ col: i % 2, row: -Math.floor(i / 2), new: k > 1 && i >= 2 * k - 3 });
   } else if (shape === 'two-rows') {
     for (let c = 0; c < k; c++) for (let r = 0; r < 2; r++) out.push({ col: c, row: r, new: c === k - 1 });
   } else {
@@ -37,7 +44,7 @@ export function stageDots(shape, k) {
   }
   return out;
 }
-const sizeOf = (shape, k) => (shape === 'two-rows' ? [k, 2] : [k, k]);
+const sizeOf = (shape, k) => (shape === 'two-rows' ? [k, 2] : shape === 'odd' ? [Math.min(2, 2 * k - 1), k] : [k, k]);
 
 export function draw(ctx) {
   const v = ctx.values;
@@ -88,28 +95,44 @@ export function draw(ctx) {
     svg.setAttribute('aria-label', `Triangles of dots with ${rows.join(', ')} rows`);
   } else {
     const shape = v.shape || 'square', T = v.terms || 4;
-    const labels = v.labels || [];
+    const labels = v.labels || [], notes = v.notes || [], blanks = v.blank || 0;
     const sizes = Array.from({ length: T }, (_, i) => sizeOf(shape, i + 1));
-    const under = (labels.length ? LABEL_H : 0) + (v.counts ? COUNT_H : 0) + 8;
+    const under = (labels.length ? LABEL_H : 0) + (notes.length ? LABEL_H : 0) + (v.counts ? COUNT_H : 0) + 8;
     const gapDots = 1.6;
     const widthDots = sizes.reduce((a, [w]) => a + w, 0) + gapDots * (T - 1);
     const tallest = Math.max(...sizes.map(([, hh]) => hh));
-    const p = Math.min(40, (W - 16) / widthDots, (H - under - 8) / tallest);
+    // with words under the stages, each stage gets an equal column (its words fit); else they pack by width
+    const cols = labels.length || notes.length;
+    const colW = (W - 16) / T, widest = Math.max(...sizes.map(([w]) => w));
+    const p = Math.min(56, cols ? (colW * 0.8) / widest : (W - 16) / widthDots, (H - under - 8) / tallest);
     const r = p * 0.32;
     const yb = (H - under + tallest * p) / 2 - p / 2; // bottom dot row centre
+    const yt = yb - (tallest - 1) * p; // top dot row centre (odd hangs from the top)
     let x = W / 2 - (widthDots * p) / 2;
     for (let k = 1; k <= T; k++) {
       const [sw, sh] = sizes[k - 1];
       const g = s('g', {});
       const hw = Math.max(sw * p, hit), hh = Math.max(sh * p, hit);
+      if (cols) x = 8 + colW * (k - 0.5) - (sw * p) / 2;
       const mid = x + (sw * p) / 2;
-      g.append(s('rect', { class: 'ccr-df-hit', x: +(mid - hw / 2).toFixed(2), y: +(yb + p / 2 - hh).toFixed(2), width: +hw.toFixed(2), height: +hh.toFixed(2), rx: 12 }));
-      for (const d of stageDots(shape, k)) g.append(dot(x + p / 2 + d.col * p, yb - d.row * p, r, { stage: k - 1, new: d.new }));
-      g.addEventListener('click', () => ctx.act('pick', { index: k - 1 }));
-      ctx.part(g, { name: 'stage', index: k - 1, kind: 'figure', hit: true, data: { index: k - 1, dots: stageDots(shape, k).length } });
-      svg.append(g);
+      const top = shape === 'odd' ? yt - p / 2 : yb + p / 2 - hh;
+      const data = { index: k - 1, dots: stageDots(shape, k).length };
+      if (k > T - blanks) {
+        // the learner's stage: an empty dashed box the size of the stage (figure look target)
+        const box = s('rect', { class: 'ccr-df-blank', x: +(mid - hw / 2).toFixed(2), y: +top.toFixed(2), width: +hw.toFixed(2), height: +hh.toFixed(2) });
+        ctx.part(box, { name: 'stage', index: k - 1, kind: 'figure', look: 'target', hit: true, data: { ...data, blank: true } });
+        box.addEventListener('click', () => ctx.act('pick', { index: k - 1 }));
+        svg.append(box);
+      } else {
+        g.append(s('rect', { class: 'ccr-df-hit', x: +(mid - hw / 2).toFixed(2), y: +top.toFixed(2), width: +hw.toFixed(2), height: +hh.toFixed(2), rx: 12 }));
+        for (const d of stageDots(shape, k)) g.append(dot(x + p / 2 + d.col * p, shape === 'odd' ? yt - d.row * p : yb - d.row * p, r, { stage: k - 1, new: d.new }));
+        g.addEventListener('click', () => ctx.act('pick', { index: k - 1 }));
+        ctx.part(g, { name: 'stage', index: k - 1, kind: 'figure', hit: true, data });
+        svg.append(g);
+      }
       let ty = yb + p / 2 + 22;
       if (labels.length) { svg.append(text('ccr-df-label', mid, ty, labels[k - 1] || '', 'label', k - 1, !labels[k - 1])); ty += LABEL_H; }
+      if (notes.length) { svg.append(text('ccr-df-note', mid, ty, notes[k - 1] || '', 'note', k - 1, !notes[k - 1])); ty += LABEL_H; }
       svg.append(text('ccr-df-count', mid, ty + (labels.length ? 0 : 4), String(stageDots(shape, k).length), 'count', k - 1, !v.counts));
       x += (sw + gapDots) * p;
     }

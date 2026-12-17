@@ -14,6 +14,7 @@ const vals = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.m
 
 /** Use this moves.json object. */
 export function useMoves(json) {
+  if (J.json === json) return J;
   const T = json.tokens, by = {}, al = {};
   for (const m of json.moves) {
     const id = bare(m.id), z = { id, args: {} };
@@ -22,7 +23,7 @@ export function useMoves(json) {
   }
   return Object.assign(J, { json, D: vals(T.duration), E: vals(T.easing), X: vals(T.distance), L: vals(T.level), T, P: json.paint, by, al });
 }
-/** Load base/moves.json and base/sounds.json beside this module. */
+/** The moves data: the board's (useMoves at mount), else base/moves.json and base/sounds.json beside this module. */
 export function ready() {
   const s = sound.ready().catch(() => null);
   if (J.json) return s.then(() => J);
@@ -47,7 +48,8 @@ export function clear(b) { b.querySelectorAll('[data-ccr-motion]').forEach((n) =
 
 export async function run(moveId, targets, args = {}, ctx = {}) {
   if (typeof document === 'undefined') return { move: moveId, ms: 0, reduced: true };
-  if (ctx.moves && J.json !== ctx.moves) useMoves(ctx.moves);
+  if (ctx.moves) useMoves(ctx.moves);
+  if (ctx.base && ctx.base.sounds) sound.useSounds(ctx.base.sounds);
   await ready();
   const hit = resolve(moveId);
   if (!hit) throw new Error(`move "${moveId}" is not defined`);
