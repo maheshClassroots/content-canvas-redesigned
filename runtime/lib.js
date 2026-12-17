@@ -1,0 +1,140 @@
+// The library a validator, router and tools read: base data, cards, widgets, profiles.
+// shapeLib(raw) is browser-safe. loadLib(root) reads files (Node only).
+// Every part is optional: a missing base file leaves that collection undefined,
+// and checks that need it are skipped.
+
+const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
+
+/** Strip a kind prefix: "move:enter" -> "enter". */
+export const bare = (id) => (typeof id === 'string' ? id.replace(/^[a-z-]+:/, '') : id);
+
+/** Turn an array of records, or an object keyed by id, or { <kind>: ... }, into { id: record }. */
+export function byId(x, kind) {
+  if (x == null) return undefined;
+  if (!Array.isArray(x) && typeof x === 'object' && kind && x[kind] != null) return byId(x[kind]);
+  const out = {};
+  if (Array.isArray(x)) {
+    for (const r of x) {
+      if (typeof r === 'string') out[bare(r)] = {};
+      else if (r && (r.id || r.name)) out[bare(r.id || r.name)] = r;
+    }
+    return out;
+  }
+  if (typeof x === 'object') {
+    for (const [k, v] of Object.entries(x)) if (!META.has(k)) out[bare(k)] = v ?? {};
+  }
+  return out;
+}
+
+// States, overlays and flags, in whatever form states.json uses.
+function shapeStates(raw) {
+  if (raw == null) return undefined;
+  const out = {};
+  const add = (list, group) => {
+    const m = byId(list);
+    for (const k of Object.keys(m || {})) out[k] = { group, ...(typeof m[k] === 'object' ? m[k] : {}) };
+  };
+  if (Array.isArray(raw)) add(raw, 'state');
+  else {
+    if (raw.states) add(raw.states, 'state');
+    if (raw.overlays) add(raw.overlays, 'overlay');
+    if (raw.flags) add(raw.flags, 'flag');
+    if (!raw.states && !raw.overlays && !raw.flags) add(raw, 'state');
+  }
+  return out;
+}
+
+function shapeLayouts(raw) {
+  const m = byId(raw, 'layouts');
+  if (!m) return undefined;
+  for (const [id, lay] of Object.entries(m)) {
+    m[id] = { ...lay, slots: byId(lay.slots || {}) };
+  }
+  return m;
+}
+
+// Hue names from tokens.json, wherever it keeps them.
+function shapeHues(tokens) {
+  if (!tokens) return undefined;
+  const src = tokens.hues || tokens.hue || (tokens.colour && tokens.colour.hues) || (tokens.color && tokens.color.hues);
+  const m = byId(src);
+  return m ? Object.keys(m) : undefined;
+}
+
+/** shapeLib({ base: { file: json }, cards: [card], widgets: [widget], profiles: { id: json }, rules, version }) */
+export function shapeLib(raw = {}) {
+  const base = raw.base || {};
+  const cards = {};
+  for (const c of raw.cards || []) if (c && c.type) cards[bare(c.type)] = c;
+  const widgets = {};
+  for (const w of raw.widgets || []) if (w && w.widget) widgets[bare(w.widget)] = w;
+  return {
+    version: raw.version || '0.0.0',
+    base,
+    cards,
+    widgets,
+    profiles: raw.profiles,
+    bands: byId(base.bands, 'bands'),
+    layouts: shapeLayouts(base.layouts),
+    states: shapeStates(base.states),
+    moves: byId(base.moves, 'moves'),
+    sounds: byId(base.sounds, 'sounds'),
+    verbs: byId(base.verbs, 'verbs'),
+    hues: shapeHues(base.tokens),
+    rules: raw.rules,
+  };
+}
+
+/** loadLib(root) -> lib. Reads base/*.json, components/*\/card.json, widgets/*\/widget.json, profiles/*.json, router/rules.json. */
+export async function loadLib(root) {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const read = (p) => {
+    try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) {
+      if (e.code === 'ENOENT') return undefined;
+      throw new Error(`${p}: ${e.message}`);
+    }
+  };
+  const dirs = (d) => {
+    try { return fs.readdirSync(path.join(root, d), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort(); }
+    catch { return []; }
+  };
+  const files = (d) => {
+    try { return fs.readdirSync(path.join(root, d)).filter((f) => f.endsWith('.json')).sort(); } catch { return []; }
+  };
+  const base = {};
+  for (const f of BASE_FILES) {
+    const j = read(path.join(root, 'base', f + '.json'));
+    if (j !== undefined) base[f] = j;
+  }
+  const cards = dirs('components').map((d) => read(path.join(root, 'components', d, 'card.json'))).filter(Boolean);
+  const widgets = dirs('widgets').map((d) => read(path.join(root, 'widgets', d, 'widget.json'))).filter(Boolean);
+  let profiles;
+  for (const f of files('profiles')) (profiles ||= {})[f.replace(/\.json$/, '')] = read(path.join(root, 'profiles', f));
+  const pkg = read(path.join(root, 'package.json'));
+  const rules = read(path.join(root, 'router', 'rules.json'));
+  return shapeLib({ base, cards, widgets, profiles, rules, version: pkg && pkg.version });
+}
+
+const line = (s, n = 90) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 3) + '...' : t;
+};
+
+/** pointer(lib) -> the short list a seat reads first (budget under 10 KB). */
+export function pointer(lib) {
+  const components = Object.values(lib.cards).map((c) => ({
+    id: bare(c.type), tier: c.tier, status: c.status, line: line(c.purpose),
+    variants: Object.keys(c.variants || {}),
+  }));
+  const widgets = Object.values(lib.widgets).map((w) => ({
+    id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: line(w.purpose),
+  }));
+  return {
+    version: lib.version,
+    how: 'Widget first: route { widget, object }. Else route a need. Then schema, fill, check.',
+    widgets, components,
+    layouts: lib.layouts ? Object.keys(lib.layouts) : [],
+  };
+}

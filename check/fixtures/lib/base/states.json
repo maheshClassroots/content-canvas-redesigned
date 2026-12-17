@@ -1,0 +1,1 @@
+{ "states": ["default", "selected", "correct", "wrong", "muted", "disabled"], "overlays": ["emphasis", "attention"], "flags": ["revealed", "complete"] }

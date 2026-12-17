@@ -1,0 +1,101 @@
+// Drives mcp/server.mjs over stdio with a scripted client against the test fixtures.
+// run() -> { pass, fail, notes }. Also runs on its own: node check/mcp-test.mjs
+
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import fs from 'node:fs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SERVER = path.join(HERE, '..', 'mcp', 'server.mjs');
+
+export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
+  const child = spawn(process.execPath, [SERVER], { env: { ...process.env, CCR_ROOT: root }, stdio: ['pipe', 'pipe', 'pipe'] });
+  let buf = '';
+  const waiting = new Map();
+  const stray = [];
+  child.stdout.on('data', (d) => {
+    buf += d;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      let msg;
+      try { msg = JSON.parse(line); } catch { stray.push(line); continue; }
+      const w = waiting.get(msg.id);
+      if (w) { waiting.delete(msg.id); w(msg); } else stray.push(line);
+    }
+  });
+  child.stderr.on('data', () => {});
+  let next = 1;
+  const call = (method, params) => new Promise((resolve, reject) => {
+    const id = next++;
+    const t = setTimeout(() => reject(new Error(`timeout on ${method}`)), 10000);
+    waiting.set(id, (m) => { clearTimeout(t); resolve(m); });
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+  });
+  const note = (method) => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method }) + '\n');
+  const tool = async (name, args) => {
+    const m = await call('tools/call', { name, arguments: args });
+    return JSON.parse(m.result.content[0].text);
+  };
+
+  const results = [];
+  const expect = (name, cond, detail = '') => results.push({ name, ok: !!cond, detail });
+  try {
+    const init = await call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ccr-test', version: '0' } });
+    expect('initialize protocol', init.result && init.result.protocolVersion === '2025-06-18');
+    expect('initialize capabilities', init.result && init.result.capabilities.tools && init.result.capabilities.resources && init.result.capabilities.prompts);
+    note('notifications/initialized');
+    expect('ping', (await call('ping', {})).result);
+    const list = await call('tools/list', {});
+    const names = list.result.tools.map((t) => t.name).sort().join(',');
+    expect('tools/list has 5 tools', names === 'bundle,check,find,route,schema', names);
+    expect('every tool has an inputSchema', list.result.tools.every((t) => t.inputSchema && t.inputSchema.type === 'object'));
+
+    const f = await tool('find', { model: 'part-whole' });
+    expect('find part-whole', f.version && f.results.some((r) => r.id === 'fraction'), JSON.stringify(f).slice(0, 200));
+    const s = await tool('schema', { id: 'fraction.bar' });
+    expect('schema fraction.bar', s.version && s.schema && s.schema.$schema.includes('2020-12') && s.schema.properties.values.properties.denominator.maximum === 24);
+    const sb = await tool('schema', { id: 'board' });
+    expect('schema board under 5 KB', sb.schema && JSON.stringify(sb).length < 5120, JSON.stringify(sb).length);
+    const r = await tool('route', { need: { widget: 'question-and-answer', object: 'fraction.bar', numbers: { numerator: 3, denominator: 4 } } });
+    expect('route widget-first', r.version && r.choice && r.choice.variant === 'bar' && r.skeleton.holes.model.values.numerator === 3, JSON.stringify(r).slice(0, 200));
+    const rr = await tool('route', { need: { model: 'nothing-here' } });
+    expect('route refuses with an ask', rr.refused && rr.refused.ask);
+    const good = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'good', 'roti-in-quarters.json'), 'utf8'));
+    const c = await tool('check', { spec: good });
+    expect('check good spec ok', c.ok === true, JSON.stringify(c.errors));
+    const ptr = await call('resources/read', { uri: 'canvas://pointer' });
+    const p = JSON.parse(ptr.result.contents[0].text);
+    expect('resources/read pointer', p.version && p.components.length > 0 && ptr.result.contents[0].text.length < 10240);
+    const card = await call('resources/read', { uri: 'canvas://card/fraction' });
+    expect('resources/read card', JSON.parse(card.result.contents[0].text).type === 'fraction');
+    const chk = await call('resources/read', { uri: 'canvas://check/notation' });
+    expect('resources/read check', chk.result && JSON.parse(chk.result.contents[0].text).severity === 'error');
+    const missing = await call('resources/read', { uri: 'canvas://card/nope' });
+    expect('missing resource is an error', missing.error);
+    const rl = await call('resources/list', {});
+    expect('resources/list', rl.result.resources.some((x) => x.uri === 'canvas://widget/question-and-answer'));
+    const rt = await call('resources/templates/list', {});
+    expect('resources/templates/list', rt.result.resourceTemplates.length === 4);
+    const pl = await call('prompts/list', {});
+    expect('prompts/list', pl.result.prompts.map((x) => x.name).join(',') === 'build-board,build-phase');
+    const pg = await call('prompts/get', { name: 'build-board', arguments: { need: 'three quarters of a roti' } });
+    expect('prompts/get', /Route first/.test(pg.result.messages[0].content.text));
+    const bad = await call('nope/nope', {});
+    expect('unknown method -32601', bad.error && bad.error.code === -32601);
+    expect('stdout carries only JSON-RPC', stray.length === 0, stray.join(' | '));
+  } catch (e) {
+    expect('mcp session', false, e.message);
+  } finally {
+    child.stdin.end();
+    child.kill();
+  }
+  return results;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+  const res = await run();
+  for (const r of res) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.ok ? '' : ' ' + r.detail}`);
+  process.exit(res.every((r) => r.ok) ? 0 : 1);
+}

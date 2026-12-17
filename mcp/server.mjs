@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+// Dependency-free MCP server over stdio: JSON-RPC 2.0, one JSON message per line.
+// Logs go to stderr only; stdout carries protocol messages and nothing else.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { pathToFileURL } from 'node:url';
+import * as T from './tools.mjs';
+
+const PROTOCOL = '2025-06-18';
+const log = (...a) => process.stderr.write(`[ccr-mcp] ${a.join(' ')}\n`);
+const json = (x) => JSON.stringify(x, null, 1);
+
+// ---------- tools
+
+const TOOLS = [
+  { name: 'find', description: 'Search components and widgets by facets. Returns id, kind, tier, status, one line and a resource URI.',
+    inputSchema: { type: 'object', properties: {
+      model: { type: 'string', description: 'maths model, e.g. part-whole' }, visual: { type: 'string', description: 'visual model, e.g. fraction.bar' },
+      idea: { type: 'string' }, info: { enum: ['context', 'explanation', 'instruction'] }, tier: { enum: ['basic', 'domain', 'widget', 'open'] },
+      status: { type: 'string' }, kind: { enum: ['component', 'widget'] }, band: { enum: ['early', 'middle', 'upper', 'senior'] }, q: { type: 'string', description: 'text in id or purpose' } },
+      additionalProperties: false } },
+  { name: 'route', description: 'Turn a need into one choice and a skeleton to fill, or a refusal with the reason and the ask. Widget first: give { widget, object }.',
+    inputSchema: { type: 'object', properties: { need: { type: 'object', description: 'widget, object, model, visual, idea, asks, form, whole, given, numbers, grade, band, moment, key' } }, required: ['need'] } },
+  { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction" or "fraction.bar"), a widget ("widget:question-and-answer") or "board".',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true adds the drawn checks when available.',
+    inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' } }, required: ['spec'] } },
+  { name: 'bundle', description: 'Build the minimal runtime and data for a set of specs, with byte counts.',
+    inputSchema: { type: 'object', properties: { specs: { type: 'array', items: { type: 'object' } }, out: { type: 'string' } }, required: ['specs'] } },
+];
+
+async function callTool(name, args = {}) {
+  switch (name) {
+    case 'find': return T.find(args);
+    case 'route': return T.route(args.need);
+    case 'schema': return T.schema(args.id);
+    case 'check': return T.check(args.spec, { render: !!args.render });
+    case 'bundle': return T.bundle(args.specs, { out: args.out });
+    default: return null;
+  }
+}
+
+// ---------- resources
+
+function baseFiles() {
+  try { return fs.readdirSync(path.join(T.ROOT, 'base')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort(); } catch { return []; }
+}
+
+async function listResources() {
+  const L = await T.lib();
+  const r = [{ uri: 'canvas://pointer', name: 'pointer', description: 'The short list: widgets, components, layouts. Read this first.', mimeType: 'application/json' }];
+  for (const f of baseFiles()) r.push({ uri: `canvas://base/${f}`, name: `base/${f}`, mimeType: 'application/json' });
+  for (const [id, c] of Object.entries(L.cards)) r.push({ uri: `canvas://card/${id}`, name: `card/${id}`, description: c.purpose, mimeType: 'application/json' });
+  for (const [id, w] of Object.entries(L.widgets)) r.push({ uri: `canvas://widget/${id}`, name: `widget/${id}`, description: w.purpose, mimeType: 'application/json' });
+  return r;
+}
+
+const TEMPLATES = [
+  { uriTemplate: 'canvas://card/{type}', name: 'card', description: 'One component card (under 5 KB).', mimeType: 'application/json' },
+  { uriTemplate: 'canvas://widget/{id}', name: 'widget', description: 'One widget: holes, template, rules.', mimeType: 'application/json' },
+  { uriTemplate: 'canvas://base/{file}', name: 'base', description: 'One base data file: tokens, type, bands, states, layouts, moves, sounds.', mimeType: 'application/json' },
+  { uriTemplate: 'canvas://check/{id}', name: 'check', description: 'One acceptance check: its rule and severity.', mimeType: 'application/json' },
+];
+
+async function readResource(uri) {
+  const m = /^canvas:\/\/([a-z]+)(?:\/(.+))?$/.exec(uri || '');
+  if (!m) return null;
+  const [, kind, id] = m;
+  const L = await T.lib();
+  let body;
+  if (kind === 'pointer') body = await T.pointer();
+  else if (kind === 'card') body = L.cards[(id || '').replace(/^type:/, '')];
+  else if (kind === 'widget') body = L.widgets[(id || '').replace(/^widget:/, '')];
+  else if (kind === 'base') body = L.base[(id || '').replace(/\.json$/, '')];
+  else if (kind === 'check') body = T.checks()[id && id.startsWith('check:') ? id : `check:${id}`];
+  if (body === undefined) return null;
+  const text = kind === 'pointer' || kind === 'check' ? json({ version: L.version, ...body }) : json(body);
+  return { contents: [{ uri, mimeType: 'application/json', text }] };
+}
+
+// ---------- prompts
+
+const PROMPTS = [
+  { name: 'build-board', description: 'Steps to build one board through the Canvas tools.', arguments: [{ name: 'need', description: 'what the board must teach, in a sentence or as need JSON', required: false }] },
+  { name: 'build-phase', description: 'Steps to build a phase (several boards) through the Canvas tools.', arguments: [{ name: 'phase', description: 'the phase: its boards and what each teaches', required: false }] },
+];
+
+const STEPS = [
+  '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
+  '2. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
+  '3. Fill only the holes (or the skeleton\'s "fill" paths): claim, lines, answer, options. Get exact fields with schema(<id>).',
+  '4. Call check on the spec. Fix every error with its "fix" and check again until ok is true.',
+  '5. Never write style, colour, size, timing or motion code. The open slot is the only free drawing, and it is checked too.',
+];
+
+function getPrompt(name, args = {}) {
+  if (name === 'build-board') {
+    const need = args.need ? `\nThe need: ${args.need}` : '';
+    return { description: PROMPTS[0].description, messages: [{ role: 'user', content: { type: 'text', text: `Build one Content Canvas board with the canvas tools.${need}\n${STEPS.join('\n')}` } }] };
+  }
+  if (name === 'build-phase') {
+    const ph = args.phase ? `\nThe phase: ${args.phase}` : '';
+    const extra = '6. One board per idea. Keep each learning group in the same hue on every board. Use one model for one quantity across the phase.';
+    return { description: PROMPTS[1].description, messages: [{ role: 'user', content: { type: 'text', text: `Build a phase of Content Canvas boards, one board at a time, with the canvas tools.${ph}\nFor each board:\n${STEPS.join('\n')}\n${extra}` } }] };
+  }
+  return null;
+}
+
+// ---------- JSON-RPC
+
+const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
+const fail = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
+
+export async function handle(msg) {
+  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return fail(msg && msg.id !== undefined ? msg.id : null, -32600, 'Invalid Request');
+  const { id, method, params = {} } = msg;
+  const isNote = id === undefined;
+  try {
+    switch (method) {
+      case 'initialize':
+        return ok(id, { protocolVersion: PROTOCOL,
+          capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
+          serverInfo: { name: 'content-canvas-redesigned', version: T.version() },
+          instructions: 'Content Canvas: route first, fill holes, schema for exact fields, check until ok. Never write style. Start at canvas://pointer.' });
+      case 'notifications/initialized': case 'notifications/cancelled': return null;
+      case 'ping': return ok(id, {});
+      case 'tools/list': return ok(id, { tools: TOOLS });
+      case 'tools/call': {
+        if (!TOOLS.some((t) => t.name === params.name)) return fail(id, -32602, `Unknown tool: ${params.name}`);
+        let out, isError = false;
+        try { out = await callTool(params.name, params.arguments || {}); isError = !!(out && out.error); }
+        catch (e) { out = { version: T.version(), error: e.message }; isError = true; }
+        return ok(id, { content: [{ type: 'text', text: JSON.stringify(out) }], isError });
+      }
+      case 'resources/list': return ok(id, { resources: await listResources() });
+      case 'resources/templates/list': return ok(id, { resourceTemplates: TEMPLATES });
+      case 'resources/read': {
+        const r = await readResource(params.uri);
+        return r ? ok(id, r) : fail(id, -32002, `Resource not found: ${params.uri}`);
+      }
+      case 'prompts/list': return ok(id, { prompts: PROMPTS });
+      case 'prompts/get': {
+        const p = getPrompt(params.name, params.arguments || {});
+        return p ? ok(id, p) : fail(id, -32602, `Unknown prompt: ${params.name}`);
+      }
+      default:
+        return isNote ? null : fail(id, -32601, `Method not found: ${method}`);
+    }
+  } catch (e) {
+    log('error', method, e.stack || e.message);
+    return isNote ? null : fail(id, -32603, e.message);
+  }
+}
+
+export function serve(input = process.stdin, output = process.stdout) {
+  const rl = readline.createInterface({ input, crlfDelay: Infinity });
+  let queue = Promise.resolve();
+  rl.on('line', (line) => {
+    if (!line.trim()) return;
+    queue = queue.then(async () => {
+      let msg;
+      try { msg = JSON.parse(line); } catch { output.write(JSON.stringify(fail(null, -32700, 'Parse error')) + '\n'); return; }
+      const res = await handle(msg);
+      if (res) output.write(JSON.stringify(res) + '\n');
+    });
+  });
+  rl.on('close', () => queue.then(() => log('stdin closed')));
+  log(`ready, protocol ${PROTOCOL}, version ${T.version()}`);
+}
+
+const main = process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href;
+if (import.meta.url === main) serve();

@@ -1,0 +1,291 @@
+// The five tools (find, route, schema, check, bundle), shared by mcp/server.mjs and bin/ccr.mjs.
+// Every answer carries `version` from package.json. The library is re-read on each call,
+// so cards edited while a server runs are seen at once.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadLib, pointer as makePointer, bare } from '../runtime/lib.js';
+import { validate, paramDefs } from '../runtime/validate.js';
+import { tryExpand } from '../runtime/expand.js';
+import { route as routeNeed } from '../router/route.js';
+
+// REPO holds package.json and spec/. ROOT is the library read (CCR_ROOT may point elsewhere, e.g. test fixtures).
+export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = process.env.CCR_ROOT ? path.resolve(process.env.CCR_ROOT) : REPO;
+const S = 'https://json-schema.org/draft/2020-12/schema';
+const MOMENTS = ['introduce', 'model', 'try', 'check'];
+const INFO = ['context', 'explanation', 'instruction'];
+
+export function version() {
+  try { return JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')).version; } catch { return '0.0.0'; }
+}
+
+// The library, stamped with the repo's version.
+// Router rules come from the repo when the library root has none.
+async function load(root) {
+  const L = await loadLib(root);
+  L.version = version();
+  if (!L.rules) { try { L.rules = JSON.parse(fs.readFileSync(path.join(REPO, 'router', 'rules.json'), 'utf8')); } catch { L.rules = {}; } }
+  return L;
+}
+export async function lib(root = ROOT) { return load(root); }
+
+/** The acceptance checks, parsed from spec/acceptance.md: { id: { rule, severity, where } }. */
+export function checks(root = REPO) {
+  const out = {};
+  let where = '';
+  let text = '';
+  try { text = fs.readFileSync(path.join(root, 'spec', 'acceptance.md'), 'utf8'); } catch { return out; }
+  for (const ln of text.split('\n')) {
+    if (ln.startsWith('## ')) where = ln.slice(3).trim();
+    const m = /^\|\s*(check:[a-z0-9-]+)\s*\|\s*([^|]+)\|\s*(error|warn)\s*\|/.exec(ln);
+    if (m) out[m[1]] = { id: m[1], rule: m[2].trim(), severity: m[3], section: where };
+  }
+  return out;
+}
+
+// ---------- find
+
+const FIND_FACETS = ['model', 'visual', 'idea', 'info', 'tier', 'status', 'kind', 'band', 'q'];
+const TIER_ORDER = ['widget', 'domain', 'basic', 'open'];
+
+export async function find(facets = {}, { root = ROOT } = {}) {
+  const L = await load(root);
+  const v = L.version;
+  const unknown = Object.keys(facets).filter((k) => !FIND_FACETS.includes(k));
+  if (unknown.length) return { version: v, error: `unknown facet(s): ${unknown.join(', ')}`, facets: FIND_FACETS };
+  const has = (list, x) => Array.isArray(list) && list.map(bare).includes(bare(x));
+  const items = [
+    ...Object.values(L.widgets).map((w) => ({ kind: 'widget', id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: w.purpose, src: w })),
+    ...Object.values(L.cards).map((c) => ({ kind: 'component', id: bare(c.type), tier: c.tier, status: c.status, line: c.purpose, src: c })),
+  ];
+  const ok = (it) => {
+    const s = it.src, sv = s.serves || {};
+    const variants = Object.values(s.variants || {});
+    const servesAny = (facet, x) => has(sv[facet], x) || variants.some((vv) => has((vv.serves || {})[facet], x));
+    if (facets.kind && it.kind !== facets.kind) return false;
+    if (facets.tier && it.tier !== facets.tier) return false;
+    if (facets.status && it.status !== facets.status) return false;
+    if (facets.model && !servesAny('maths-model', facets.model)) return false;
+    if (facets.idea && !servesAny('idea', facets.idea)) return false;
+    if (facets.visual && !(servesAny('visual-model', facets.visual) || String(facets.visual).split('.')[0] === it.id)) return false;
+    if (facets.info && !has(s.info, facets.info)) return false;
+    if (facets.band && Array.isArray(s.bands) && !s.bands.includes(facets.band)) return false;
+    if (facets.q) {
+      const q = String(facets.q).toLowerCase();
+      if (!(`${it.id} ${it.line || ''} ${(s.aliases || []).join(' ')}`.toLowerCase().includes(q))) return false;
+    }
+    return true;
+  };
+  const rank = (it) => [TIER_ORDER.indexOf(it.tier) < 0 ? 9 : TIER_ORDER.indexOf(it.tier), it.status === 'core' ? 0 : 1];
+  const results = items.filter(ok)
+    .sort((a, b) => { const ra = rank(a), rb = rank(b); return ra[0] - rb[0] || ra[1] - rb[1] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); })
+    .map((it) => ({ id: it.id, kind: it.kind, tier: it.tier, status: it.status, line: it.line,
+      uri: `canvas://${it.kind === 'widget' ? 'widget' : 'card'}/${it.id}`,
+      ...(it.kind === 'component' ? { variants: Object.keys(it.src.variants || {}) } : {}) }));
+  return { version: v, count: results.length, results };
+}
+
+// ---------- route
+
+export async function route(need, { root = ROOT } = {}) {
+  const L = await load(root);
+  return { version: L.version, ...routeNeed(need, L) };
+}
+
+// ---------- schema
+
+export function paramSchema(d = {}, L = {}) {
+  const base = d.means ? { description: d.means } : {};
+  if (d.default !== undefined) base.default = d.default;
+  switch (d.type) {
+    case 'integer': case 'number': {
+      const s = { type: d.type, ...base };
+      if (d.min != null) s.minimum = d.min;
+      if (d.max != null) s.maximum = d.max;
+      return s;
+    }
+    case 'string': return { type: 'string', ...base, ...(d.maxLength ? { maxLength: d.maxLength } : {}) };
+    case 'boolean': return { type: 'boolean', ...base };
+    case 'enum': return { enum: d.values || [], ...base };
+    case 'fraction': return { type: 'string', pattern: '^\\d+/\\d+$', ...base };
+    case 'hue': return L.hues ? { enum: L.hues.filter((h) => h !== 'gold'), ...base } : { type: 'string', ...base };
+    case 'list': {
+      const of = typeof d.of === 'string' ? { type: d.of } : d.of || {};
+      const s = { type: 'array', items: paramSchema(of, L), ...base };
+      if (d.maxItems != null) s.maxItems = d.maxItems;
+      if (d.minItems != null) s.minItems = d.minItems;
+      return s;
+    }
+    default: return { ...base };
+  }
+}
+
+function valuesSchema(card, vid, L) {
+  const defs = paramDefs(card, vid);
+  const props = {};
+  for (const [n, d] of Object.entries(defs)) props[n] = paramSchema(d, L);
+  const required = Object.entries(defs).filter(([, d]) => d.required).map(([n]) => n);
+  return { type: 'object', properties: props, ...(required.length ? { required } : {}), additionalProperties: false };
+}
+
+function componentSchema(card, only, L) {
+  const variants = only ? [only] : Object.keys(card.variants || {});
+  const one = (vid) => ({
+    type: 'object',
+    properties: {
+      id: { type: 'string' }, slot: { type: 'string' },
+      type: { const: card.type }, variant: { const: vid },
+      values: valuesSchema(card, vid, L),
+      ...(card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}),
+      role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' },
+    },
+    required: ['id', 'slot', 'type', 'variant'], additionalProperties: false,
+  });
+  const s = variants.length === 1 ? one(variants[0]) : { oneOf: variants.map(one) };
+  return { $schema: S, $id: `canvas://schema/${card.type}${only ? '.' + only : ''}`, title: `${card.type}${only ? '.' + only : ''}`, description: card.purpose, ...s };
+}
+
+function holeSchema(def, L) {
+  const d = def.means ? { description: def.means } : {};
+  switch (def.kind) {
+    case 'component': {
+      const opts = (def.fits || []).map((f) => {
+        const [t, vid] = bare(f).split('.');
+        const card = L.cards[t];
+        if (!card) return { properties: { type: { const: t } } };
+        const vs = vid ? [vid] : Object.keys(card.variants || {});
+        return { anyOf: vs.map((v) => ({ type: 'object', properties: { type: { const: t }, variant: { const: v }, values: valuesSchema(card, v, L) }, required: ['type', 'variant'], additionalProperties: false })) };
+      });
+      return { ...d, anyOf: opts.length ? opts : [{ type: 'object' }] };
+    }
+    case 'list': {
+      const s = { type: 'array', ...d, items: def.of && typeof def.of === 'string' ? { type: def.of } : {} };
+      if (def.min != null) s.minItems = def.min;
+      if (def.max != null) s.maxItems = def.max;
+      return s;
+    }
+    case 'integer': case 'number': return { type: def.kind, ...d, ...(def.min != null ? { minimum: def.min } : {}), ...(def.max != null ? { maximum: def.max } : {}) };
+    case 'object': {
+      const opt = def.optional === true ? def.keys || [] : def.optional || [];
+      return { type: 'object', ...d, properties: Object.fromEntries((def.keys || []).map((k) => [k, { type: 'string' }])), required: (def.keys || []).filter((k) => !opt.includes(k)), additionalProperties: false };
+    }
+    case 'enum': return { enum: def.values || [], ...d };
+    case 'boolean': return { type: 'boolean', ...d };
+    default: return { type: 'string', ...d };
+  }
+}
+
+function widgetSchema(w, L) {
+  const holes = w.holes || {};
+  return {
+    $schema: S, $id: `canvas://schema/widget/${w.widget}`, title: w.widget, description: w.purpose, type: 'object',
+    properties: {
+      ccr: { const: 1 }, widget: { const: w.widget }, key: { type: 'string' },
+      band: L.bands ? { enum: Object.keys(L.bands) } : { type: 'string' },
+      profile: { type: 'string' },
+      holes: { type: 'object', properties: Object.fromEntries(Object.entries(holes).map(([k, d]) => [k, holeSchema(d, L)])),
+        required: Object.keys(holes).filter((k) => holes[k].optional !== true), additionalProperties: false },
+    },
+    required: ['ccr', 'widget', 'band', 'holes'], additionalProperties: false,
+  };
+}
+
+function boardSchema(L) {
+  const str = { type: 'string' };
+  const ref = { anyOf: [str, { type: 'object', properties: { id: str, part: str, index: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'array', items: { type: 'integer', minimum: 0 } }, { type: 'object', properties: { where: { type: 'object' } }, required: ['where'] }] }, where: { type: 'object' } }, required: ['id'], additionalProperties: false }] };
+  const ids = (m) => (m ? { enum: Object.keys(m) } : str);
+  const act = { oneOf: [
+    { type: 'object', properties: { move: ids(L.moves), target: ref, args: { type: 'object' }, stressed: { type: 'boolean' } }, required: ['move'], additionalProperties: false },
+    { type: 'object', properties: { state: ids(L.states), target: ref, flag: { enum: ['revealed', 'complete'] } }, required: ['state', 'target'], additionalProperties: false },
+    { type: 'object', properties: { set: { type: 'object', properties: { id: str, values: { type: 'object' } }, required: ['id', 'values'] } }, required: ['set'], additionalProperties: false },
+    { type: 'object', properties: { text: { type: 'object', properties: { slot: str }, required: ['slot'] } }, required: ['text'], additionalProperties: false },
+    { type: 'object', properties: { sound: ids(L.sounds) }, required: ['sound'], additionalProperties: false },
+    { type: 'object', properties: { together: { type: 'array', items: { $ref: '#/$defs/act' } } }, required: ['together'], additionalProperties: false },
+  ] };
+  return {
+    $schema: S, $id: 'canvas://schema/board', title: 'board spec', type: 'object',
+    $defs: { act, acts: { type: 'array', items: { $ref: '#/$defs/act' } }, ref },
+    properties: {
+      ccr: { const: 1 }, key: str, band: ids(L.bands), profile: L.profiles ? { enum: Object.keys(L.profiles) } : str,
+      layout: ids(L.layouts), layoutSettings: { type: 'object', properties: { mirror: { type: 'boolean' }, zones: {}, arrangement: str }, additionalProperties: false },
+      moment: { enum: MOMENTS }, claim: { type: 'string', description: 'one sentence' },
+      header: { type: 'object', additionalProperties: str }, footer: { type: 'object', additionalProperties: str },
+      components: { type: 'array', items: { type: 'object', properties: { id: str, slot: str, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
+      steps: { type: 'array', items: { type: 'object', properties: {
+        id: str, by: { enum: ['app', 'learner', 'tutor'] }, line: str, do: { $ref: '#/$defs/acts' },
+        expect: { type: 'object', properties: { verb: str, on: ref, answer: {} }, required: ['verb', 'on', 'answer'] },
+        ladder: { type: 'object', properties: { reply: str, hints: { type: 'array', items: str, maxItems: 2 }, show: { anyOf: [{ const: 'auto' }, { $ref: '#/$defs/acts' }] } }, required: ['reply'], additionalProperties: false },
+        right: { type: 'object', properties: { line: str, do: { $ref: '#/$defs/acts' } }, additionalProperties: false },
+      }, required: ['id', 'by'], additionalProperties: false } },
+    },
+    required: ['ccr', 'key', 'band', 'layout', 'components', 'steps'],
+    description: 'Text slots of the layout may also appear as top-level fields.',
+  };
+}
+
+export async function schema(id, { root = ROOT } = {}) {
+  const L = await load(root);
+  const v = L.version;
+  const raw = String(id || '');
+  if (raw === 'board') return { version: v, schema: boardSchema(L) };
+  const s = raw.replace(/^(type|variant|widget|card):/, '');
+  if (raw.startsWith('widget:') || (L.widgets[s] && !L.cards[s])) {
+    const w = L.widgets[s];
+    if (w) return { version: v, schema: widgetSchema(w, L) };
+  }
+  const [t, vid] = s.split('.');
+  const card = L.cards[t];
+  if (card && (!vid || (card.variants || {})[vid])) return { version: v, schema: componentSchema(card, vid, L) };
+  return { version: v, error: `no component, widget or "board" is called "${id}"`,
+    ids: ['board', ...Object.keys(L.widgets).map((w) => `widget:${w}`), ...Object.keys(L.cards)] };
+}
+
+// ---------- check
+
+export async function check(spec, { render = false, root = ROOT, ...opts } = {}) {
+  const L = await load(root);
+  const all = validate(spec, L);
+  const out = { version: L.version, ok: !all.some((e) => e.severity !== 'warn'),
+    errors: all.filter((e) => e.severity !== 'warn'), warnings: all.filter((e) => e.severity === 'warn') };
+  if (spec && spec.widget && L.widgets[bare(spec.widget)]) {
+    const { spec: board } = tryExpand(L.widgets[bare(spec.widget)], spec);
+    if (board) out.board = board;
+  }
+  if (render) {
+    const file = path.join(REPO, 'check', 'render.mjs');
+    if (!fs.existsSync(file)) out.render = { skipped: 'check/render.mjs is not built yet' };
+    else if (!out.ok) out.render = { skipped: 'fix the static errors first' };
+    else {
+      const m = await import(pathToFileURL(file).href);
+      const fn = m.render || m.check || m.default;
+      out.render = fn ? await fn(out.board || spec, opts) : { skipped: 'check/render.mjs exports no render()' };
+    }
+  }
+  return out;
+}
+
+// ---------- bundle
+
+export async function bundle(specs, { root = ROOT, ...opts } = {}) {
+  const v = version();
+  const file = path.join(REPO, 'bundle', 'bundle.mjs');
+  if (!fs.existsSync(file)) return { version: v, error: 'bundle/bundle.mjs is not built yet' };
+  const m = await import(pathToFileURL(file).href);
+  const fn = m.bundle || m.default;
+  if (!fn) return { version: v, error: 'bundle/bundle.mjs exports no bundle()' };
+  return { version: v, ...(await fn(specs, opts)) };
+}
+
+// ---------- helpers for the server and CLI
+
+export async function pointer({ root = ROOT } = {}) { return makePointer(await load(root)); }
+
+export async function expand(instance, { root = ROOT } = {}) {
+  const L = await load(root);
+  const w = L.widgets[bare((instance || {}).widget || '')];
+  if (!w) return { version: L.version, error: `widget "${(instance || {}).widget}" is not defined`, widgets: Object.keys(L.widgets) };
+  const { spec, errors } = tryExpand(w, instance);
+  return { version: L.version, ...(errors.length ? { errors } : { board: spec }) };
+}

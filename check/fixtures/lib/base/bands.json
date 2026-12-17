@@ -1,0 +1,2 @@
+{ "about": "fixture", "early": { "hit": 56, "density": { "words": 8, "items": 5 } }, "middle": { "hit": 56, "density": { "words": 20, "items": 8 } },
+  "upper": { "hit": 44, "density": { "words": 28, "items": 12 } }, "senior": { "hit": 44, "density": { "words": 38, "items": 16 } } }

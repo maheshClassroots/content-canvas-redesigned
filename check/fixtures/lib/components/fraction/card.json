@@ -1,0 +1,28 @@
+{
+  "type": "fraction", "tier": "domain", "status": "core",
+  "purpose": "Part of a whole: equal parts of one or more wholes, some shaded.",
+  "notFor": ["a point on a line (use number-line)"],
+  "info": ["explanation"],
+  "params": {
+    "numerator": { "type": "integer", "min": 0, "max": 24, "default": 1, "means": "parts shaded" },
+    "denominator": { "type": "integer", "min": 1, "max": 24, "default": 4, "means": "equal parts in one whole" },
+    "wholes": { "type": "integer", "min": 1, "max": 3, "default": 1, "means": "how many wholes" },
+    "material": { "type": "enum", "values": ["plain", "roti", "paper"], "default": "plain", "means": "what the whole is made of" },
+    "unit": { "type": "number", "min": 40, "max": 400, "means": "length of one whole, board units" },
+    "hue": { "type": "hue", "means": "face hue" },
+    "label": { "type": "string", "maths": true, "means": "a label under the whole" }
+  },
+  "variants": {
+    "bar": { "purpose": "a bar cut into equal parts", "params": ["numerator", "denominator", "wholes", "unit", "hue", "label"],
+      "parts": ["whole", "piece", "label"], "counts": { "piece": "denominator * wholes", "whole": "wholes" },
+      "verbs": ["shade", "tap"], "states": ["default", "selected", "correct", "wrong", "muted", "emphasis", "attention"] },
+    "circle": { "purpose": "a round whole cut into equal sectors", "params": { "numerator": {}, "denominator": { "max": 12 }, "material": {}, "hue": {} },
+      "parts": ["whole", "piece"], "counts": { "piece": "denominator" },
+      "verbs": ["shade", "tap"], "states": ["default", "selected", "correct", "wrong", "emphasis", "attention"] }
+  },
+  "rules": [ { "id": "rule:fraction.part-of-whole", "test": "numerator <= denominator * wholes",
+    "message": "More parts shaded than the wholes have", "fix": "Lower numerator or add wholes." } ],
+  "serves": { "maths-model": ["part-whole", "fraction"], "visual-model": [], "idea": ["unit-fraction"] },
+  "presets": { "three-quarters": { "variant": "bar", "values": { "numerator": 3, "denominator": 4 } } },
+  "examples": [ { "title": "three quarters", "variant": "bar", "values": { "numerator": 3, "denominator": 4 } } ]
+}

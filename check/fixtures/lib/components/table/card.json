@@ -1,0 +1,6 @@
+{
+  "type": "table", "tier": "basic", "status": "core", "purpose": "A small table of values.", "notFor": [],
+  "params": { "rows": { "type": "list", "of": "string", "maxItems": 12 } },
+  "variants": { "grid": { "purpose": "rows of cells", "params": ["rows"], "parts": ["row", "cell"], "verbs": [], "states": ["default"] } },
+  "examples": [ { "title": "two rows", "variant": "grid", "values": { "rows": ["1", "2"] } } ]
+}

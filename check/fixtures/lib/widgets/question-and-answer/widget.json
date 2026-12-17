@@ -1,0 +1,26 @@
+{
+  "widget": "question-and-answer", "tier": "widget", "status": "core",
+  "purpose": "Ask one question about a model; the learner picks one of 2 to 4 options.",
+  "notFor": ["open working (use working)"], "aliases": ["widget:question-and-answer"],
+  "holes": {
+    "model": { "means": "the model the question is about", "kind": "component", "fits": ["fraction.bar", "fraction.circle", "number-line.point"] },
+    "claim": { "means": "the one sentence the board shows", "kind": "string" },
+    "options": { "means": "2 to 4 answer options", "kind": "list", "of": "string", "min": 2, "max": 4 },
+    "right": { "means": "index of the right option", "kind": "integer", "min": 0, "max": 3 },
+    "lines": { "means": "what the tutor says at each step", "kind": "object", "keys": ["look", "ask", "right", "reply"] },
+    "hint": { "means": "one optional hint", "kind": "string", "optional": true }
+  },
+  "template": {
+    "ccr": 1, "layout": "stage", "moment": "try", "claim": { "$hole": "claim" },
+    "components": [ { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true } ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": [ { "move": "enter", "target": { "id": "model" } } ] },
+      { "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "expect": { "verb": "tap", "on": "model", "answer": { "option": { "$hole": "right" } } },
+        "ladder": { "reply": { "$hole": "lines.reply" }, "hints": [ { "$if": "hint", "$hole": "hint" } ], "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" } } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one"]
+}

@@ -1,0 +1,5 @@
+{ "layouts": {
+  "stage": { "slots": { "model": { "info": "explanation" }, "side": { "info": "context" }, "callout": { "kind": "text" } } },
+  "ask": { "aliases": ["layout:P05"], "slots": { "model": { "info": "explanation" }, "answer": { "info": "instruction" } } },
+  "pair": { "slots": { "left": { "info": "explanation" }, "right": { "info": "explanation" }, "callout": { "kind": "text" } } }
+} }

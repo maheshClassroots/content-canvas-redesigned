@@ -1,0 +1,12 @@
+{
+  "name": "content-canvas-redesigned",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "bin": { "ccr": "bin/ccr.mjs" },
+  "scripts": {
+    "test": "node bin/ccr.mjs test",
+    "serve": "node tools/serve.mjs",
+    "mcp": "node mcp/server.mjs"
+  }
+}

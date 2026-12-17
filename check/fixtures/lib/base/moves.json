@@ -1,0 +1,2 @@
+[ { "id": "move:enter" }, { "id": "move:exit" }, { "id": "move:move" }, { "id": "move:count" },
+  { "id": "move:highlight", "gold": true }, { "id": "move:ring", "gold": true }, { "id": "move:flash", "gold": true } ]

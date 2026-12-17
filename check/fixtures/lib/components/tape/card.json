@@ -1,0 +1,7 @@
+{
+  "type": "tape", "tier": "domain", "status": "core", "purpose": "Tape diagram for a story's quantities.", "notFor": [],
+  "params": { "parts": { "type": "integer", "min": 1, "max": 12, "default": 2 }, "unit": { "type": "number", "min": 20, "max": 400 } },
+  "variants": { "bar": { "purpose": "one tape in parts", "params": ["parts", "unit"], "parts": ["tape", "segment"], "verbs": ["tap"], "states": ["default", "correct", "wrong"] } },
+  "serves": { "maths-model": ["part-whole", "story"] },
+  "examples": [ { "title": "two parts", "variant": "bar", "values": { "parts": 2 } } ]
+}

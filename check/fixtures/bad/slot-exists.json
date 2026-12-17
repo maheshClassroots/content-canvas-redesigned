@@ -1,0 +1,97 @@
+{
+  "ccr": 1,
+  "key": "roti-in-quarters",
+  "band": "middle",
+  "profile": "learn",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "Four equal parts of one roti are quarters.",
+  "header": {
+    "title": "Quarters of a roti"
+  },
+  "footer": {
+    "cue": "Shade three quarters."
+  },
+  "components": [
+    {
+      "id": "roti",
+      "slot": "answer",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "denominator": 4,
+        "numerator": 0,
+        "material": "roti"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Here is one roti, cut into 4 equal parts.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "roti"
+          }
+        },
+        {
+          "move": "highlight",
+          "target": {
+            "id": "roti",
+            "part": "piece",
+            "index": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shade",
+      "by": "learner",
+      "line": "Shade three quarters.",
+      "expect": {
+        "verb": "shade",
+        "on": "roti",
+        "answer": {
+          "count": 3
+        }
+      },
+      "ladder": {
+        "reply": "Count the parts you shaded.",
+        "hints": [
+          "Each part is one quarter."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes, three of four equal parts.",
+        "do": [
+          {
+            "state": "correct",
+            "target": {
+              "id": "roti",
+              "part": "piece",
+              "index": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "sound": "right"
+          }
+        ]
+      }
+    }
+  ]
+}

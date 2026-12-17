@@ -1,0 +1,7 @@
+{
+  "type": "fraction-chart", "tier": "domain", "status": "core", "purpose": "Strips of equal wholes stacked to compare fractions.", "notFor": [],
+  "params": { "denominator": { "type": "integer", "min": 1, "max": 12, "default": 2 }, "rows": { "type": "list", "of": "integer", "maxItems": 6 } },
+  "variants": { "strips": { "purpose": "stacked strips", "params": ["denominator", "rows"], "parts": ["strip", "piece"], "verbs": ["tap"], "states": ["default", "correct", "wrong", "attention"] } },
+  "serves": { "maths-model": ["part-whole"], "idea": ["compare-fractions"] },
+  "examples": [ { "title": "halves and quarters", "variant": "strips", "values": { "rows": [2, 4] } } ]
+}

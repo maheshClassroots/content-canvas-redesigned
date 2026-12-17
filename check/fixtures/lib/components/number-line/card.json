@@ -1,0 +1,15 @@
+{
+  "type": "number-line", "tier": "domain", "status": "core",
+  "purpose": "A line with ticks; a point marks a number.", "notFor": ["part of a whole below grade 5 (use fraction)"],
+  "params": {
+    "from": { "type": "integer", "min": -100, "max": 1000, "default": 0 },
+    "to": { "type": "integer", "min": 1, "max": 10000, "default": 10 },
+    "denominator": { "type": "integer", "min": 1, "max": 12, "default": 1 },
+    "point": { "type": "number", "min": -100, "max": 10000 }
+  },
+  "variants": { "point": { "purpose": "place or read a point", "params": ["from", "to", "denominator", "point"],
+    "parts": ["line", "tick", "point", "label"], "verbs": ["place", "tap"], "states": ["default", "correct", "wrong", "attention"] } },
+  "rules": [ { "id": "rule:number-line.order", "test": "from < to", "message": "from must be less than to", "fix": "Swap from and to." } ],
+  "serves": { "maths-model": ["number-line", "fraction", "counting"], "idea": ["fraction-on-line"] },
+  "examples": [ { "title": "0 to 10", "variant": "point", "values": { "from": 0, "to": 10, "point": 7 } } ]
+}

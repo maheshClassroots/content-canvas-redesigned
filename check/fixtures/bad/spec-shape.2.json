@@ -1,0 +1,30 @@
+{
+  "ccr": 1,
+  "key": "roti-in-quarters",
+  "band": "middle",
+  "profile": "learn",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "Four equal parts of one roti are quarters.",
+  "header": {
+    "title": "Quarters of a roti"
+  },
+  "footer": {
+    "cue": "Shade three quarters."
+  },
+  "components": [
+    {
+      "id": "roti",
+      "slot": "model",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "denominator": 4,
+        "numerator": 0,
+        "material": "roti"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ]
+}

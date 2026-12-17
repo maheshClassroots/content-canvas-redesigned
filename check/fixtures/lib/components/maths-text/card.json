@@ -1,0 +1,6 @@
+{
+  "type": "maths-text", "tier": "basic", "status": "core", "purpose": "A line of written maths in real notation.", "notFor": ["prose (use text)"],
+  "params": { "text": { "type": "string", "maths": true, "required": true } },
+  "variants": { "plain": { "purpose": "one line", "params": ["text"], "parts": ["term"], "verbs": [], "states": ["default", "emphasis", "attention"] } },
+  "examples": [ { "title": "a difference", "variant": "plain", "values": { "text": "7 − 3 = 4" } } ]
+}

@@ -1,0 +1,19 @@
+{
+  "ccr": 1,
+  "widget": "question-and-answer",
+  "band": "middle",
+  "holes": {
+    "model": {
+      "type": "tape",
+      "variant": "bar"
+    },
+    "claim": "x",
+    "options": [
+      "1"
+    ],
+    "right": 9,
+    "lines": {
+      "look": "a"
+    }
+  }
+}

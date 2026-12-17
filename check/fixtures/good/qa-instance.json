@@ -1,0 +1,29 @@
+{
+  "ccr": 1,
+  "widget": "question-and-answer",
+  "band": "middle",
+  "key": "which-is-three-quarters",
+  "holes": {
+    "model": {
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      }
+    },
+    "claim": "Three of four equal parts is three quarters.",
+    "options": [
+      "1/4",
+      "3/4",
+      "4/3"
+    ],
+    "right": 1,
+    "lines": {
+      "look": "Look at the bar.",
+      "ask": "Which fraction is shaded?",
+      "right": "Yes, three quarters.",
+      "reply": "Count the shaded parts."
+    }
+  }
+}
