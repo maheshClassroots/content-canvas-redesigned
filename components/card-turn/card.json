@@ -12,6 +12,10 @@
     "detail": { "type": "string", "maxLength": 24, "means": "one short line under the answer" },
     "cue": { "type": "string", "maxLength": 24, "default": "Tap to see", "means": "the words on the cover" }
   },
+  "moves": {
+    "turn": { "means": "the card turns to a side", "args": { "side": { "type": "enum", "values": ["front", "back"], "means": "the side that ends up showing (default: the other)" } } },
+    "uncover": { "means": "the cover lifts off the answer", "args": {} }
+  },
   "variants": {
     "flip": {
       "purpose": "two faces of one idea; a tap turns the card",

@@ -5,7 +5,7 @@
 import { compile, refs } from './expr.js';
 import { notationErrors } from './text.js';
 import { tryExpand, holePath } from './expand.js';
-import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer } from './resolve.js';
+import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer, numOf } from './resolve.js';
 
 export { paramDefs, resolveComponent };
 
@@ -201,14 +201,7 @@ export function validate(spec, lib = {}) {
       }
       if (!ok) add('rule', `${p}.values`, rule.message || `${rule.id} does not hold: ${rule.test}`, rule.fix || `Change the values so ${rule.test}.`, 'error', { rule: rule.id });
     }
-    // notation in string values
-    for (const [n, v] of Object.entries(c.values || {})) {
-      const d = r.defs[n] || {};
-      const maths = d.maths === true || d.notation === 'maths' || bare(card.type) === 'maths-text';
-      for (const [s, sp] of Array.isArray(v) ? v.map((x, j) => [x, `${p}.values.${n}[${j}]`]) : [[v, `${p}.values.${n}`]]) {
-        if (typeof s === 'string') notation(s, sp, maths);
-      }
-    }
+    // notation in string values: checkValues above
   });
 
   function checkValues(entry, values, path) {
@@ -218,6 +211,11 @@ export function validate(spec, lib = {}) {
       const bad = checkValue(d, v, lib);
       if (bad && bad[2] !== undefined) add('param-bounds', `${path}.${n}[${bad[2]}]`, `${n}[${bad[2]}]: ${bad[0].replace(/^item \d+: /, '')}`, bad[1]);
       else if (bad) add('param-bounds', `${path}.${n}`, `${n}: ${bad[0]}`, bad[1]);
+      // notation in a set's strings too (a widget's worked line lands here): real minus and times
+      const maths = d.maths === true || d.notation === 'maths' || bare(entry.card.type) === 'maths-text';
+      for (const [s, sp] of Array.isArray(v) ? v.map((x, j) => [x, `${path}.${n}[${j}]`]) : [[v, `${path}.${n}`]]) {
+        if (typeof s === 'string') notation(s, sp, maths);
+      }
     }
   }
 
@@ -296,6 +294,43 @@ export function validate(spec, lib = {}) {
     return { e, ref };
   }
 
+  // check:move-args: a component's own move (variant moves) takes only the args its card lists (card.moves.<id>.args),
+  // each typed and in bounds; num args are numbers or "a/b"; maths strings pass the notation check; reach tests
+  // (runtime/expr.js over the component's values, variant and args.<k>) say where the move can land.
+  function moveArgs(e, m, args, path) {
+    const def = (e.card.moves || {})[m];
+    const who = `${e.card.type} move "${m}"`;
+    if (!isObj(def)) { add('move-args', path, `${who} is listed by ${e.card.type}.${e.variantId} but its card gives no args`, 'The card must list the move in card.moves.'); return; }
+    const defs = def.args || {};
+    const menu = Object.entries(defs).map(([k, d]) => `${k}${d.required ? ' (required)' : ''}: ${d.means || d.type}`).join('; ') || 'none';
+    if (args !== undefined && !isObj(args)) { add('move-args', path, 'args is an object', `Args of ${who}: ${menu}.`); return; }
+    const given = args || {};
+    const scope = {};
+    for (const k of Object.keys(given)) if (!(k in defs)) add('move-args', `${path}.${k}`, `"${k}" is not an arg of ${who}`, `Args of ${who}: ${menu}.`);
+    for (const [k, d] of Object.entries(defs)) {
+      const v = given[k];
+      if (v === undefined) { if (d.required) add('move-args', `${path}.${k}`, `${who} needs ${k} (${d.means || d.type})`, `Args of ${who}: ${menu}.`); continue; }
+      if (d.type === 'num') {
+        const x = numOf(v);
+        if (!Number.isFinite(x)) { add('move-args', `${path}.${k}`, `${k}: ${JSON.stringify(v)} is not a number or "a/b"`, `Write ${k} as a number or "a/b" (${d.means || ''}).`); continue; }
+        scope[k] = x;
+        continue;
+      }
+      const bad = checkValue(d, v, lib);
+      if (bad) { add('move-args', `${path}.${k}`, `${k}: ${bad[0]}`, bad[1]); continue; }
+      if (typeof v === 'string') notation(v, `${path}.${k}`, !!d.maths);
+      scope[k] = v;
+    }
+    const sc = { ...(e.values || {}), variant: e.variantId, args: scope };
+    for (const r of def.reach || []) {
+      const needs = [].concat(r.needs || []), without = [].concat(r.without || []);
+      if (needs.some((k) => !(k in scope)) || without.some((k) => given[k] !== undefined)) continue;
+      let ok = true;
+      try { const got = compile(r.test)(sc); ok = got === undefined || Number.isNaN(got) ? true : !!got; } catch { ok = true; }
+      if (!ok) add('move-args', `${path}${needs[0] && !without.length ? `.${needs[0]}` : ''}`, `${who}: ${r.says}`, r.fix || `Args of ${who}: ${menu}.`, r.warn ? 'warn' : 'error');
+    }
+  }
+
   function acts(list_, path, phase) {
     if (!Array.isArray(list_)) { add('spec-shape', path, 'do must be a list of acts', 'Give [ { "move": ..., "target": ... } ].'); return; }
     list_.forEach((a, j) => {
@@ -325,8 +360,17 @@ export function validate(spec, lib = {}) {
       }
       const t = a.target !== undefined ? target(a.target, `${ap}.target`) : null;
       if (kind === 'move') {
-        if (lib.moves && !lib.moves[bare(a.move)] && !(t && t.e.variant && t.e.variant.moves && list(t.e.variant.moves).includes(bare(a.move)))) {
+        const own = !!(t && t.e.variant && t.e.variant.moves && list(t.e.variant.moves).includes(bare(a.move)));
+        if (lib.moves && !lib.moves[bare(a.move)] && !own) {
           add('id-defined', `${ap}.move`, `move "${a.move}" is not defined`, `Use one of: ${Object.keys(lib.moves).join(', ')}.`);
+        }
+        if (own) moveArgs(t.e, bare(a.move), a.args, `${ap}.args`);
+        else if (isObj(a.args)) { // shown words a base move carries (carry value, a note's text, a label): notation too
+          for (const [k, maths] of [['value', true], ['text', false], ['label', false]]) if (typeof a.args[k] === 'string') notation(a.args[k], `${ap}.args.${k}`, maths);
+        }
+        if (own) { /* checked above */ } else if (lib.moves && isObj(lib.moves[bare(a.move)]) && isObj(a.args) && a.args.form !== undefined) {
+          const forms = Object.keys(lib.moves[bare(a.move)].forms || {});
+          if (forms.length && !forms.includes(a.args.form)) add('move-args', `${ap}.args.form`, `move "${bare(a.move)}" has no form "${a.args.form}"`, `Use one of: ${forms.join(', ')}.`);
         }
       }
       if (kind === 'state') {
@@ -474,6 +518,40 @@ export function validate(spec, lib = {}) {
     const hit = shown.find(([t]) => says(t));
     if (hit) add('answer-hidden', hit[1], `"${hit[0]}" states the answer of step "${s.id}" (${right}) before the learner gives it`,
       'Say how to find it, not what it is; keep the answer for right.line (and the hints).');
+    // acts before the ask that land on the answer or mark it: a move whose to/value is the answer (a hop parked on
+    // it), a set that puts it on as a point, a state or a gold move on the answer's own part
+    const rv = numOf(right);
+    const isRight = (x) => x !== undefined && x !== null && (Number.isFinite(rv) && Number.isFinite(numOf(x)) ? Math.abs(numOf(x) - rv) < 1e-9 : String(x).trim() === String(right).trim());
+    const marks = ['selected', 'correct', 'emphasis', 'attention', 'revealed', 'complete'];
+    const onPart = isObj(x.on) ? x.on.part : undefined;
+    const ansIndex = Number.isInteger(a.index) ? a.index : null;
+    const refHits = (ref) => {
+      const r = typeof ref === 'string' ? { id: ref } : ref;
+      if (!isObj(r) || r.id !== onId) return false;
+      if (ansIndex !== null && (r.part === undefined || !onPart || bare(r.part) === bare(onPart)) && (Array.isArray(r.index) ? r.index.includes(ansIndex) : r.index === ansIndex)) return true;
+      return isObj(r.index) && isObj(r.index.where) && Object.values(r.index.where).some(isRight);
+    };
+    const said = (path, what) => add('answer-hidden', path, `${what} the answer of step "${s.id}" (${right}) before the learner gives it`,
+      'Stop short of the answer before the ask (land the move elsewhere, or move it into right.do).');
+    const actLeaks = (list_, path) => (Array.isArray(list_) ? list_ : []).forEach((act, j) => {
+      if (!isObj(act)) return;
+      const ap = `${path}[${j}]`;
+      if (act.together) return actLeaks(act.together, `${ap}.together`);
+      if (act.move && isObj(act.args)) {
+        for (const k of ['to', 'value']) if (!isObj(act.args[k]) && isRight(act.args[k])) return said(`${ap}.args.${k}`, `move "${bare(act.move)}" lands on`);
+      }
+      if ((act.state && marks.includes(bare(act.state)) || (act.move && gold(act))) && refHits(act.target)) return said(`${ap}.target`, `${act.state ? `state "${bare(act.state)}"` : `move "${bare(act.move)}"`} marks`);
+      if (isObj(act.set) && isObj(act.set.values)) {
+        const v = act.set.values;
+        if (Array.isArray(v.points) && v.points.some((q) => (act.set.id === onId || typeof q === 'number') && isRight(q))) return said(`${ap}.set.values.points`, 'a set puts on');
+      }
+    });
+    for (let j = 0; j < i; j++) {
+      const t = steps[j];
+      if (!isObj(t)) continue;
+      actLeaks(t.do, `$.steps[${j}].do`);
+      if (isObj(t.right)) actLeaks(t.right.do, `$.steps[${j}].right.do`);
+    }
   });
 
   // --- check:one-scale

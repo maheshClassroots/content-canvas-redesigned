@@ -6,9 +6,17 @@
 import { compile, refs } from '../runtime/expr.js';
 import { checkValue, paramDefs } from '../runtime/validate.js';
 import { bare } from '../runtime/lib.js';
-import { answerEntry, answerShape, numOf } from '../runtime/resolve.js';
+import { answerEntry, answerShape, numOf, checkAnswer } from '../runtime/resolve.js';
 
-const NEED = ['widget', 'object', 'model', 'visual', 'idea', 'asks', 'form', 'whole', 'given', 'numbers', 'grade', 'band', 'moment', 'key'];
+const NEED = ['widget', 'object', 'model', 'visual', 'idea', 'asks', 'form', 'whole', 'given', 'numbers', 'grade', 'band', 'moment', 'key', 'text'];
+const NEED_MEANS = {
+  widget: 'a widget id (question-and-answer, ...): widget first', object: 'with widget: the model, "type.variant" or { type, variant, values }',
+  model: 'a maths model the card serves (part-whole, number-line, equal-groups, ...)', visual: 'a visual model, or a component id (fraction.grid)',
+  idea: 'an idea the card serves (sharing, hop, ...)', asks: 'the learner verb (shade, place, pick, count, fill, ...)', form: 'story, ...',
+  whole: 'round, ...', given: 'picture, ...', numbers: 'a list (["3/4"], [12, 3]) or an object by param name', grade: '1 to 10',
+  band: 'early | middle | upper | senior', moment: 'introduce | model | try | check', key: 'the board key',
+  text: 'a sentence about the need: fills the fields left out by keywords (router/rules.json text)',
+};
 const FACETS = [['model', 'maths-model'], ['visual', 'visual-model'], ['idea', 'idea']];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -42,6 +50,47 @@ export function readNumbers(list) {
   return out;
 }
 
+// need.text -> the fields the need leaves out, from rules.json text (keywords, asks, numbers, grade). Deterministic:
+// rules in file order, the first phrase found wins per field; numbers in the order they are written.
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+export function textNeed(need, T = {}) {
+  const raw = String(need.text || '');
+  const t = ` ${raw.toLowerCase().replace(/\u2212/g, '-').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/[^\p{L}\p{N}./ ]+/gu, ' ').replace(/\s+/g, ' ')} `;
+  const has = (ph) => t.includes(` ${String(ph).toLowerCase()} `) || t.includes(` ${String(ph).toLowerCase()}.`);
+  const out = {}, why = [];
+  const structured = ['widget', 'model', 'visual', 'idea'].some((k) => need[k] !== undefined);
+  if (!structured) {
+    for (const r of T.facets || []) {
+      if (!(r.phrases || []).some(has)) continue;
+      let used = false;
+      for (const [k, v] of Object.entries(r.need || {})) if (need[k] === undefined && out[k] === undefined) { out[k] = v; used = true; }
+      if (used) why.push(r.id);
+      if (out.model) break;
+    }
+  }
+  if (need.asks === undefined) {
+    const r = (T.asks || []).find((x) => (x.phrases || []).some(has));
+    if (r) { out.asks = r.asks; why.push(r.id); }
+  }
+  if (need.moment === undefined && out.asks && (T.learner || []).some(has)) out.moment = 'try';
+  const g = /\bgrade\s+(\d{1,2})\b/i.exec(raw);
+  if (need.grade === undefined && need.band === undefined && g) out.grade = Number(g[1]);
+  if (need.numbers === undefined) {
+    const nums = [];
+    const re = /(?<![\w./])(\d+\s*\/\s*\d+|\d*\.\d+|\d+|[A-Za-z]+)(?![\w/])/g;
+    let m;
+    while ((m = re.exec(raw.replace(/\bgrade\s+\d{1,2}\b/gi, ' ')))) {
+      const s = m[1];
+      if (/^\d+\s*\/\s*\d+$/.test(s)) nums.push(s.replace(/\s+/g, ''));
+      else if (/^\d*\.\d+$/.test(s)) { const d = s.split('.')[1].length; nums.push(`${Math.round(Number(s) * 10 ** d)}/${10 ** d}`); }
+      else if (/^\d+$/.test(s)) nums.push(Number(s));
+      else if (WORDS.includes(s.toLowerCase()) && WORDS.indexOf(s.toLowerCase()) > 1) nums.push(WORDS.indexOf(s.toLowerCase()));
+    }
+    if (nums.length) { out.numbers = nums; why.push('rule:text-numbers'); }
+  }
+  return { need: { ...need, ...out }, read: out, why };
+}
+
 function scopeOf(need, band) {
   const nums = isObj(need.numbers) ? need.numbers : {};
   const vals = Object.values(nums).filter((v) => typeof v === 'number');
@@ -60,7 +109,12 @@ function readValues(c, need, rules) {
     if (!matches(c, r.on || [])) continue;
     if (!passesWhen(r.when, scope)) continue;
     const values = {};
-    for (const [k, e] of Object.entries(r.values || {})) values[k] = compile(String(e))(scope);
+    // $terms: the whole numbers, and the next one when the step between them is the same; $next: 1 when it was added
+    const ws = need.numbers.map((x) => numOf(x)).filter((x) => Number.isInteger(x));
+    const d = ws.length >= 2 ? ws[1] - ws[0] : null;
+    const same = d !== null && ws.every((x, i) => i === 0 || x - ws[i - 1] === d);
+    const special = { $terms: same ? [...ws, ws[ws.length - 1] + d] : ws, $next: same ? 1 : 0 };
+    for (const [k, e] of Object.entries(r.values || {})) values[k] = String(e) in special ? special[String(e)] : compile(String(e))(scope);
     return { values, rule: r.id };
   }
   return { values: {}, rule: null };
@@ -119,14 +173,33 @@ function pickLayout(need, rules, lib) {
 }
 
 // The answer a learner step starts with: its verb's typed shape (base/verbs.json), filled where the need says it.
-function answerSkeleton(entry, verb, choice, need) {
+// Every candidate is put through checkAnswer (the table check:answer-shape reads), so route never proposes an
+// answer check refuses: a reach test "ans.k == expr" gives its own candidate (count on counting is every thing).
+function answerSkeleton(entry, verb, choice, need, card, onPart) {
   if (!entry) return null;
   const keys = Object.keys(entry.answer || {});
   const nums = Array.isArray(need.numbers) ? readNumbers(need.numbers) : {};
-  const v = choice.values || {};
-  if (keys.includes('value') && nums.fractions && ['place', 'pick'].includes(verb)) return { value: `${nums.num}/${nums.den}` };
-  if (keys.includes('count') && v.perGroup !== undefined && choice.type === 'counting') return { count: v.perGroup };
-  if (keys.includes('count') && verb === 'shade' && v.numerator !== undefined) return { count: v.numerator };
+  const defs = paramDefs(card, choice.variant);
+  const v = { ...Object.fromEntries(Object.entries(defs).filter(([, d]) => d.default !== undefined).map(([n, d]) => [n, d.default])), ...(choice.values || {}) };
+  const vdef = (card.variants || {})[choice.variant] || {};
+  const partCount = (part) => {
+    const ex = (vdef.counts || {})[part];
+    if (ex === undefined) return Infinity;
+    try { const n = Number(compile(String(ex))(v)); return Number.isFinite(n) ? n : Infinity; } catch { return Infinity; }
+  };
+  const cands = [];
+  if (keys.includes('value') && nums.fractions && ['place', 'pick'].includes(verb)) cands.push({ value: `${nums.num}/${nums.den}` });
+  if (keys.includes('count') && verb === 'shade' && v.numerator !== undefined) cands.push({ count: v.numerator });
+  if (keys.includes('value') && verb === 'fill' && Array.isArray(v.terms) && Number.isInteger(v.shown) && v.shown < v.terms.length) cands.push({ value: v.terms[v.shown] });
+  for (const r of entry.reach || []) {
+    const m = /^\s*ans\.([A-Za-z_]+)\s*==\s*(.+?)\s*$/.exec(r.test);
+    if (!m || /\bans\./.test(m[2]) || !keys.includes(m[1])) continue;
+    const nparts = {};
+    for (const q of m[2].matchAll(/nparts\.([A-Za-z_]+)/g)) nparts[q[1]] = partCount(q[1].replace(/_/g, '-'));
+    try { const x = compile(m[2])({ ...v, variant: choice.variant, nparts }); if (Number.isFinite(x)) cands.push({ [m[1]]: x }); } catch { /* not this one */ }
+  }
+  const ctx = { values: v, variantId: choice.variant, onPart, compile, partCount };
+  for (const c of cands) if (!checkAnswer(entry, c, ctx).length) return c;
   return { [keys[0]]: null };
 }
 
@@ -164,10 +237,14 @@ function boardSkeleton(need, band, choice, card, lib) {
     // its typed answer, and the ladder (reply, hints) and right line to write
     spec.header = { caption: '' };
     const on = entry && entry.part ? { id, part: entry.part } : id;
-    steps.push({ id: verb, by: 'learner', line: '', expect: { verb, on, answer: answerSkeleton(entry, verb, { ...choice, values }, need) },
+    steps.push({ id: verb, by: 'learner', line: '', expect: { verb, on, answer: answerSkeleton(entry, verb, { ...choice, values }, need, card, entry && entry.part) },
       ladder: { reply: '', hints: [''], show: 'auto' }, right: { line: '' } });
     fill.push('$.header.caption', '$.steps[1].line', '$.steps[1].expect.answer', '$.steps[1].ladder.reply', '$.steps[1].ladder.hints', '$.steps[1].right.line');
-    if (entry) shape = answerShape(entry, verb, `${choice.type}.${choice.variant}`);
+    if (entry) {
+      shape = answerShape(entry, verb, `${choice.type}.${choice.variant}`);
+      const says = (entry.reach || []).filter((r) => r.needs).map((r) => r.says);
+      if (says.length) shape += `; ${says.join('; ')}`;
+    }
   }
   Object.assign(spec, { components: [comp], steps });
   return { spec, fill, answer: shape };
@@ -242,7 +319,15 @@ export function route(need, lib) {
   const rules = lib.rules || {};
   if (!isObj(need)) return refuse('a need is an object of ids', 'ask:need', { fields: NEED });
   const unknown = Object.keys(need).filter((k) => !NEED.includes(k)).sort();
-  if (unknown.length) return refuse(`unknown need field(s): ${unknown.join(', ')}`, 'ask:need', { fields: NEED });
+  if (unknown.length) return refuse(`unknown need field(s): ${unknown.join(', ')}`, 'ask:need', { fields: NEED, means: NEED_MEANS });
+  if (need.text !== undefined) {
+    if (typeof need.text !== 'string') return refuse('text is a sentence about the need', 'ask:need', { fields: NEED, means: NEED_MEANS });
+    const tx = textNeed(need, rules.text);
+    const r = route(Object.fromEntries(Object.entries(tx.need).filter(([k]) => k !== 'text')), lib);
+    const fromText = { read: tx.read, rules: tx.why };
+    if (r.refused) return { refused: { ...r.refused, fromText } };
+    return { ...r, why: [...tx.why, ...(r.why || [])], fromText };
+  }
   const band = bandOf(need, rules);
   const scope = scopeOf(need, band);
 

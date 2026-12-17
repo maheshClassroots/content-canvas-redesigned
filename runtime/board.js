@@ -341,12 +341,19 @@ export class Board {
       get reducedMotion() { return board.reducedMotion; },
       get pacing() { return board.pacing; },
       set: (values) => board.setValues(rec.spec.id, values),
+      // the verbs the board's learner steps ask of this component (a model nobody taps needs no hit room)
+      asked: (this.spec.steps || []).filter((st) => st.by === 'learner' && st.expect && bare(typeof st.expect.on === 'string' ? st.expect.on : (st.expect.on || {}).id) === rec.spec.id).map((st) => bare(st.expect.verb || '')),
       // the band hit size in board units at the current scale
       hitUnits: () => board.hitPx() / (board.scale || 1),
       // the board-unit size a model's own words land at after its scale (base/type.json modelText: the label step)
       modelText: () => {
         const ty = board.base.type || {};
         return (((ty.ladder || {})[ty.modelText || 'label']) || {}).size || 16;
+      },
+      // the board-unit size of a model's numerals (base/type.json numeralText: dot-field stage labels, a bar's label)
+      numeralText: () => {
+        const ty = board.base.type || {};
+        return (((ty.ladder || {})[ty.numeralText || 'numeral']) || {}).size || 22;
       },
       // another component on this board by id, read when used (not at draw time)
       // -> { id, type, values, api, set(values) } or null. A verdict can land on it: verbs return target { id, part, index }.
@@ -361,6 +368,45 @@ export class Board {
     this.parts.clear(rec.spec.id);
     rec.el.replaceChildren();
     rec.api = rec.module.draw(this.ctxFor(rec)) || {};
+    this.fitComp(rec);
+  }
+
+  /**
+   * Draw-time fit: a domain model always fits its slot. When what it draws (hidden parts too: a later step
+   * may enter them) runs past its host box, the host is scaled down (and nudged) until it fits. Words in a
+   * domain model shrink with it; check:text-floor and check:hit-target still measure the result.
+   */
+  fitComp(rec) {
+    if (!rec || !rec.el || (rec.card || {}).tier !== 'domain' || !rec.el.isConnected) return;
+    const el = rec.el;
+    el.style.transform = ''; el.style.transformOrigin = '';
+    delete el.dataset.fit;
+    const sc = this.scale || 1;
+    const hb = el.getBoundingClientRect();
+    if (!hb.width || !hb.height) return;
+    let u = null;
+    for (const n of el.querySelectorAll('*')) {
+      if (n.closest('.ccr-mark,.ccr-ring')) continue;
+      const paints = n instanceof this.doc.defaultView.SVGElement || n.hasAttribute('data-cc-kind') || [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!paints || n.tagName === 'svg' && n.querySelector('*')) continue;
+      const r = n.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    }
+    if (!u) return;
+    const tol = 0.5 * sc;
+    if (u.l >= hb.left - tol && u.t >= hb.top - tol && u.r <= hb.right + tol && u.b <= hb.bottom + tol) return;
+    // in board units, relative to the host
+    const U = { x: (u.l - hb.left) / sc, y: (u.t - hb.top) / sc, w: (u.r - u.l) / sc, h: (u.b - u.t) / sc };
+    const W = hb.width / sc, H = hb.height / sc;
+    const k = Math.min(1, (W - 1) / U.w, (H - 1) / U.h);
+    const cx = U.x + U.w / 2, cy = U.y + U.h / 2;
+    const l = cx - (U.w * k) / 2, t = cy - (U.h * k) / 2;
+    const dx = Math.max(0, 0.5 - l) + Math.min(0, W - 0.5 - (l + U.w * k));
+    const dy = Math.max(0, 0.5 - t) + Math.min(0, H - 0.5 - (t + U.h * k));
+    el.style.transformOrigin = `${cx.toFixed(2)}px ${cy.toFixed(2)}px`;
+    el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${k.toFixed(4)})`;
+    el.dataset.fit = k.toFixed(4);
   }
 
   /** set act: new values for a component, redrawn in place. */
@@ -368,7 +414,7 @@ export class Board {
     const rec = this.comps.get(id);
     if (!rec) return;
     rec.values = { ...rec.values, ...values };
-    if (rec.api.update) rec.api.update(rec.values);
+    if (rec.api.update) { rec.api.update(rec.values); this.fitComp(rec); }
     else {
       const states = this.parts.all(id).map((p) => [p.name, p.index, p.node.dataset.state, p.node.dataset.overlay, p.node.dataset.flag]);
       this.draw(rec);
@@ -412,7 +458,7 @@ export class Board {
     const st = bare(state);
     const rec = this.comps.get(ref.id) || this.textSlots.get(ref.id);
     if (!rec) return [this.fail('check:id-defined', `no component "${ref.id}"`)];
-    const allowed = ((rec.card.variants || {})[rec.variantId] || {}).states;
+    const allowed = ((rec.card.variants || {})[rec.variantId] || {}).states || rec.card.states;
     if (Array.isArray(allowed)) {
       const ok = allowed.includes(st) || (['revealed', 'complete'].includes(st) && allowed.includes('correct')) || (st === 'default');
       if (!ok) return [this.fail('check:state-not-allowed', `${bare(rec.card.type)}.${rec.variantId} does not take state "${st}"`, `Allowed: ${allowed.join(', ')}.`)];

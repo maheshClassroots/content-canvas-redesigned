@@ -15,6 +15,7 @@
     "found": { "means": "options only: the right value as it travels into the ?", "kind": "string", "maxLength": 16, "optional": true },
     "options": { "means": "2 to 4 option cards, unlettered, parallel in form", "kind": "list", "of": "string", "min": 2, "max": 4, "optional": true },
     "right": { "means": "with options: the index of the right option, from 0", "kind": "integer", "min": 0, "max": 3, "optional": true },
+    "then": { "means": "options only: acts on the model once the answer is right (predict, then see: the hops that land on the answer go here, not in acts)", "kind": "list", "max": 4, "optional": true },
     "entry": { "means": "instead of options: a pad beside the model; mode whole | decimal | fraction, form whole | fraction (the box: one slot, or top over bottom), answer (a number for whole, \"3/4\" for fraction), lead (the working before the box, \"\" for none), digits (most digits per box)", "kind": "object", "keys": ["mode", "form", "answer", "lead", "digits"], "optional": true },
     "label": { "means": "with entry: the label the model takes when the answer is right (3/4 under the bar)", "kind": "string", "maxLength": 24, "optional": true },
     "lines": { "means": "what the tutor says", "kind": "object", "keys": ["look", "ask", "right"] },
@@ -44,6 +45,7 @@
         "right": { "line": { "$hole": "lines.right" }, "do": [
           { "$if": "found", "move": "carry", "target": { "id": "answers", "part": "label", "index": { "$hole": "right" } }, "args": { "to": { "id": "work", "part": "blank" }, "value": { "$hole": "found" }, "form": "fill" } },
           { "$if": "worked", "set": { "id": "work", "values": { "items": { "$hole": "worked" } } } },
+          { "$each": "then", "$group": [ { "$item": "." } ] },
           { "move": "exit", "target": { "id": "answers" } }
         ] } },
       { "$if": "entry", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },

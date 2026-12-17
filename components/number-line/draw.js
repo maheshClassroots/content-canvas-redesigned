@@ -57,7 +57,6 @@ export function num(x) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 
 export function draw(ctx) {
   const v = ctx.values;
@@ -126,9 +125,9 @@ export function draw(ctx) {
     const diff = b - a;
     const sign = diff < 0 ? '−' : '+';
     if (d > 0) {
+      // named in the line's own parts (2 eighths is −2/8, not −1/4), a whole number of wholes as a whole
       const n = Math.round(Math.abs(diff) * d);
-      const g = gcd(n, d) || 1;
-      return n % d === 0 ? `${sign}${n / d}` : `${sign}${n / g}/${d / g}`;
+      return n % d === 0 ? `${sign}${n / d}` : `${sign}${n}/${d}`;
     }
     return `${sign}${Math.round(Math.abs(diff) * 1e6) / 1e6}`;
   };

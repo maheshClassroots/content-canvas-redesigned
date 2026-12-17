@@ -7,6 +7,7 @@
 //   "$group": [items]            -> with $each: emit these items (in order) per entry instead of the item itself
 //   { "$item": "field" }         -> inside $each: the entry's field ("." for the entry itself)
 //   { "$index": true }           -> inside $each: the entry's index
+//   { "$if": "h", "$value": a, "$else": b } -> a scalar: a when hole h is given (and not an empty list), else b
 
 import { isObj } from './resolve.js';
 const INSTANCE_KEYS = ['ccr', 'widget', 'key', 'band', 'profile', 'holes'];
@@ -127,6 +128,12 @@ function fill(node, holes, item, index, at = '$', map = {}, each = null) {
     return out;
   }
   if (!isObj(node)) return node;
+  if ('$value' in node) { // a scalar chosen by a hole: { "$if": "asks", "$value": "try", "$else": "model" } (an empty list is not given)
+    const neg = String(node.$if).startsWith('!');
+    const v = get(holes, String(node.$if).replace(/^!/, ''));
+    const given = v !== undefined && v !== null && !(Array.isArray(v) && !v.length);
+    return given !== neg ? node.$value : node.$else;
+  }
   if ('$if' in node) {
     const neg = String(node.$if).startsWith('!');
     const given = get(holes, String(node.$if).replace(/^!/, '')) !== undefined;

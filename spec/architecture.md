@@ -136,6 +136,9 @@ export function draw(ctx) {               // ctx: see below
 ```
 
 - **Budget:** a card under 5 KB.
+- **Own moves** a variant lists (`"moves": ["hop"]`) are described once in `card.moves.<id>`: `{ means, args: { <name>: { type, min, max, values, maxLength, maths, required, means } }, reach: [ { test, says, needs, without, warn } ] }` (arg type `num`: a number or `"a/b"`). `check:move-args` checks a move act against it.
+- **States** may be given once at card level (`card.states`) for every variant that lists none.
+- **Fit:** a domain component draws any in-bounds values inside its box; the runtime scales a domain drawing that still runs past its box (`check/fit-test.mjs`).
 - **Param types:** `integer`, `number`, `string`, `boolean`, `enum` (with `values`), `list` (with `of` and `maxItems`), `fraction` (`"3/4"`) and `hue` (one of the base hues).
 - **Cross rules** use `runtime/expr.js`. Its grammar:
   - numbers, strings and param names;

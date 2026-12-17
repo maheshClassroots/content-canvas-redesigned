@@ -1,105 +1,19 @@
 {
   "spec": "bench/seat-trial-2/U3.json",
   "key": "U3",
-  "errors": [
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 80, 1149, 176] outside its slot model [82, 80, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "988/light/2-deal",
-        "988/light/ladder-1-ask-reply",
-        "988/light/ladder-2-ask-hint",
-        "988/dark/2-deal",
-        "988/dark/ladder-1-ask-reply",
-        "988/dark/ladder-2-ask-hint"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 132, 1149, 176] outside its slot model [82, 132, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "988/light/3-ask",
-        "988/light/ladder-3-ask-right",
-        "988/dark/3-ask",
-        "988/dark/ladder-3-ask-right"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 80, 1362, 176] outside its slot model [82, 80, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "776/light/2-deal",
-        "776/dark/2-deal"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 132, 1362, 176] outside its slot model [82, 132, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "776/light/3-ask",
-        "776/dark/3-ask"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 75, 760, 180] outside its slot model [82, 80, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "phone/light/0-mount",
-        "phone/light/1-look",
-        "phone/dark/0-mount",
-        "phone/dark/1-look"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 80, 1526, 176] outside its slot model [82, 80, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "phone/light/2-deal",
-        "phone/dark/2-deal"
-      ]
-    },
-    {
-      "check": "check:inside-slot",
-      "severity": "error",
-      "path": "model",
-      "message": "\"model\" draws [82, 132, 1526, 176] outside its slot model [82, 132, 760, 176]",
-      "fix": "Fewer items, or a layout with a bigger slot.",
-      "at": [
-        "phone/light/3-ask",
-        "phone/dark/3-ask"
-      ]
-    }
-  ],
+  "errors": [],
   "warnings": [],
   "measures": {
     "renderMs": {
-      "988/light": 31.2,
-      "776/light": 24.2,
-      "phone/light": 24.8,
-      "988/dark": 25.4,
-      "776/dark": 29.6,
-      "phone/dark": 25.3
+      "988/light": 34.1,
+      "776/light": 31.5,
+      "phone/light": 31.1,
+      "988/dark": 32.3,
+      "776/dark": 30.2,
+      "phone/dark": 30.8
     },
     "domNodes": 87,
-    "bytesLoaded": 101518
+    "bytesLoaded": 167358
   },
   "shots": [
     "U3-988-light-0-mount.png",
@@ -134,7 +48,7 @@
     "U3-phone-dark-3-ask.png"
   ],
   "counts": {
-    "errors": 7,
+    "errors": 0,
     "warnings": 0,
     "shots": 30
   }

@@ -1,6 +1,6 @@
 # Bench: ccr against the status quo Content Canvas
 
-Measured 2026-12-17 15:57 UTC by `bench/tools/compare.mjs`, median of 3 runs. Raw numbers: `results.json`.
+Measured 2026-12-17 16:22 UTC by `bench/tools/compare.mjs`, median of 3 runs. Raw numbers: `results.json`.
 
 How: ccr (content-canvas-redesigned) against the status quo Content Canvas (design-system/content_canvas, black box) for the bench targets. Both opened from file:// in Chromium (Playwright) at a 1280x800 viewport; ccr applet with its frame at 988 px wide, status quo Board-Player at frame=988 (kits: Chapter-Kits, which draws the chapter's six kits). Times are from navigation start: firstDrawMs = first svg shape drawn in the board root; restMs = board drawn and no finite animation for two frames (kits: chapter page at rest plus the preset's click-to-rest; routed intents: the router build to rest). scriptMs and taskMs: CDP Performance ScriptDuration and TaskDuration at rest; heapAfterGc: CDP JSHeapUsedSize after a forced GC at rest. Each measure is the median of 3 runs (light). ccr is then played to the end, each learner step answered right through board.verbs.autoAnswer, and shot light and dark; the status quo end shots are the earlier captures in bench/status-quo.
 
@@ -10,8 +10,8 @@ Read the bytes column with care: the status quo has no per-board applet, so its 
 
 | target | sys | bytes | JS | data | first draw ms | rest ms | board nodes | heap (after GC) | script ms | errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| target-option-states | ccr | 180.6 KB | 128.6 KB | 48.1 KB | 27 | 54 | 54 | 1817.8 KB | 1 | 0 |
-| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 78 | 106 | 44 | 4991.5 KB | 22 | 0 |
+| target-option-states | ccr | 182.8 KB | 130.8 KB | 48.1 KB | 30 | 58 | 54 | 1823.5 KB | 1 | 0 |
+| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 77 | 106 | 44 | 4991.5 KB | 23 | 0 |
 | target-zone-states | ccr | 190.3 KB | 141.0 KB | 45.2 KB | 22 | 52 | 22 | 1743.0 KB | 1 | 0 |
 | | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 73 | 96 | 27 | 4875.3 KB | 21 | 0 |
 | three-quarters-keyed | ccr | 181.2 KB | 132.6 KB | 46.0 KB | 29 | 56 | 46 | 1772.1 KB | 1 | 0 |
@@ -22,8 +22,8 @@ Read the bytes column with care: the status quo has no per-board applet, so its 
 | | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 71 | 98 | 71 | 4914.6 KB | 21 | 0 |
 | mo-12-hundred-grid | ccr | 168.2 KB | 123.4 KB | 42.4 KB | 28 | 54 | 206 | 1740.1 KB | 1 | 0 |
 | | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 71 | 97 | 109 | 4820.8 KB | 20 | 0 |
-| question-and-answer-number-line | ccr | 200.1 KB | 149.2 KB | 47.9 KB | 28 | 52 | 80 | 1792.9 KB | 1 | 0 |
-| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 80 | 104 | 67 | 5082.6 KB | 23 | 0 |
+| question-and-answer-number-line | ccr | 203.2 KB | 151.2 KB | 49.1 KB | 30 | 59 | 80 | 1799.2 KB | 1 | 0 |
+| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 80 | 106 | 67 | 5082.6 KB | 24 | 0 |
 | story-scene | ccr | 201.2 KB | 149.8 KB | 48.0 KB | 26 | 52 | 28 | 1774.0 KB | 1 | 0 |
 | | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 78 | 106 | 121 | 5090.8 KB | 24 | 0 |
 | claim-and-judge-fraction-chart | ccr | 168.3 KB | 117.1 KB | 47.2 KB | 30 | 55 | 157 | 1803.2 KB | 1 | 0 |
@@ -36,18 +36,18 @@ Read the bytes column with care: the status quo has no per-board applet, so its 
 | | status quo | 2089.0 KB | 1590.2 KB | 158.2 KB | 84 | 160 (preset 29) | 96 | 3468.6 KB | 24 | 0 |
 | cube-to-hexagon-side-4 | ccr | 173.0 KB | 124.9 KB | 44.6 KB | 29 | 55 | 114 | 1774.1 KB | 1 | 0 |
 | | status quo | 2089.0 KB | 1590.2 KB | 158.2 KB | 84 | 147 (preset 19) | 135 | 3380.9 KB | 23 | 0 |
-| intent-i6 | ccr | 167.3 KB | 123.4 KB | 41.7 KB | 27 | 55 | 17 | 1689.6 KB | 1 | 0 |
-| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 75 | 145 | 12 | 5178.4 KB | 21 | 0 |
-| intent-i10 | ccr | 151.1 KB | 110.1 KB | 39.0 KB | 24 | 49 | 29 | 1698.9 KB | 1 | 0 |
+| intent-i6 | ccr | 169.5 KB | 125.6 KB | 41.7 KB | 28 | 55 | 17 | 1694.5 KB | 1 | 0 |
+| | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 77 | 145 | 12 | 5178.4 KB | 21 | 0 |
+| intent-i10 | ccr | 153.4 KB | 112.3 KB | 39.1 KB | 25 | 51 | 29 | 1702.0 KB | 1 | 0 |
 | | status quo | 2920.8 KB | 1643.8 KB | 1015.4 KB | 76 | 145 | 25 | 5027.6 KB | 21 | 0 |
 
 ## Totals and ratios
 
 | | bytes | JS | data | first draw ms | rest ms | board nodes | heap | script ms | errors |
 |---|---|---|---|---|---|---|---|---|---|
-| ccr | 2614.7 KB | 1899.4 KB | 663.9 KB | 402 | 802 | 1247 | 26356.6 KB | 15 | 0 |
-| status quo | 40484.4 KB | 24443.2 KB | 11802.1 KB | 1167 | 1814 | 878 | 68464.1 KB | 333 | 1 |
-| status quo / ccr | 15x | 13x | 18x | 2.9x | 2.3x | 0.7x | 2.6x | 22x | |
+| ccr | 2624.5 KB | 1908.0 KB | 665.1 KB | 409 | 815 | 1247 | 26376.5 KB | 15 | 0 |
+| status quo | 40484.4 KB | 24443.2 KB | 11802.1 KB | 1168 | 1816 | 878 | 68464.1 KB | 335 | 1 |
+| status quo / ccr | 15x | 13x | 18x | 2.9x | 2.2x | 0.7x | 2.6x | 22x | |
 
 ### Errors seen
 
@@ -76,11 +76,11 @@ Read the bytes column with care: the status quo has no per-board applet, so its 
 | status quo, no widget fits | relay docs/APPLET-DESIGN-GUIDE.md (snapshot 2026-12-17) | 28.2 KB |
 | **status quo, no widget fits** | **total** | **1722.1 KB** |
 | ccr, live answer | pointer (`node bin/ccr.mjs pointer`) | 8.1 KB |
-| ccr, live answer | route (T1 need) (`node bin/ccr.mjs route '{"widget":"question-and-answer","object":"fraction.bar","grade":4}'`) | 2.2 KB |
-| ccr, live answer | schema fraction.bar (`node bin/ccr.mjs schema fraction.bar`) | 3.5 KB |
+| ccr, live answer | route (T1 need) (`node bin/ccr.mjs route '{"widget":"question-and-answer","object":"fraction.bar","grade":4}'`) | 2.3 KB |
+| ccr, live answer | schema fraction.bar (`node bin/ccr.mjs schema fraction.bar`) | 4.0 KB |
 | ccr, live answer | schema board (`node bin/ccr.mjs schema board`) | 15.9 KB |
-| ccr, live answer | schema question-and-answer (whole widget) (`node bin/ccr.mjs schema question-and-answer`) | 5.7 KB |
-| **ccr, typical** | **pointer + route + one type.variant schema** | **13.8 KB** |
+| ccr, live answer | schema question-and-answer (whole widget) (`node bin/ccr.mjs schema question-and-answer`) | 6.0 KB |
+| **ccr, typical** | **pointer + route + one type.variant schema** | **14.4 KB** |
 | ccr, seat trial T1 | Grade 4: 2/5 strip shaded, pick the fraction from three options (question-and-answer) (3 check loops) | 36.6 KB read (87.1 KB returned) |
 | ccr, seat trial T2 | Grade 6: place 3/4 on a 0-1 line in quarters; wrong-try hint 'count the jumps from 0' (2 check loops) | 10.0 KB read (12.6 KB returned) |
 | ccr, seat trial T3 | Grade 5: 12 counters dealt into 3 equal groups; tap the group that is one third (6 check loops) | 12.8 KB read (31.5 KB returned) |
@@ -90,26 +90,26 @@ Read the bytes column with care: the status quo has no per-board applet, so its 
 - BUILD-GUIDE stage 4 phase study step 2, when a widget takes the need: needs.json whole, then the widget reference board and example mini are played (not bytes), then APPLET-DESIGN-GUIDE sections 1 to 9.
 - Step 2 when no widget fits, as instructed: plan, needs, index, components.json and limits.json, the read files of concerns layout-library, interaction, interactive, content-components, data-maths-diagrams, model-library, then APPLET-DESIGN-GUIDE. plan.json is told to be read by group, so this is the upper bound of what the guide sends a seat to.
 - On demand, not counted: content-canvas.vocabulary.json 1952.0 KB, source/components/component-specs.json 837.8 KB, source/components/routes.json 98.0 KB.
-- Ratio: status quo widget path / ccr seat trial per task = 2.0x; no-widget path / ccr seat trial per task = 81x; no-widget path / ccr typical = 125x.
-- Caveat: `schema question-and-answer` returns 5.7 KB (it inlines every fitting model schema); a seat that reads it whole pays that. The seat trial filtered it.
+- Ratio: status quo widget path / ccr seat trial per task = 2.0x; no-widget path / ccr seat trial per task = 81x; no-widget path / ccr typical = 119x.
+- Caveat: `schema question-and-answer` returns 6.0 KB (it inlines every fitting model schema); a seat that reads it whole pays that. The seat trial filtered it.
 
 ## Library size
 
 | | code bytes | code lines | css bytes | data bytes | data lines | files | total bytes | total lines |
 |---|---|---|---|---|---|---|---|---|
 | status quo | 1636.5 KB | 8556 | 257.3 KB | 1545.0 KB | 55082 | 16 | 3438.8 KB | 65223 |
-| ccr | 430.1 KB | 7780 | 0.0 KB | 235.0 KB | 6539 | 79 | 665.1 KB | 14319 |
-| status quo / ccr | 3.8x | 1.1x | | 6.6x | | | 5.2x | 4.6x |
+| ccr | 441.5 KB | 7951 | 0.0 KB | 237.6 KB | 6573 | 79 | 679.1 KB | 14524 |
+| status quo / ccr | 3.7x | 1.1x | | 6.5x | | | 5.1x | 4.5x |
 
 - Status quo: source/runtime canvas.js board.js router.js predicates.js; source/assets/canvas.css; source/components/*.json. canvas.js is a built file (1.5 MB); its lines are long.
-- ccr: runtime/*.js, components/*/draw.js and card.json, base/*.json. Not counted above: router 21.1 KB, widgets 49.9 KB, packs 17.4 KB, profiles 3.3 KB.
+- ccr: runtime/*.js, components/*/draw.js and card.json, base/*.json. Not counted above: router 32.0 KB, widgets 50.2 KB, packs 17.4 KB, profiles 3.3 KB.
 
 ## Files a contributor touches to add one component
 
 Measured on `dot-field`, a component both systems have. grep -rlwF 'dot-field' over each repo (ccr without bench/ and study/): every file that names the component's id.
 
 - Status quo: 29 files name it, 20 of them authored: `tools/limits.mjs`, `tools/gestures.mjs`, `tools/check-kits.mjs`, `tools/reference/catalogue.js`, `tools/reference/browser.js`, `source/guidance/12-interaction.html`, `source/contracts/canvas-contract.json`, `source/runtime/canvas.js`, `source/components/plan.json`, `source/components/limits.json`, `source/components/component-specs.json`, `source/components/parts.json`, `source/components/changes.json`, `source/manifest.json`, `source/assets/canvas.css`, `reference/kits/CBG08P1C01/chapter.json`, `reference/kits/CBG06P1C01/chapter.json`, `reference/kits/CBG06P1C01/TOKEN-PROPOSALS.md`, `reference/kits/CBG06P1C01/growing-picture.kit.js`, `reference/kits/CBG06P1C01/growing-picture.kit.json`; the rest generated: `content-canvas.components.json`, `Board-Player.html`, `content-canvas.index.json`, `content-canvas.plan.json`, `Interaction-Catalogue.html`, `content-canvas.vocabulary.json`, `Chapter-Kits.html`, `Content-Canvas.html`, `Vocabulary.html`. study/intent-system-routing.md: a component is spread across plan, component-specs, limits, routes serves, parts, vocabulary; its code is in canvas.js and canvas.css; then 9 generators regenerate the root files and pages.
-- ccr: the component is one folder of 2 files (`components/dot-field/card.json`, `components/dot-field/draw.js`); 20 files in the repo name it in all: `spec/motion-reference.md`, `spec/component-reference.md`, `spec/motion-reference.json`, `README.md`, `packs/chapters/CBG06P1C01/chapter.json`, `packs/chapters/CBG06P1C01/presets/growing-picture-squares-as-dots.json`, `components/counting/card.json`, `components/README.md`, `components/sequence/card.json`, `components/dot-field/card.json`, `components/dot-field/draw.js`, `taxonomy/status-quo-ids.json`, `check/examples/dot-field-square.json`, `check/examples/dot-field-growing-squares.json`, `base/verbs.json`, `widgets/growing-picture/widget.json`, `widgets/growing-picture/boards/squares-as-dots.json`, `widgets/sequence-strip/widget.json`, `widgets/claim-and-judge/widget.json`, `widgets/question-and-answer/widget.json`.
+- ccr: the component is one folder of 2 files (`components/dot-field/card.json`, `components/dot-field/draw.js`); 22 files in the repo name it in all: `runtime/board.js`, `spec/motion-reference.md`, `spec/component-reference.md`, `spec/motion-reference.json`, `README.md`, `packs/chapters/CBG06P1C01/chapter.json`, `packs/chapters/CBG06P1C01/presets/growing-picture-squares-as-dots.json`, `components/counting/card.json`, `components/README.md`, `components/sequence/card.json`, `components/dot-field/card.json`, `components/dot-field/draw.js`, `taxonomy/status-quo-ids.json`, `check/examples/dot-field-square.json`, `check/examples/dot-field-growing-squares.json`, `base/verbs.json`, `base/type.json`, `widgets/growing-picture/widget.json`, `widgets/growing-picture/boards/squares-as-dots.json`, `widgets/sequence-strip/widget.json`, `widgets/claim-and-judge/widget.json`, `widgets/question-and-answer/widget.json`.
 
 ## Side by side, end state
 

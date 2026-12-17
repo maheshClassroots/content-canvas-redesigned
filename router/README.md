@@ -2,7 +2,9 @@
 
 `route(need, lib)` is pure and deterministic (no clock, randomness or I/O; key order never matters). `rules.json` holds ordered refusals, gates, defaults and layouts. There are no numeric scores (D2).
 
-**Need fields:** `widget object model visual idea asks form whole given numbers grade band moment key`. Any other field is refused with `ask:need`.
+**Need fields:** `widget object model visual idea asks form whole given numbers grade band moment key text`. Any other field is refused with `ask:need`; the refusal carries `means`, one line per field.
+
+**Free text (`need.text`).** A sentence about the need fills only the fields the need leaves out, from `rules.json` `text` (deterministic: rules in file order, the first phrase found wins per field; phrases match whole words, case and hyphens ignored). `facets` give model, visual (a component id such as `fraction.grid`), idea or whole, and are read only when no `widget`, `model`, `visual` or `idea` is given; `asks` gives the learner verb ("one group" is `pick`, then shade, place, count, fill, pick), and with a learner word (learner, student, child, pupil) the moment `try`; numbers are read in the order written (`a/b`; `0.45` as `45/100`; whole numbers and their words up to twenty; the grade number left out); `grade n` gives grade. The answer carries `fromText: { read, rules }` and the text rules lead `why`.
 
 ## Order
 
@@ -15,6 +17,11 @@
 6. **Layout:** `try` or `check` -> `ask`, else `stage` (or the first layout with a `model` slot if those are missing).
 
 The answer: `{ choice: { type, variant, values, layout, slot }, why: [rule ids], skeleton: <board spec>, fill: [paths to write], others, struck }` or `{ refused: { reason, ask, rule?, fits?, struck? } }`.
+
+## Answers route proposes
+
+- The learner step's answer is checked with `checkAnswer` (the table `check:answer-shape` reads) before it is proposed: candidates are a fraction placed (`{ value: "a/b" }`), a shade count (`numerator`), a sequence's next term (`terms[shown]`) and every reach test of the form `ans.k == expr` evaluated on the values (count on counting is every thing: 15 into 5 is `{ count: 15 }`; pick on a group is `{ count: perGroup }`). If none passes, the answer is `{ <key>: null }` and `fill` lists it. The `answer` line adds the reach sentences, so the seat reads what each key means.
+- A read value may be `$terms` (the whole numbers, plus the next one when the step between them is the same) or `$next` (1 when it was added): `rule:read-terms` turns 3, 7, 11, 15 into a strip with 19 in one blank.
 
 ## Decisions (where the architecture was silent)
 

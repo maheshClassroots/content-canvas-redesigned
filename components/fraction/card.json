@@ -26,12 +26,18 @@
   "paths":{"type":"list","of":"string","maxItems":48,"means":"a path per part"},
   "hue":{"type":"hue","means":"referent hue"}
  },
+ 
+ "states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+ "moves":{
+  "split":{"means":"cut each whole into its parts (or into new ones)","args":{"into":{"type":"integer","min":1,"max":12,"means":"new parts per whole"},"parted":{"type":"boolean","means":"move the parts apart"}}},
+  "merge":{"means":"the parts close into one uncut whole","args":{}}
+ },
  "variants":{
-  "bar":{"purpose":"a strip","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue","lay","unit"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:fraction.bar"]},
-  "circle":{"purpose":"a round whole","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:fraction.circle"]},
-  "set":{"purpose":"1 to 12 things","params":["numerator","denominator","shaded","shadeable","pickParts","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"denominator"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]},
-  "grid":{"purpose":"cells; 100 is the hundred grid","params":["numerator","denominator","shaded","shadeable","pickParts","ruled","shares","readout","hue"],"parts":["whole","piece","rule","share","readout"],"counts":{"piece":"denominator"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]},
-  "shape":{"purpose":"parts from paths","params":["numerator","denominator","shaded","shadeable","pickParts","paths","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"len(paths)"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]}
+  "bar":{"purpose":"a strip","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue","lay","unit"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"aliases":["variant:fraction.bar"]},
+  "circle":{"purpose":"a round whole","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"aliases":["variant:fraction.circle"]},
+  "set":{"purpose":"1 to 12 things","params":["numerator","denominator","shaded","shadeable","pickParts","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"denominator"},"verbs":["shade","pick"]},
+  "grid":{"purpose":"cells; 100 is the hundred grid","params":["numerator","denominator","shaded","shadeable","pickParts","ruled","shares","readout","hue"],"parts":["whole","piece","rule","share","readout"],"counts":{"piece":"denominator"},"verbs":["shade","pick"]},
+  "shape":{"purpose":"parts from paths","params":["numerator","denominator","shaded","shadeable","pickParts","paths","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"len(paths)"},"verbs":["shade","pick"]}
  },
  "rules":[
   {"id":"rule:fraction-parts","test":"numerator <= denominator * wholes","message":"more shaded than parts","fix":"Lower numerator."},

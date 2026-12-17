@@ -12,11 +12,10 @@
   "steps": [
     { "id": "start", "by": "app", "line": "The point stands on six sevenths.",
       "do": [ { "state": "emphasis", "target": { "id": "line", "part": "tick-label", "index": 6 } } ] },
-    { "id": "back", "by": "app", "line": "Take away four sevenths: four hops of one seventh, back.",
-      "do": [ { "move": "hop", "target": { "id": "line" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } } ] },
-    { "id": "pick", "by": "learner", "line": "Where did the point land?",
+    { "id": "pick", "by": "learner", "line": "Take away four sevenths: four hops of one seventh back. Where will the point land?",
       "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": 1 } },
-      "ladder": { "reply": "Read the fraction under the point.", "show": "auto" },
-      "right": { "line": "Two sevenths are left." } }
+      "ladder": { "reply": "Count four ticks back from the point.", "show": "auto" },
+      "right": { "line": "Two sevenths are left: watch the four hops back.",
+        "do": [ { "move": "hop", "target": { "id": "line" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } } ] } }
   ]
 }

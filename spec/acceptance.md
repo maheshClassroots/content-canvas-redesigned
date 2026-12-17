@@ -25,7 +25,8 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:gold-one | At most one attention (gold) thing per step, never on a judged part | error | I-FND (D3) |
 | check:notation | Maths text uses U+2212 minus, U+00D7 times, no bare leading point, no letter x for times, no `*` | error | I-FND, I-DEM |
 | check:answer-shape | A learner step's `expect.answer` has the shape its verb is judged on (`base/verbs.json`, the table the runtime judge reads) and can be reached (index in range, value on the line, the component takes the verb) | error | I-INT, seat trial T3 |
-| check:answer-hidden | The picture never shows the answer it asks for at the moment it asks | error | I-SYS |
+| check:answer-hidden | The picture never shows the answer it asks for at the moment it asks: no text states it, and no act before the ask lands a move on it or marks its part | error | I-SYS |
+| check:move-args | A component's own move takes only the args its card lists (`card.moves`), typed, in bounds and reachable (a hop lands on a tick of its line; by goes a whole number of times); a base move's form is one of its forms | error | I-MOV |
 | check:one-scale | Components compared (same `compare` group) share one unit size | error | I-LAY |
 | check:alias | An old id (a layout's, card's or variant's `aliases`) is read as its new id; the warn names the new id | warn | I-TAX |
 | check:density | Words per text slot and items per list or table stay under the band's ceilings (table rows max 5) | warn | I-LAY, D15 |
@@ -48,6 +49,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:context-quiet | Context pieces carry no attention or emphasis | error | I-LAY |
 | check:verdict-colour | Green and red appear only on judged things | error | I-FND |
 | check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |
+| check:render | `check --render` ran the drawn checks (Playwright found); a render that cannot run is an error, never a pass | error | I-CHK |
 
 ## C. Library (test)
 
@@ -55,5 +57,6 @@ Severity: **error** blocks; **warn** is reported but does not block.
 |---|---|---|
 | check:card-shape | A card has type, tier, status, purpose, notFor, params, variants (purpose, params, parts, verbs, states), and is under 5 KB | error |
 | check:examples-draw | Every card example validates and draws with zero render errors | error |
+| check:domain-fits | Every domain card draws any in-bounds values inside its slot (`check/fit-test.mjs`: ask, stage, row and scene model slots, 988 and phone) | error |
 | check:widget-holes | Every widget reference board's holes expand to a spec that passes A and B | error |
 | check:alias-unique | No alias names two things | error |

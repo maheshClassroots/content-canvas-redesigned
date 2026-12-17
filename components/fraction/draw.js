@@ -174,7 +174,10 @@ export function draw(ctx) {
   const variant = ctx.variant;
   let sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
   const MT = ctx.modelText ? ctx.modelText() : 13; // model words land at the label step after the scale
+  // the label under a bar names the whole: the numeral step (ruling 17 Dec: ~24 px at 988), not the label step
+  const NT = variant === 'bar' && ctx.numeralText ? ctx.numeralText() : MT;
   let fs = Math.max(16, Math.ceil(MT / sc));
+  let fsL = Math.max(16, Math.ceil(NT / sc));
   const L = layout(variant, v, fs);
   // a focus model fills its slot: the view is the drawing (and room for a stacked label under it, which may
   // arrive later, so the size never changes), widened to the slot's shape - not the model space's empty margins
@@ -182,7 +185,7 @@ export function draw(ctx) {
   if (L.box) {
     const padX = 14 + (v.parted ? 22 : 0), padY = 14 + (v.parted ? 8 : 0);
     for (let i = 0; i < 3; i++) {
-      const lab = 14 + 2 * fs * 1.08 + 6;
+      const lab = 14 + 2 * fsL * 1.08 + 6;
       const left = L.box.x - padX, right = L.box.x + L.box.w + padX;
       const top = L.box.y - padY, bottom = Math.max(L.box.y + L.box.h + padY, L.under + lab + 6);
       let vw = right - left, vh = bottom - top;
@@ -193,6 +196,7 @@ export function draw(ctx) {
       view = [(left + right) / 2 - vw / 2, y0, vw, vh];
       sc = ctx.box.w / vw;
       fs = Math.max(12 / sc, MT / sc);
+      fsL = Math.max(12 / sc, NT / sc);
     }
   }
   const total = L.pieces.length;
@@ -287,7 +291,7 @@ export function draw(ctx) {
 
   // words: the label under the whole; the grid's readout and legend beside it
   if (v.label && variant !== 'grid') {
-    const t = mathsText(ctx, 220, L.under + 14, v.label, fs);
+    const t = mathsText(ctx, 220, L.under + 14, v.label, fsL);
     ctx.part(t.g, { name: 'label', index: 0, kind: 'text' });
     svg.append(t.g);
   }

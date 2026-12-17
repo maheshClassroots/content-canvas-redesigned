@@ -137,7 +137,14 @@ export function checkAnswer(entry, answer, ctx = {}) {
       const got = ctx.compile(r.test)(scope);
       ok = got === undefined || Number.isNaN(got) ? true : !!got;
     } catch { ok = true; }
-    if (!ok) out.push({ message: r.says, fix: r.needs ? `Write ${shape}.` : `Set the component so ${r.test}.` });
+    if (!ok) {
+      // an equality reach test names the one value that is judged right here: say it
+      const eq = /^\s*ans\.([A-Za-z_]+)\s*==\s*(.+?)\s*$/.exec(r.test);
+      let want;
+      if (eq && !/\bans\./.test(eq[2])) { try { want = ctx.compile(eq[2])(scope); } catch { want = undefined; } }
+      const fix = want !== undefined && Number.isFinite(want) ? `Write { "${eq[1]}": ${want} } here (${r.says}).` : r.needs ? `Write ${shape}.` : `Set the component so ${r.test}.`;
+      out.push({ message: r.says, fix });
+    }
   }
   return out;
 }

@@ -1,5 +1,5 @@
 {
-  "about": "Type ladder by role (tier 0). Sizes in board units. Rulings V3 (cue weight 600, superscripts 0.7) and V5 (the footer cue uses the cue size). modelText: the role a model's own words (labels, ticks, captions) land at after the model is scaled into its slot (the status quo draws them at label size, 16/700), never the micro floor.",
+  "about": "Type ladder by role (tier 0). Sizes in board units. Rulings V3 (cue weight 600, superscripts 0.7) and V5 (the footer cue uses the cue size). modelText: the role a model's own words (labels, ticks, captions) land at after the model is scaled into its slot (the status quo draws them at label size, 16/700), never the micro floor. numeral: a number or fraction that names a model's stage or whole (dot-field stage labels, the label under a bar), the status quo's 24 px bold at 988 (22 board units, ruling 17 Dec).",
   "families": { "text": "Roboto, 'Helvetica Neue', Arial, sans-serif", "variable": "'Times New Roman', Tinos, 'Liberation Serif', Georgia, serif" },
   "weights": { "content": 500, "cue": 600, "control": 700, "destination": 800 },
   "ladder": {
@@ -10,6 +10,7 @@
     "body": { "size": 24, "weight": 500, "line": 1.5, "track": "0", "ink": "body" },
     "cue": { "size": 24, "weight": 600, "line": 1.35, "track": "0", "ink": "body" },
     "label": { "size": 16, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" },
+    "numeral": { "size": 22, "weight": 700, "line": 1.25, "track": "0", "ink": "ink", "tabular": true },
     "caption": { "size": 16, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" },
     "figure": { "size": 44, "weight": 800, "line": 1.1, "track": "0", "ink": "ink", "tabular": true },
     "micro": { "size": 12, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" }
@@ -29,6 +30,7 @@
   "mathsOnly": ["figure", "micro"],
   "microFloor": 12,
   "modelText": "label",
+  "numeralText": "numeral",
   "supScale": 0.7,
   "early": { "sentence": "title" }
 }

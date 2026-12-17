@@ -135,6 +135,19 @@
   ],
   "reads": [
     {
+      "id": "rule:read-terms",
+      "on": [
+        "sequence.strip"
+      ],
+      "when": "fractions == 0 && wholes >= 3",
+      "values": {
+        "terms": "$terms",
+        "shown": "wholes",
+        "blanks": "$next"
+      },
+      "why": "Three or more whole numbers are the terms so far; with the same step between them the next term is added as one blank ($terms: the numbers and the next, $next: 1 when it was added)."
+    },
+    {
       "id": "rule:read-fraction-on-a-line",
       "on": [
         "number-line.parts",
@@ -196,5 +209,232 @@
       },
       "why": "Whole numbers go on an integer line from 0."
     }
-  ]
+  ],
+  "text": {
+    "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. Phrases match whole words, case and hyphens ignored.",
+    "facets": [
+      {
+        "id": "rule:text-hundred-grid",
+        "phrases": [
+          "hundred grid",
+          "hundredths grid",
+          "100 grid",
+          "grid"
+        ],
+        "need": {
+          "model": "part-whole",
+          "visual": "fraction.grid"
+        }
+      },
+      {
+        "id": "rule:text-number-line",
+        "phrases": [
+          "number line",
+          "on a line",
+          "hop",
+          "hops",
+          "line"
+        ],
+        "need": {
+          "model": "number-line"
+        }
+      },
+      {
+        "id": "rule:text-fraction-wall",
+        "phrases": [
+          "fraction wall",
+          "fraction chart",
+          "fraction strips",
+          "wall"
+        ],
+        "need": {
+          "model": "part-whole",
+          "visual": "fraction-chart"
+        }
+      },
+      {
+        "id": "rule:text-bar-model",
+        "phrases": [
+          "bar model",
+          "tape diagram",
+          "tape"
+        ],
+        "need": {
+          "model": "part-whole",
+          "visual": "tape"
+        }
+      },
+      {
+        "id": "rule:text-groups",
+        "phrases": [
+          "equal groups",
+          "groups",
+          "dealt",
+          "shared",
+          "sharing",
+          "share"
+        ],
+        "need": {
+          "model": "equal-groups"
+        }
+      },
+      {
+        "id": "rule:text-sequence",
+        "phrases": [
+          "sequence",
+          "next term",
+          "term",
+          "terms"
+        ],
+        "need": {
+          "model": "sequence"
+        }
+      },
+      {
+        "id": "rule:text-square-numbers",
+        "phrases": [
+          "square numbers",
+          "square number"
+        ],
+        "need": {
+          "model": "square-numbers"
+        }
+      },
+      {
+        "id": "rule:text-triangular",
+        "phrases": [
+          "triangular numbers",
+          "triangular number"
+        ],
+        "need": {
+          "model": "triangular-numbers"
+        }
+      },
+      {
+        "id": "rule:text-cubes",
+        "phrases": [
+          "cube",
+          "cubes",
+          "hexagon",
+          "hexagonal"
+        ],
+        "need": {
+          "model": "cubes"
+        }
+      },
+      {
+        "id": "rule:text-counters",
+        "phrases": [
+          "counters",
+          "counter",
+          "count",
+          "how many"
+        ],
+        "need": {
+          "model": "counting"
+        }
+      },
+      {
+        "id": "rule:text-round-whole",
+        "phrases": [
+          "roti",
+          "pizza",
+          "circle",
+          "round",
+          "cake"
+        ],
+        "need": {
+          "model": "part-whole",
+          "whole": "round"
+        }
+      },
+      {
+        "id": "rule:text-fraction",
+        "phrases": [
+          "fraction",
+          "fractions",
+          "shaded",
+          "shade",
+          "half",
+          "halves",
+          "thirds",
+          "quarters",
+          "fifths",
+          "sixths",
+          "eighths",
+          "tenths",
+          "hundredths"
+        ],
+        "need": {
+          "model": "part-whole"
+        }
+      }
+    ],
+    "asks": [
+      {
+        "id": "rule:text-asks-one-group",
+        "phrases": [
+          "one group",
+          "a group",
+          "each group"
+        ],
+        "asks": "pick"
+      },
+      {
+        "id": "rule:text-asks-shade",
+        "phrases": [
+          "shades",
+          "shade",
+          "colours",
+          "colour"
+        ],
+        "asks": "shade"
+      },
+      {
+        "id": "rule:text-asks-place",
+        "phrases": [
+          "places",
+          "place",
+          "marks",
+          "mark",
+          "puts"
+        ],
+        "asks": "place"
+      },
+      {
+        "id": "rule:text-asks-count",
+        "phrases": [
+          "counts",
+          "count"
+        ],
+        "asks": "count"
+      },
+      {
+        "id": "rule:text-asks-fill",
+        "phrases": [
+          "fills",
+          "fill"
+        ],
+        "asks": "fill"
+      },
+      {
+        "id": "rule:text-asks-pick",
+        "phrases": [
+          "picks",
+          "pick",
+          "taps",
+          "tap",
+          "chooses",
+          "choose"
+        ],
+        "asks": "pick"
+      }
+    ],
+    "learner": [
+      "learner",
+      "student",
+      "child",
+      "pupil"
+    ]
+  }
 }

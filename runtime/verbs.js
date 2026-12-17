@@ -80,7 +80,7 @@ export class Verbs {
     const tref = this.trefOf(id, out);
     const sel = (ref) => b.parts.find(ref.part !== undefined ? ref : { ...ref, part: b.rootPart(b.comps.get(ref.id)) });
     if (live.held) for (const p of sel(live.held.tref)) if (p.node.dataset.state === 'selected') b.parts.paint(p, 'default');
-    const states = ((b.comps.get(tref.id).card.variants || {})[b.comps.get(tref.id).variantId] || {}).states || [];
+    const states = ((b.comps.get(tref.id).card.variants || {})[b.comps.get(tref.id).variantId] || {}).states || b.comps.get(tref.id).card.states || [];
     if (states.includes('selected')) for (const p of sel(tref)) if (p.node.dataset.state === 'default') b.parts.paint(p, 'selected');
     live.held = { id, out, tref };
     b.setState(CHECK, 'default');

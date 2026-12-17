@@ -78,18 +78,22 @@ export function readPng(buf) {
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-async function main() {
-  const o = args(process.argv.slice(2));
-  if (!o.spec || !o.out) { console.error('usage: node check/render.mjs <spec.json> --out <dir> [--frames 988,776,phone] [--themes light,dark]'); process.exit(2); }
+/**
+ * Run the drawn checks on a spec (a board or a widget instance) and return the report.
+ * opts: { out (a folder for the PNGs and report.json), frames, themes, wrong, motion, key, quiet }.
+ * Throws { code: 'no-playwright' } when Playwright cannot be found through NODE_PATH.
+ */
+export async function render(spec, opts = {}) {
+  const o = { frames: ['988', '776', 'phone'], themes: ['light', 'dark'], wrong: true, motion: true, ...opts };
   const require = createRequire(import.meta.url);
   let chromium;
-  try { ({ chromium } = require('playwright')); } catch { console.error('Playwright not found: set NODE_PATH to a node_modules that has it.'); process.exit(2); }
-  const spec = JSON.parse(fs.readFileSync(o.spec, 'utf8'));
-  const key = spec.key || path.basename(o.spec, '.json');
+  try { ({ chromium } = require('playwright')); } catch { const e = new Error('Playwright not found: set NODE_PATH to a node_modules that has it.'); e.code = 'no-playwright'; throw e; }
+  const key = o.key || spec.key || 'board';
+  if (!o.out) o.out = path.join(ROOT, 'check', 'out', 'render', String(key).replace(/[^\w.-]+/g, '-'));
   fs.mkdirSync(o.out, { recursive: true });
   const { srv, url } = await server();
   const browser = await chromium.launch();
-  const report = { spec: path.relative(process.cwd(), o.spec), key, errors: [], warnings: [], measures: { renderMs: {}, domNodes: 0, bytesLoaded: 0 }, shots: [] };
+  const report = { spec: o.specPath || key, key, out: o.out, errors: [], warnings: [], measures: { renderMs: {}, domNodes: 0, bytesLoaded: 0 }, shots: [] };
   const seen = new Set();
   const record = (f, at) => {
     const id = `${f.check}|${f.path}|${f.message}`;
@@ -189,6 +193,17 @@ async function main() {
   for (const e of [...report.errors, ...report.warnings]) delete e.id;
   report.counts = { errors: report.errors.length, warnings: report.warnings.length, shots: report.shots.length };
   fs.writeFileSync(path.join(o.out, 'report.json'), JSON.stringify(report, null, 2));
+  return report;
+}
+
+async function main() {
+  const o = args(process.argv.slice(2));
+  if (!o.spec || !o.out) { console.error('usage: node check/render.mjs <spec.json> --out <dir> [--frames 988,776,phone] [--themes light,dark]'); process.exit(2); }
+  const spec = JSON.parse(fs.readFileSync(o.spec, 'utf8'));
+  let report;
+  try { report = await render(spec, { ...o, key: spec.key || path.basename(o.spec, '.json'), specPath: path.relative(process.cwd(), o.spec) }); }
+  catch (e) { if (e.code === 'no-playwright') { console.error(e.message); process.exit(2); } throw e; }
+  const key = report.key;
   console.log(`${key}: ${report.errors.length} errors, ${report.warnings.length} warnings, ${report.shots.length} shots -> ${path.join(o.out, 'report.json')}`);
   for (const e of report.errors.slice(0, 20)) console.log(`  ${e.check} ${e.path}: ${e.message} @ ${e.at.slice(0, 3).join(' ')}`);
   for (const e of report.warnings.slice(0, 10)) console.log(`  (warn) ${e.check} ${e.path}: ${e.message}`);

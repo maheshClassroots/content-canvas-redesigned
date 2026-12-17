@@ -20,6 +20,7 @@
     "spread": { "type": "boolean", "default": false, "means": "list: the line is already spread into boxes" },
     "close": { "type": "list", "of": { "type": "string", "maxLength": 16 }, "maxItems": 16, "means": "a closing line under the boxes, hidden until entered; what follows its first = sits in chips (1 + 3 + 5 = 9 = 3 times 3)" }
   },
+  "moves": { "spread": { "means": "list: the written line goes, each number travels out to its box, then the blanks come", "args": {} } },
   "variants": {
     "strip": {
       "purpose": "terms in one row of equal boxes, arcs over the steps",

@@ -86,6 +86,7 @@ function drawnUnion(board, host) {
     if (el.closest('.ccr-mark,.ccr-ring') || isOut(el)) continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'contents') continue;
+    if (el.tagName === 'svg' && el.firstElementChild) continue; // an svg's own box is not ink: its shapes are
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) continue;
     const box = rectIn(board, r);

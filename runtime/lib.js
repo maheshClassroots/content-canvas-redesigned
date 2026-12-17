@@ -67,7 +67,11 @@ function shapeHues(tokens) {
 export function shapeLib(raw = {}) {
   const base = raw.base || {};
   const cards = {};
-  for (const c of raw.cards || []) if (c && c.type) cards[bare(c.type)] = c;
+  for (const c of raw.cards || []) if (c && c.type) {
+    // a card may give its variants' states once (card.states); a variant's own list wins
+    if (Array.isArray(c.states)) for (const v of Object.values(c.variants || {})) if (v && !v.states) v.states = c.states;
+    cards[bare(c.type)] = c;
+  }
   const widgets = {};
   for (const w of raw.widgets || []) if (w && w.widget) widgets[bare(w.widget)] = w;
   return {

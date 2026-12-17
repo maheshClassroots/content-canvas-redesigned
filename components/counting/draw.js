@@ -43,73 +43,96 @@ function rng(seed) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** Plan positions (slot units) for every thing, group ring and label. Pure. */
-export function plan(variant, v, W, H, hit) {
-  const minPitch = Math.max(hit + 6, 40);
+/**
+ * Plan positions (slot units) for every thing, group ring and label. Pure.
+ * hit: the band hit size in slot units; asked: true when a learner step taps these things (then the pitch
+ * never goes under the hit size). The plan always tries to fit W x H: groups go in rows of groups, each
+ * group in columns, and the pitch shrinks (to 24 when nothing is tapped). The runtime's draw-time fit
+ * scales whatever is still too big.
+ */
+export function plan(variant, v, W, H, hit, asked = true) {
+  const pMin = asked ? Math.max(hit + 6, 40) : 24;
   if (variant === 'counters') {
     const n = v.count, per = Math.max(1, Math.min(v.perRow, n || 1)), rows = Math.max(1, Math.ceil(n / per));
-    const p = Math.max(minPitch, Math.min(96, (W - 40) / per, (H - COUNT_ROW - 20) / rows));
+    const p = Math.max(pMin, Math.min(96, (W - 40) / per, (H - COUNT_ROW - 20) / rows));
     const w = per * p, h = rows * p, x0 = (W - w) / 2 + p / 2, y0 = (H - COUNT_ROW - h) / 2 + p / 2;
     const things = Array.from({ length: n }, (_, i) => ({ index: i, group: -1, row: Math.floor(i / per), x: x0 + (i % per) * p, y: y0 + Math.floor(i / per) * p }));
     return { p, r: Math.min(p * 0.33, 34), things, rings: [], counts: [{ x: W / 2, y: y0 - p / 2 + h + 30, text: String(n) }], rest: null };
   }
   const G = v.groups, k = v.perGroup, L = v.left;
-  const usableH = H - COUNT_ROW - 8;
-  // one column per group while the pitch stays generous; else the group wraps into columns
-  const oneCol = (usableH - 2 * PAD) / k;
-  let p = oneCol >= Math.max(minPitch, 64) ? Math.min(96, oneCol) : 96, rowsPer = k, cols = 1, lcols = 1, gap = 0, total = 0;
-  for (let tries = 0; tries < 40; tries++) {
-    rowsPer = Math.max(1, Math.min(k, Math.floor((usableH - 2 * PAD) / p + 1e-6)));
-    cols = Math.ceil(k / rowsPer);
-    const lrows = Math.max(1, Math.min(L || 1, rowsPer));
-    lcols = L ? Math.ceil(L / lrows) : 0;
-    gap = Math.max(36, Math.min(p, 110));
-    const colW = cols * p + 2 * PAD;
-    total = G * colW + (G - 1) * gap + (L ? gap + lcols * p + 2 * PAD : 0);
-    if (total <= W - 8 || p <= minPitch) break;
-    p = Math.max(minPitch, p - 4);
-  }
-  // at the least pitch (a large hit size, e.g. the phone frame) the gaps between rings close up before the drawing
-  // leaves its slot (3 groups of 4 overflowed the phone's model slot)
-  if (total > W - 8) {
-    const n = G - 1 + (L ? 1 : 0);
-    const fixedW = G * (cols * p + 2 * PAD) + (L ? lcols * p + 2 * PAD : 0);
-    if (n > 0) { gap = Math.max(12, Math.min(gap, (W - 8 - fixedW) / n)); total = fixedW + n * gap; }
-  }
-  const colW = cols * p + 2 * PAD;
-  const ringH = rowsPer * p + 2 * PAD;
-  const top = Math.max(4, (usableH - ringH) / 2 + 4);
-  let x = Math.max(4, (W - total) / 2);
-  const things = [], rings = [], counts = [];
-  for (let g = 0; g < G; g++) {
-    rings.push({ x, y: top, w: colW, h: ringH });
-    counts.push({ x: x + colW / 2, y: top + ringH + 32, text: String(k) });
-    for (let j = 0; j < k; j++) {
-      const c = Math.floor(j / rowsPer), r = j % rowsPer;
-      things.push({ index: g + j * G, group: g, row: j, x: x + PAD + p / 2 + c * p, y: top + PAD + p / 2 + r * p });
+  const cells = G + (L ? 1 : 0);
+  const geo = (p, R, rowsPer) => {
+    const pad = Math.max(8, Math.min(PAD, p * 0.35));
+    const gap = Math.max(12, Math.min(p * 0.6, 60)), vgap = 12;
+    const cols = Math.ceil(k / rowsPer);
+    const lrows = Math.max(1, Math.min(L || 1, rowsPer)), lcols = L ? Math.ceil(L / lrows) : 0;
+    const colW = cols * p + 2 * pad, lW = lcols * p + 2 * pad, ringH = rowsPer * p + 2 * pad;
+    const C = Math.ceil(cells / R);
+    const rowW = (r) => { // the width of row r of cells
+      const n = Math.min(C, cells - r * C); let w = 0;
+      for (let i = 0; i < n; i++) w += (r * C + i < G ? colW : lW);
+      return w + (n - 1) * gap;
+    };
+    let w = 0; for (let r = 0; r < R; r++) w = Math.max(w, rowW(r));
+    const h = R * (ringH + COUNT_ROW) + (R - 1) * vgap;
+    return { p, R, C, rowsPer, cols, lrows, lcols, pad, gap, vgap, colW, lW, ringH, w, h, rowW };
+  };
+  let pick = null, least = null;
+  for (let p = 96; p >= pMin && !pick; p -= 1) {
+    for (let R = 1; R <= cells && !pick; R++) {
+      if (R > 1 && Math.ceil(cells / R) === Math.ceil(cells / (R - 1))) continue;
+      for (let rowsPer = k; rowsPer >= 1; rowsPer--) {
+        if (rowsPer > 1 && Math.ceil(k / rowsPer) === Math.ceil(k / (rowsPer - 1))) continue; // the same columns, shorter
+        const g = geo(p, R, rowsPer);
+        if (g.w <= W - 8 && g.h <= H - 4) { pick = g; break; }
+      }
     }
-    x += colW + gap;
   }
+  if (!pick) {
+    for (let R = 1; R <= cells; R++) for (let rowsPer = k; rowsPer >= 1; rowsPer--) {
+      const g = geo(pMin, R, rowsPer), over = Math.max(g.w / (W - 8), g.h / (H - 4));
+      if (!least || over < least.over) least = { ...g, over };
+    }
+    pick = least;
+  }
+  const { p, R, C, rowsPer, lrows, pad, gap, vgap, colW, lW, ringH } = pick;
+  const top0 = Math.max(2, (H - pick.h) / 2);
+  const things = [], rings = [], counts = [];
   let rest = null;
-  if (L) {
-    const lrows = Math.max(1, Math.min(L, rowsPer));
-    const rw = lcols * p + 2 * PAD, rh = lrows * p + 2 * PAD;
-    rest = { x, y: top, w: rw, h: rh, label: `${L} left over` };
-    for (let j = 0; j < L; j++) {
-      const c = Math.floor(j / lrows), r = j % lrows;
-      things.push({ index: G * k + j, group: -1, row: j, x: x + PAD + p / 2 + c * p, y: top + PAD + p / 2 + r * p });
+  for (let r = 0; r < R; r++) {
+    const top = top0 + r * (ringH + COUNT_ROW + vgap);
+    let x = (W - pick.rowW(r)) / 2;
+    for (let i = 0; i < C && r * C + i < cells; i++) {
+      const g = r * C + i;
+      if (g < G) {
+        rings.push({ x, y: top, w: colW, h: ringH });
+        counts.push({ x: x + colW / 2, y: top + ringH + 30, text: String(k) });
+        for (let j = 0; j < k; j++) {
+          const c = Math.floor(j / rowsPer), rr = j % rowsPer;
+          things.push({ index: g + j * G, group: g, row: j, x: x + pad + p / 2 + c * p, y: top + pad + p / 2 + rr * p });
+        }
+        x += colW + gap;
+      } else {
+        rest = { x, y: top, w: lW, h: lrows * p + 2 * pad, label: `${L} left over` };
+        for (let j = 0; j < L; j++) {
+          const c = Math.floor(j / lrows), rr = j % lrows;
+          things.push({ index: G * k + j, group: -1, row: j, x: x + pad + p / 2 + c * p, y: top + pad + p / 2 + rr * p });
+        }
+      }
     }
   }
   things.sort((a, b) => a.index - b.index);
-  // scattered places for the deal: a jittered grid over the same field, seeded by the sizes
+  // scattered places for the deal: a jittered grid over the rings' field, seeded by the sizes
   const N = things.length;
-  const fx = Math.max(4, (W - total) / 2), fw = Math.min(W - 8, total), fy = top, fh = ringH;
+  const all = [...rings, ...(rest ? [rest] : [])];
+  const fx = Math.min(...all.map((b) => b.x)), fy = Math.min(...all.map((b) => b.y));
+  const fw = Math.max(...all.map((b) => b.x + b.w)) - fx, fh = Math.max(...all.map((b) => b.y + b.h)) - fy;
   const sc = Math.max(1, Math.round(Math.sqrt((N * fw) / fh))), sr = Math.ceil(N / sc);
   const cw = fw / sc, ch = fh / sr, rand = rng(N * 31 + G * 7 + k);
-  const cells = Array.from({ length: sc * sr }, (_, i) => i);
-  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  const cellsAt = Array.from({ length: sc * sr }, (_, i) => i);
+  for (let i = cellsAt.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [cellsAt[i], cellsAt[j]] = [cellsAt[j], cellsAt[i]]; }
   things.forEach((t, i) => {
-    const c = cells[i] % sc, r = Math.floor(cells[i] / sc);
+    const c = cellsAt[i] % sc, r = Math.floor(cellsAt[i] / sc);
     t.sx = fx + cw * (c + 0.5) + (rand() - 0.5) * Math.max(0, cw - p * 0.7) * 0.8;
     t.sy = fy + ch * (r + 0.5) + (rand() - 0.5) * Math.max(0, ch - p * 0.7) * 0.8;
   });
@@ -121,7 +144,9 @@ export function draw(ctx) {
   const variant = ctx.variant;
   const W = ctx.box.w, H = ctx.box.h;
   const hit = ctx.hitUnits ? ctx.hitUnits() : 56;
-  const P = plan(variant, v, W, H, hit);
+  // things are tap targets only when a learner step asks them (pick, count, deal), or with no board to say
+  const asked = !Array.isArray(ctx.asked) || ctx.asked.some((x) => ['pick', 'count', 'deal'].includes(x));
+  const P = plan(variant, v, W, H, hit, asked);
   const s = ctx.s;
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-cnt');
@@ -162,7 +187,7 @@ export function draw(ctx) {
       ...thing(s, skin, P.r));
     if (shaded.has(t.index)) g.dataset.shaded = '';
     g.addEventListener('click', () => ctx.act(mode(), { index: t.index }));
-    ctx.part(g, { name: 'thing', index: t.index, kind: 'figure', hit: true, data: { index: t.index, group: t.group, row: t.row } });
+    ctx.part(g, { name: 'thing', index: t.index, kind: 'figure', hit: asked, data: { index: t.index, group: t.group, row: t.row } });
     if (!dealt) g.style.translate = `${(t.sx - t.x).toFixed(1)}px ${(t.sy - t.y).toFixed(1)}px`;
     svg.append(g);
     return { ...t, node: g };

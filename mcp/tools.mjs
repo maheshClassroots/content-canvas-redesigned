@@ -165,7 +165,21 @@ function componentSchema(card, only, L) {
     };
   };
   const id = `${card.type}${only ? '.' + only : ''}`;
-  const head = { $schema: S, $id: `canvas://schema/${id}`, title: id, description: card.purpose };
+  // the component's own moves (a move act's args): each arg typed and bounded; num is a number or "a/b"
+  const own = [...new Set(variants.flatMap((vid) => ((card.variants[vid] || {}).moves || []).map((m) => bare(String(m)))))];
+  const moves = {};
+  for (const m of own) {
+    const d = (card.moves || {})[m] || {};
+    const args = {};
+    for (const [k, a] of Object.entries(d.args || {})) {
+      const t = a.type === 'enum' ? (a.values || []).join(' | ') : a.type === 'num' ? 'number or "a/b"' : a.type;
+      const lim = a.min !== undefined || a.max !== undefined ? ` ${a.min ?? ''}..${a.max ?? ''}` : a.maxLength ? ` <= ${a.maxLength} chars` : '';
+      args[k] = `${t}${lim}${a.required ? ', required' : ''}: ${a.means || ''}`;
+    }
+    moves[m] = { does: d.means || '', args };
+  }
+  const head = { $schema: S, $id: `canvas://schema/${id}`, title: id, description: card.purpose,
+    ...(own.length ? { 'x-moves': moves, $comment: 'x-moves: this component\'s own moves; a move act is { "move": id, "target": { "id": ... }, "args": { ... } }.' } : {}) };
   if (!shared) return { ...head, ...one(variants[0]) };
   // several variants: the component fields once, the shared params once ($defs.params), each variant's values
   const oneOf = variants.map(one);
@@ -283,13 +297,25 @@ export async function check(spec, { render = false, root = ROOT, ...opts } = {})
     if (board) out.board = board;
   }
   if (render) {
+    // the drawn checks run for real: a render error fails the check, and a missing browser is an error, never a silent pass
     const file = path.join(REPO, 'check', 'render.mjs');
-    if (!fs.existsSync(file)) out.render = { skipped: 'check/render.mjs is not built yet' };
-    else if (!out.ok) out.render = { skipped: 'fix the static errors first' };
+    if (!out.ok) out.render = { skipped: 'fix the static errors first' };
     else {
       const m = await import(pathToFileURL(file).href);
-      const fn = m.render || m.check || m.default;
-      out.render = fn ? await fn(out.board || spec, opts) : { skipped: 'check/render.mjs exports no render()' };
+      try {
+        // PNGs and report.json go under check/out/render/<key>-<hash of the spec> unless opts.out names a folder
+        const { createHash } = await import('node:crypto');
+        const key = `${(spec && (spec.key || spec.widget)) || 'board'}-${createHash('sha1').update(JSON.stringify(spec)).digest('hex').slice(0, 8)}`;
+        const r = await m.render(out.board || spec, { key, ...opts });
+        const brief = (e) => ({ check: e.check, path: e.path, message: e.message, fix: e.fix, at: (e.at || []).slice(0, 4) });
+        out.render = { out: r.out, counts: r.counts, errors: r.errors.map(brief), warnings: r.warnings.map(brief) };
+        if (r.errors.length) out.ok = false;
+      } catch (e) {
+        out.ok = false;
+        out.render = { error: e.message };
+        out.errors.push({ check: 'check:render', path: '$', message: `the drawn checks could not run: ${e.message}`,
+          fix: e.code === 'no-playwright' ? 'Set NODE_PATH to a node_modules that has playwright, then check --render again.' : 'Fix the error and check --render again.' });
+      }
     }
   }
   return out;

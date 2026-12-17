@@ -12,7 +12,7 @@ CCR_ROOT=check/fixtures/lib node mcp/server.mjs   # serve another library (tests
 | `find` | facets: model, visual, idea, info, tier, status, kind, band, q | ranked results: id, kind, tier, status, line, uri |
 | `route` | `{ need }` | `{ choice, why, skeleton, fill }` or `{ refused: { reason, ask } }` |
 | `schema` | `{ id, variant? }`: `fraction`, `fraction.bar` (or `fraction` + `bar`), `widget:question-and-answer` or `board` | JSON Schema, draft 2020-12 |
-| `check` | `{ spec, render }` | `{ ok, errors, warnings, board?, render? }` |
+| `check` | `{ spec, render }` | `{ ok, errors, warnings, board?, render? }`; with `render` the drawn checks run for real (every frame and theme, PNGs under `check/out/render/<key>-<hash>/`): a drawn error sets `ok: false`, and no Playwright is the error `check:render`, never a silent pass |
 | `bundle` | `{ specs, out }` | from `bundle/bundle.mjs`, or `{ error }` until it exists |
 
 Resources: `canvas://pointer`, `canvas://card/<type>`, `canvas://widget/<id>`, `canvas://base/<file>`, `canvas://check/<id>` (parsed from `spec/acceptance.md`). Prompts: `build-board`, `build-phase`. Every answer carries `version` from `package.json`.
@@ -48,8 +48,17 @@ Resources: `canvas://pointer`, `canvas://card/<type>`, `canvas://widget/<id>`, `
 - `7-3` (digits, no spaces) is a minus in maths text; in prose only when the text has `=`, since it may be a range (`pages 2-4`).
 - `x`, `X` or `*` between numbers is times; any `*` in maths text is an error; `.5` needs a leading 0.
 
+**Moves with args (`check:move-args`)**
+- A card lists its own moves once, `card.moves.<id>: { means, args: { name: { type, min, max, values, maxLength, maths, required, means } }, reach: [ { test, says, needs, without, warn } ] }`; a variant lists the ones it takes (`moves: ["hop"]`). Arg type `num` is a number or `"a/b"`. A move act's args are checked against it: an unknown arg, a missing required one, a type or bound, notation for maths strings, and reach tests (`runtime/expr.js` over the values, `variant` and `args.<k>`; a test runs only when its `needs` are given and its `without` are not). `schema <type>.<variant>` lists them as `x-moves`.
+- A base move's `args.form` must be one of its forms; the words a base move shows (`value` as maths, `text`, `label`) pass the notation check.
+- A card may give its variants' `states` once at card level (`card.states`); a variant's own list wins.
+
+**Answer hidden, acts**
+- Besides texts, `check:answer-hidden` reads the acts of the steps before the ask (`do`, and earlier `right.do`): a move whose `args.to` or `args.value` is the answer (a hop parked on it), a state (selected, correct, emphasis, attention, revealed, complete) or a gold move on the answer's own part, and a set that puts the answer on as a point. Predict first, then show: the move goes in `right.do` (question-and-answer: the `then` hole).
+
 **Widgets (`runtime/expand.js`)**
-- `$if: "!hole"` keeps an object only when the hole is not given; `{ "$index": true }` gives the entry's index inside `$each`.
+- `$if: "!hole"` keeps an object only when the hole is not given; `{ "$index": true }` gives the entry's index inside `$each`; `{ "$if": "h", "$value": a, "$else": b }` is a scalar (sequence-strip: `moment` is `try` when `asks` is given, else `model`).
+- Notation is checked on the expanded board (component values and the strings of `set` acts, e.g. a `worked` line), and the error is reported at the hole (`$.holes.worked[1]`).
 - A hole is required unless `optional: true`. An `object` hole needs all its `keys` unless listed in `optional`, and refuses other keys.
 - In `{ "$hole": "model", "slot": "model" }` the template's keys win over the seat's value, so a fixed slot cannot be moved.
 - `expand` records where each part of the board came from; errors found on the expanded board are reported at the seat's hole (`$.holes.working[0]`) with the board path in `board`, and a too-long text names its length and the limit.

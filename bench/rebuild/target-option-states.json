@@ -10,9 +10,9 @@
   ],
   "steps": [
     { "id": "selected", "by": "app", "line": "The first option is picked: selected.", "do": [ { "state": "selected", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
-    { "id": "correct", "by": "app", "line": "The second option is right: correct.", "do": [ { "state": "correct", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
+    { "id": "correct", "by": "app", "line": "The first option is marked right: correct.", "do": [ { "state": "correct", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
     { "id": "wrong", "by": "app", "line": "The third option is wrong: wrong.", "do": [ { "state": "wrong", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },
-    { "id": "revealed", "by": "app", "line": "The right option is shown as the answer: revealed.", "do": [ { "state": "correct", "flag": "revealed", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
+    { "id": "revealed", "by": "app", "line": "The first option is shown as the answer: revealed.", "do": [ { "state": "correct", "flag": "revealed", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
     { "id": "muted", "by": "app", "line": "Picture A steps back: muted.", "do": [ { "state": "muted", "target": { "id": "pic-a" } } ] },
     { "id": "muted-option", "by": "app", "line": "The second option steps back: muted, and it still presses.", "do": [ { "state": "default", "target": { "id": "pic-a" } }, { "state": "muted", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
     { "id": "disabled", "by": "app", "line": "The third option is out of play: disabled.", "do": [ { "state": "disabled", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },

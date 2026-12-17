@@ -9,6 +9,12 @@
     "shown": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "rows drawn at rest; the rest wait hidden until a step enters them" },
     "labels": { "type": "enum", "values": ["right", "none"], "default": "right", "means": "each row's fraction stacked at its right end" }
   },
+  "moves": {
+    "split": { "means": "a knife cuts one row along its scores, then its shading fades in", "args": { "row": { "type": "integer", "min": 0, "max": 7, "means": "the row cut (default 0)" } },
+      "reach": [ { "test": "args.row < len(rows)", "says": "row is past the last row", "needs": "row" } ] },
+    "lay": { "means": "the shaded pieces of row from travel onto row onto, after its own shading", "args": { "from": { "type": "integer", "min": 0, "max": 7, "required": true, "means": "the row the pieces leave" }, "onto": { "type": "integer", "min": 0, "max": 7, "required": true, "means": "the row they land on" } },
+      "reach": [ { "test": "args.from < len(rows) && args.onto < len(rows)", "says": "from and onto are rows of this chart", "needs": ["from", "onto"] }, { "test": "args.from != args.onto", "says": "a row cannot lay onto itself", "needs": ["from", "onto"] } ] }
+  },
   "variants": {
     "rows": {
       "purpose": "rows aligned to one whole width, labels stacked down the right",

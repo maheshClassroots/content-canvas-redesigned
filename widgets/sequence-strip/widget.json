@@ -18,7 +18,7 @@
     "result": { "means": "the closing line; the gold is released", "kind": "string", "maxLength": 160, "optional": true }
   },
   "template": {
-    "ccr": 1, "layout": "stage", "moment": "model",
+    "ccr": 1, "layout": "stage", "moment": { "$if": "asks", "$value": "try", "$else": "model" },
     "claim": { "$hole": "claim" },
     "header": { "$if": "title", "caption": { "$hole": "title" } },
     "components": [ { "$hole": "strip", "id": "strip", "slot": "model", "role": "explanation", "focus": true } ],

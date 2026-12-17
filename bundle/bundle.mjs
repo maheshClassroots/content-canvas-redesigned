@@ -218,7 +218,7 @@ function unprose(o, skipUnder = new Set(['args', 'aliasArgs', 'play', 'keys', 'v
 function trimCard(card, presetsUsed) {
   const c = {};
   for (const [k, v] of Object.entries(card)) {
-    if (['examples', 'aliases', 'notFor', 'purpose', 'serves', 'rules', 'tier', 'status', 'about'].includes(k)) continue;
+    if (['examples', 'aliases', 'notFor', 'purpose', 'serves', 'rules', 'tier', 'status', 'about', 'moves'].includes(k)) continue; // card.moves documents own-move args for check only
     if (k === 'presets') {
       const keep = Object.fromEntries(Object.entries(v || {}).filter(([id]) => presetsUsed.has(id)));
       if (Object.keys(keep).length) c.presets = keep;

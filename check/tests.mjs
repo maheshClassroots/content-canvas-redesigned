@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { compile, refs } from '../runtime/expr.js';
 import { notate, notationErrors } from '../runtime/text.js';
 import { validate } from '../runtime/validate.js';
@@ -115,6 +116,16 @@ function shuffleKeys(x, flip) {
   return Object.fromEntries(ks.map((k) => [k, shuffleKeys(x[k], flip)]));
 }
 
+const ROUTER_CASES = [
+    [{ model: 'part-whole', numbers: { numerator: 3, denominator: 4 }, grade: 4, moment: 'try' }, 'fraction.bar', 'rule:bar-is-the-default-fraction'],
+    [{ model: 'part-whole', whole: 'round', numbers: { denominator: 8 } }, 'fraction.circle', 'rule:circle-for-a-round-whole'],
+    [{ model: 'part-whole', whole: 'round', numbers: { denominator: 7 } }, 'fraction.bar', 'rule:circle-friendly-parts'],
+    [{ model: 'fraction', numbers: { denominator: 4 }, grade: 3 }, 'fraction.bar', 'rule:one-model-below-grade-5'],
+    [{ model: 'part-whole', asks: 'compare', numbers: { denominator: 4 } }, 'fraction-chart.strips', 'rule:strip-stack-to-compare'],
+    [{ model: 'part-whole', form: 'story' }, 'tape.bar', 'rule:tape-for-a-story'],
+    [{ widget: 'question-and-answer', object: 'fraction.circle', numbers: { denominator: 4 } }, 'fraction.circle', 'rule:widget-first'],
+];
+
 function routerTests(lib) {
   const out = [];
   const rules = readJSON(path.join(REPO, 'router', 'rules.json'));
@@ -126,15 +137,7 @@ function routerTests(lib) {
   let compiles = true;
   for (const r of all) for (const k of ['when', 'test']) if (r[k]) { try { compile(r[k]); } catch { compiles = false; } }
   out.push(t('rules expressions compile', compiles));
-  const cases = [
-    [{ model: 'part-whole', numbers: { numerator: 3, denominator: 4 }, grade: 4, moment: 'try' }, 'fraction.bar', 'rule:bar-is-the-default-fraction'],
-    [{ model: 'part-whole', whole: 'round', numbers: { denominator: 8 } }, 'fraction.circle', 'rule:circle-for-a-round-whole'],
-    [{ model: 'part-whole', whole: 'round', numbers: { denominator: 7 } }, 'fraction.bar', 'rule:circle-friendly-parts'],
-    [{ model: 'fraction', numbers: { denominator: 4 }, grade: 3 }, 'fraction.bar', 'rule:one-model-below-grade-5'],
-    [{ model: 'part-whole', asks: 'compare', numbers: { denominator: 4 } }, 'fraction-chart.strips', 'rule:strip-stack-to-compare'],
-    [{ model: 'part-whole', form: 'story' }, 'tape.bar', 'rule:tape-for-a-story'],
-    [{ widget: 'question-and-answer', object: 'fraction.circle', numbers: { denominator: 4 } }, 'fraction.circle', 'rule:widget-first'],
-  ];
+  const cases = ROUTER_CASES;
   for (const [need, want, rule] of cases) {
     const r = route(need, lib);
     const got = r.choice ? `${r.choice.type}.${r.choice.variant}` : `refused: ${r.refused && r.refused.reason}`;
@@ -222,7 +225,7 @@ async function libraryTests() {
     const raw = fs.readFileSync(path.join(REPO, 'components', d, 'card.json'), 'utf8');
     const c = JSON.parse(raw);
     const miss = ['type', 'tier', 'status', 'purpose', 'notFor', 'params', 'variants'].filter((k) => c[k] === undefined);
-    for (const [vid, v] of Object.entries(c.variants || {})) for (const k of ['purpose', 'params', 'parts', 'verbs', 'states']) if (v[k] === undefined) miss.push(`${vid}.${k}`);
+    for (const [vid, v] of Object.entries(c.variants || {})) for (const k of ['purpose', 'params', 'parts', 'verbs', 'states']) if (v[k] === undefined && !(k === 'states' && Array.isArray(c.states))) miss.push(`${vid}.${k}`);
     const size = Buffer.byteLength(raw);
     out.push(t(`card-shape ${d}`, !miss.length && size < 5120 && bare(c.type) === d, `${miss.length ? 'missing ' + miss.join(', ') : ''} ${size} bytes`));
     (c.examples || []).forEach((ex, i) => {
@@ -366,6 +369,139 @@ async function seatTests() {
   return out;
 }
 
+
+// Seat trial 2 defects (bench/seat-trial-2/README.md): each test would have caught its defect.
+async function hardeningTests() {
+  const out = [];
+  const lib = await loadLib(REPO_ROOT);
+  const errs = (spec) => validate(spec, lib).filter((e) => e.severity !== 'warn');
+  const warns = (spec) => validate(spec, lib).filter((e) => e.severity === 'warn');
+  const S2 = (n) => readJSON(path.join(REPO_ROOT, 'bench', 'seat-trial-2', n));
+  const src = (f) => fs.readFileSync(path.join(REPO_ROOT, f), 'utf8');
+
+  // 1. a domain model fits its slot: counting.groups lays groups in rows and shrinks its pitch; the runtime fits the rest
+  const { plan } = await import('../components/counting/draw.js');
+  const inside = (P, W, H) => [...P.things.map((q) => ({ x: q.x - P.r, y: q.y - P.r, w: 2 * P.r, h: 2 * P.r })), ...P.rings, ...(P.rest ? [P.rest] : [])]
+    .every((b) => b.x >= -0.5 && b.y >= -0.5 && b.x + b.w <= W + 0.5 && b.y + b.h <= H + 0.5) && P.counts.every((c) => c.x >= 0 && c.x <= W && c.y <= H + 0.5);
+  const u3 = plan('groups', { groups: 5, perGroup: 3, left: 0 }, 760, 176, 52, false);
+  out.push(t('U3: 5 groups of 3 fit a 760 x 176 slot', inside(u3, 760, 176), `pitch ${u3.p}`));
+  let bad = [];
+  for (const [W, H] of [[760, 176], [760, 232], [240, 316], [408, 420], [760, 420], [320, 420]]) {
+    for (let G = 1; G <= 6; G++) for (let k = 1; k <= 8; k++) for (let L = 0; L < G && L <= 5; L++) {
+      if (G * k + L > 24) continue;
+      const P = plan('groups', { groups: G, perGroup: k, left: L }, W, H, 52, false);
+      if (!inside(P, W, H)) bad.push(`${G}x${k}+${L} in ${W}x${H}`);
+    }
+  }
+  out.push(t('counting.groups: every in-bounds collection fits the common slots when nothing taps it', !bad.length, bad.slice(0, 6).join('; ')));
+  out.push(t('runtime fits a domain model into its slot at draw time (check/fit-test.mjs draws every domain card)', /fitComp\(rec\)/.test(src('runtime/board.js')) && /tier !== 'domain'/.test(src('runtime/board.js')) && fs.existsSync(path.join(REPO_ROOT, 'check', 'fit-test.mjs'))));
+  out.push(t('an svg box is not ink (inside-slot and focus-fills measure the shapes)', /el\.tagName === 'svg' && el\.firstElementChild/.test(src('check/measure.js'))));
+
+  // 2. check --render runs the drawn checks and fails when they fail
+  const R = await import('./render.mjs');
+  out.push(t('check/render.mjs exports render()', typeof R.render === 'function'));
+  out.push(t('tools.check calls render() and never reports a skipped render as ok', /m\.render\(/.test(src('mcp/tools.mjs')) && !/exports no render\(\)/.test(src('mcp/tools.mjs'))));
+  const tools = await import('../mcp/tools.mjs');
+  const badHit = readJSON(path.join(REPO_ROOT, 'check', 'fixtures', 'render', 'bad-hit.json'));
+  const quick = { frames: ['988'], themes: ['light'], wrong: false, motion: false };
+  let hasPw = true;
+  try { createRequire(import.meta.url)('playwright'); } catch { hasPw = false; }
+  const rb = await tools.check(badHit, { render: true, ...quick });
+  if (hasPw) {
+    out.push(t('check --render fails a board whose drawn checks fail (hit targets)', rb.ok === false && rb.render.errors.some((e) => e.check === 'check:hit-target'), JSON.stringify(rb.render && rb.render.counts)));
+    const ru3 = await tools.check(S2('U3.json'), { render: true, ...quick });
+    out.push(t('check --render: U3 passes now that counting fits', ru3.ok === true && ru3.render.counts.errors === 0 && Array.isArray(ru3.render.warnings), JSON.stringify(ru3.render)));
+  } else {
+    out.push(t('check --render without Playwright is an error, not a pass', rb.ok === false && rb.errors.some((e) => e.check === 'check:render')));
+  }
+  out.push(t('focus-fills is measured by the drawn checks', /add\('focus-fills'/.test(src('check/measure.js'))));
+
+  // 3. moves with args: the card lists them, the validator checks them, answer-hidden reads the acts
+  for (const c of Object.values(lib.cards)) for (const [vid, v] of Object.entries(c.variants || {})) for (const m of v.moves || []) {
+    out.push(t(`card lists the args of ${c.type}.${vid} move ${m}`, c.moves && c.moves[m] && typeof c.moves[m].args === 'object'));
+  }
+  const probe = readJSON(path.join(REPO_ROOT, 'bench', 'seat-trial-2', 'work', 'U2-probe.json'));
+  const pe = validate(probe, lib);
+  out.push(t('U2 round 1: a hop parked on the answer before the ask is check:answer-hidden', pe.some((e) => e.check === 'check:answer-hidden' && e.path === '$.holes.acts[0].do[0].args.to' && e.severity === 'error')));
+  out.push(t('U2 round 1: one leap over two parts warns (give by)', pe.some((e) => e.check === 'check:move-args' && e.severity === 'warn')));
+  const hop = (args, model = { min: 0, max: 1, denominator: 8, points: ['5/8'] }) => ({ ccr: 1, key: 'hop', band: 'upper', layout: 'stage', moment: 'model', claim: 'Hops on a line.',
+    components: [{ id: 'line', slot: 'model', type: 'number-line', variant: 'wide', values: model }], steps: [{ id: 'a', by: 'app', line: 'Hop.', do: [{ move: 'hop', target: { id: 'line' }, args }] }] });
+  const moveErr = (args) => errs(hop(args)).filter((e) => e.check === 'check:move-args' || e.check === 'check:notation');
+  out.push(t('hop by 1/8 from 5/8 to 3/8 passes', !moveErr({ from: '5/8', to: '3/8', by: '1/8' }).length && !warns(hop({ from: '5/8', to: '3/8', by: '1/8' })).length));
+  out.push(t('hop to a point that is not a tick is refused', moveErr({ to: '1/3' }).some((e) => e.path.endsWith('.args.to'))));
+  out.push(t('hop off the line is refused', moveErr({ to: '9/8' }).length > 0));
+  out.push(t('hop by that does not divide the way is refused', moveErr({ from: '5/8', to: '2/8', by: '2/8' }).length > 0));
+  out.push(t('hop with an unknown arg is refused and the fix lists the args', moveErr({ to: '3/8', steps: 2 }).some((e) => /"steps" is not an arg/.test(e.message) && /to \(required\)/.test(e.fix))));
+  out.push(t('hop needs to', moveErr({ from: '5/8' }).some((e) => e.path.endsWith('.args.to'))));
+  out.push(t('a hop label with a hyphen minus is a notation error', moveErr({ to: '3/8', by: '1/8', label: '-1/8' }).some((e) => e.check === 'check:notation')));
+  out.push(t('hop labels keep the line\'s parts (2 eighths is 2/8)', /\$\{sign\}\$\{n\}\/\$\{d\}/.test(src('components/number-line/draw.js'))));
+  const chart = { ccr: 1, key: 'lay', band: 'upper', layout: 'stage', moment: 'model', claim: 'Lay one row on another.',
+    components: [{ id: 'c', slot: 'model', type: 'fraction-chart', variant: 'rows', values: { rows: [{ parts: 3, shaded: 1 }, { parts: 6, shaded: 2 }] } }],
+    steps: [{ id: 'a', by: 'app', line: 'Lay.', do: [{ move: 'lay', target: { id: 'c' }, args: { from: 1, onto: 1 } }] }] };
+  out.push(t('fraction-chart lay onto itself is refused', errs(chart).some((e) => e.check === 'check:move-args')));
+  const sch = (await tools.schema('number-line.parts')).schema;
+  out.push(t('schema <type>.<variant> lists its own moves and their args', sch['x-moves'] && /required/.test(sch['x-moves'].hop.args.to)));
+  const marked = structuredClone(readJSON(path.join(REPO_ROOT, 'bench', 'rebuild', 'target-option-states.json')));
+  marked.steps[1].do[0].target.index = 1;
+  out.push(t('answer-hidden: a state on the answer option before the ask is flagged', errs(marked).some((e) => e.check === 'check:answer-hidden' && e.path === '$.steps[1].do[0].target')));
+
+  // 4. route and check agree: every routed need, its skeleton's typed answer passes check:answer-shape
+  const NEEDS = [...ROUTER_CASES.map((c) => c[0]),
+    { model: 'number-line', asks: 'place', numbers: ['3/4'], grade: 6 }, { model: 'counting', asks: 'pick', numbers: ['12', '3'], grade: 5 },
+    { model: 'equal-groups', idea: 'sharing', numbers: [15, 5], grade: 4, asks: 'count' }, { model: 'counting', numbers: [7], asks: 'pick', moment: 'try' },
+    { model: 'counting', numbers: [7], asks: 'count' }, { model: 'part-whole', numbers: ['3/4'], asks: 'shade', grade: 5 },
+    { model: 'sequence', numbers: [3, 7, 11, 15], asks: 'fill' }, { model: 'number-line', numbers: ['2/5'], asks: 'pick', grade: 6 },
+    { text: 'Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.' }, { text: 'Grade 7: A sequence 3, 7, 11, 15, ...; learner fills the next term.' }];
+  for (const need of NEEDS) {
+    const r = route(need, lib);
+    if (!r.skeleton || r.skeleton.widget) continue;
+    const st = r.skeleton.steps.find((x) => x.by === 'learner');
+    if (!st) continue;
+    const sk = structuredClone(r.skeleton);
+    const l = sk.steps.find((x) => x.by === 'learner');
+    const entry = answerEntry(lib.base.verbs, r.choice.type, r.choice.variant, l.expect.verb);
+    if (Object.values(l.expect.answer || {}).some((x) => x === null)) l.expect.answer = entry.example; // filled from the shape
+    const shape = errs(sk).filter((e) => e.check === 'check:answer-shape');
+    out.push(t(`route ${JSON.stringify(need)} -> ${r.choice.type}.${r.choice.variant} ${l.expect.verb} ${JSON.stringify(l.expect.answer)} passes check:answer-shape`, !shape.length, shape.map((e) => `${e.message} | ${e.fix}`).join('; ')));
+  }
+  const fixMsg = (errs({ ...route(NEEDS[ROUTER_CASES.length + 2], lib).skeleton, steps: [{ id: 'look', by: 'app', line: 'Look.' }, { id: 'count', by: 'learner', line: 'Count.', expect: { verb: 'count', on: 'counting', answer: { count: 3 } }, ladder: { reply: 'Again.', show: 'auto' }, right: { line: 'Yes.' } }] })
+    .find((e) => e.check === 'check:answer-shape') || {}).fix || '';
+  out.push(t('a refused count names the value judged right here ({ "count": 15 })', /"count": 15/.test(fixMsg), fixMsg));
+  out.push(t('sequence-strip asks hole is usable (the widget sets moment try)', !errs(S2('work/U4-widget.json')).length, errs(S2('work/U4-widget.json')).map((e) => `${e.check} ${e.path}`).join('; ')));
+  const noAsk = structuredClone(S2('work/U4-widget.json')); delete noAsk.holes.asks;
+  out.push(t('sequence-strip without asks stays a model board', tryExpand(lib.widgets['sequence-strip'], noAsk).spec.moment === 'model' && !errs(noAsk).length));
+
+  // 5. notation inside widget holes: the worked line (a set act) maps back to $.holes.worked[i]
+  out.push(t('a hyphen minus in holes.worked is check:notation at $.holes.worked[1]', pe.some((e) => e.check === 'check:notation' && e.path === '$.holes.worked[1]' && /−/.test(e.fix))));
+  const carry = structuredClone(readJSON(path.join(REPO_ROOT, 'bench', 'seat-trial-2', 'U2.json'))); carry.holes.found = '5 - 2';
+  out.push(t('a hyphen minus in holes.found (carry value) is check:notation', errs(carry).some((e) => e.check === 'check:notation' && e.path === '$.holes.found')));
+
+  // 7. sizes: dot-field stage labels and a bar's label use the numeral step (22 to 24 board units)
+  const ty = lib.base.type;
+  out.push(t('type.json numeral is 22 to 24 board units', ty.ladder.numeral && ty.ladder.numeral.size >= 22 && ty.ladder.numeral.size <= 24 && ty.numeralText === 'numeral'));
+  out.push(t('dot-field stage words and the bar label use ctx.numeralText()', /ctx\.numeralText/.test(src('components/dot-field/draw.js')) && /variant === 'bar' && ctx\.numeralText/.test(src('components/fraction/draw.js')) && /numeralText:/.test(src('runtime/board.js'))));
+
+  // 8. route takes free text: keywords fill what the need leaves out (deterministic, documented)
+  const tr = (text) => route({ text }, lib);
+  const T1 = tr('Grade 5: A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.');
+  out.push(t('text: hundred grid 0.45 -> fraction.grid 45/100', T1.choice && T1.choice.variant === 'grid' && T1.choice.values.numerator === 45 && T1.choice.values.denominator === 100 && T1.fromText.read.grade === 5, JSON.stringify(T1.choice || T1.refused)));
+  const T2 = tr('Grade 6: Subtract 5/8 - 2/8 on a number line in eighths with hops; learner picks the answer from options.');
+  out.push(t('text: 5/8 - 2/8 on a number line -> number-line in eighths, try', T2.choice && T2.choice.type === 'number-line' && T2.choice.values.denominator === 8 && T2.choice.layout === 'ask'));
+  const T3 = tr('Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.');
+  const l3 = T3.skeleton && T3.skeleton.steps.find((x) => x.by === 'learner');
+  out.push(t('text: fifteen into 5 groups, count one group -> counting.groups pick {count: 3}', T3.choice && T3.choice.variant === 'groups' && l3 && l3.expect.verb === 'pick' && same(l3.expect.answer, { count: 3 })));
+  const T4 = tr('Grade 7: A sequence 3, 7, 11, 15, ...; learner fills the next term.');
+  const l4 = T4.skeleton && T4.skeleton.steps.find((x) => x.by === 'learner');
+  out.push(t('text: 3, 7, 11, 15 fill the next -> sequence.strip, fill {value: 19}', T4.choice && T4.choice.type === 'sequence' && same(T4.choice.values.terms, [3, 7, 11, 15, 19]) && l4 && same(l4.expect.answer, { value: 19 })));
+  out.push(t('text route is deterministic', JSON.stringify(tr('Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.')) === JSON.stringify(T3)));
+  const both = route({ text: 'a number line', model: 'counting', numbers: [7] }, lib);
+  out.push(t('text never overrides a structured facet', both.choice && both.choice.type === 'counting'));
+  const unk = route({ need: 'x' }, lib);
+  out.push(t('an unknown need field lists the fields with their meanings', unk.refused && unk.refused.means && unk.refused.means.text));
+  out.push(t('router/README documents text', /need\.text|`text`/.test(src('router/README.md'))));
+  return out;
+}
+
 export async function runAll({ only } = {}) {
   const groups = [];
   const add = async (name, fn) => { if (!only || only === name) groups.push([name, await fn()]); };
@@ -379,6 +515,7 @@ export async function runAll({ only } = {}) {
   await add('css', cssTests);
   await add('seat', seatTests);
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
+  await add('hardening', hardeningTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     return [t('bundle builds', r.ok, r.error), t('bundle under 256 KB', r.ok && r.bytes.total < 262144, r.bytes && `${r.bytes.total} bytes`),
