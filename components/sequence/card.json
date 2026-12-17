@@ -1,0 +1,45 @@
+{
+  "type": "sequence", "tier": "domain", "status": "core",
+  "purpose": "A number sequence as a strip of equal boxes, the step on an arc between terms, blanks for the next terms.",
+  "notFor": ["a hop on a number line (use number-line)", "dots built and counted (use dot-field)", "one sum written once (use working)"],
+  "info": ["explanation"],
+  "aliases": ["type:sequence", "type:sequence-strip"],
+  "params": {
+    "terms": { "type": "list", "of": { "type": "integer", "min": 0, "max": 9999999 }, "minItems": 1, "maxItems": 8, "default": [1, 3, 5, 7, 9, 11], "means": "every term, the ones to find included" },
+    "shown": { "type": "integer", "min": 0, "max": 8, "default": 4, "means": "terms written at rest; the others come in by steps" },
+    "blanks": { "type": "integer", "min": 0, "max": 8, "default": 2, "means": "dashed blank boxes after the written terms" },
+    "arcs": { "type": "integer", "min": -1, "max": 7, "default": -1, "means": "step arcs drawn at rest (-1: between the written terms)" },
+    "op": { "type": "enum", "values": ["+", "x"], "default": "+", "means": "the step adds or multiplies" },
+    "sums": { "type": "boolean", "default": false, "means": "a sum pill (7 + 2 = 9) waits under each later term" },
+    "steps": { "type": "boolean", "default": false, "means": "the steps as chips under the gaps, with how they grow" },
+    "rule": { "type": "list", "of": "integer", "minItems": 2, "maxItems": 2, "means": "a rule line: [start, add]" },
+    "ruleFilled": { "type": "boolean", "default": false, "means": "the rule's slots show their numbers" },
+    "choices": { "type": "list", "of": "integer", "maxItems": 4, "means": "fill: numbers to pick from, shown under the strip" },
+    "pickable": { "type": "boolean", "default": false, "means": "terms are tap targets (pick)" }
+  },
+  "variants": {
+    "strip": {
+      "purpose": "terms in one row of equal boxes, arcs over the steps",
+      "params": ["terms", "shown", "blanks", "arcs", "op", "sums", "steps", "rule", "ruleFilled", "choices", "pickable"],
+      "parts": ["term", "blank", "arc", "sum", "step", "rise", "rule", "rule-slot", "choice"],
+      "counts": { "term": "len(terms)", "arc": "len(terms)", "sum": "len(terms)", "step": "len(terms)", "rise": "len(terms)", "rule-slot": "2" },
+      "verbs": ["fill", "pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:sequence.strip", "variant:sequence-strip.row"]
+    }
+  },
+  "rules": [
+    { "id": "rule:seq-terms", "test": "shown + blanks <= len(terms)", "message": "more boxes than terms", "fix": "Give every term, the blanks' answers included." },
+    { "id": "rule:seq-shown", "test": "shown <= len(terms)", "message": "more written terms than terms", "fix": "Lower shown." }
+  ],
+  "serves": { "maths-model": ["sequence", "pattern"], "visual-model": ["strip"], "idea": ["same-step", "growing-step", "test-a-rule"] },
+  "presets": {
+    "odd-numbers": { "variant": "strip", "values": { "terms": [1, 3, 5, 7, 9, 11], "shown": 4, "blanks": 2, "sums": true } },
+    "rule-on-the-steps": { "variant": "strip", "values": { "terms": [1, 3, 6, 10, 15], "shown": 4, "blanks": 0, "steps": true, "rule": [2, 1] } }
+  },
+  "examples": [
+    { "title": "odd numbers, two blanks", "preset": "odd-numbers" },
+    { "title": "a rule tried on the steps", "preset": "rule-on-the-steps", "values": { "ruleFilled": true } },
+    { "title": "doubling", "variant": "strip", "values": { "terms": [3, 6, 12, 24, 48], "shown": 3, "blanks": 1, "op": "x" } }
+  ]
+}

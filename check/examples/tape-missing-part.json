@@ -1,0 +1,20 @@
+{
+  "ccr": 1,
+  "key": "tape-missing-part",
+  "band": "middle",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "The whole is 12, so the missing part is 12 − 5 − 3 = 4.",
+  "header": { "title": "A missing part" },
+  "components": [
+    { "id": "tape", "slot": "model", "type": "tape", "preset": "missing-part", "values": { "pickable": true }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "A whole of 12 in three parts.",
+      "do": [ { "move": "enter", "target": { "id": "tape" } } ] },
+    { "id": "find", "by": "learner", "line": "Tap the part we do not know.",
+      "expect": { "verb": "pick", "on": { "id": "tape", "part": "bar" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "Look for the question mark.", "show": "auto" },
+      "right": { "line": "Yes, that part is unknown." } }
+  ]
+}

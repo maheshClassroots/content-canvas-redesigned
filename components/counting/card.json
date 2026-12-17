@@ -1,0 +1,55 @@
+{
+  "type": "counting", "tier": "domain", "status": "core",
+  "purpose": "Things to count: counters in rows, or a collection dealt into equal groups with what is left over.",
+  "notFor": ["fractions of one whole (use fraction)", "square and triangular numbers as dots (use dot-field)"],
+  "info": ["explanation"],
+  "aliases": ["type:counting", "type:collection"],
+  "params": {
+    "count": { "type": "integer", "min": 0, "max": 20, "default": 7, "means": "how many counters" },
+    "perRow": { "type": "integer", "min": 1, "max": 10, "default": 5, "means": "counters in one row" },
+    "groups": { "type": "integer", "min": 1, "max": 6, "default": 3, "means": "equal groups (columns)" },
+    "perGroup": { "type": "integer", "min": 1, "max": 8, "default": 4, "means": "things in each group" },
+    "left": { "type": "integer", "min": 0, "max": 5, "default": 0, "means": "things left over, kept apart and labelled" },
+    "thing": { "type": "enum", "values": ["dot", "cookie", "plain"], "default": "dot", "means": "the skin of each thing" },
+    "dealt": { "type": "boolean", "default": true, "means": "false: the things start scattered and the deal move (or the learner) deals them" },
+    "shaded": { "type": "list", "of": "integer", "maxItems": 24, "means": "things drawn shaded at rest, by index" },
+    "want": { "type": "integer", "min": 0, "max": 24, "default": 0, "means": "pick: how many picks make one entry (0: each pick is judged)" }
+  },
+  "variants": {
+    "counters": {
+      "purpose": "0 to 20 things in rows",
+      "params": ["count", "perRow", "thing", "shaded", "want"],
+      "parts": ["thing", "count"],
+      "counts": { "thing": "count" },
+      "verbs": ["pick", "count"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:counting.counters"]
+    },
+    "groups": {
+      "purpose": "a collection dealt one by one into equal groups, leftovers ringed apart",
+      "params": ["groups", "perGroup", "left", "thing", "dealt", "shaded"],
+      "parts": ["thing", "group", "remainder", "count"],
+      "counts": { "thing": "groups * perGroup + left", "group": "groups" },
+      "verbs": ["pick", "count", "deal"],
+      "moves": ["deal"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:counting.groups", "variant:collection.dealt"]
+    }
+  },
+  "rules": [
+    { "id": "rule:collection-size", "test": "groups * perGroup + left <= 24", "variants": ["groups"], "message": "a collection holds at most 24 things", "fix": "Fewer groups, fewer in each, or fewer left over." },
+    { "id": "rule:left-under-groups", "test": "left < groups", "variants": ["groups"], "message": "as many left over as there are groups makes one more in each", "fix": "Keep left below groups." },
+    { "id": "rule:want-fits", "test": "want <= count", "variants": ["counters"], "message": "the learner cannot pick more than there are", "fix": "Make want at most count." }
+  ],
+  "serves": { "maths-model": ["equal-groups", "counting", "division"], "visual-model": ["collection"], "idea": ["sharing", "one-of-n-groups"] },
+  "presets": {
+    "cookies-in-three": { "variant": "groups", "values": { "groups": 3, "perGroup": 4, "thing": "cookie", "dealt": false } },
+    "seven-dots": { "variant": "counters", "values": { "count": 7, "thing": "dot" } }
+  },
+  "examples": [
+    { "title": "twelve cookies dealt into 3 groups", "variant": "groups", "values": { "groups": 3, "perGroup": 4, "thing": "cookie" } },
+    { "title": "14 dealt into 4 groups, 2 left over", "variant": "groups", "values": { "groups": 4, "perGroup": 3, "left": 2, "thing": "dot" } },
+    { "title": "seven counters, three shaded", "variant": "counters", "values": { "count": 7, "thing": "dot", "shaded": [0, 1, 2] } },
+    { "title": "scattered, to be dealt", "variant": "groups", "values": { "groups": 2, "perGroup": 3, "thing": "plain", "dealt": false } }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "type": "dot-field", "tier": "domain", "status": "core",
+  "purpose": "Countable dots: a square or triangular number, or a growing picture of stages (each the last plus a new part).",
+  "notFor": ["area tiles (use area-array)", "a plain count of objects (use counting)", "a number sequence in boxes (use sequence)"],
+  "info": ["explanation"],
+  "aliases": ["type:dot-field", "type:growing-picture"],
+  "params": {
+    "n": { "type": "integer", "min": 0, "max": 12, "default": 4, "means": "the square's side" },
+    "plan": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "the side it will reach, so nothing shrinks (0: n)" },
+    "rows": { "type": "list", "of": { "type": "integer", "min": 1, "max": 8 }, "minItems": 1, "maxItems": 6, "default": [4], "means": "triangle: the rows of each triangle" },
+    "shape": { "type": "enum", "values": ["square", "triangle", "two-rows"], "default": "square", "means": "growing: the picture each stage grows" },
+    "terms": { "type": "integer", "min": 2, "max": 8, "default": 4, "means": "growing: how many stages" },
+    "labels": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a short label under each stage" },
+    "counts": { "type": "boolean", "default": false, "means": "the number of dots under each stage (or the square)" }
+  },
+  "variants": {
+    "square": {
+      "purpose": "n x n dots, counted from the bottom-left; dot data { col, row, ring } (ring k is the k-th L)",
+      "params": ["n", "plan", "counts"],
+      "parts": ["dot", "count"],
+      "counts": { "dot": "n * n", "count": "1" },
+      "verbs": [],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:dot-field.square"]
+    },
+    "triangle": {
+      "purpose": "triangles of dots side by side, rows left-aligned, bottoms on one line",
+      "params": ["rows", "counts"],
+      "parts": ["dot", "count"],
+      "verbs": [],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:dot-field.triangle"]
+    },
+    "growing": {
+      "purpose": "stages of a pattern in a row; dot data { stage, new } marks each stage's new part",
+      "params": ["shape", "terms", "labels", "counts"],
+      "parts": ["stage", "dot", "label", "count"],
+      "counts": { "stage": "terms", "label": "terms", "count": "terms" },
+      "verbs": ["pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:dot-field.growing", "variant:growing-picture.dots"]
+    }
+  },
+  "rules": [
+    { "id": "rule:dot-square-plan", "test": "plan == 0 || plan >= n", "variants": ["square"], "message": "the plan is smaller than the square", "fix": "Plan for the side it will reach." },
+    { "id": "rule:growing-labels", "test": "len(labels) <= terms", "variants": ["growing"], "message": "more labels than stages", "fix": "One label per stage at most." }
+  ],
+  "serves": { "maths-model": ["square-numbers", "triangular-numbers", "pattern"], "visual-model": ["dots"], "idea": ["growing-pattern", "odd-numbers-make-squares"] },
+  "presets": {
+    "squares-as-dots": { "variant": "growing", "values": { "shape": "square", "terms": 5, "counts": true } },
+    "dot-square": { "variant": "square", "values": { "n": 4 } }
+  },
+  "examples": [
+    { "title": "a 4 by 4 dot square", "variant": "square", "values": { "n": 4, "counts": true } },
+    { "title": "two triangles", "variant": "triangle", "values": { "rows": [3, 4], "counts": true } },
+    { "title": "squares growing", "preset": "squares-as-dots" },
+    { "title": "two rows growing", "variant": "growing", "values": { "shape": "two-rows", "terms": 4, "labels": ["2", "4", "6", "8"] } }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "ccr": 1,
+  "key": "sequence-odd-numbers",
+  "band": "middle",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "The odd numbers go on + 2 each time, so after 7 come 9 and 11.",
+  "components": [
+    { "id": "seq", "slot": "model", "type": "sequence", "preset": "odd-numbers",
+      "values": { "arcs": 0, "choices": [8, 9, 10] }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "arc-1", "by": "app", "line": "From 1 to 3: + 2.",
+      "do": [ { "together": [ { "move": "enter", "target": { "id": "seq", "part": "arc", "index": 1 } },
+                              { "move": "highlight", "target": { "id": "seq", "part": "term", "index": 1 } } ] } ] },
+    { "id": "arc-3", "by": "app", "line": "Each step is + 2.",
+      "do": [ { "move": "highlight", "target": { "id": "seq", "part": "term", "index": 1 }, "args": { "release": true } },
+              { "move": "enter", "target": { "id": "seq", "part": "arc", "index": [2, 3] } } ] },
+    { "id": "next", "by": "learner", "line": "What comes after 7?",
+      "expect": { "verb": "fill", "on": { "id": "seq", "part": "blank" }, "answer": { "value": 9 } },
+      "ladder": { "reply": "Use the step: 7 + 2.", "show": "auto" },
+      "right": { "line": "Yes, 7 + 2 = 9.",
+        "do": [ { "together": [ { "move": "enter", "target": { "id": "seq", "part": "arc", "index": 4 } },
+                                { "move": "enter", "target": { "id": "seq", "part": "sum", "index": 4 } } ] } ] } },
+    { "id": "fill-6", "by": "app", "line": "The board writes the next term: 9 + 2 = 11.",
+      "do": [ { "together": [ { "move": "exit", "target": { "id": "seq", "part": "blank", "index": 5 } },
+                              { "move": "enter", "target": { "id": "seq", "part": "term", "index": 5 } },
+                              { "move": "enter", "target": { "id": "seq", "part": "arc", "index": 5 } },
+                              { "move": "enter", "target": { "id": "seq", "part": "sum", "index": 5 } } ] },
+              { "move": "highlight", "target": { "id": "seq", "part": "term", "index": 5 } } ] }
+  ]
+}

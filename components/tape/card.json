@@ -1,0 +1,52 @@
+{
+  "type": "tape", "tier": "domain", "status": "core",
+  "purpose": "A bar model: a whole split into parts with one unknown, or two tapes compared on one scale.",
+  "notFor": ["equal parts of one whole shaded (use fraction)", "a story's own object (use story)"],
+  "info": ["explanation"],
+  "aliases": ["type:tape", "type:bar-model"],
+  "params": {
+    "parts": { "type": "list", "of": { "type": "number", "min": 0.01, "max": 100000 }, "minItems": 1, "maxItems": 6, "default": [3, 3, 3, 3], "means": "part-whole: the parts, left to right" },
+    "unknownIndex": { "type": "integer", "min": -1, "max": 5, "default": 3, "means": "the part that shows ? (-1: none)" },
+    "totalUnknown": { "type": "boolean", "default": false, "means": "the total reads ? in total" },
+    "a": { "type": "number", "min": 0.01, "max": 100000, "default": 12, "means": "comparison: the first tape" },
+    "b": { "type": "number", "min": 0.01, "max": 100000, "default": 7, "means": "comparison: the second tape" },
+    "diffUnknown": { "type": "boolean", "default": false, "means": "comparison: the difference reads ?" },
+    "names": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 2, "means": "comparison: a short name before each tape" },
+    "unit": { "type": "string", "maxLength": 10, "default": "", "means": "a word after the total, like cm" },
+    "pickable": { "type": "boolean", "default": false, "means": "the parts are tap targets" }
+  },
+  "variants": {
+    "part-whole": {
+      "purpose": "one tape of parts, a brace under the whole with n in total",
+      "params": ["parts", "unknownIndex", "totalUnknown", "unit", "pickable"],
+      "parts": ["bar", "value", "brace", "total"],
+      "counts": { "bar": "len(parts)", "value": "len(parts)" },
+      "verbs": ["tap", "pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:tape.part-whole"]
+    },
+    "comparison": {
+      "purpose": "two tapes on one scale, a brace under the difference",
+      "params": ["a", "b", "diffUnknown", "names", "unit", "pickable"],
+      "parts": ["bar", "value", "brace", "total"],
+      "counts": { "bar": "2", "value": "2" },
+      "verbs": ["tap", "pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:tape.comparison"]
+    }
+  },
+  "rules": [
+    { "id": "rule:tape-parts", "test": "unknownIndex < len(parts)", "variants": ["part-whole"], "message": "the unknown part is past the last part", "fix": "Use -1 or a part's index." },
+    { "id": "rule:tape-compare-unit", "test": "a != b", "variants": ["comparison"], "message": "equal tapes have no difference to show", "fix": "Give two different amounts." }
+  ],
+  "serves": { "maths-model": ["part-whole", "comparison"], "visual-model": ["bar-model"], "idea": ["missing-part", "difference"] },
+  "presets": {
+    "missing-part": { "variant": "part-whole", "values": { "parts": [5, 3, 4], "unknownIndex": 2 } },
+    "how-many-more": { "variant": "comparison", "values": { "a": 12, "b": 7, "diffUnknown": true } }
+  },
+  "examples": [
+    { "title": "a whole of 12 in 4 parts, one unknown", "variant": "part-whole", "values": { "parts": [3, 3, 3, 3], "unknownIndex": 3 } },
+    { "title": "an unknown total", "variant": "part-whole", "values": { "parts": [25, 40], "unknownIndex": -1, "totalUnknown": true, "unit": "cm" } },
+    { "title": "how many more", "preset": "how-many-more", "values": { "names": ["Asha", "Ravi"] } }
+  ]
+}

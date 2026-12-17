@@ -1,0 +1,55 @@
+{
+  "type": "figure", "tier": "domain", "status": "core",
+  "purpose": "A cube of unit cubes seen from its corner, a hexagon of dots, or both side by side at one pitch.",
+  "notFor": ["area (use area-array)", "a plain polygon (use shape)", "counting objects (use counting)"],
+  "info": ["explanation"],
+  "aliases": ["type:figure", "type:cube-to-hexagon"],
+  "params": {
+    "side": { "type": "integer", "min": 1, "max": 8, "default": 4, "means": "the cube's side, and the hexagon's" },
+    "lit": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "shell parts of the cube lit in their own hues (corner azure, edges orange, faces teal)" },
+    "filled": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "hexagon dots filled by part: corner the centre, edges the spokes, faces the diamonds" },
+    "peeled": { "type": "boolean", "default": false, "means": "the shell taken away: the cube of side - 1 is left" },
+    "outline": { "type": "boolean", "default": false, "means": "the hexagon's outline drawn round its dots" },
+    "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board" }
+  },
+  "variants": {
+    "cubes": {
+      "purpose": "side x side x side unit cubes in the corner view; facelet data { face, region }",
+      "params": ["side", "lit", "peeled", "captions"],
+      "parts": ["facelet", "caption"],
+      "verbs": [],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:figure.cubes"]
+    },
+    "hexagon": {
+      "purpose": "a centred hexagon of dots, 3n(n - 1) + 1; dot data { region }",
+      "params": ["side", "filled", "outline", "captions"],
+      "parts": ["dot", "outline", "caption"],
+      "verbs": [],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:figure.hexagon"]
+    },
+    "corner": {
+      "purpose": "the cube beside its hexagon at one pitch: the shell seen is a hexagonal number",
+      "params": ["side", "lit", "filled", "peeled", "outline", "captions"],
+      "parts": ["facelet", "dot", "outline", "caption"],
+      "counts": { "caption": "2" },
+      "verbs": [],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:figure.cube-to-hexagon"]
+    }
+  },
+  "rules": [
+    { "id": "rule:labels-inside-board", "test": "len(captions) <= 2", "message": "one caption per picture", "fix": "Give at most two captions." },
+    { "id": "rule:peeled-side", "test": "!peeled || side >= 2", "message": "a side-1 cube has nothing left after peeling", "fix": "Use side 2 or more." }
+  ],
+  "serves": { "maths-model": ["cubes", "hexagonal-numbers"], "visual-model": ["isometric", "dots"], "idea": ["shell", "cube-is-sum-of-hexagons"] },
+  "presets": {
+    "cube-to-hexagon": { "variant": "corner", "values": { "side": 4, "captions": ["64 cubes", "37 dots"] } }
+  },
+  "examples": [
+    { "title": "a 4-cube from its corner beside its hexagon", "preset": "cube-to-hexagon", "values": { "lit": ["corner", "edge", "face"], "filled": ["corner", "edge", "face"] } },
+    { "title": "a 3-cube, corner lit", "variant": "cubes", "values": { "side": 3, "lit": ["corner"], "captions": ["27 cubes"] } },
+    { "title": "a hexagon of 19 dots", "variant": "hexagon", "values": { "side": 3, "filled": ["corner", "edge", "face"], "outline": true } }
+  ]
+}
