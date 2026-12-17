@@ -1,0 +1,18 @@
+{
+  "ccr": 1, "key": "pill-name-and-tap", "band": "middle", "layout": "pair",
+  "moment": "try", "claim": "The bottom number of a fraction is the denominator.",
+  "header": { "title": "Name the part", "eyebrow": "Fractions" },
+  "components": [
+    { "id": "term", "slot": "model-1", "type": "pill", "variant": "text", "values": { "label": "denominator" }, "role": "explanation", "focus": true },
+    { "id": "tag", "slot": "same", "type": "pill", "variant": "text", "values": { "label": "Is", "eyebrow": true }, "role": "explanation" },
+    { "id": "pick", "slot": "model-2", "type": "pill", "variant": "tap", "values": { "label": "3/4" }, "role": "instruction" }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "This word names the bottom number.",
+      "do": [ { "state": "emphasis", "target": { "id": "term", "part": "face" } } ] },
+    { "id": "tap", "by": "learner", "line": "Tap the fraction.",
+      "expect": { "verb": "tap", "on": "pick", "answer": true },
+      "ladder": { "reply": "Tap the pill.", "show": "auto" },
+      "right": { "line": "Its denominator is 4." } }
+  ]
+}

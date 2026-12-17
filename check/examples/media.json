@@ -1,0 +1,95 @@
+{
+ "ccr": 1,
+ "key": "media-picture",
+ "band": "middle",
+ "layout": "beside",
+ "layoutSettings": {
+  "arrangement": "majorMirrored"
+ },
+ "moment": "model",
+ "claim": "A roti cut into four equal parts shows quarters.",
+ "components": [
+  {
+   "id": "pic",
+   "slot": "media",
+   "type": "media",
+   "variant": "picture",
+   "values": {
+    "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23FDF1E9'/%3E%3Ccircle cx='80' cy='45' r='34' fill='%23E1A35A' stroke='%238A4B12' stroke-width='3'/%3E%3Cpath d='M80 11V79M46 45H114' stroke='%238A4B12' stroke-width='3'/%3E%3C/svg%3E",
+    "alt": "A round roti cut into four equal parts.",
+    "ratio": "1:1",
+    "caption": "One roti"
+   },
+   "role": "context"
+  },
+  {
+   "id": "title",
+   "slot": "title",
+   "type": "text",
+   "variant": "line",
+   "values": {
+    "role": "heading",
+    "text": "Four equal parts"
+   },
+   "role": "context"
+  },
+  {
+   "id": "words",
+   "slot": "body",
+   "type": "text",
+   "variant": "line",
+   "values": {
+    "role": "statement",
+    "text": "Each part is 1/4 of the roti."
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Here is one roti.",
+   "do": [
+    {
+     "state": "selected",
+     "target": {
+      "id": "pic",
+      "part": "frame"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wide",
+   "by": "app",
+   "line": "The same roti, wide.",
+   "do": [
+    {
+     "set": {
+      "id": "pic",
+      "values": {
+       "ratio": "16:9",
+       "fit": "contain"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "by": "app",
+   "line": "Now it steps back.",
+   "do": [
+    {
+     "state": "muted",
+     "target": {
+      "id": "pic",
+      "part": "frame"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+// pad - a number pad (whole, decimal) or fraction pad a child enters a number with.
+// The entry fills a linked blank (param blank: its id) or the pad's own answer box. One entry, one verdict:
+// judged when full (as many digits as the answer, when given), or on put in; a fraction when its bottom is put in.
+// Learn has no Check (D5): put in is a key, not a judgement.
+// Parts: callout (the panel), pointer, answer (own box), digit, decimal, remove, put.
+// Keys: 6 columns at the hit size, gap 8, digits 26/800. Remove and put in are disabled while the entry is empty.
+
+export const css = `
+.ccr-pad-wrap{display:flex;align-items:center;justify-content:center;gap:var(--ccr-space-surface);max-width:100%}
+.ccr-pad-wrap[data-point="down"]{align-self:flex-end}
+.ccr-pad-wrap[data-point="up"]{align-self:flex-start}
+.ccr-pad{position:relative;display:flex;flex-direction:column;--p-radius:var(--ccr-radius-shape);border-radius:var(--p-radius);
+  padding:var(--ccr-space-tight);box-shadow:var(--ccr-shadow-raised)}
+.ccr-pad[data-point="up"]{margin-top:var(--ccr-space-tight)}
+.ccr-pad[data-point="down"]{margin-bottom:var(--ccr-space-tight)}
+.ccr-pad[data-point="left"]{margin-left:var(--ccr-space-tight)}
+.ccr-pad[data-point="right"]{margin-right:var(--ccr-space-tight)}
+.ccr-pad-pointer{position:absolute;width:calc(var(--ccr-space-inner) * 1.15);height:calc(var(--ccr-space-inner) * 1.15);
+  background:var(--p-fill);transform:translate(-50%, -50%) rotate(45deg);pointer-events:none}
+.ccr-pad[data-point="up"] .ccr-pad-pointer{left:50%;top:0}
+.ccr-pad[data-point="down"] .ccr-pad-pointer{left:50%;top:100%}
+.ccr-pad[data-point="left"] .ccr-pad-pointer{left:0;top:50%}
+.ccr-pad[data-point="right"] .ccr-pad-pointer{left:100%;top:50%}
+.ccr-pad-keys{position:relative;display:grid;grid-template-columns:repeat(6, var(--ccr-hit));gap:var(--ccr-space-tight)}
+.ccr-pad-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:flex;align-items:center;justify-content:center;
+  width:var(--ccr-hit);height:var(--ccr-hit);margin-bottom:var(--p-edge-h);--p-radius:var(--ccr-radius-row);border-radius:var(--p-radius);
+  font-size:var(--ccr-type-c-key);font-weight:var(--ccr-weight-c-key);line-height:var(--ccr-line-c-key);font-variant-numeric:tabular-nums}
+.ccr-pad-key[data-wide]{grid-column:1 / -1;width:auto}
+.ccr-pad-key[data-key="."]{font-size:calc(var(--ccr-type-c-key) * 1.3)}
+.ccr-pad-key svg{width:0.9em;height:0.9em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.ccr-pad-box{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;
+  min-width:max(1.35em, var(--ccr-hit));min-height:max(1.35em, var(--ccr-hit));padding:0 0.22em;--p-radius:var(--ccr-radius-row);
+  border-radius:var(--p-radius);font-size:var(--ccr-type-input);font-weight:var(--ccr-weight-input);line-height:var(--ccr-line-input);
+  font-variant-numeric:tabular-nums}
+`;
+
+const CROSS = 'M5 5 L15 15 M15 5 L5 15';
+const TICK = 'M4 10.5 L8.5 15 L16 5.5';
+
+function icon(ctx, d) {
+  const svg = ctx.s('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, ctx.s('path', { d, 'stroke-width': 2.6 }));
+  return svg;
+}
+
+export function draw(ctx) {
+  const { mode = 'whole', digits = 4, answer = '', blank = '', point = 'none' } = ctx.values;
+  const frac = mode === 'fraction';
+  const st = { boxes: frac ? ['', ''] : [''], at: 0, fresh: false, done: false };
+  const wrap = ctx.h('div', { class: 'ccr-pad-wrap', 'data-point': blank ? point : null });
+
+  let box = null;
+  if (!blank) {
+    box = ctx.h('div', { class: 'ccr-pad-box', role: 'textbox', 'aria-readonly': 'true', 'aria-label': 'answer' }, '');
+    ctx.part(box, { name: 'answer', kind: 'control', look: 'box' });
+    wrap.append(box);
+  }
+  const panel = ctx.h('div', { class: 'ccr-pad', role: 'group', 'aria-label': 'number pad', 'data-point': point !== 'none' ? point : null });
+  ctx.part(panel, { name: 'callout', kind: 'surface', look: 'none' });
+  if (point !== 'none') {
+    const ptr = ctx.h('span', { class: 'ccr-pad-pointer', 'aria-hidden': 'true' });
+    panel.append(ptr);
+  }
+  const grid = ctx.h('div', { class: 'ccr-pad-keys' });
+  const key = (k, label, part, look, extra = {}) => {
+    const b = ctx.h('button', { class: 'ccr-pad-key', type: 'button', 'data-key': k, 'aria-label': extra.name || label, onclick: () => press(k) },
+      typeof label === 'string' ? label : label);
+    ctx.part(b, { name: part, kind: 'control', look, hit: true, data: { key: k } });
+    if (extra.wide) b.dataset.wide = '';
+    grid.append(b);
+    return b;
+  };
+  for (const d of '1234567890') key(d, d, 'digit', 'key');
+  if (mode === 'decimal') key('.', '.', 'decimal', 'key', { name: 'decimal point' });
+  key('remove', icon(ctx, CROSS), 'remove', 'key', { name: 'remove' });
+  key('put', icon(ctx, TICK), 'put', 'key-put', { name: 'put in', wide: mode === 'decimal' });
+  panel.append(grid);
+  wrap.append(panel);
+  ctx.el.append(wrap);
+
+  const cur = () => st.boxes[st.at];
+  const text = () => (frac ? `${st.boxes[0]}/${st.boxes[1]}` : st.boxes[0]);
+  const linked = () => (blank ? ctx.peer(blank) : null);
+  const field = () => {
+    const p = linked();
+    if (p) return { id: blank, ...((p.api.field && p.api.field()) || { part: 'blank', index: 0 }) };
+    return { part: 'answer', index: 0 };
+  };
+  const show = () => {
+    const p = linked();
+    const v = frac ? (st.boxes[0] || st.boxes[1] ? text() : '') : st.boxes[0];
+    if (p) p.set({ value: v });
+    else if (box) box.textContent = ctx.text(v);
+  };
+  const live = (on) => { for (const k of ['remove', 'put']) ctx.state({ part: k, index: 0 }, on ? 'default' : 'disabled'); };
+  const sync = () => { if (!st.done) live(cur().length > 0); };
+  const keyParts = mode === 'decimal' ? ['digit', 'decimal', 'remove', 'put'] : ['digit', 'remove', 'put'];
+  const close = () => { st.done = true; for (const p of keyParts) ctx.state({ part: p }, 'disabled'); };
+  live(false);
+
+  function press(k) {
+    if (st.done) return;
+    if (/^\d$/.test(k) || k === '.') {
+      if (st.fresh) { st.boxes = st.boxes.map(() => ''); st.at = 0; st.fresh = false; }
+      let c = cur();
+      if (k === '.') { if (c.includes('.')) return; c = (c || '0') + '.'; }
+      else { if (c.replace('.', '').length >= digits) { ctx.emit('refused', { key: k }); return; } c += k; }
+      st.boxes[st.at] = c;
+      show(); sync();
+      const want = String(answer);
+      if (!frac && want && c.replace('.', '').length >= want.replace('.', '').length) submit();
+      return;
+    }
+    if (k === 'remove') { st.boxes[st.at] = cur().slice(0, -1); show(); sync(); return; }
+    if (k === 'put') {
+      if (!cur()) return;
+      if (frac && st.at === 0) { st.at = 1; sync(); return; }
+      submit();
+    }
+  }
+  function submit() {
+    if (frac && (!st.boxes[0] || !st.boxes[1])) return;
+    ctx.act('key', { value: text() });
+  }
+
+  const asValue = (v) => {
+    const s = String(v);
+    const n = Number(s);
+    return { value: !frac && s !== '' && Number.isFinite(n) ? n : s, label: s };
+  };
+  return {
+    verbs: {
+      key: ({ value }) => {
+        const s = String(value);
+        st.boxes = frac ? [s.split('/')[0] || '', s.split('/')[1] || ''] : [s];
+        st.at = frac ? 1 : 0;
+        show(); sync();
+        return { value: asValue(s), target: field() };
+      },
+    },
+    judged: ({ right }) => {
+      st.fresh = true;
+      if (right) close();
+      else ctx.state({ part: 'put', index: 0 }, 'disabled');
+    },
+    reveal: (ans) => {
+      const s = String(typeof ans === 'object' && ans ? ans.value ?? ans.label : ans);
+      st.boxes = frac ? s.split('/') : [s];
+      show();
+      close();
+      return [field()];
+    },
+    // Test entries: the right number first, then two near misses.
+    candidates: (verb, ans) => {
+      const s = String(typeof ans === 'object' && ans ? ans.value ?? ans.label : ans);
+      const f = /^(\d+)\/(\d+)$/.exec(s);
+      const wrong = f ? [`${f[2]}/${f[1]}`, `${Number(f[1]) + 1}/${f[2]}`] : [String(Number(s) + 1), String(Number(s) * 10)];
+      return [{ value: s }, ...wrong.filter((w) => w !== s).map((w) => ({ value: w }))];
+    },
+  };
+}

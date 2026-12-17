@@ -1,0 +1,36 @@
+{
+  "type": "blank", "tier": "basic", "status": "core",
+  "purpose": "The answer slot in a line: shown by a \"?\", filled by the pad, a key or a dropped pill, judged on its own.",
+  "notFor": ["the keys a child enters a number with (use pad)", "a story label's unknown (a \"?\" in the label's own text)", "a choice between answers (use option)"],
+  "info": ["instruction"],
+  "aliases": ["type:blank"],
+  "params": {
+    "value": { "type": "string", "maxLength": 16, "default": "", "means": "the value it holds (empty = \"?\"); \"3/4\" in a fraction blank" },
+    "lead": { "type": "string", "maxLength": 60, "default": "", "means": "the line before the slot, e.g. \"3 × 8 =\"" },
+    "trail": { "type": "string", "maxLength": 60, "default": "", "means": "the line after the slot" },
+    "size": { "type": "enum", "values": ["body", "statement", "figure"], "default": "figure", "means": "the type step of the line" },
+    "form": { "type": "enum", "values": ["whole", "fraction"], "default": "whole", "means": "one slot, or top over bottom" }
+  },
+  "variants": {
+    "slot": {
+      "purpose": "one slot in a line, waiting, filled or judged",
+      "params": ["value", "lead", "trail", "size", "form"],
+      "parts": ["blank", "value", "line"],
+      "verbs": ["key", "place"],
+      "states": ["default", "muted", "emphasis", "attention", "correct", "wrong", "revealed", "disabled"],
+      "aliases": ["variant:blank.slot"]
+    }
+  },
+  "rules": [
+    { "id": "rule:blank.fraction-value", "test": "form != \"whole\" || len(value) <= 6", "message": "a whole blank holds up to 6 characters", "fix": "Shorten the value." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["answer-slot"], "idea": [] },
+  "presets": {
+    "in-line": { "variant": "slot", "values": { "size": "figure" } }
+  },
+  "examples": [
+    { "title": "a blank waiting in a line", "variant": "slot", "values": { "lead": "3 × 8 =" } },
+    { "title": "a filled blank", "variant": "slot", "values": { "lead": "3 × 8 =", "value": "24" } },
+    { "title": "a fraction blank", "variant": "slot", "values": { "lead": "1/4 + 2/4 =", "form": "fraction", "size": "statement" } }
+  ]
+}

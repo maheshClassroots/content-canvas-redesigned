@@ -1,0 +1,58 @@
+{
+  "type": "maths-text", "tier": "basic", "status": "core",
+  "purpose": "Notation in text: an expression, a stacked fraction, or a number with one digit highlighted.",
+  "notFor": ["line-by-line working (use working)", "a fraction model (use fraction)", "a sentence of words (use text)"],
+  "info": ["explanation", "instruction", "context"],
+  "aliases": ["type:maths-text"],
+  "params": {
+    "items": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "minItems": 1, "maxItems": 8, "means": "terms and operators in order; \"?\" is a blank, \"3/4\" stacks, \"10^3\" raises" },
+    "context": { "type": "boolean", "default": false, "means": "written large at figure size (44/800), numbers as digit runs" },
+    "numerator": { "type": "integer", "min": 0, "max": 99, "default": 3, "means": "the top of the fraction" },
+    "denominator": { "type": "integer", "min": 1, "max": 99, "default": 4, "means": "the bottom of the fraction" },
+    "whole": { "type": "integer", "min": 0, "max": 99, "default": 0, "means": "the whole part of a mixed number (0 = none)" },
+    "number": { "type": "string", "maxLength": 9, "means": "a number up to 7 digits, a point allowed" },
+    "highlight": { "type": "integer", "min": -1, "max": 6, "default": -1, "means": "the digit index in gold (-1 = none)" }
+  },
+  "variants": {
+    "expression": {
+      "purpose": "terms as pills and operators in ink, wrapping and centred",
+      "params": ["items", "context"],
+      "parts": ["expression", "term", "op", "blank"],
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "attention", "selected", "disabled", "complete"],
+      "aliases": ["variant:maths-text.expression"]
+    },
+    "fraction": {
+      "purpose": "one stacked fraction with a true bar, or a mixed number",
+      "params": ["numerator", "denominator", "whole", "context"],
+      "parts": ["fraction", "top", "bar", "bottom"],
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
+      "aliases": ["variant:maths-text.fraction"]
+    },
+    "digits": {
+      "purpose": "a number as digits, one in gold so its place reads",
+      "params": ["number", "highlight"],
+      "parts": ["number", "digit", "dp"],
+      "counts": { "digit": "len(number)" },
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
+      "aliases": ["variant:maths-text.digits"]
+    }
+  },
+  "rules": [
+    { "id": "rule:maths-text.highlight-in-number", "test": "highlight < len(number)", "message": "the highlighted digit is past the end of the number", "fix": "Use a digit index from 0." },
+    { "id": "rule:maths-text.items", "test": "len(items) <= 8", "message": "an expression holds at most 8 items", "fix": "Split it, or use working." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["notation"], "idea": ["place-value", "fraction-notation"] },
+  "presets": {
+    "three-quarters": { "variant": "fraction", "values": { "numerator": 3, "denominator": 4 } }
+  },
+  "examples": [
+    { "title": "an expression with a blank", "variant": "expression", "values": { "items": ["3", "x", "8", "=", "?"] } },
+    { "title": "an expression as context", "variant": "expression", "values": { "items": ["1/4", "+", "2/4", "=", "3/4"], "context": true } },
+    { "title": "a stacked fraction", "variant": "fraction", "values": { "numerator": 2, "denominator": 3, "context": true } },
+    { "title": "a mixed number", "variant": "fraction", "values": { "whole": 1, "numerator": 1, "denominator": 2, "context": true } },
+    { "title": "the hundreds digit", "variant": "digits", "values": { "number": "4352", "highlight": 1 } }
+  ]
+}

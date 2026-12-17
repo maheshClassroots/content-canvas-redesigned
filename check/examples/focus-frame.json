@@ -1,0 +1,16 @@
+{
+  "ccr": 1, "key": "focus-frame-tint-and-ring", "band": "middle", "layout": "pair",
+  "moment": "model", "claim": "Twenty-four shared by six is four each.",
+  "components": [
+    { "id": "now", "slot": "model-1", "type": "focus-frame", "variant": "frame", "values": { "label": "24 ÷ 6 = 4" }, "role": "explanation", "focus": true },
+    { "id": "next", "slot": "model-2", "type": "focus-frame", "variant": "frame", "values": { "look": "ring", "label": "4 × 6 = 24" }, "role": "explanation" }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "We are working on this step.",
+      "do": [ { "state": "emphasis", "target": { "id": "now", "part": "frame" } } ] },
+    { "id": "check", "by": "app", "line": "Now check it the other way.",
+      "do": [ { "state": "attention", "target": { "id": "next", "part": "frame" } } ] },
+    { "id": "gold", "by": "app", "line": "Here is the result.",
+      "do": [ { "set": { "id": "now", "values": { "look": "gold" } } } ] }
+  ]
+}

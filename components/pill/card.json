@@ -1,0 +1,41 @@
+{
+  "type": "pill", "tier": "basic", "status": "core",
+  "purpose": "Name a word, term or value on the board (text pill), or make it tappable (tap pill).",
+  "notFor": ["a lettered or card answer option (use option)", "a whole subject card (use surface)", "a learning action (use button)"],
+  "info": ["explanation", "context", "instruction"],
+  "aliases": ["type:pill", "type:chip"],
+  "params": {
+    "label": { "type": "string", "maxLength": 160, "required": true, "means": "the word, term or value; \"3/4\" stacks" },
+    "eyebrow": { "type": "boolean", "default": false, "means": "a small uppercase tag (text pill only)" }
+  },
+  "variants": {
+    "text": {
+      "purpose": "a read-only pill: tint face, text-step ink",
+      "params": ["label", "eyebrow"],
+      "parts": ["face", "label"],
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "attention", "disabled", "complete"],
+      "aliases": ["variant:pill.text", "variant:pill.eyebrow"]
+    },
+    "tap": {
+      "purpose": "a pill the learner taps or chooses: 2 border and 1 edge in the border step",
+      "params": ["label"],
+      "parts": ["face", "label"],
+      "verbs": ["tap", "choose"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:pill.tap"]
+    }
+  },
+  "rules": [
+    { "id": "rule:pill.short", "test": "len(label) <= 40", "message": "a pill names one short thing", "fix": "Keep it to a few words, or use text." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["term"], "idea": [] },
+  "presets": {
+    "eyebrow": { "variant": "text", "values": { "eyebrow": true } }
+  },
+  "examples": [
+    { "title": "a text pill", "variant": "text", "values": { "label": "denominator" } },
+    { "title": "an eyebrow", "variant": "text", "values": { "label": "Fractions", "eyebrow": true } },
+    { "title": "a tap pill", "variant": "tap", "values": { "label": "3/4" } }
+  ]
+}

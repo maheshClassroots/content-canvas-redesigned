@@ -1,0 +1,85 @@
+{
+ "ccr": 1,
+ "key": "callout-claim-fact-pointer",
+ "band": "middle",
+ "layout": "scene",
+ "moment": "model",
+ "claim": "One half is bigger than one third.",
+ "components": [
+  {
+   "id": "label",
+   "slot": "model",
+   "type": "callout",
+   "variant": "pointer",
+   "values": {
+    "text": "numerator"
+   },
+   "role": "explanation"
+  },
+  {
+   "id": "fact",
+   "slot": "callout",
+   "type": "callout",
+   "variant": "fact",
+   "values": {
+    "text": "More parts means smaller parts."
+   },
+   "role": "context"
+  },
+  {
+   "id": "says",
+   "slot": "body",
+   "type": "callout",
+   "variant": "claim",
+   "values": {
+    "who": "Meena says",
+    "text": "1/3 is bigger than 1/2."
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Meena makes a claim.",
+   "do": [
+    {
+     "state": "attention",
+     "target": {
+      "id": "says",
+      "part": "claim"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fact",
+   "by": "app",
+   "line": "Remember this fact.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "fact"
+     }
+    }
+   ]
+  },
+  {
+   "id": "judge",
+   "by": "app",
+   "line": "Meena is not right.",
+   "do": [
+    {
+     "state": "wrong",
+     "target": {
+      "id": "says",
+      "part": "claim"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "ccr": 1, "key": "maths-text-notation", "band": "middle", "layout": "page", "layoutSettings": { "arrangement": "definition" },
+  "moment": "model", "claim": "One quarter and two quarters make three quarters.",
+  "header": { "title": "Adding quarters" },
+  "components": [
+    { "id": "sum", "slot": "body-1", "type": "maths-text", "variant": "expression",
+      "values": { "items": ["1/4", "+", "2/4", "=", "?"], "context": true }, "role": "explanation", "focus": true },
+    { "id": "place", "slot": "body-2", "type": "maths-text", "variant": "digits",
+      "values": { "number": "3.75", "highlight": 1 }, "role": "explanation" }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "One quarter and two quarters.",
+      "do": [ { "state": "emphasis", "target": { "id": "sum", "part": "term", "index": 0 } } ] },
+    { "id": "terms", "by": "app", "line": "Here they are as pills.",
+      "do": [ { "set": { "id": "sum", "values": { "items": ["3", "×", "10^2", "−", "1/4", "=", "?"], "context": false } } } ] },
+    { "id": "done", "by": "app", "line": "The seven is the tenths digit.",
+      "do": [ { "state": "muted", "target": { "id": "sum" } } ] }
+  ]
+}

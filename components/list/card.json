@@ -1,0 +1,35 @@
+{
+  "type": "list", "tier": "basic", "status": "core",
+  "purpose": "Short left-aligned rows: bullets, numbered points, a checklist, or steps in order.",
+  "notFor": ["pairs to compare (use table)", "a paragraph (use text)", "answers to choose from (use option)"],
+  "info": ["explanation", "instruction", "context"],
+  "aliases": ["type:list"],
+  "params": {
+    "kind": { "type": "enum", "values": ["bulleted", "numbered", "checklist", "stepped"], "default": "bulleted", "means": "the marker: a dot, a numeral disc, a check ring, or numbered steps" },
+    "items": { "type": "list", "of": { "type": "string", "maxLength": 80 }, "minItems": 1, "maxItems": 5, "required": true, "means": "1 to 5 short rows" },
+    "done": { "type": "list", "of": { "type": "integer", "min": 0, "max": 4 }, "maxItems": 5, "default": [], "means": "checklist: the indexes of the rows done" }
+  },
+  "variants": {
+    "rows": {
+      "purpose": "one list of 1 to 5 rows",
+      "params": ["kind", "items", "done"],
+      "parts": ["list", "row", "marker", "text"],
+      "counts": { "row": "len(items)", "marker": "len(items)", "text": "len(items)" },
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
+      "aliases": ["variant:list.bulleted", "variant:list.numbered", "variant:list.checklist", "variant:list.stepped"]
+    }
+  },
+  "rules": [
+    { "id": "rule:list-rows", "test": "len(items) >= 1 && len(items) <= 5", "message": "a list holds 1 to 5 rows", "fix": "Cut to 5 rows, or split the board." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["list"], "idea": [] },
+  "presets": {
+    "steps": { "variant": "rows", "values": { "kind": "stepped" } }
+  },
+  "examples": [
+    { "title": "bullets", "variant": "rows", "values": { "items": ["Equal parts", "One whole", "Name the part"] } },
+    { "title": "steps", "variant": "rows", "values": { "kind": "stepped", "items": ["Count the equal parts.", "Count the shaded parts.", "Write shaded over all."] } },
+    { "title": "a checklist", "variant": "rows", "values": { "kind": "checklist", "items": ["Find 1/4", "Find 2/4", "Find 3/4"], "done": [0, 1] } }
+  ]
+}

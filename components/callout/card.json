@@ -1,0 +1,51 @@
+{
+  "type": "callout", "tier": "basic", "status": "core",
+  "purpose": "One short aside beside what it serves: a fact, a pointer label on a part, or a claim someone in the story makes.",
+  "notFor": ["the working itself (use working)", "the question (use text)", "a definition (use text aside)"],
+  "info": ["context", "explanation"],
+  "aliases": ["type:callout"],
+  "params": {
+    "text": { "type": "string", "maxLength": 160, "required": true, "means": "one short line (pointer: up to 24)" },
+    "who": { "type": "string", "maxLength": 40, "default": "", "means": "the claim's speaker" },
+    "tappable": { "type": "boolean", "default": false, "means": "a fact the learner taps" }
+  },
+  "variants": {
+    "fact": {
+      "purpose": "a fact aside: fixed teal tint, dotted border",
+      "params": ["text", "tappable"],
+      "parts": ["fact"],
+      "verbs": ["tap"],
+      "states": ["default", "emphasis", "muted", "disabled", "attention"],
+      "aliases": ["variant:callout.fact"]
+    },
+    "pointer": {
+      "purpose": "a pop-up label in the base hue with a tail pointing down at what it marks",
+      "params": ["text"],
+      "parts": ["label", "tail"],
+      "verbs": [],
+      "states": ["default", "muted", "disabled"],
+      "aliases": ["variant:callout.pointer"]
+    },
+    "claim": {
+      "purpose": "a claim card in the support role (orange) with a \"?\" badge until judged",
+      "params": ["text", "who"],
+      "parts": ["claim", "who", "words", "badge"],
+      "verbs": [],
+      "states": ["default", "emphasis", "attention", "muted", "disabled", "correct", "wrong"],
+      "aliases": ["variant:callout.claim", "type:claim-card"]
+    }
+  },
+  "rules": [
+    { "id": "rule:callout.pointer-short", "variants": ["pointer"], "test": "len(text) <= 24", "message": "a pointer label is up to 24 characters", "fix": "Name the part in a word or two." },
+    { "id": "rule:callout.one-line", "variants": ["fact"], "test": "len(text) <= 60", "message": "a fact is one short line", "fix": "Cut it to one line, or use text." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["aside"], "idea": [] },
+  "presets": {
+    "claim": { "variant": "claim", "values": {} }
+  },
+  "examples": [
+    { "title": "a fact", "variant": "fact", "values": { "text": "4 quarters make 1 whole" } },
+    { "title": "a pointer", "variant": "pointer", "values": { "text": "numerator" } },
+    { "title": "a claim", "variant": "claim", "values": { "who": "Meena says", "text": "1/3 is bigger than 1/2." } }
+  ]
+}

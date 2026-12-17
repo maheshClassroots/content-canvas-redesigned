@@ -1,0 +1,17 @@
+{
+  "ccr": 1, "key": "list-steps", "band": "middle", "layout": "page", "layoutSettings": { "arrangement": "centred" },
+  "moment": "model", "claim": "A fraction names shaded parts over all equal parts.",
+  "header": { "title": "Naming a fraction" },
+  "components": [
+    { "id": "how", "slot": "body", "type": "list", "variant": "rows",
+      "values": { "kind": "stepped", "items": ["Count all the equal parts.", "Count the shaded parts.", "Write 3/4: shaded over all."] }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "first", "by": "app", "line": "First count all the parts.",
+      "do": [ { "state": "emphasis", "target": { "id": "how", "part": "text", "index": 0 } } ] },
+    { "id": "done", "by": "app", "line": "Here is a checklist.",
+      "do": [ { "set": { "id": "how", "values": { "kind": "checklist", "done": [0, 1] } } } ] },
+    { "id": "dots", "by": "app", "line": "And as bullets.",
+      "do": [ { "set": { "id": "how", "values": { "kind": "bulleted" } } } ] }
+  ]
+}

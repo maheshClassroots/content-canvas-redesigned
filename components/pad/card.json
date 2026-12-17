@@ -1,0 +1,38 @@
+{
+  "type": "pad", "tier": "basic", "status": "core",
+  "purpose": "A number or fraction pad a child enters a number with; the entry fills its blank and is judged once, as it lands.",
+  "notFor": ["free text (an input)", "a choice between answers (use option)", "a value on a scale (use slider)"],
+  "info": ["instruction"],
+  "aliases": ["type:pad", "type:numpad"],
+  "params": {
+    "mode": { "type": "enum", "values": ["whole", "decimal", "fraction"], "default": "whole", "means": "whole number, decimal (a point key), or fraction (top, then bottom)" },
+    "digits": { "type": "integer", "min": 1, "max": 6, "default": 4, "means": "the most digits per box; one more is refused" },
+    "answer": { "type": "string", "maxLength": 12, "default": "", "means": "the answer's form, so a whole entry is judged as soon as it has as many digits; empty = judged on put in" },
+    "blank": { "type": "string", "maxLength": 40, "default": "", "means": "the id of the blank the entry fills; empty = the pad's own answer box" },
+    "point": { "type": "enum", "values": ["none", "up", "down", "left", "right"], "default": "none", "means": "where the pointer points: at the blank it fills" }
+  },
+  "variants": {
+    "keys": {
+      "purpose": "the pad panel: 6 columns of keys at the hit size, remove and put in",
+      "params": ["mode", "digits", "answer", "blank", "point"],
+      "parts": ["callout", "answer", "digit", "decimal", "remove", "put"],
+      "counts": { "digit": "10", "decimal": "1", "remove": "1", "put": "1", "answer": "1" },
+      "verbs": ["key"],
+      "states": ["default", "muted", "disabled", "emphasis", "attention", "correct", "wrong", "revealed"],
+      "aliases": ["variant:pad.whole", "variant:pad.decimal", "variant:pad.fraction"]
+    }
+  },
+  "rules": [
+    { "id": "rule:pad.answer-fits", "test": "mode == \"fraction\" || len(answer) <= digits + 1", "message": "the answer has more digits than the pad lets in", "fix": "Raise digits, or check the answer." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["entry"], "idea": [] },
+  "presets": {
+    "number": { "variant": "keys", "values": { "mode": "whole" } },
+    "fraction": { "variant": "keys", "values": { "mode": "fraction", "digits": 2 } }
+  },
+  "examples": [
+    { "title": "a number pad with its own box", "variant": "keys", "values": { "mode": "whole", "digits": 3, "point": "left" } },
+    { "title": "a decimal pad", "variant": "keys", "values": { "mode": "decimal", "digits": 4, "point": "left" } },
+    { "title": "a fraction pad", "variant": "keys", "values": { "mode": "fraction", "digits": 2, "point": "left" } }
+  ]
+}

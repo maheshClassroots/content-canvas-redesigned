@@ -1,0 +1,192 @@
+{
+ "type": "table",
+ "tier": "basic",
+ "status": "core",
+ "purpose": "A small grid of values (5 x 5 at most), or key-value pairs as a two-column table.",
+ "notFor": [
+  "a data chart (use chart)",
+  "working that changes line by line (use working)",
+  "short rows of words (use list)"
+ ],
+ "info": [
+  "explanation",
+  "context"
+ ],
+ "aliases": [
+  "type:table"
+ ],
+ "params": {
+  "kind": {
+   "type": "enum",
+   "values": [
+    "grid",
+    "key-value"
+   ],
+   "default": "grid",
+   "means": "a grid with a head row, or key-value pairs (the key column bold, left)"
+  },
+  "columns": {
+   "type": "list",
+   "of": {
+    "type": "string",
+    "maxLength": 24
+   },
+   "maxItems": 5,
+   "default": [],
+   "means": "the head row: 0 to 5 column names"
+  },
+  "rows": {
+   "type": "list",
+   "of": {
+    "type": "list",
+    "of": {
+     "type": "string",
+     "maxLength": 16
+    },
+    "minItems": 1,
+    "maxItems": 5
+   },
+   "minItems": 1,
+   "maxItems": 5,
+   "required": true,
+   "means": "1 to 5 body rows of cells; \"?\" is a missing value"
+  },
+  "sortedBy": {
+   "type": "integer",
+   "min": -1,
+   "max": 4,
+   "default": -1,
+   "means": "the sorted column, its head in emphasis (-1 = none)"
+  }
+ },
+ "variants": {
+  "grid": {
+   "purpose": "one table, horizontal rules only",
+   "params": [
+    "kind",
+    "columns",
+    "rows",
+    "sortedBy"
+   ],
+   "parts": [
+    "table",
+    "head",
+    "cell",
+    "missing"
+   ],
+   "counts": {
+    "head": "len(columns)"
+   },
+   "verbs": [],
+   "states": [
+    "default",
+    "muted",
+    "emphasis",
+    "selected",
+    "disabled",
+    "complete"
+   ],
+   "aliases": [
+    "variant:table.grid",
+    "variant:table.key-value"
+   ]
+  }
+ },
+ "rules": [
+  {
+   "id": "rule:table-size",
+   "test": "len(rows) <= 5 && len(columns) <= 5",
+   "message": "a table is at most 5 columns by 5 rows (D15)",
+   "fix": "Cut rows or columns, or split the board."
+  },
+  {
+   "id": "rule:table.key-value-pairs",
+   "test": "kind != \"key-value\" || len(columns) <= 2",
+   "message": "a key-value table has two columns",
+   "fix": "Give a key and a value per row."
+  }
+ ],
+ "serves": {
+  "maths-model": [],
+  "visual-model": [
+   "table"
+  ],
+  "idea": []
+ },
+ "presets": {
+  "pairs": {
+   "variant": "grid",
+   "values": {
+    "kind": "key-value"
+   }
+  }
+ },
+ "examples": [
+  {
+   "title": "a grid with a missing value",
+   "variant": "grid",
+   "values": {
+    "columns": [
+     "Bags",
+     "Apples"
+    ],
+    "rows": [
+     [
+      "1",
+      "6"
+     ],
+     [
+      "2",
+      "12"
+     ],
+     [
+      "3",
+      "?"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "key-value pairs",
+   "variant": "grid",
+   "values": {
+    "kind": "key-value",
+    "rows": [
+     [
+      "Parts",
+      "4"
+     ],
+     [
+      "Shaded",
+      "3"
+     ],
+     [
+      "Fraction",
+      "3/4"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "a sorted column",
+   "variant": "grid",
+   "values": {
+    "columns": [
+     "Name",
+     "Score"
+    ],
+    "rows": [
+     [
+      "Asha",
+      "9"
+     ],
+     [
+      "Ravi",
+      "7"
+     ]
+    ],
+    "sortedBy": 1
+   }
+  }
+ ]
+}
