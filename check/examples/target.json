@@ -1,0 +1,25 @@
+{
+  "ccr": 1,
+  "key": "target-zones",
+  "band": "middle",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "Each of four equal parts is one quarter.",
+  "header": { "title": "Find a quarter" },
+  "footer": { "cue": "Tap the third quarter." },
+  "components": [
+    { "id": "strip", "slot": "model", "type": "target", "preset": "four-parts", "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Here is a strip in four equal parts.",
+      "do": [ { "move": "enter", "target": { "id": "strip" } } ] },
+    { "id": "tap-third", "by": "learner", "line": "Tap the third quarter from the left.",
+      "expect": { "verb": "tap", "on": { "id": "strip", "part": "target" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "Count the parts from the left.", "hints": ["One, two, three: stop at the third."], "show": "auto" },
+      "right": { "line": "Yes. That is the third quarter." } },
+    { "id": "pick-two", "by": "learner", "line": "Now tap the first two quarters.",
+      "expect": { "verb": "pick", "on": { "id": "strip", "part": "target" }, "answer": { "picked": [0, 1] } },
+      "ladder": { "reply": "Start at the left end.", "show": "auto" },
+      "right": { "line": "Yes. Two quarters make one half." } }
+  ]
+}

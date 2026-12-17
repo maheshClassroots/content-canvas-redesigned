@@ -1,0 +1,23 @@
+{
+  "ccr": 1,
+  "key": "counter-step",
+  "band": "middle",
+  "layout": "ask",
+  "moment": "try",
+  "claim": "Four quarters make one whole.",
+  "header": { "title": "Count the quarters" },
+  "components": [
+    { "id": "idea", "slot": "model", "type": "surface", "variant": "block",
+      "values": { "kind": "plain", "label": "One whole roti, cut into quarters.", "fill": true }, "role": "explanation", "focus": true },
+    { "id": "count", "slot": "stem", "type": "counter", "variant": "step",
+      "values": { "min": 0, "max": 8, "value": 1, "label": "Quarters" }, "role": "instruction" }
+  ],
+  "steps": [
+    { "id": "ready", "by": "app", "line": "Here is one whole roti.",
+      "do": [ { "state": "attention", "target": { "id": "count", "part": "group" } } ] },
+    { "id": "how-many", "by": "learner", "line": "How many quarters make one whole?",
+      "expect": { "verb": "step", "on": { "id": "count" }, "answer": 4 },
+      "ladder": { "reply": "Count the equal parts of one whole.", "hints": ["A quarter is one of four equal parts."], "show": "auto" },
+      "right": { "line": "Yes. Four quarters make one whole." } }
+  ]
+}

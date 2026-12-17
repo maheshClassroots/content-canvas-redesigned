@@ -243,6 +243,8 @@ export function validate(spec, lib = {}) {
     if (act.state === 'attention') return true;
     if (!act.move) return false;
     const m = bare(act.move);
+    const ar = isObj(act.args) ? act.args : {};
+    if (ar.release || ar.form === 'release' || ar.form === 'off') return false; // releasing gold is not a gold thing
     const flagged = lib.moves && Object.values(lib.moves).some((r) => isObj(r) && (r.gold || r.attention));
     if (flagged) return !!(lib.moves[m] && (lib.moves[m].gold || lib.moves[m].attention));
     return GOLD_MOVES.includes(m);

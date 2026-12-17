@@ -1,0 +1,23 @@
+{
+  "ccr": 1,
+  "key": "toggle-switch",
+  "band": "upper",
+  "layout": "readout",
+  "moment": "try",
+  "claim": "A strip cut into four equal parts shows quarters.",
+  "header": { "title": "Show the parts" },
+  "components": [
+    { "id": "strip", "slot": "diagram", "type": "surface", "variant": "block",
+      "values": { "kind": "plain", "label": "A paper strip, one whole.", "fill": true }, "role": "explanation", "focus": true },
+    { "id": "parts", "slot": "control", "type": "toggle", "variant": "switch", "values": { "label": "Show the parts" }, "role": "instruction" },
+    { "id": "result", "slot": "body", "type": "text", "variant": "line", "values": { "role": "body", "text": "Four equal parts: each is one quarter." }, "role": "explanation" }
+  ],
+  "steps": [
+    { "id": "ready", "by": "app", "line": "Here is a paper strip.",
+      "do": [ { "state": "attention", "target": { "id": "parts", "part": "switch" } } ] },
+    { "id": "switch-on", "by": "learner", "line": "Turn on the parts.",
+      "expect": { "verb": "toggle", "on": { "id": "parts" }, "answer": true },
+      "ladder": { "reply": "Tap the switch to turn it on.", "show": "auto" },
+      "right": { "line": "Now you can see four equal parts.", "do": [ { "move": "enter", "target": { "id": "result" } } ] } }
+  ]
+}

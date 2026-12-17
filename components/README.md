@@ -34,3 +34,46 @@ Rules:
 8. **Hyphens only** in copy.
 
 Check a component with `node check/render.mjs <a spec using it> --out <dir>` and look at the PNGs. The catalogue (`catalogue.html`, served by `node tools/serve.mjs`) draws every example in both themes.
+
+## Shared pieces and runtime hooks (added with pill, list, table, maths-text, blank, pad, callout, media)
+
+- **Fractions in words (V12).** `import { mathsInline, fraction, css as mathsCss } from '../maths-text/draw.js'`. `mathsInline(ctx, str)` returns nodes with every `n/d` drawn stacked (the rest through `ctx.text()`); append them with `...`. A module that uses it adds `mathsCss` to its own css (`` export const css = `...` + mathsCss; ``), so the fraction and blank-box rules are there even when no maths-text is on the board. option, text (statement, body, caption, aside), pill, list, table and callout use it.
+- **`ctx.peer(id)`** (runtime/board.js): another component on the board, read when used (not at draw time): `{ id, type, values, api, set(values) }` or null. The pad fills its linked blank with `peer(blank).set({ value })`; the blank's `api.field()` names the part that carries the verdict.
+- **`target.id`** (runtime/verbs.js): a verb may return `target: { id, part, index }` so the verdict lands on another component (the pad judges into its blank). `reveal(answer)` refs may carry `id` the same way.
+- **`api.candidates(verb, answer)`** (already read by verbs.js): a component whose answer is a typed value (pad, blank) returns the test entries `[right, ...wrong]` for the drawn checks and the ladder run.
+- **New looks in `base/states.json`:** surface `blank`, `blank-filled`, `fact`, `pointer`, `claim`, `highlight`, `media`; control `key`, `key-put`, `box`, `fact-tap`.
+
+## Domain models: fraction, number-line (and the materials pack)
+
+- **Model space.** Both draw one SVG in a fixed model space (fraction 440 x 280; number-line figure 440 x 300, wide 760 x 180) scaled whole into the slot. Model text is sized so it is never under 12 after that scale.
+- **Rest look by value, not by state.** The matrix has one figure look (`part`). Each model's css sets only the *default* rest of a part from its value (shaded or not, cut or not, a material face, a tick or a point), always behind `[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag])`, so every state still comes from the matrix.
+- **`ctx.reducedMotion`, `ctx.pacing`, `ctx.set(values)`** (runtime/board.js, additive): a component's own moves (fraction `split`, `merge`; number-line `hop`) read the motion settings, and may redraw with new values. Own moves also write their end values into `ctx.values`, so a later `set` redraws the same picture.
+- **`{ wait: true }` from a verb** (runtime/verbs.js, additive): a verb may say the learner is still building an answer; nothing is judged and no try is spent (fraction `shade` waits until the shaded count reaches the asked count). Verbs also receive `{ expect }` as a second argument.
+- **Hit strip.** A number line takes taps on an HTML strip over the axis, `max(var(--ccr-hit), ...)` high, carrying `data-ccr-hit`; the tap snaps to the nearest tick (place, pick). Fraction parts are their own hit areas (`shadeable`, `pickParts`).
+- **packs/materials/index.js:** `material(name)` returns a drawing (roti, paper) or null (plain). Material hues (cocoa, apple) come from `packs/materials/hues.json` and are set as `--h-*` locals under `[data-hue]` by `ensureMaterialCss(doc)`.
+
+## Domain models: counting, tape, sequence, dot-field, figure, story (and packs/materials/things.js)
+
+- Rest-look pattern: a part at `[data-state="default"]:not([data-overlay]):not([data-flag])` paints the component's own
+  rest look (hue or neutral tokens); every other state paints from `var(--p-fill)/var(--p-edge)/var(--p-width)`. Gold
+  only ever comes from moves (`highlight`, release with `args: { release: true }`).
+- Hit rects that should not show use `fill:var(--ccr-surface);fill-opacity:0` (the token check refuses `transparent`).
+- Runtime edits (small, additive):
+  - `runtime/verbs.js` judge: a verb may return `{ pending: true, value }` for a multi-tap entry; it emits `judged`
+    with `result: 'pending'` and does not climb the ladder (counting pick builds a group tap by tap).
+  - `runtime/board.js` ctxFor: `ctx.hitUnits()` = the band hit size in board units at the current scale.
+  - `runtime/validate.js` gold(): a move with `args.release` (or form release/off) is not a gold thing.
+- counting owns the move `deal` (declared in the variant's `moves`); `packs/materials/things.js` draws dot, cookie, plain.
+- figure captions and dot-field labels stay inside the slot (V9); sequence muted text holds 4.5:1 (V8).
+- story is context only: no attention, no emphasis states.
+
+## Controls and drag: target, slider, counter, toggle, arrange, card-turn
+
+- **Held acts.** These verbs read `{ expect }` (second argument) and return `{ pending: true }` for an act that is not a try: a counter press or a slider arrow that moves towards the answer without reaching it, a right pick of several (target `pick`), a right drop that does not finish a full arrangement (arrange with `{ assign }` or `{ order }`). A press away from the answer, a let-go slider value, or a wrong drop is judged.
+- **`{ quiet: true, value }` from a verb** (runtime/verbs.js, additive): the ladder closes the act but no verdict mark is painted (card-turn `flip`, `commit`: "not judged").
+- **Test entries.** Each has `api.candidates(verb, answer)`; arrange's right entry is the whole arrangement at once (`{ assign }`), its wrong entries are single drops, so `check/render.mjs` plays drags without a pointer.
+- **Free play.** With no question open, `ctx.act` returns null and the control still acts (the switch switches, the counter counts, a card turns, a thing is placed).
+- **Drag (arrange).** Pointer events lift the pill (`data-held`: tilt, held shadow), seat it in the slot under the pointer (FLIP glide), and send a drop on nothing home unmarked; a wrong drop goes home with a shake, its wrong mark kept, and stays live (its `data-ccr-judged` is cleared in `judged`). Keyboard and tap: Enter or tap picks (lifts), then Enter or tap on a slot places; the tray takes it back.
+- **SVG rings** (runtime/parts.js, additive): an SVG part's overlay ring copies the part's `--p-radius` (a point or a thumb gives `50%`).
+- **Taps pass through slot boxes** (runtime/style.js, additive): `.ccr-slot`, `.ccr-zone` and `.ccr-c` hosts take no pointer events, only what is drawn in them; packing can slide a slot over an empty one.
+- **New looks in `base/states.json`:** figure `target` (dashed tint zone at rest) and `thumb` (slider thumb); surface `slot` (dashed place to drop into; bins too).

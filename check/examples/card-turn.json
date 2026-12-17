@@ -1,0 +1,29 @@
+{
+  "ccr": 1,
+  "key": "card-turn",
+  "band": "middle",
+  "layout": "pair",
+  "moment": "try",
+  "claim": "Three quarters means three of four equal parts.",
+  "header": { "title": "Two ways to say it" },
+  "components": [
+    { "id": "card", "slot": "model-1", "type": "card-turn", "variant": "flip",
+      "values": { "front": "3/4", "back": "3 of 4 equal parts" }, "role": "explanation", "focus": true },
+    { "id": "answer", "slot": "model-2", "type": "card-turn", "variant": "reveal",
+      "values": { "answer": "2/4", "detail": "the same as 1/2" }, "role": "explanation" }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Here is a fraction on a card.",
+      "do": [ { "state": "attention", "target": { "id": "card", "part": "card" } } ] },
+    { "id": "turn", "by": "learner", "line": "Turn the card to read it in words.",
+      "expect": { "verb": "flip", "on": { "id": "card" }, "answer": { "side": "back" } },
+      "ladder": { "reply": "Tap the card to turn it.", "show": "auto" },
+      "right": { "line": "Three of four equal parts." } },
+    { "id": "think", "by": "app", "line": "How many quarters make one half? Say it, then look.",
+      "do": [ { "state": "attention", "target": { "id": "answer", "part": "cover" } } ] },
+    { "id": "see", "by": "learner", "line": "Tap to see the answer.",
+      "expect": { "verb": "commit", "on": { "id": "answer" }, "answer": true },
+      "ladder": { "reply": "Tap the cover.", "show": "auto" },
+      "right": { "line": "Two quarters make one half." } }
+  ]
+}

@@ -176,6 +176,9 @@ const FIXED = `
 .ccr-page{background:var(--ccr-room);color:var(--ccr-ink);font-family:var(--ccr-font)}
 .ccr-slot{position:absolute;display:flex;align-items:center;justify-content:center;overflow:visible}
 .ccr-zone{position:absolute;display:flex;align-items:center;justify-content:center;overflow:visible}
+/* slot boxes and component hosts let taps through to what is drawn (packed slots may overlap an empty one) */
+.ccr-slot,.ccr-zone,.ccr-c{pointer-events:none}
+.ccr-c>*{pointer-events:auto}
 .ccr-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible}
 [data-ccr-out]{visibility:hidden}
 [data-ccr-dropped]{display:none}

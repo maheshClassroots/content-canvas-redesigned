@@ -1,0 +1,20 @@
+{
+  "ccr": 1,
+  "key": "arrange-sort",
+  "band": "middle",
+  "layout": "stage",
+  "moment": "try",
+  "claim": "Fractions equal to one half name the same amount.",
+  "header": { "title": "Same as one half?" },
+  "components": [
+    { "id": "sorter", "slot": "model", "type": "arrange", "preset": "halves-or-not", "role": "instruction", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Here are four fractions and two bins.",
+      "do": [ { "state": "attention", "target": { "id": "sorter", "part": "tray" } } ] },
+    { "id": "sort-all", "by": "learner", "line": "Put each fraction in its bin.",
+      "expect": { "verb": "sort", "on": { "id": "sorter" }, "answer": { "assign": [0, 0, 1, 0] } },
+      "ladder": { "reply": "Check how many parts make half the whole.", "hints": ["One third is less than one half."], "show": "auto" },
+      "right": { "line": "Yes. One half, two quarters and three sixths are the same amount." } }
+  ]
+}

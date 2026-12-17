@@ -309,6 +309,18 @@ export class Board {
       emit: (event, detail) => board.emit(event, { id: rec.spec.id, ...detail }),
       act: (verb, detail) => board.verbs.act(rec.spec.id, verb, detail),
       state: (ref, state) => board.setState({ id: rec.spec.id, ...ref }, state),
+      // Added for domain models (fraction, number-line): own moves read the motion settings and may set new values.
+      get reducedMotion() { return board.reducedMotion; },
+      get pacing() { return board.pacing; },
+      set: (values) => board.setValues(rec.spec.id, values),
+      // Added for counting, dot-field, sequence: the band hit size in board units at the current scale.
+      hitUnits: () => board.hitPx() / (board.scale || 1),
+      // Added for pad -> blank: another component on this board by id, read when used (not at draw time).
+      // -> { id, type, values, api, set(values) } or null. A verdict can land on it: verbs return target { id, part, index }.
+      peer: (id) => {
+        const o = board.comps.get(id);
+        return o ? { id, type: bare(o.card.type), values: o.values, api: o.api || {}, set: (values) => board.setValues(id, values) } : null;
+      },
     };
   }
 

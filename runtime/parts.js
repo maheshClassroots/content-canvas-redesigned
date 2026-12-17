@@ -172,6 +172,9 @@ export class Parts {
     if (!box) return;
     if (o.mark) Object.assign(o.mark.style, { left: `${box.x + box.w + 2}px`, top: `${box.y - 13}px`, right: 'auto' });
     if (o.ring) Object.assign(o.ring.style, { left: `${box.x - 4}px`, top: `${box.y - 4}px`, width: `${box.w + 8}px`, height: `${box.h + 8}px`, right: 'auto', bottom: 'auto' });
+    // the ring follows the part's corners: an SVG part may give --p-radius (e.g. 50% for a dot or a thumb)
+    const rad = o.ring && node.ownerDocument.defaultView.getComputedStyle(node).getPropertyValue('--p-radius').trim();
+    if (rad) o.ring.style.setProperty('--p-radius', rad);
   }
 
   /** Re-place overlay marks after things moved (at rest). */

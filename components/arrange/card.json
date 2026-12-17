@@ -1,0 +1,37 @@
+{
+  "type": "arrange", "tier": "basic", "status": "core",
+  "purpose": "Things the learner moves: placed in slots, sorted into bins, put in order, or matched to partners; drag, or tap to pick and tap to place.",
+  "notFor": ["one choice (use option)", "a tap on a picture (use target)", "a number typed in (use pad)"],
+  "info": ["instruction"],
+  "aliases": ["type:arrange"],
+  "params": {
+    "kind": { "type": "enum", "values": ["place", "sort", "order", "match"], "default": "place", "means": "place in slots, sort into bins, put in order (numbered slots), or match to partners" },
+    "options": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "minItems": 1, "maxItems": 6, "required": true, "means": "the things moved (tap pills), short" },
+    "targets": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "maxItems": 4, "default": [], "means": "slot labels (place), bin names (sort), partners (match); order numbers its own slots" }
+  },
+  "variants": {
+    "set": {
+      "purpose": "one tray of things and one row of places for them",
+      "params": ["kind", "options", "targets"],
+      "parts": ["tray", "item", "slot", "label"],
+      "counts": { "item": "len(options)" },
+      "verbs": ["place", "sort", "order", "match"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match"]
+    }
+  },
+  "rules": [
+    { "id": "rule:arrange-targets", "test": "kind == \"order\" || len(targets) >= 1", "message": "place, sort and match need targets", "fix": "Give 1 to 4 targets, or use kind order." },
+    { "id": "rule:arrange-match", "test": "kind != \"match\" || (len(options) <= 4 && len(targets) <= 4)", "message": "match takes 1 to 4 items each side", "fix": "Keep 4 or fewer on each side." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["drag"], "idea": [] },
+  "presets": {
+    "halves-or-not": { "variant": "set", "values": { "kind": "sort", "options": ["1/2", "2/4", "1/3", "3/6"], "targets": ["Same as 1/2", "Not 1/2"] } }
+  },
+  "examples": [
+    { "title": "place in labelled slots", "variant": "set", "values": { "kind": "place", "options": ["1/4", "1/2", "3/4"], "targets": ["smallest", "middle", "largest"] } },
+    { "title": "sort into two bins", "preset": "halves-or-not" },
+    { "title": "put in order", "variant": "set", "values": { "kind": "order", "options": ["3/4", "1/4", "2/4"] } },
+    { "title": "match partners", "variant": "set", "values": { "kind": "match", "options": ["1/2", "1/4"], "targets": ["one of two equal parts", "one of four equal parts"] } }
+  ]
+}

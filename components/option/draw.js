@@ -2,6 +2,8 @@
 // Raised: wide rows in a 2-column grid. Attention goes on the group, never on one option.
 // Parts: group (kind surface, look bare), choice (kind control; the hit target), label, letter.
 
+import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
+
 export const css = `
 .ccr-options{display:flex;gap:var(--ccr-space-block);width:100%;justify-content:center;align-items:stretch;
   --p-radius:var(--ccr-radius-option);border-radius:var(--p-radius);padding-bottom:var(--ccr-edge-option)}
@@ -22,7 +24,7 @@ export const css = `
 .ccr-option[data-state="selected"] .ccr-option-letter{background:var(--h-base);color:var(--ccr-on-base)}
 .ccr-option:is([data-state="correct"],[data-flag~="revealed"]) .ccr-option-letter{background:var(--ccr-correct-mark);color:var(--ccr-on-base)}
 .ccr-option[data-state="wrong"] .ccr-option-letter{background:var(--ccr-wrong-mark);color:var(--ccr-on-base)}
-`;
+` + mathsCss; // stacked fractions in labels (V12)
 
 const LETTERS = 'ABCD';
 
@@ -41,7 +43,7 @@ export function draw(ctx) {
       ctx.part(letter, { name: 'letter', index: i, kind: 'text' });
       choice.append(letter);
     }
-    const words = ctx.h('span', { class: 'ccr-option-label' }, ctx.text(label));
+    const words = ctx.h('span', { class: 'ccr-option-label' }, ...mathsInline(ctx, label));
     ctx.part(words, { name: 'label', index: i, kind: 'text' });
     choice.append(words);
     group.append(choice);

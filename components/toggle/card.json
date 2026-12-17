@@ -1,0 +1,32 @@
+{
+  "type": "toggle", "tier": "basic", "status": "core",
+  "purpose": "A switch the learner turns on or off; the on or off it rests at is judged.",
+  "notFor": ["a choice among answers (use option)", "a learning action (use button)", "a value on a scale (use slider)"],
+  "info": ["instruction"],
+  "aliases": ["type:toggle"],
+  "params": {
+    "label": { "type": "string", "maxLength": 60, "default": "Show the parts", "means": "what the switch turns on, in a few words" },
+    "checked": { "type": "boolean", "default": false, "means": "starts on (true) or off (false)" }
+  },
+  "variants": {
+    "switch": {
+      "purpose": "one labelled switch: a pill holding a track, a knob and the words",
+      "params": ["label", "checked"],
+      "parts": ["switch", "label"],
+      "verbs": ["toggle"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:toggle.switch"]
+    }
+  },
+  "rules": [
+    { "id": "rule:toggle-has-label", "test": "len(label) > 0", "message": "a switch says what it turns on", "fix": "Give a short label." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["switch"], "idea": [] },
+  "presets": {
+    "show-parts": { "variant": "switch", "values": { "label": "Show the parts" } }
+  },
+  "examples": [
+    { "title": "a switch, off", "variant": "switch", "values": { "label": "Show the parts" } },
+    { "title": "a switch, on", "variant": "switch", "values": { "label": "Show the labels", "checked": true } }
+  ]
+}

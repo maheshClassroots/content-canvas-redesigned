@@ -1,0 +1,48 @@
+{
+  "type": "card-turn", "tier": "basic", "status": "core",
+  "purpose": "A card the learner turns: two faces of one idea (flip), or an answer hidden under a cover until they commit (reveal).",
+  "notFor": ["a choice among options (use option)", "a learning action with no card (use button)", "a short fact aside (use callout)"],
+  "info": ["explanation", "instruction"],
+  "aliases": ["type:card-turn", "type:flip-card"],
+  "params": {
+    "front": { "type": "string", "maxLength": 24, "default": "3/4", "means": "the front face, short (a numeral or a fraction)" },
+    "back": { "type": "string", "maxLength": 24, "default": "3 of 4 equal parts", "means": "the back face: the same idea in words" },
+    "side": { "type": "enum", "values": ["front", "back"], "default": "front", "means": "the face showing at rest" },
+    "answer": { "type": "string", "maxLength": 24, "default": "1/2", "means": "the answer under the cover" },
+    "detail": { "type": "string", "maxLength": 24, "means": "one short line under the answer" },
+    "cue": { "type": "string", "maxLength": 24, "default": "Tap to see", "means": "the words on the cover" }
+  },
+  "variants": {
+    "flip": {
+      "purpose": "two faces of one idea; a tap turns the card",
+      "params": ["front", "back", "side"],
+      "parts": ["card", "face", "content"],
+      "counts": { "face": "2", "content": "2" },
+      "verbs": ["flip"],
+      "moves": ["turn"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:card-turn.flip"]
+    },
+    "reveal": {
+      "purpose": "an answer under a cover; the learner lifts the cover after committing",
+      "params": ["answer", "detail", "cue"],
+      "parts": ["card", "cover", "content"],
+      "verbs": ["commit"],
+      "moves": ["uncover"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:card-turn.reveal"]
+    }
+  },
+  "rules": [
+    { "id": "rule:card-face-short", "test": "len(front) <= 24 && len(back) <= 24 && len(answer) <= 24", "message": "a card face holds 24 characters at most", "fix": "Say less on the face; put the rest in the tutor line." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["card"], "idea": ["same idea, two forms"] },
+  "presets": {
+    "three-quarters": { "variant": "flip", "values": { "front": "3/4", "back": "3 of 4 equal parts" } }
+  },
+  "examples": [
+    { "title": "a flip card, front", "variant": "flip", "values": { "front": "3/4", "back": "3 of 4 equal parts" } },
+    { "title": "a flip card, back", "variant": "flip", "values": { "front": "1/2", "back": "1 of 2 equal parts", "side": "back" } },
+    { "title": "a covered answer", "variant": "reveal", "values": { "answer": "2/4", "detail": "the same as 1/2" } }
+  ]
+}

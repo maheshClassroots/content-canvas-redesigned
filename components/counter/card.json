@@ -1,0 +1,36 @@
+{
+  "type": "counter", "tier": "basic", "status": "core",
+  "purpose": "A whole-number value the learner steps up and down with minus and plus; the value it reaches is judged.",
+  "notFor": ["a value dragged on a scale (use slider)", "a number typed in (use pad)", "a number on a number line (use number-line)"],
+  "info": ["instruction"],
+  "aliases": ["type:counter"],
+  "params": {
+    "min": { "type": "integer", "min": -999, "max": 999, "default": 0, "means": "the least value" },
+    "max": { "type": "integer", "min": -999, "max": 999, "default": 20, "means": "the most value" },
+    "value": { "type": "integer", "min": -999, "max": 999, "default": 4, "means": "the value it starts at" },
+    "held": { "type": "boolean", "default": false, "means": "sits on a group surface (lighter tint), step keys with white faces" },
+    "label": { "type": "string", "maxLength": 60, "default": "Count", "means": "what is counted (screen reader)" }
+  },
+  "variants": {
+    "step": {
+      "purpose": "minus, the value, plus in one row",
+      "params": ["min", "max", "value", "held", "label"],
+      "parts": ["group", "minus", "value", "plus"],
+      "verbs": ["step"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "aliases": ["variant:counter.step"]
+    }
+  },
+  "rules": [
+    { "id": "rule:counter-range", "test": "min < max && value >= min && value <= max", "message": "the value sits between min and max, and min is below max", "fix": "Put min below max and the value between them." }
+  ],
+  "serves": { "maths-model": ["count"], "visual-model": ["stepper"], "idea": [] },
+  "presets": {
+    "zero-to-ten": { "variant": "step", "values": { "min": 0, "max": 10, "value": 0 } }
+  },
+  "examples": [
+    { "title": "a counter at 4", "variant": "step", "values": { "value": 4 } },
+    { "title": "a held counter", "variant": "step", "values": { "min": 0, "max": 12, "value": 6, "held": true } },
+    { "title": "at its least value", "variant": "step", "values": { "min": 0, "max": 5, "value": 0 } }
+  ]
+}

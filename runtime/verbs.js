@@ -7,6 +7,8 @@
 //   target - { part, index } that carries the verdict (default: the component's first part)
 // Optional hooks on the draw module's return: reveal(answer) -> [{ part, index }] for show-it,
 // judged({ right, target }) after each verdict.
+// A verb may return { pending: true, value } for an entry still being built (one tap of several):
+// nothing is judged and the ladder does not move.
 
 import { createLadder } from './ladder.js';
 import { notate } from './text.js';
@@ -53,7 +55,15 @@ export class Verbs {
     if (live.ladder.done) return null;
     const rec = b.comps.get(id);
     const fn = rec && rec.api.verbs && rec.api.verbs[verb];
-    const out = fn ? fn(detail) || {} : { value: detail };
+    const out = fn ? fn(detail, { expect: live.step.expect }) || {} : { value: detail };
+    // A verb may return { wait: true } while the learner is still building an answer (e.g. shading one of
+    // several parts): nothing is judged and no try is spent.
+    if (out.wait) { b.emit('judged', { id, step: live.step.id, value: out.value, result: 'wait' }); return { result: 'wait' }; }
+    // An entry still being built (a tap that keeps a group or a count going) is not judged yet.
+    if (out.pending) {
+      b.emit('judged', { id, step: live.step.id, value: out.value, result: 'pending', pending: true });
+      return { result: 'pending' };
+    }
     const target = out.target || {};
     const r = live.ladder.judge(out.value);
     const step = live.step;
@@ -62,11 +72,15 @@ export class Verbs {
       return r;
     }
     const right = r.result === 'right';
-    const tref = { id, ...(target.part !== undefined ? { part: target.part, index: target.index } : {}) };
+    // target.id: the verdict lands on another component (the pad judges into its linked blank).
+    const tref = { id: target.id || id, ...(target.part !== undefined ? { part: target.part, index: target.index } : {}) };
     live.lastTarget = tref;
     b.releaseAttention();
-    b.setState(tref, right ? 'correct' : 'wrong');
-    for (const n of b.targets(tref)) n.dataset.ccrJudged = '';
+    // { quiet: true }: the ladder closes the act but no verdict mark is painted (flip, commit: "not judged").
+    if (!out.quiet) {
+      b.setState(tref, right ? 'correct' : 'wrong');
+      for (const n of b.targets(tref)) n.dataset.ccrJudged = '';
+    }
     if (rec && rec.api.judged) rec.api.judged({ right, target: tref, value: out.value });
     b.emit('judged', { id, step: step.id, value: out.value, result: r.result, right, tries: r.tries });
     b.sound(right ? 'right' : 'wrong');

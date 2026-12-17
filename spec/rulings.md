@@ -16,6 +16,10 @@ These rulings settle questions the reference files left open. They are dated 17 
 | V8 | **Muted sequence-box text is raised to the 4.5:1 floor** (D17). |
 | V9 | **Labels never fall past the board foot.** This fixes the status quo's cube-to-hexagon labels. |
 
+| V10 | **Which graphics count for the 3:1 floor** (`check:contrast-graphic`). It applies to graphics that carry meaning: state edges, verdict badges, the ring, figure parts a learner must tell apart (shaded vs unshaded, a point, an axis, a piece edge), and control faces that are the only sign something can be pressed. Rest tints and neutral group borders are grouping cues; the WCAG non-text exemption covers them, so they are not measured. |
+| V11 | **Option box:** use the component reference's geometry (radius 10, type 18/600). The visual reference's 16 and 16/800 are the raised look. |
+| V12 | **Fractions in options and labels are drawn as stacked maths text,** not "1/3", whenever the maths-text component is available. |
+
 ## Motion and feedback
 
 | # | Ruling |

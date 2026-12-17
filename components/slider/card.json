@@ -1,0 +1,40 @@
+{
+  "type": "slider", "tier": "basic", "status": "core",
+  "purpose": "A value the learner drags along a track; it snaps to steps, arrow keys step it, and the value let go is judged.",
+  "notFor": ["a value stepped by plus and minus (use counter)", "a point on a number line (use number-line)", "a switch (use toggle)"],
+  "info": ["instruction"],
+  "aliases": ["type:slider"],
+  "params": {
+    "min": { "type": "number", "min": -100, "max": 100, "default": 0, "means": "the value at the left end" },
+    "max": { "type": "number", "min": -100, "max": 100, "default": 6, "means": "the value at the right end" },
+    "step": { "type": "number", "min": 0.01, "max": 100, "default": 1, "means": "the snap between values" },
+    "value": { "type": "number", "min": -100, "max": 100, "default": 3, "means": "where the thumb starts" },
+    "readout": { "type": "enum", "values": ["bubble", "labels", "counter", "object"], "default": "bubble", "means": "bubble over the thumb, labels under each stop, a counter box, or none (the model shows it)" },
+    "notches": { "type": "boolean", "default": false, "means": "a notch at each step (12 intervals at most)" },
+    "label": { "type": "string", "maxLength": 160, "default": "Value", "means": "what the value is (screen reader)" },
+    "unit": { "type": "string", "maxLength": 12, "means": "a unit after the value, e.g. cm" }
+  },
+  "variants": {
+    "track": {
+      "purpose": "one track, one thumb, one readout",
+      "params": ["min", "max", "step", "value", "readout", "notches", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
+      "verbs": ["slide"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:slider.bubble", "variant:slider.labels", "variant:slider.counter", "variant:slider.object"]
+    }
+  },
+  "rules": [
+    { "id": "rule:slider-range", "test": "min < max && value >= min && value <= max", "message": "the value sits between min and max, and min is below max", "fix": "Put min below max and the value between them." },
+    { "id": "rule:slider-marks", "test": "(!notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Turn notches off and use the bubble or counter readout." }
+  ],
+  "serves": { "maths-model": ["measure"], "visual-model": ["scale"], "idea": [] },
+  "presets": {
+    "zero-to-ten": { "variant": "track", "values": { "min": 0, "max": 10, "value": 5 } }
+  },
+  "examples": [
+    { "title": "a bubble readout", "variant": "track", "values": { "value": 3 } },
+    { "title": "labelled stops with notches", "variant": "track", "values": { "min": 0, "max": 8, "value": 2, "readout": "labels", "notches": true } },
+    { "title": "a counter readout", "variant": "track", "values": { "min": 0, "max": 20, "value": 12, "readout": "counter", "unit": "cm" } }
+  ]
+}

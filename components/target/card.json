@@ -1,0 +1,38 @@
+{
+  "type": "target", "tier": "basic", "status": "core",
+  "purpose": "Things to tap on a drawing (points, lines, zones or things), each a button with a label; one painter and one judge serve all.",
+  "notFor": ["a lettered answer (use option)", "a region of the board not on a drawing (use surface)", "a model's own shade or cut gestures (use that model)"],
+  "info": ["instruction", "explanation"],
+  "aliases": ["type:target"],
+  "params": {
+    "kind": { "type": "enum", "values": ["point", "line", "zone", "thing"], "default": "zone", "means": "what the learner taps: a point, a line, a zone (rect, circle or polygon) or a thing (a disc)" },
+    "targets": { "type": "list", "of": { "type": "object" }, "minItems": 1, "maxItems": 24, "required": true, "means": "geometry in the box's units: point {x,y}; line {x1,y1,x2,y2}; zone {x,y,w,h} or {cx,cy,r} or {points:[[x,y],...]}; thing {cx,cy,r}" },
+    "labels": { "type": "list", "of": { "type": "string", "maxLength": 60 }, "minItems": 1, "maxItems": 24, "required": true, "means": "one name per target, read by a screen reader" },
+    "box": { "type": "list", "of": { "type": "number" }, "minItems": 4, "maxItems": 4, "default": [0, 0, 440, 280], "means": "the drawing's frame [x, y, w, h]" }
+  },
+  "variants": {
+    "layer": {
+      "purpose": "one kind of target over one frame",
+      "params": ["kind", "targets", "labels", "box"],
+      "parts": ["target"],
+      "counts": { "target": "len(targets)" },
+      "verbs": ["tap", "pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:target.point", "variant:target.line", "variant:target.zone", "variant:target.thing"]
+    }
+  },
+  "rules": [
+    { "id": "rule:target-count", "test": "len(targets) <= 24 && (kind == \"line\" || kind == \"thing\" || len(targets) <= 12)", "message": "a layer holds 1 to 24 targets, at most 12 points or zones", "fix": "Split the question, or use fewer targets." },
+    { "id": "rule:target-labels", "test": "len(labels) == len(targets)", "message": "each target needs one label", "fix": "Give one label per target, in the same order." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["tap"], "idea": [] },
+  "presets": {
+    "four-parts": { "variant": "layer", "values": { "kind": "zone", "targets": [{ "x": 20, "y": 90, "w": 100, "h": 100 }, { "x": 120, "y": 90, "w": 100, "h": 100 }, { "x": 220, "y": 90, "w": 100, "h": 100 }, { "x": 320, "y": 90, "w": 100, "h": 100 }], "labels": ["first quarter", "second quarter", "third quarter", "fourth quarter"] } }
+  },
+  "examples": [
+    { "title": "four zones", "preset": "four-parts" },
+    { "title": "points to tap", "variant": "layer", "values": { "kind": "point", "targets": [{ "x": 80, "y": 140 }, { "x": 220, "y": 140 }, { "x": 360, "y": 140 }], "labels": ["A", "B", "C"] } },
+    { "title": "two lines", "variant": "layer", "values": { "kind": "line", "targets": [{ "x1": 60, "y1": 80, "x2": 380, "y2": 80 }, { "x1": 60, "y1": 200, "x2": 380, "y2": 200 }], "labels": ["top line", "bottom line"] } },
+    { "title": "three things", "variant": "layer", "values": { "kind": "thing", "targets": [{ "cx": 100, "cy": 140, "r": 50 }, { "cx": 220, "cy": 140, "r": 50 }, { "cx": 340, "cy": 140, "r": 50 }], "labels": ["first", "second", "third"] } }
+  ]
+}

@@ -1,6 +1,8 @@
 // text - words at one step of the type ladder. Highlight runs [[like this]] take the gold tint.
 // Parts: text (the run), term (eyebrow or definition term), highlight (each [[ ]] run).
 
+import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
+
 export const css = `
 .ccr-text{margin:0;max-width:100%;text-align:center;overflow-wrap:break-word;
   font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-body);color:var(--p-text, var(--ccr-body))}
@@ -23,7 +25,7 @@ export const css = `
   font-weight:var(--ccr-weight-c-eyebrow);line-height:var(--ccr-line-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
 .ccr-text[data-aside="definition"] .ccr-text-term{font-size:inherit;letter-spacing:0;text-transform:none;font-weight:var(--ccr-weight-label)}
 .ccr-text sup,.ccr-text sub{font-size:calc(1em * var(--ccr-sup-scale));line-height:0}
-`;
+` + mathsCss; // stacked fractions (V12)
 
 /** Split "a [[b]] c" into runs: [{ text, hl }]. */
 export function runs(str) {
@@ -39,6 +41,8 @@ export function runs(str) {
   return out;
 }
 
+const STACK = ['statement', 'body', 'caption', 'aside'];
+
 export function draw(ctx) {
   const { role = 'body', text = '', term, aside = 'key-idea', number = 1 } = ctx.values;
   const p = ctx.h('p', { class: 'ccr-text', 'data-role': role, 'data-aside': role === 'aside' ? aside : null });
@@ -51,7 +55,8 @@ export function draw(ctx) {
   else {
     let i = 0;
     for (const r of runs(String(text))) {
-      if (!r.hl) { p.append(ctx.text(r.text)); continue; }
+      // V12: "1/3" stacks, except where the row is one line high (heading, cue in a zone).
+      if (!r.hl) { p.append(...(STACK.includes(role) ? mathsInline(ctx, r.text) : [ctx.text(r.text)])); continue; }
       const span = ctx.h('span', { class: 'ccr-hl' }, ctx.text(r.text));
       ctx.part(span, { name: 'highlight', index: i++, kind: 'text', data: { text: r.text } });
       p.append(span);
