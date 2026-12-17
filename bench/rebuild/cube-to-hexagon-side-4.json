@@ -1,0 +1,22 @@
+{
+  "ccr": 1, "widget": "cube-to-hexagon", "key": "cube-to-hexagon-side-4", "band": "upper",
+  "holes": {
+    "claim": "A 4 × 4 × 4 cube seen from its corner shows a shell of 1 + 9 + 27 = 37 cubes, a hexagonal number, so 64 = 27 + 37.",
+    "figure": { "type": "figure", "variant": "corner", "values": { "side": 4, "captions": ["64 cubes", "37 dots"] } },
+    "strip": { "type": "sequence", "variant": "strip", "values": { "terms": [1, 8, 27, 64], "shown": 3, "blanks": 1 } },
+    "last": 3,
+    "sum": ["1", "+", "9", "+", "27", "=", "37"],
+    "close": ["64", "=", "27", "+", "37"],
+    "peeled": ["27 cubes left", "37 dots"],
+    "lines": {
+      "cube": "A 4 by 4 by 4 cube, seen from its corner: 4 × 4 × 4 = 64 cubes.",
+      "corner": "The corner cube lights: 1.",
+      "edges": "The three edges light: 3 edges of 3, 3 × 3 = 9.",
+      "faces": "The three faces light: 3 faces of 3 × 3, 3 × 9 = 27.",
+      "sum": "The cubes seen: 1 + 9 + 27 = 37.",
+      "travel": "The colour travels to a hexagon of 37 dots: the corner to the centre, the edges to the spokes, the faces to the diamonds.",
+      "peel": "Take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes.",
+      "close": "64 = 27 + 37: each cube is the last cube plus a hexagonal number."
+    }
+  }
+}

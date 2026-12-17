@@ -1,0 +1,61 @@
+{
+  "widget": "growing-picture", "tier": "widget", "status": "core",
+  "purpose": "A kit sequence on a growing picture: each picture is the last plus a new part, counted alone and added to the old total, the totals dropping into a strip of boxes.",
+  "notFor": ["a number sequence with no picture (use sequence-strip)", "one picture counted once (a board with dot-field)", "a cube and its shell (use cube-to-hexagon)"],
+  "aliases": ["widget:growing-picture", "sequence:growing-picture"],
+  "holes": {
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "picture": { "means": "the growing picture, all its stages (dot data { stage, new } marks each new part); the chapter pack's preset", "kind": "component", "fits": ["dot-field.growing"] },
+    "totals": { "means": "the total of each picture, in order; the strip's boxes wait blank", "kind": "list", "of": "integer", "min": 2, "max": 8 },
+    "boxes": { "means": "how many pictures, and boxes in the strip (the number of totals)", "kind": "integer", "min": 2, "max": 8 },
+    "start": { "means": "the first picture: { picture, drop } lines (picture 1 and its count; its total drops into box 1)", "kind": "object", "keys": ["picture", "drop"] },
+    "stages": { "means": "pictures 2 onward, each { at (the stage index, from 1), grow { id, line }, count { id, line }, drop { id, line } }: the old part greys and the new part comes in gold with its size on the arc; the running sum (old total + new part) comes under its box; the total drops into its box", "kind": "list", "min": 1, "max": 7 },
+    "result": { "means": "the pictures at rest in the hue of their numbers", "kind": "string", "maxLength": 160 },
+    "labels": { "means": "what each picture is, under it at the close (a square of side 1, ...)", "kind": "list", "of": "string", "min": 2, "max": 8 },
+    "named": { "means": "the line as the labels come", "kind": "string", "maxLength": 160 },
+    "shows": { "means": "what it shows, said and written over the pictures", "kind": "string", "maxLength": 120 }
+  },
+  "template": {
+    "ccr": 1, "layout": "page", "layoutSettings": { "arrangement": "definition" }, "moment": "model",
+    "claim": { "$hole": "claim" },
+    "components": [
+      { "$hole": "picture", "id": "pics", "slot": "body-1", "role": "explanation", "focus": true },
+      { "id": "strip", "slot": "body-2", "type": "sequence", "variant": "strip", "role": "explanation",
+        "values": { "terms": { "$hole": "totals" }, "shown": 0, "blanks": { "$hole": "boxes" }, "arcs": 0, "sums": true } }
+    ],
+    "steps": [
+      { "id": "picture-1", "by": "app", "line": { "$hole": "start.picture" },
+        "do": [ { "together": [ { "move": "enter", "target": { "id": "pics" } }, { "move": "exit", "target": { "id": "pics", "part": "stage" } } ] },
+                { "move": "enter", "target": { "id": "pics", "part": "stage", "index": 0 } } ] },
+      { "id": "drop-1", "by": "app", "line": { "$hole": "start.drop" },
+        "do": [ { "together": [ { "move": "exit", "target": { "id": "strip", "part": "blank", "index": 0 } }, { "move": "enter", "target": { "id": "strip", "part": "term", "index": 0 } } ] },
+                { "move": "highlight", "target": { "id": "strip", "part": "term", "index": 0 } } ] },
+      { "$each": "stages", "$group": [
+        { "id": { "$item": "grow.id" }, "by": "app", "line": { "$item": "grow.line" },
+          "do": [ { "move": "highlight", "target": { "id": "strip", "part": "term" }, "args": { "release": true } },
+                  { "move": "highlight", "target": { "id": "pics", "part": "dot" }, "args": { "release": true } },
+                  { "move": "enter", "target": { "id": "pics", "part": "stage", "index": { "$item": "at" } } },
+                  { "state": "muted", "target": { "id": "pics", "part": "dot", "index": { "where": { "stage": { "$item": "at" }, "new": false } } } },
+                  { "together": [ { "move": "highlight", "target": { "id": "pics", "part": "dot", "index": { "where": { "stage": { "$item": "at" }, "new": true } } } },
+                                  { "move": "enter", "target": { "id": "strip", "part": "arc", "index": { "$item": "at" } } } ] } ] },
+        { "id": { "$item": "count.id" }, "by": "app", "line": { "$item": "count.line" },
+          "do": [ { "move": "enter", "target": { "id": "strip", "part": "sum", "index": { "$item": "at" } } } ] },
+        { "id": { "$item": "drop.id" }, "by": "app", "line": { "$item": "drop.line" },
+          "do": [ { "move": "highlight", "target": { "id": "pics", "part": "dot" }, "args": { "release": true } },
+                  { "together": [ { "move": "exit", "target": { "id": "strip", "part": "blank", "index": { "$item": "at" } } }, { "move": "enter", "target": { "id": "strip", "part": "term", "index": { "$item": "at" } } } ] },
+                  { "move": "highlight", "target": { "id": "strip", "part": "term", "index": { "$item": "at" } } } ] }
+      ] },
+      { "id": "result", "by": "app", "line": { "$hole": "result" },
+        "do": [ { "move": "highlight", "target": { "id": "strip", "part": "term" }, "args": { "release": true } },
+                { "state": "default", "target": { "id": "pics", "part": "dot" } } ] },
+      { "id": "squares", "by": "app", "line": { "$hole": "named" },
+        "do": [ { "set": { "id": "pics", "values": { "labels": { "$hole": "labels" } } } } ] },
+      { "id": "what-it-shows", "by": "app", "line": { "$hole": "shows" },
+        "do": [ { "text": { "slot": "title", "caption": { "$hole": "shows" } } } ] }
+    ]
+  },
+  "events": ["event:act"],
+  "rules": ["check:gold-one", "check:hole"],
+  "fixed": ["the order per picture: grow (old part grey, new part gold, its size on the arc), count (old total + new part), drop (the total into its box)", "only the new part is gold (with its arc: the reviewed exception)", "one strip box lit at a time", "the result: the pictures at rest, named, and what it shows"],
+  "pack": "packs/chapters/CBG06P1C01 holds the preset (squares as dots)"
+}

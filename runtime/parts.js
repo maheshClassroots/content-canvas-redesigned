@@ -208,7 +208,7 @@ export class Parts {
       comp: r.comp, part: r.name, index: r.index,
       state: r.node.dataset.state, overlay: r.node.dataset.overlay || '', flag: r.node.dataset.flag || '',
       out: !!r.node.closest('[data-ccr-out]'),
-    }));
+    })).sort((a, b) => (a.comp < b.comp ? -1 : a.comp > b.comp ? 1 : 0)); // stable by component: mount order is async
   }
 }
 

@@ -1,0 +1,17 @@
+{
+  "ccr": 1, "widget": "sequence-strip", "key": "sequence-strip-odd-numbers", "band": "upper",
+  "holes": {
+    "claim": "The odd numbers go on + 2 each time, so after 7 come 9 and 11.",
+    "strip": { "type": "sequence", "variant": "strip", "values": { "terms": [1, 3, 5, 7, 9, 11], "shown": 4, "blanks": 2, "arcs": 0, "sums": true } },
+    "setup": "The numbers: 1, 3, 5, 7, and boxes waiting for the next two.",
+    "arcs": [
+      { "id": "arc-1", "line": "From the 1st term to the 2nd, 1 to 3: + 2.", "at": 1 },
+      { "id": "arc-2", "line": "From the 2nd term to the 3rd, 3 to 5: + 2.", "at": 2 },
+      { "id": "arc-3", "line": "From the 3rd term to the 4th, 5 to 7: + 2.", "at": 3 }
+    ],
+    "fills": [
+      { "id": "fill-5", "line": "The board writes the next term: 7 + 2 = 9.", "at": 4 },
+      { "id": "fill-6", "line": "The board writes the next term: 9 + 2 = 11.", "at": 5 }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "widget": "question-and-answer", "tier": "widget", "status": "core",
+  "purpose": "A question about one model with one answer, picked from option cards or keyed on a pad; the answer fills the ? of the working.",
+  "notFor": ["a claim someone makes, judged (use claim-and-judge)", "a word problem told as its scene (use story-scene)", "a model the learner builds or shades as the answer (a board with that model's own verb)"],
+  "aliases": ["widget:question-and-answer", "layout:P05"],
+  "holes": {
+    "title": { "means": "a short header over the model", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "model": { "means": "the model the question is about, wide enough for the model slot (760 x 232; beside the pad 408 x 476)", "kind": "component",
+      "fits": ["fraction.bar", "fraction.circle", "fraction.set", "fraction.grid", "fraction-chart.rows", "number-line.wide", "number-line.parts", "number-line.point", "counting.groups", "counting.counters", "tape.part-whole", "tape.comparison", "dot-field.square", "dot-field.growing", "sequence.strip"] },
+    "look": { "means": "acts on the model while the tutor says lines.look (emphasis on a part, braces); empty: the model is just shown", "kind": "list", "max": 6, "optional": true },
+    "acts": { "means": "app steps on the model before the ask, each { id, line, do } (e.g. the hops on a line)", "kind": "list", "max": 4, "optional": true },
+    "working": { "means": "options only: the working under the model, with \"?\" where the answer goes", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },
+    "worked": { "means": "options only: the same working complete, as the board ends", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },
+    "found": { "means": "options only: the right value as it travels into the ?", "kind": "string", "maxLength": 16, "optional": true },
+    "options": { "means": "2 to 4 option cards, unlettered, parallel in form", "kind": "list", "of": "string", "min": 2, "max": 4, "optional": true },
+    "right": { "means": "with options: the index of the right option, from 0", "kind": "integer", "min": 0, "max": 3, "optional": true },
+    "entry": { "means": "instead of options: a pad beside the model; mode whole | decimal | fraction, form whole | fraction (the box: one slot, or top over bottom), answer (a number for whole, \"3/4\" for fraction), lead (the working before the box, \"\" for none), digits (most digits per box)", "kind": "object", "keys": ["mode", "form", "answer", "lead", "digits"], "optional": true },
+    "lines": { "means": "what the tutor says", "kind": "object", "keys": ["look", "ask", "right"] },
+    "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the right option is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+  },
+  "template": {
+    "ccr": 1, "layout": "ask", "moment": "try",
+    "layoutSettings": { "$if": "entry", "arrangement": "onModelAbove" },
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true },
+      { "$if": "working", "id": "work", "slot": "stem", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
+      { "$if": "options", "id": "answers", "slot": "list", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } },
+      { "$if": "entry", "id": "keys", "slot": "stem", "type": "pad", "variant": "keys", "role": "instruction",
+        "values": { "mode": { "$hole": "entry.mode" }, "digits": { "$hole": "entry.digits" }, "blank": "answer", "point": "down" } },
+      { "$if": "entry", "id": "answer", "slot": "control", "type": "blank", "variant": "slot", "role": "instruction",
+        "values": { "lead": { "$hole": "entry.lead" }, "form": { "$hole": "entry.form" }, "size": "statement" } }
+    ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": { "$hole": "look" } },
+      { "$each": "acts", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } },
+      { "$if": "options", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [
+          { "$if": "found", "move": "carry", "target": { "id": "answers", "part": "label", "index": { "$hole": "right" } }, "args": { "to": { "id": "work", "part": "blank" }, "value": { "$hole": "found" }, "form": "fill" } },
+          { "$if": "worked", "set": { "id": "work", "values": { "items": { "$hole": "worked" } } } },
+          { "move": "exit", "target": { "id": "answers" } }
+        ] } },
+      { "$if": "entry", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "entry.answer" } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" } } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the value travels into the ?, the working completes and the cards leave", "a keyed answer is judged as its boxes fill"]
+}

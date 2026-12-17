@@ -1,0 +1,42 @@
+{
+  "ccr": 1, "widget": "claim-and-judge", "key": "claim-and-judge-fraction-chart", "band": "middle",
+  "holes": {
+    "title": "2/3 of a strip and 1/4 of the same strip",
+    "claim": "Two thirds and one quarter make eleven twelfths, not three sevenths: tops and bottoms are not added.",
+    "model": { "type": "fraction-chart", "variant": "rows", "values": { "shown": 2, "rows": [
+      { "parts": 3, "shaded": 2, "hue": "grape", "label": "2/3" },
+      { "parts": 4, "shaded": 1, "hue": "teal", "label": "1/4" },
+      { "parts": 7, "shaded": 3, "hue": "pink", "label": "3/7", "cut": false },
+      { "parts": 12, "shaded": 8, "hue": "grape", "label": "8/12", "cut": false },
+      { "parts": 12, "shaded": 3, "hue": "teal", "label": "3/12", "cut": false } ] } },
+    "says": { "who": "Spark", "text": "2/3 + 1/4 = 3/7" },
+    "evidence": [
+      { "id": "spark-row", "line": "Spark's three sevenths, on the same whole: shorter than two thirds alone.",
+        "do": [ { "move": "enter", "target": { "id": "model", "part": "row", "index": 2 } },
+                { "move": "split", "target": { "id": "model" }, "args": { "row": 2 } } ] }
+    ],
+    "options": ["Spark is right", "Spark is not right"],
+    "right": 1,
+    "verdict": "wrong",
+    "working": ["8/12", "+", "3/12", "=", "?"],
+    "later": [
+      { "id": "thirds", "line": "Cut a copy of the whole into twelfths: two thirds is eight twelfths.",
+        "do": [ { "move": "enter", "target": { "id": "model", "part": "row", "index": 3 } },
+                { "move": "split", "target": { "id": "model" }, "args": { "row": 3 } } ] },
+      { "id": "quarters", "line": "And one quarter is three twelfths.",
+        "do": [ { "move": "enter", "target": { "id": "model", "part": "row", "index": 4 } },
+                { "move": "split", "target": { "id": "model" }, "args": { "row": 4 } } ] },
+      { "id": "add", "line": "Eight twelfths and three twelfths.",
+        "do": [ { "move": "enter", "target": { "id": "work" } },
+                { "move": "lay", "target": { "id": "model" }, "args": { "from": 4, "onto": 3 } } ] },
+      { "id": "sum", "line": "Eleven twelfths, not three sevenths.",
+        "do": [ { "set": { "id": "work", "values": { "items": ["8/12", "+", "3/12", "=", "11/12"] } } } ] }
+    ],
+    "lines": {
+      "claim": "Spark adds the tops and the bottoms: three sevenths.",
+      "judge": "Is Spark right?",
+      "right": "Three sevenths is less than two thirds alone, so Spark is not right."
+    },
+    "reply": "Compare Spark's three sevenths with two thirds alone."
+  }
+}

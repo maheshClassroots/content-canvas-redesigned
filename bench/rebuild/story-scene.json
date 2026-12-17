@@ -1,0 +1,27 @@
+{
+  "ccr": 1, "widget": "story-scene", "key": "story-scene", "band": "middle",
+  "holes": {
+    "title": "A box of sweets",
+    "claim": "A quarter of the sweets is 12, so the box holds 12 × 4 = 48 sweets.",
+    "object": { "type": "story", "variant": "tank", "values": { "parts": 4, "done": 0, "hue": "orange", "name": "Box of sweets" } },
+    "known": [ { "set": { "id": "object", "values": { "done": 1, "water": "12 sweets" } } } ],
+    "ask": [ { "set": { "id": "object", "values": { "total": "Total sweets = ?" } } } ],
+    "clue": "A quarter of the sweets = 12 sweets",
+    "same": [ { "set": { "id": "object", "values": { "labels": ["12 sweets", "12 sweets", "12 sweets", "12 sweets"] } } } ],
+    "part": "1/4 × Total = 12",
+    "whole": "Total = 12 × 4 = ?",
+    "worked": "Total = 12 × 4 = 48",
+    "label": "Total sweets = 48 sweets",
+    "lines": {
+      "scene": "A box of sweets.",
+      "known": "One quarter opens.",
+      "ask": "How many sweets are in the whole box?",
+      "clue": "The clue: a quarter of the sweets is 12 sweets.",
+      "same": "Every quarter holds the same.",
+      "part": "A quarter of the total is 12.",
+      "whole": "Twelve, four times.",
+      "found": "Forty-eight.",
+      "label": "So the box holds 48 sweets."
+    }
+  }
+}

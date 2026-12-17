@@ -1,0 +1,45 @@
+{
+  "widget": "claim-and-judge", "tier": "widget", "status": "core",
+  "purpose": "A claim someone makes about a model, on its own card; the model builds the evidence, the learner judges it, and the verdict lands on the card.",
+  "notFor": ["a question with one answer to pick or key (use question-and-answer)", "a word problem told as its scene (use story-scene)", "a true or false fact with no speaker or evidence (use option)"],
+  "aliases": ["widget:claim-and-judge"],
+  "holes": {
+    "title": { "means": "a short header over the model", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board shows (the truth, not the claim judged)", "kind": "string", "maxLength": 200 },
+    "model": { "means": "the model the evidence is built on (760 x 232)", "kind": "component",
+      "fits": ["fraction.bar", "fraction.circle", "fraction.set", "fraction.grid", "fraction-chart.rows", "number-line.wide", "number-line.parts", "number-line.point", "counting.groups", "counting.counters", "tape.part-whole", "tape.comparison", "dot-field.square", "dot-field.growing", "sequence.strip"] },
+    "says": { "means": "the claim card: who says it and what (one short line, maths written as 2/3 + 1/4 = 3/7)", "kind": "object", "keys": ["who", "text"] },
+    "evidence": { "means": "app steps that build the evidence on the model before the judging, each { id, line, do }", "kind": "list", "min": 1, "max": 4 },
+    "options": { "means": "the two verdicts, \"X is right\" and \"X is not right\"", "kind": "list", "of": "string", "min": 2, "max": 2 },
+    "right": { "means": "the index of the right verdict option (0 or 1)", "kind": "integer", "min": 0, "max": 1 },
+    "verdict": { "means": "what the card shows once judged: wrong (the claim is not right) or correct", "kind": "enum", "values": ["wrong", "correct"] },
+    "working": { "means": "worked beside the card by the later steps, hidden until a step enters it (target id \"work\")", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },
+    "later": { "means": "app steps after the judging that build more evidence beside the judged card, each { id, line, do }", "kind": "list", "max": 6, "optional": true },
+    "lines": { "means": "what the tutor says", "kind": "object", "keys": ["claim", "judge", "right"] },
+    "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
+    "hints": { "means": "up to two hints; then the right verdict is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+  },
+  "template": {
+    "ccr": 1, "layout": "ask", "layoutSettings": { "arrangement": "claim" }, "moment": "try",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true },
+      { "id": "claim", "slot": "claim", "type": "callout", "variant": "claim", "role": "context", "values": { "who": { "$hole": "says.who" }, "text": { "$hole": "says.text" } } },
+      { "$if": "working", "id": "work", "slot": "stem", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
+      { "id": "verdicts", "slot": "list", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } }
+    ],
+    "steps": [
+      { "id": "claim", "by": "app", "line": { "$hole": "lines.claim" }, "do": [ { "move": "enter", "target": { "id": "claim" } } ] },
+      { "$each": "evidence", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } },
+      { "id": "judge", "by": "learner", "line": { "$hole": "lines.judge" },
+        "expect": { "verb": "choose", "on": { "id": "verdicts", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [ { "state": { "$hole": "verdict" }, "target": { "id": "claim" } } ] } },
+      { "$each": "later", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["the claim on its own card in the support role, never written into the working", "the verdict lands on the card (border and badge), never struck through, and the card stays while later evidence builds", "the right verdict option takes its tick and the other dims"]
+}

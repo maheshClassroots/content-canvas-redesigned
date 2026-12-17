@@ -1,0 +1,29 @@
+{
+  "ccr": 1, "key": "target-zone-states", "band": "middle", "profile": "practice", "layout": "stage", "moment": "try",
+  "claim": "The third piece from the left is the third quarter.",
+  "components": [
+    { "id": "zones", "slot": "model", "type": "target", "variant": "layer", "role": "explanation", "focus": true,
+      "values": { "kind": "zone", "targets": [ { "x": 20, "y": 95, "w": 100, "h": 80 }, { "x": 120, "y": 95, "w": 100, "h": 80 }, { "x": 220, "y": 95, "w": 100, "h": 80 }, { "x": 320, "y": 95, "w": 100, "h": 80 } ],
+        "labels": ["first quarter", "second quarter", "third quarter", "fourth quarter"] } }
+  ],
+  "steps": [
+    { "id": "selected", "by": "app", "line": "The first zone is picked: selected.", "do": [ { "state": "selected", "target": { "id": "zones", "part": "target", "index": 0 } } ] },
+    { "id": "correct", "by": "app", "line": "The second zone is right: correct.", "do": [ { "move": "judge", "target": { "id": "zones", "part": "target", "index": 1 }, "args": { "verdict": "correct" } } ] },
+    { "id": "wrong", "by": "app", "line": "The third zone is wrong: a cross on a red disc at its corner, one wiggle, then still.", "do": [ { "move": "judge", "target": { "id": "zones", "part": "target", "index": 2 }, "args": { "verdict": "wrong" } } ] },
+    { "id": "revealed", "by": "app", "line": "The first zone is shown as the answer: revealed.", "do": [ { "state": "correct", "flag": "revealed", "target": { "id": "zones", "part": "target", "index": 0 } } ] },
+    { "id": "muted", "by": "app", "line": "The second zone steps back: muted.", "do": [ { "state": "muted", "target": { "id": "zones", "part": "target", "index": 1 } } ] },
+    { "id": "disabled", "by": "app", "line": "The third zone is out of play: disabled.", "do": [ { "state": "disabled", "target": { "id": "zones", "part": "target", "index": 2 } } ] },
+    { "id": "reset", "by": "app", "line": "Every zone goes back to its default state.", "do": [ { "state": "default", "target": { "id": "zones", "part": "target" } } ] },
+    { "id": "open", "by": "app", "line": "A zone opens from the edge it is given: base, top, start, end.",
+      "do": [ { "together": [ { "move": "shade", "target": { "id": "zones", "part": "target", "index": 0 }, "args": { "from": "base" } },
+                              { "move": "shade", "target": { "id": "zones", "part": "target", "index": 1 }, "args": { "from": "top" } },
+                              { "move": "shade", "target": { "id": "zones", "part": "target", "index": 2 }, "args": { "from": "start" } },
+                              { "move": "shade", "target": { "id": "zones", "part": "target", "index": 3 }, "args": { "from": "end" } } ] } ] },
+    { "id": "close", "by": "app", "line": "And closes again.",
+      "do": [ { "move": "shade", "target": { "id": "zones", "part": "target" }, "args": { "release": true } } ] },
+    { "id": "tap", "by": "learner", "line": "Tap the third quarter from the left.",
+      "expect": { "verb": "tap", "on": { "id": "zones", "part": "target" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "Count the pieces from the left: one, two, three.", "show": "auto" },
+      "right": { "line": "The third quarter.", "do": [ { "text": { "slot": "label", "caption": "third quarter" } } ] } }
+  ]
+}

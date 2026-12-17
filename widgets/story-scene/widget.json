@@ -1,0 +1,51 @@
+{
+  "widget": "story-scene", "tier": "widget", "status": "core",
+  "purpose": "A word problem opened as its scene: the story's object is built as it is told, the clue is a fact card under it, the working grows beside it, and the answer lands on the object's own label.",
+  "notFor": ["a question with options about a model (use question-and-answer)", "a claim judged (use claim-and-judge)", "a bare model with no story (a board with that model)"],
+  "aliases": ["widget:story-scene", "layout:W01"],
+  "holes": {
+    "title": { "means": "a short header over the working", "kind": "string", "maxLength": 40, "optional": true },
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "object": { "means": "the story's object (408 x 420); it carries a total label where the answer lands", "kind": "component", "fits": ["story.road", "story.tank"] },
+    "known": { "means": "acts on the object that show the known part (e.g. one part filled)", "kind": "list", "min": 1, "max": 4 },
+    "ask": { "means": "acts that put the unknown on the object as a label (e.g. total \"Total = ?\")", "kind": "list", "min": 1, "max": 4 },
+    "clue": { "means": "the clue as one short fact, in words, since the callout is one line high (a quarter of the sweets = 12 sweets)", "kind": "string", "maxLength": 60 },
+    "same": { "means": "acts that show every part is the same (e.g. a label on each part)", "kind": "list", "min": 1, "max": 4 },
+    "part": { "means": "the part equation (1/4 × Total = 12)", "kind": "string", "maxLength": 40 },
+    "whole": { "means": "the whole equation with \"?\" for the answer (Total = 12 × 4 = ?)", "kind": "string", "maxLength": 40 },
+    "worked": { "means": "the whole equation with the answer in place of \"?\"", "kind": "string", "maxLength": 40 },
+    "label": { "means": "the object's total label once found (Total sweets = 48 sweets); judged correct there", "kind": "string", "maxLength": 36 },
+    "closing": { "means": "optional app steps after the label, each { id, line, do } (e.g. the bus drives on)", "kind": "list", "max": 2, "optional": true },
+    "lines": { "means": "what the tutor says at each fixed step", "kind": "object", "keys": ["scene", "known", "ask", "clue", "same", "part", "whole", "found", "label"] }
+  },
+  "template": {
+    "ccr": 1, "layout": "scene", "moment": "model",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "$hole": "object", "id": "object", "slot": "model", "role": "context" },
+      { "id": "clue", "slot": "callout", "type": "callout", "variant": "fact", "role": "context", "values": { "text": { "$hole": "clue" } } },
+      { "id": "work", "slot": "body", "type": "list", "variant": "rows", "role": "explanation", "focus": true, "values": { "items": [ { "$hole": "part" } ] } }
+    ],
+    "steps": [
+      { "id": "scene", "by": "app", "line": { "$hole": "lines.scene" }, "do": [ { "move": "enter", "target": { "id": "object" } } ] },
+      { "id": "known", "by": "app", "line": { "$hole": "lines.known" }, "do": { "$hole": "known" } },
+      { "id": "ask", "by": "app", "line": { "$hole": "lines.ask" }, "do": { "$hole": "ask" } },
+      { "id": "clue", "by": "app", "line": { "$hole": "lines.clue" }, "do": [ { "move": "enter", "target": { "id": "clue" } } ] },
+      { "id": "same", "by": "app", "line": { "$hole": "lines.same" }, "do": { "$hole": "same" } },
+      { "id": "part", "by": "app", "line": { "$hole": "lines.part" }, "do": [ { "move": "enter", "target": { "id": "work" } } ] },
+      { "id": "whole", "by": "app", "line": { "$hole": "lines.whole" }, "do": [ { "set": { "id": "work", "values": { "items": [ { "$hole": "part" }, { "$hole": "whole" } ] } } } ] },
+      { "id": "found", "by": "app", "line": { "$hole": "lines.found" }, "do": [ { "set": { "id": "work", "values": { "items": [ { "$hole": "part" }, { "$hole": "worked" } ] } } } ] },
+      { "id": "label", "by": "app", "line": { "$hole": "lines.label" }, "do": [
+        { "move": "carry", "target": { "id": "work" }, "args": { "to": { "id": "object", "part": "total" }, "value": { "$hole": "label" }, "form": "fill" } },
+        { "set": { "id": "object", "values": { "total": { "$hole": "label" } } } },
+        { "state": "correct", "target": { "id": "object", "part": "total" } },
+        { "state": "correct", "target": { "id": "object", "part": "total-span" } }
+      ] },
+      { "$each": "closing", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } }
+    ]
+  },
+  "events": ["event:act", "event:judged"],
+  "rules": ["check:gold-one", "check:context-quiet", "check:hole"],
+  "fixed": ["scene first: only the object before the known part", "the clue as a fact card under the object, no printed question, no Given / To find card", "the found value fills the working, then travels into the object's label, which is judged correct there; no separate answer card, no Check (D11: the app plays the found value)"]
+}

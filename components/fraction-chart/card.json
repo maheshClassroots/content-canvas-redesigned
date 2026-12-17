@@ -1,0 +1,37 @@
+{
+  "type": "fraction-chart", "tier": "domain", "status": "core",
+  "purpose": "A fraction wall: rows of equal unit pieces, one row per fraction, every row one whole long.",
+  "notFor": ["one whole cut and shaded (use fraction)", "a point on a line (use number-line)", "a story's unknowns (use tape)"],
+  "info": ["explanation"],
+  "aliases": ["type:fraction-chart", "type:fraction-wall"],
+  "params": {
+    "rows": { "type": "list", "minItems": 1, "maxItems": 8, "required": true, "means": "one row each, top down: { parts, shaded, hue, label, cut, more, moreHue }" },
+    "shown": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "rows drawn at rest; the rest wait hidden until a step enters them" },
+    "labels": { "type": "enum", "values": ["right", "none"], "default": "right", "means": "each row's fraction stacked at its right end" }
+  },
+  "variants": {
+    "rows": {
+      "purpose": "rows aligned to one whole width, labels stacked down the right",
+      "params": ["rows", "shown", "labels"],
+      "parts": ["row", "piece", "label"],
+      "counts": { "row": "len(rows)", "label": "len(rows)" },
+      "verbs": [],
+      "moves": ["split", "lay"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:fraction.strip-stack", "variant:fraction-chart.rows"]
+    }
+  },
+  "rules": [
+    { "id": "rule:chart-rows", "test": "len(rows) >= 1 && len(rows) <= 8", "message": "a chart holds 1 to 8 rows", "fix": "Give 1 to 8 rows." },
+    { "id": "rule:chart-shown", "test": "shown <= 8", "message": "more rows shown than a chart holds", "fix": "Lower shown." }
+  ],
+  "serves": { "maths-model": ["part-whole", "fraction-compare"], "visual-model": ["length", "wall"], "idea": ["equivalent-fractions", "add-fractions", "compare-fractions"] },
+  "presets": {
+    "thirds-and-quarters": { "variant": "rows", "values": { "rows": [ { "parts": 3, "shaded": 2, "hue": "grape", "label": "2/3" }, { "parts": 4, "shaded": 1, "hue": "teal", "label": "1/4" } ] } }
+  },
+  "examples": [
+    { "title": "two thirds and one quarter", "preset": "thirds-and-quarters" },
+    { "title": "a wall of halves to sixths", "variant": "rows", "values": { "rows": [ { "parts": 1, "shaded": 1, "label": "1" }, { "parts": 2, "shaded": 1, "label": "1/2" }, { "parts": 3, "shaded": 1, "label": "1/3" }, { "parts": 4, "shaded": 1, "label": "1/4" }, { "parts": 6, "shaded": 1, "label": "1/6" } ] } },
+    { "title": "twelfths laid on", "variant": "rows", "values": { "rows": [ { "parts": 12, "shaded": 8, "hue": "grape", "label": "8/12", "more": 3, "moreHue": "teal" }, { "parts": 12, "shaded": 3, "hue": "teal", "label": "3/12" }, { "parts": 7, "shaded": 3, "hue": "pink", "label": "3/7", "cut": false } ] } }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "ccr": 1, "key": "intent-i6", "band": "middle", "profile": "learn", "layout": "stage", "moment": "check",
+  "claim": "Three quarters is three of four equal parts.",
+  "components": [
+    { "id": "fraction", "slot": "model", "type": "fraction", "variant": "bar",
+      "values": { "numerator": 0, "denominator": 4, "shadeable": true }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "A bar cut into four equal parts.", "do": [ { "move": "enter", "target": { "id": "fraction" } } ] },
+    { "id": "answer", "by": "learner", "line": "Shade three quarters.",
+      "expect": { "verb": "shade", "on": "fraction", "answer": { "count": 3 } },
+      "ladder": { "reply": "Count the parts you shaded.", "show": "auto" },
+      "right": { "line": "Three of four equal parts: three quarters.", "do": [ { "set": { "id": "fraction", "values": { "label": "3/4" } } } ] } }
+  ]
+}

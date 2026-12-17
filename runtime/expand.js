@@ -4,6 +4,7 @@
 //                                   (the template's own keys win, so a seat cannot move a fixed slot)
 //   "$if": "hole" (or "!hole")   -> keep this object only when the hole is given (or not given)
 //   "$each": "hole"              -> on an array item: repeat it per entry of that list hole
+//   "$group": [items]            -> with $each: emit these items (in order) per entry instead of the item itself
 //   { "$item": "field" }         -> inside $each: the entry's field ("." for the entry itself)
 //   { "$index": true }           -> inside $each: the entry's index
 
@@ -100,10 +101,14 @@ function fill(node, holes, item, index) {
     for (const x of node) {
       if (isObj(x) && x.$each) {
         const list = get(holes, x.$each);
-        const { $each, ...rest } = x;
+        const { $each, $group, ...rest } = x;
+        // $group: a list of items emitted per entry, in order (a sequence template's run of steps per term)
+        const each = Array.isArray($group) ? $group : [rest];
         if (Array.isArray(list)) list.forEach((entry, i) => {
-          const r = fill(rest, holes, entry, i);
-          if (r !== undefined) out.push(r);
+          for (const one of each) {
+            const r = fill(one, holes, entry, i);
+            if (r !== undefined) out.push(r);
+          }
         });
         continue;
       }

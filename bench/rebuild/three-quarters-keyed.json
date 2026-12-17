@@ -1,0 +1,15 @@
+{
+  "ccr": 1, "widget": "question-and-answer", "key": "three-quarters-keyed", "band": "middle",
+  "holes": {
+    "claim": "Three of four equal parts is three quarters.",
+    "model": { "type": "fraction", "variant": "bar", "values": { "numerator": 3, "denominator": 4 } },
+    "look": [ { "state": "emphasis", "target": { "id": "model", "part": "whole" } } ],
+    "entry": { "mode": "fraction", "form": "fraction", "answer": "3/4", "lead": "", "digits": 2 },
+    "lines": {
+      "look": "The bar is cut into four equal parts. Three are shaded.",
+      "ask": "What fraction is shaded? Key the top number, then the bottom.",
+      "right": "Three of four equal parts: three quarters."
+    },
+    "reply": "Count the shaded parts for the top, all the parts for the bottom."
+  }
+}

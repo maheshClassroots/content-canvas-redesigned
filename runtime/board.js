@@ -453,12 +453,21 @@ export class Board {
     if (a.move) {
       const id = bare(a.move);
       const ref = typeof a.target === 'string' ? { id: a.target } : a.target;
-      const nodes = this.targets(ref);
+      let nodes = this.targets(ref);
+      const args = { ...(a.args || {}) };
+      // args.to may be a target ref ({ id, part, index }): its nodes join the targets (carry: [source, target])
+      // and args.to becomes its first node (move: travel to it). Added with the widgets; see components/README.md.
+      if (isObj(args.to) && typeof args.to.id === 'string') {
+        const to = this.targets(args.to);
+        if (!to.length) { this.fail('check:part-exists', `move "${id}": nothing to go to at ${JSON.stringify(args.to)}`, 'Name a part that is drawn.'); return; }
+        nodes = [...nodes, ...to];
+        args.to = to[0];
+      }
       if (id === 'enter') for (const n of nodes) delete n.dataset.ccrOut;
       const rec = ref && this.comps.get(ref.id);
       const own = rec && rec.api.moves && rec.api.moves[id];
-      if (own) await own({ ...(a.args || {}), stressed: a.stressed, ref });
-      else if (this.opts.run) await this.opts.run(id, nodes, { ...(a.args || {}), stressed: a.stressed, ref }, this.moveCtx());
+      if (own) await own({ ...args, stressed: a.stressed, ref });
+      else if (this.opts.run) await this.opts.run(id, nodes, { ...args, stressed: a.stressed, ref }, this.moveCtx());
       if (id === 'exit') for (const n of nodes) n.dataset.ccrOut = '';
       return;
     }
@@ -578,7 +587,7 @@ export class Board {
 
   snapshot() {
     const comps = {};
-    for (const [id, rec] of this.comps) {
+    for (const [id, rec] of [...this.comps].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) { // by id: mount order is async
       const r = this.rectOf(rec.el);
       comps[id] = { out: rec.el.hasAttribute('data-ccr-out'), box: r && [r.x, r.y, r.w, r.h].map((v) => Math.round(v)) };
     }

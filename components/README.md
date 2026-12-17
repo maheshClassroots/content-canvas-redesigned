@@ -77,3 +77,14 @@ Check a component with `node check/render.mjs <a spec using it> --out <dir>` and
 - **SVG rings** (runtime/parts.js, additive): an SVG part's overlay ring copies the part's `--p-radius` (a point or a thumb gives `50%`).
 - **Taps pass through slot boxes** (runtime/style.js, additive): `.ccr-slot`, `.ccr-zone` and `.ccr-c` hosts take no pointer events, only what is drawn in them; packing can slide a slot over an empty one.
 - **New looks in `base/states.json`:** figure `target` (dashed tint zone at rest) and `thumb` (slider thumb); surface `slot` (dashed place to drop into; bins too).
+
+## Domain chart and the widget tier: fraction-chart; question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon
+
+- **fraction-chart.rows**: rows of one bar each (parts, shaded, hue, label, cut); parts `row` (figure), `piece`, `label`. It owns the moves `split` (a knife on the scores, then the shading fades in) and `lay` (pieces travel from row `from` and shade row `onto`); both write their end values into `ctx.values`, so a reduced-motion run rests the same. `shown` hides the later rows (data-ccr-out) until an `enter`.
+- **Widgets** are templates with holes (`widgets/<name>/widget.json`); each keeps reference boards in `boards/`. The kit sequences (sequence-strip, growing-picture, cube-to-hexagon) take their presets from `packs/chapters/CBG06P1C01/presets/`; boards and `bench/rebuild/*.json` are copies of those presets.
+- Runtime and base edits (small, additive):
+  - `runtime/expand.js`: `{ "$each": "<list hole>", "$group": [ ... ] }` emits several items per entry (a grow, count, drop step per picture).
+  - `runtime/board.js` runAct: `args.to` may be a target ref; its nodes join the targets and `args.to` becomes the first node, so `carry` goes from a source to a target (a refused ref fails with check:part-exists).
+  - `runtime/board.js` snapshot and `runtime/parts.js` snapshot: sorted by component id, because components mount in parallel and the order of a Map or the part list is not fixed (it made check:reduced-motion fail on boards with several component types).
+  - `base/layouts.json`: ask slot `claim` and arrangement `claim` (model above, the claim card beside the working, the verdicts under); ask arrangement `onModelAbove` (the model above, the pad across the board, the blank under; the pad is too wide for `onModelBeside` at the phone hit size); row slot `list` and arrangement `3-options` (three pictures above their options, the label under).
+- A muted option (control `option`) paints a border under 3:1 (check:contrast-graphic); boards here mute a picture instead. Fix in `base/states.json` if muted options are needed.
