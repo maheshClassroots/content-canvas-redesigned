@@ -224,7 +224,9 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     const bc = cs.outlineColor;
     const state = el.dataset.state, flag = el.dataset.flag || '', overlay = el.dataset.overlay || '';
     const meaningfulBorder = bw > 0 && !dec.has(hex(parseColour(bc))) && (state !== 'default' || overlay.includes('emphasis') || flag);
-    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: ys.map((y) => [r.left + (bw * scale) / 2, y]), b: ys.map((y) => [r.left - 2, y]) });
+    // a dashed (revealed) border needs many samples so at least one lands on a dash
+    const bys = flag.includes('revealed') ? Array.from({ length: 13 }, (_, i) => r.top + r.height * (0.2 + i * 0.05)) : ys;
+    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * scale) / 2, y]), b: bys.map((y) => [r.left - 2, y]) });
     if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
   }
 
