@@ -1,0 +1,40 @@
+{
+ "type":"number-line",
+ "tier":"domain",
+ "status":"core",
+ "purpose":"Numbers placed on a line: points and their hops, ticks as wholes or equal parts.",
+ "notFor":["equal parts of a shape (use fraction)","a coordinate plane (use graph)"],
+ "info":["explanation"],
+ "aliases":["type:number-line"],
+ "params":{
+  "min":{"type":"integer","min":-100,"max":100,"default":0,"means":"the left end"},
+  "max":{"type":"integer","min":-100,"max":100,"default":1,"means":"the right end"},
+  "step":{"type":"number","min":0.1,"max":50,"default":1,"means":"gap between whole ticks"},
+  "denominator":{"type":"integer","min":0,"max":12,"default":4,"means":"equal parts per whole (0: whole ticks only)"},
+  "labels":{"type":"enum","values":["all","ends","wholes","none"],"default":"all","means":"which ticks are named"},
+  "wholes":{"type":"enum","values":["above","below"],"default":"above","means":"whole numbers over or under the line"},
+  "points":{"type":"list","maxItems":12,"means":"points on the line: numbers or a/b"},
+  "pointLabels":{"type":"boolean","default":false,"means":"each point named over it"},
+  "hops":{"type":"list","maxItems":12,"means":"drawn hops {from, to, label}"},
+  "tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"what a tap on the line does"},
+  "hue":{"type":"hue","means":"the marks' hue (ticks and numbers stay neutral)"}
+ },
+ "variants":{
+  "point":{"purpose":"an integer line (figure frame 440 x 300)","params":{"min":{},"max":{"default":10},"step":{},"labels":{},"wholes":{"default":"below"},"points":{},"pointLabels":{},"hops":{},"tap":{},"hue":{}},"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"int((max - min) / step) + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:number-line.point"]},
+  "parts":{"purpose":"a parts line, each whole in equal parts (440 x 300)","params":["min","max","denominator","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:number-line.parts"]},
+  "wide":{"purpose":"the line alone in the wide frame (760 x 180)","params":["min","max","denominator","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:number-line.wide"]}
+ },
+ "rules":[
+  {"id":"rule:nl-range","test":"min < max","message":"min must be below max","fix":"Swap them."},
+  {"id":"rule:nl-fraction-marks","variants":["parts"],"test":"(max - min) * denominator <= 12","message":"at most 12 parts on the figure frame","fix":"Use the wide variant, or fewer parts."},
+  {"id":"rule:nl-wide-marks","variants":["wide"],"test":"(max - min) * denominator <= 24","message":"at most 24 parts on the wide frame","fix":"Fewer parts or a shorter range."},
+  {"id":"rule:nl-point-ticks","variants":["point"],"test":"(max - min) / step <= 20","message":"at most 20 steps","fix":"A larger step."}
+ ],
+ "serves":{"maths-model":["number-line"],"visual-model":["line"],"idea":["position","hop"]},
+ "presets":{"sevenths-wide":{"variant":"wide","values":{"min":0,"max":1,"denominator":7}}},
+ "examples":[
+  {"title":"quarters with a point","variant":"parts","values":{"denominator":4,"points":["3/4"]}},
+  {"title":"hops back on sevenths","variant":"wide","values":{"denominator":7,"points":["2/7"],"hops":[{"from":"6/7","to":"5/7"},{"from":"5/7","to":"4/7"}]}},
+  {"title":"0 to 10","variant":"point","values":{"points":[3],"pointLabels":true}}
+ ]
+}

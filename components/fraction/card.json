@@ -1,0 +1,51 @@
+{
+ "type":"fraction",
+ "tier":"domain",
+ "status":"core",
+ "purpose":"Equal parts of a whole: cut, shaded, picked, compared.",
+ "notFor":["a story's unknowns (use tape)","a point (use number-line)"],
+ "info":["explanation"],
+ "aliases":["type:fraction"],
+ "params":{
+  "numerator":{"type":"integer","min":0,"max":400,"default":3,"means":"parts shaded"},
+  "denominator":{"type":"integer","min":1,"max":100,"default":4,"means":"parts per whole"},
+  "wholes":{"type":"integer","min":1,"max":6,"default":1,"means":"wholes"},
+  "shaded":{"type":"list","of":"integer","maxItems":400,"means":"shaded parts by place"},
+  "lay":{"type":"enum","values":["stack","row"],"default":"stack","means":"stack or row"},
+  "cut":{"type":"boolean","default":true,"means":"false: uncut until split"},
+  "parted":{"type":"boolean","default":false,"means":"parts apart"},
+  "shadeable":{"type":"boolean","default":false,"means":"tap shades a part"},
+  "pickParts":{"type":"boolean","default":false,"means":"tap picks a part"},
+  "label":{"type":"string","maxLength":12,"means":"stacked under, e.g. 3/4"},
+  "labels":{"type":"boolean","default":false,"means":"parts named 1/d"},
+  "material":{"type":"enum","values":["plain","roti","paper"],"default":"plain","means":"picture face"},
+  "unit":{"type":"integer","min":60,"max":400,"default":400,"means":"one whole's length"},
+  "ruled":{"type":"enum","values":["hundredths","tenths","none"],"default":"hundredths","means":"grid lines"},
+  "shares":{"type":"list","maxItems":4,"means":"grid runs {n, hue}"},
+  "readout":{"type":"string","maxLength":16,"means":"beside the grid"},
+  "paths":{"type":"list","of":"string","maxItems":48,"means":"a path per part"},
+  "hue":{"type":"hue","means":"referent hue"}
+ },
+ "variants":{
+  "bar":{"purpose":"a strip","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue","lay","unit"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:fraction.bar"]},
+  "circle":{"purpose":"a round whole","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:fraction.circle"]},
+  "set":{"purpose":"1 to 12 things","params":["numerator","denominator","shaded","shadeable","pickParts","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"denominator"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]},
+  "grid":{"purpose":"cells; 100 is the hundred grid","params":["numerator","denominator","shaded","shadeable","pickParts","ruled","shares","readout","hue"],"parts":["whole","piece","rule","share","readout"],"counts":{"piece":"denominator"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]},
+  "shape":{"purpose":"parts from paths","params":["numerator","denominator","shaded","shadeable","pickParts","paths","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"len(paths)"},"verbs":["shade","pick"],"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"]}
+ },
+ "rules":[
+  {"id":"rule:fraction-parts","test":"numerator <= denominator * wholes","message":"more shaded than parts","fix":"Lower numerator."},
+  {"id":"rule:part-pick-alone","test":"!(shadeable && pickParts)","message":"one kind of tap","fix":"Use one."},
+  {"id":"rule:fraction-wholes","variants":["bar"],"test":"lay == 'row' || wholes <= 4","message":"4 stacked at most","fix":"Lay a row."},
+  {"id":"rule:circle-parts","variants":["circle"],"test":"denominator <= 12 && denominator != 7 && denominator != 9 && denominator != 11","message":"not a circle cut","fix":"Use a bar."},
+  {"id":"rule:set-12","variants":["set"],"test":"denominator <= 12","message":"12 things at most","fix":"Use 12 or fewer."},
+  {"id":"rule:grid-30","variants":["grid"],"test":"denominator <= 30 || denominator == 100","message":"30 cells or 100","fix":"Use 30 or 100."}
+ ],
+ "serves":{"maths-model":["part-whole"],"visual-model":["area","length","set"]},
+ "presets":{"three-quarters":{"variant":"bar","values":{"numerator":3,"denominator":4}}},
+ "examples":[
+  {"title":"three quarters","variant":"bar","values":{"numerator":3,"denominator":4,"label":"3/4"}},
+  {"title":"roti in quarters","variant":"circle","values":{"numerator":1,"denominator":4,"material":"roti","parted":true}},
+  {"title":"hundred grid","variant":"grid","values":{"numerator":0,"denominator":100,"shares":[{"n":30,"hue":"orange"},{"n":7,"hue":"pink"}],"readout":"37/100"}}
+ ]
+}

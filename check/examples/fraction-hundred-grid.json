@@ -1,0 +1,17 @@
+{
+  "ccr": 1, "key": "fraction-hundred-grid", "band": "upper", "profile": "learn", "layout": "stage", "moment": "model",
+  "claim": "0.37 is 37 hundredths, 37 out of 100.",
+  "components": [
+    { "id": "grid", "slot": "model", "type": "fraction", "variant": "grid",
+      "values": { "numerator": 0, "denominator": 100, "ruled": "none" }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "tenths", "by": "app", "line": "Rule the whole into tenths.",
+      "do": [ { "set": { "id": "grid", "values": { "ruled": "tenths" } } } ] },
+    { "id": "three", "by": "app", "line": "Shade three tenths.",
+      "do": [ { "set": { "id": "grid", "values": { "shares": [ { "n": 30, "hue": "orange" } ] } } } ] },
+    { "id": "hundredths", "by": "app", "line": "Rule hundredths, and shade seven more.",
+      "do": [ { "set": { "id": "grid", "values": { "ruled": "hundredths", "shares": [ { "n": 30, "hue": "orange" }, { "n": 7, "hue": "pink" } ] } } },
+              { "text": { "slot": "label", "caption": "0.37 = 37 out of 100 = 37%" } } ] }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "ccr": 1, "key": "number-line-place", "band": "middle", "profile": "learn", "layout": "stage", "moment": "try",
+  "claim": "Three quarters is three of four equal parts from 0 to 1.",
+  "components": [
+    { "id": "line", "slot": "model", "type": "number-line", "variant": "parts",
+      "values": { "min": 0, "max": 1, "denominator": 4, "tap": "place" }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "From 0 to 1 in four equal parts.",
+      "do": [ { "move": "enter", "target": { "id": "line" } } ] },
+    { "id": "place", "by": "learner", "line": "Put the point on three quarters.",
+      "expect": { "verb": "place", "on": "line", "answer": { "value": "3/4" } },
+      "ladder": { "reply": "Count three parts from 0.", "hints": ["Each part is one quarter."], "show": "auto" },
+      "right": { "line": "Yes. Three quarters is three parts from 0." } }
+  ]
+}
