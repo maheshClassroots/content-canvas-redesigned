@@ -1,0 +1,331 @@
+{
+  "version": "0.1.0",
+  "how": "Widget first: route { widget, object }. Else route a need. Then schema, fill, check.",
+  "widgets": [
+    {
+      "id": "claim-and-judge",
+      "tier": "widget",
+      "status": "core",
+      "line": "A claim someone makes about a model, on its own card; the model builds the evidence, th..."
+    },
+    {
+      "id": "cube-to-hexagon",
+      "tier": "widget",
+      "status": "core",
+      "line": "A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges..."
+    },
+    {
+      "id": "growing-picture",
+      "tier": "widget",
+      "status": "core",
+      "line": "A kit sequence on a growing picture: each picture is the last plus a new part, counted ..."
+    },
+    {
+      "id": "question-and-answer",
+      "tier": "widget",
+      "status": "core",
+      "line": "A question about one model with one answer, picked from option cards or keyed on a pad;..."
+    },
+    {
+      "id": "sequence-strip",
+      "tier": "widget",
+      "status": "core",
+      "line": "A kit sequence on one sequence strip: the terms come in, the step is shown on an arc te..."
+    },
+    {
+      "id": "story-scene",
+      "tier": "widget",
+      "status": "core",
+      "line": "A word problem opened as its scene: the story's object is built as it is told, the clue..."
+    }
+  ],
+  "components": [
+    {
+      "id": "arrange",
+      "tier": "basic",
+      "status": "core",
+      "line": "Things the learner moves: placed in slots, sorted into bins, put in order, or matched t...",
+      "variants": [
+        "set"
+      ]
+    },
+    {
+      "id": "blank",
+      "tier": "basic",
+      "status": "core",
+      "line": "The answer slot in a line: shown by a \"?\", filled by the pad, a key or a dropped pill, ...",
+      "variants": [
+        "slot"
+      ]
+    },
+    {
+      "id": "button",
+      "tier": "basic",
+      "status": "core",
+      "line": "A learning action: check, show, flip, replay, retry, or a maths operation.",
+      "variants": [
+        "action"
+      ]
+    },
+    {
+      "id": "callout",
+      "tier": "basic",
+      "status": "core",
+      "line": "One short aside beside what it serves: a fact, a pointer label on a part, or a claim so...",
+      "variants": [
+        "fact",
+        "pointer",
+        "claim"
+      ]
+    },
+    {
+      "id": "card-turn",
+      "tier": "basic",
+      "status": "core",
+      "line": "A card the learner turns: two faces of one idea (flip), or an answer hidden under a cov...",
+      "variants": [
+        "flip",
+        "reveal"
+      ]
+    },
+    {
+      "id": "counter",
+      "tier": "basic",
+      "status": "core",
+      "line": "A whole-number value the learner steps up and down with minus and plus; the value it re...",
+      "variants": [
+        "step"
+      ]
+    },
+    {
+      "id": "counting",
+      "tier": "domain",
+      "status": "core",
+      "line": "Things to count: counters in rows, or a collection dealt into equal groups with what is...",
+      "variants": [
+        "counters",
+        "groups"
+      ]
+    },
+    {
+      "id": "dot-field",
+      "tier": "domain",
+      "status": "core",
+      "line": "Countable dots: a square or triangular number, or a growing picture of stages (each the...",
+      "variants": [
+        "square",
+        "triangle",
+        "growing"
+      ]
+    },
+    {
+      "id": "figure",
+      "tier": "domain",
+      "status": "core",
+      "line": "A cube of unit cubes seen from its corner, a hexagon of dots, or both side by side at o...",
+      "variants": [
+        "cubes",
+        "hexagon",
+        "corner"
+      ]
+    },
+    {
+      "id": "focus-frame",
+      "tier": "basic",
+      "status": "core",
+      "line": "Marks what is being worked on now: a tint behind the work, or a gold ring when asked for.",
+      "variants": [
+        "frame"
+      ]
+    },
+    {
+      "id": "fraction",
+      "tier": "domain",
+      "status": "core",
+      "line": "Equal parts of a whole: cut, shaded, picked, compared.",
+      "variants": [
+        "bar",
+        "circle",
+        "set",
+        "grid",
+        "shape"
+      ]
+    },
+    {
+      "id": "fraction-chart",
+      "tier": "domain",
+      "status": "core",
+      "line": "A fraction wall: rows of equal unit pieces, one row per fraction, every row one whole l...",
+      "variants": [
+        "rows"
+      ]
+    },
+    {
+      "id": "list",
+      "tier": "basic",
+      "status": "core",
+      "line": "Short left-aligned rows: bullets, numbered points, a checklist, or steps in order.",
+      "variants": [
+        "rows"
+      ]
+    },
+    {
+      "id": "maths-text",
+      "tier": "basic",
+      "status": "core",
+      "line": "Notation in text: an expression, a stacked fraction, or a number with one digit highlig...",
+      "variants": [
+        "expression",
+        "fraction",
+        "digits"
+      ]
+    },
+    {
+      "id": "media",
+      "tier": "basic",
+      "status": "core",
+      "line": "A picture in a fixed box that keeps its information, with a one-sentence description.",
+      "variants": [
+        "picture"
+      ]
+    },
+    {
+      "id": "number-line",
+      "tier": "domain",
+      "status": "core",
+      "line": "Numbers placed on a line: points and their hops, ticks as wholes or equal parts.",
+      "variants": [
+        "point",
+        "parts",
+        "wide"
+      ]
+    },
+    {
+      "id": "option",
+      "tier": "basic",
+      "status": "core",
+      "line": "A set of 2 to 4 answers the learner chooses one of; judged in place.",
+      "variants": [
+        "set"
+      ]
+    },
+    {
+      "id": "pad",
+      "tier": "basic",
+      "status": "core",
+      "line": "A number or fraction pad a child enters a number with; the entry fills its blank and is...",
+      "variants": [
+        "keys"
+      ]
+    },
+    {
+      "id": "pill",
+      "tier": "basic",
+      "status": "core",
+      "line": "Name a word, term or value on the board (text pill), or make it tappable (tap pill).",
+      "variants": [
+        "text",
+        "tap"
+      ]
+    },
+    {
+      "id": "sequence",
+      "tier": "domain",
+      "status": "core",
+      "line": "A number sequence as a strip of equal boxes, the step on an arc between terms, blanks f...",
+      "variants": [
+        "strip"
+      ]
+    },
+    {
+      "id": "slider",
+      "tier": "basic",
+      "status": "core",
+      "line": "A value the learner drags along a track; it snaps to steps, arrow keys step it, and the...",
+      "variants": [
+        "track"
+      ]
+    },
+    {
+      "id": "story",
+      "tier": "domain",
+      "status": "core",
+      "line": "A word problem's own object drawn to carry the maths (road, tank, box), and its working.",
+      "variants": [
+        "road",
+        "tank",
+        "box",
+        "working"
+      ]
+    },
+    {
+      "id": "surface",
+      "tier": "basic",
+      "status": "core",
+      "line": "A tint behind words or things for structure, grouping or a moment's focus; tappable or ...",
+      "variants": [
+        "block"
+      ]
+    },
+    {
+      "id": "table",
+      "tier": "basic",
+      "status": "core",
+      "line": "A small grid of values (5 x 5 at most), or key-value pairs as a two-column table.",
+      "variants": [
+        "grid"
+      ]
+    },
+    {
+      "id": "tape",
+      "tier": "domain",
+      "status": "core",
+      "line": "A bar model: a whole split into parts with one unknown, or two tapes compared on one sc...",
+      "variants": [
+        "part-whole",
+        "comparison"
+      ]
+    },
+    {
+      "id": "target",
+      "tier": "basic",
+      "status": "core",
+      "line": "Things to tap on a drawing (points, lines, zones or things), each a button with a label...",
+      "variants": [
+        "layer"
+      ]
+    },
+    {
+      "id": "text",
+      "tier": "basic",
+      "status": "core",
+      "line": "Every kind of words on the board, one step of the type ladder per role.",
+      "variants": [
+        "line"
+      ]
+    },
+    {
+      "id": "toggle",
+      "tier": "basic",
+      "status": "core",
+      "line": "A switch the learner turns on or off; the on or off it rests at is judged.",
+      "variants": [
+        "switch"
+      ]
+    }
+  ],
+  "layouts": [
+    "stage",
+    "pair",
+    "row",
+    "cases",
+    "beside",
+    "readout",
+    "ask",
+    "working",
+    "scene",
+    "page",
+    "recap",
+    "feedback"
+  ]
+}

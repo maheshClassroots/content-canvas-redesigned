@@ -1,0 +1,6 @@
+U1: 0 errors, 0 warnings, 24 shots -> bench/seat-trial-2/work/render-U1/report.json
+U2: 0 errors, 0 warnings, 30 shots -> bench/seat-trial-2/work/render-U2/report.json
+  check:no-overlap model x keys: "model" and "keys" overlap by 4739 square units @ phone/light/2-deal phone/dark/2-deal
+  check:inside-slot model: "model" draws [82, 188, 1526, 132] outside its slot model [82, 188, 760, 104] @ phone/light/3-ask phone/dark/3-ask
+  check:no-overlap model x answer: "model" and "answer" overlap by 1420 square units @ phone/light/3-ask phone/dark/3-ask
+sequence-plus-four: 0 errors, 0 warnings, 46 shots -> bench/seat-trial-2/work/render-U4/report.json

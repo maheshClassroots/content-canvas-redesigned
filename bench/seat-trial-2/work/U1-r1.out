@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "refused": {
+    "reason": "unknown need field(s): need",
+    "ask": "ask:need",
+    "fields": [
+      "widget",
+      "object",
+      "model",
+      "visual",
+      "idea",
+      "asks",
+      "form",
+      "whole",
+      "given",
+      "numbers",
+      "grade",
+      "band",
+      "moment",
+      "key"
+    ]
+  }
+}

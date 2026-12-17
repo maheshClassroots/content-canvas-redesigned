@@ -1,7 +1,7 @@
 {
- "about": "ccr (content-canvas-redesigned) against the status quo Content Canvas (design-system/content_canvas, black box) for the bench targets. Both opened from file:// in Chromium (Playwright) at a 1280x800 viewport; ccr applet with its frame at 988 px wide, status quo Board-Player at frame=988 (kits: Chapter-Kits, which draws the chapter's six kits). Times are from navigation start: firstDrawMs = first svg shape drawn in the board root; restMs = board drawn and no finite animation for two frames (kits: chapter page at rest plus the preset's click-to-rest; routed intents: the router build to rest). scriptMs and taskMs: CDP Performance ScriptDuration and TaskDuration at rest; heapAfterGc: CDP JSHeapUsedSize after a forced GC at rest. Each measure is the median of 1 runs (light). ccr is then played to the end, each learner step answered right through board.verbs.autoAnswer, and shot light and dark; the status quo end shots are the earlier captures in bench/status-quo.",
- "measuredAt": "2026-12-17T15:53:52.389Z",
- "runs": 1,
+ "about": "ccr (content-canvas-redesigned) against the status quo Content Canvas (design-system/content_canvas, black box) for the bench targets. Both opened from file:// in Chromium (Playwright) at a 1280x800 viewport; ccr applet with its frame at 988 px wide, status quo Board-Player at frame=988 (kits: Chapter-Kits, which draws the chapter's six kits). Times are from navigation start: firstDrawMs = first svg shape drawn in the board root; restMs = board drawn and no finite animation for two frames (kits: chapter page at rest plus the preset's click-to-rest; routed intents: the router build to rest). scriptMs and taskMs: CDP Performance ScriptDuration and TaskDuration at rest; heapAfterGc: CDP JSHeapUsedSize after a forced GC at rest. Each measure is the median of 3 runs (light). ccr is then played to the end, each learner step answered right through board.verbs.autoAnswer, and shot light and dark; the status quo end shots are the earlier captures in bench/status-quo.",
+ "measuredAt": "2026-12-17T15:57:34.191Z",
+ "runs": 3,
  "targets": {
   "target-option-states": {
    "tier": "base",
@@ -25,14 +25,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 27.600000001490116,
-    "mountedMs": 28.700000002980232,
-    "restMs": 54.20000000298023,
+    "firstDrawMs": 24,
+    "mountedMs": 25.200000002980232,
+    "restMs": 57.70000000298023,
     "scriptMs": 1,
-    "taskMs": 35,
-    "heapUsed": 2756720,
-    "heapAfterGc": 1861400,
-    "layoutMs": 9,
+    "taskMs": 32,
+    "heapUsed": 2767120,
+    "heapAfterGc": 1861388,
+    "layoutMs": 6,
     "frame": [
      988,
      556
@@ -47,19 +47,19 @@
       "pick"
      ],
      "line": "Picture B: one of three equal parts, one third.",
-     "ms": 39
+     "ms": 40
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 26,
-    "restMs": 51,
+    "firstDrawMs": 27,
+    "restMs": 54,
     "boardNodes": 54,
     "domNodes": 90,
-    "heapAfterGc": 1864212,
-    "heapUsed": 2759624,
+    "heapAfterGc": 1861400,
+    "heapUsed": 2750236,
     "scriptMs": 1,
-    "taskMs": 33,
+    "taskMs": 35,
     "errors": [],
     "play": {
      "ok": true,
@@ -69,7 +69,7 @@
       "pick"
      ],
      "line": "Picture B: one of three equal parts, one third.",
-     "ms": 152
+     "ms": 40
     },
     "playDark": {
      "ok": true,
@@ -79,24 +79,60 @@
       "pick"
      ],
      "line": "Picture B: one of three equal parts, one third.",
-     "ms": 39
+     "ms": 40
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 26.700000002980232,
+    "mountedMs": 28.200000002980232,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 25.5,
-      "mountedMs": 26.700000002980232,
-      "restMs": 51.20000000298023,
+      "firstDrawMs": 22.700000002980232,
+      "mountedMs": 23.80000000447035,
+      "restMs": 48.400000005960464,
       "scriptMs": 1,
-      "taskMs": 33,
-      "heapUsed": 2759624,
-      "heapAfterGc": 1864212,
+      "taskMs": 30,
+      "heapUsed": 2747188,
+      "heapAfterGc": 1861400,
       "layoutMs": 6,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 90,
+      "boardNodes": 54,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 26.900000005960464,
+      "mountedMs": 28.200000002980232,
+      "restMs": 60.400000005960464,
+      "scriptMs": 1,
+      "taskMs": 35,
+      "heapUsed": 2750236,
+      "heapAfterGc": 1861400,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 90,
+      "boardNodes": 54,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 30.100000001490116,
+      "mountedMs": 31.299999997019768,
+      "restMs": 54,
+      "scriptMs": 1,
+      "taskMs": 38,
+      "heapUsed": 2766772,
+      "heapAfterGc": 1861388,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -108,25 +144,53 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 84,
-    "restMs": 115,
+    "firstDrawMs": 78,
+    "restMs": 106,
     "boardNodes": 44,
     "domNodes": 238,
-    "heapAfterGc": 5111120,
-    "heapUsed": 6710892,
-    "scriptMs": 24,
-    "taskMs": 95,
+    "heapAfterGc": 5111264,
+    "heapUsed": 6793784,
+    "scriptMs": 22,
+    "taskMs": 88,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 83.80000000447035,
-      "restMs": 114.89999999850988,
-      "scriptMs": 24,
-      "taskMs": 95,
-      "heapUsed": 6710892,
+      "firstDrawMs": 79.70000000298023,
+      "restMs": 108.80000000447035,
+      "scriptMs": 23,
+      "taskMs": 90,
+      "heapUsed": 6744096,
       "heapAfterGc": 5111120,
-      "layoutMs": 8,
+      "layoutMs": 7,
+      "domNodes": 238,
+      "boardNodes": 44,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 77.79999999701977,
+      "restMs": 105.59999999403954,
+      "scriptMs": 22,
+      "taskMs": 88,
+      "heapUsed": 6793784,
+      "heapAfterGc": 5111264,
+      "layoutMs": 7,
+      "domNodes": 238,
+      "boardNodes": 44,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 77.60000000149012,
+      "restMs": 105.29999999701977,
+      "scriptMs": 22,
+      "taskMs": 87,
+      "heapUsed": 6805580,
+      "heapAfterGc": 5111264,
+      "layoutMs": 7,
       "domNodes": 238,
       "boardNodes": 44,
       "errors": [],
@@ -165,13 +229,13 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 25.299999997019768,
-    "mountedMs": 26.100000001490116,
-    "restMs": 57.600000001490116,
+    "firstDrawMs": 25.899999998509884,
+    "mountedMs": 26.799999997019768,
+    "restMs": 53.70000000298023,
     "scriptMs": 1,
     "taskMs": 33,
-    "heapUsed": 2574420,
-    "heapAfterGc": 1784884,
+    "heapUsed": 2574052,
+    "heapAfterGc": 1784820,
     "layoutMs": 8,
     "frame": [
      988,
@@ -187,19 +251,19 @@
       "tap"
      ],
      "line": "The third quarter.",
-     "ms": 4324
+     "ms": 4308
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 24,
-    "restMs": 57,
+    "firstDrawMs": 22,
+    "restMs": 52,
     "boardNodes": 22,
     "domNodes": 58,
-    "heapAfterGc": 1784808,
-    "heapUsed": 2573732,
+    "heapAfterGc": 1784820,
+    "heapUsed": 2566968,
     "scriptMs": 1,
-    "taskMs": 32,
+    "taskMs": 29,
     "errors": [],
     "play": {
      "ok": true,
@@ -209,7 +273,7 @@
       "tap"
      ],
      "line": "The third quarter.",
-     "ms": 4323
+     "ms": 4314
     },
     "playDark": {
      "ok": true,
@@ -219,24 +283,60 @@
       "tap"
      ],
      "line": "The third quarter.",
-     "ms": 4324
+     "ms": 4308
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 25.19999999552965,
+    "mountedMs": 22.69999999552965,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 24.399999998509884,
-      "mountedMs": 25.19999999552965,
-      "restMs": 57,
+      "firstDrawMs": 21.600000001490116,
+      "mountedMs": 22.399999998509884,
+      "restMs": 48.100000001490116,
       "scriptMs": 1,
-      "taskMs": 32,
-      "heapUsed": 2573732,
-      "heapAfterGc": 1784808,
-      "layoutMs": 8,
+      "taskMs": 29,
+      "heapUsed": 2568824,
+      "heapAfterGc": 1784820,
+      "layoutMs": 6,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 58,
+      "boardNodes": 22,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 21.69999999552965,
+      "mountedMs": 22.69999999552965,
+      "restMs": 51.600000001490116,
+      "scriptMs": 1,
+      "taskMs": 29,
+      "heapUsed": 2566968,
+      "heapAfterGc": 1784820,
+      "layoutMs": 6,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 58,
+      "boardNodes": 22,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.400000005960464,
+      "mountedMs": 29.400000005960464,
+      "restMs": 58.400000005960464,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2561280,
+      "heapAfterGc": 1784820,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -249,23 +349,51 @@
    },
    "statusQuo": {
     "firstDrawMs": 73,
-    "restMs": 104,
+    "restMs": 96,
     "boardNodes": 27,
     "domNodes": 221,
-    "heapAfterGc": 4992360,
-    "heapUsed": 6178248,
+    "heapAfterGc": 4992348,
+    "heapUsed": 6226640,
     "scriptMs": 21,
-    "taskMs": 81,
+    "taskMs": 80,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 73.30000000447035,
-      "restMs": 104.40000000596046,
+      "firstDrawMs": 72.89999999850988,
+      "restMs": 95.20000000298023,
       "scriptMs": 21,
-      "taskMs": 81,
-      "heapUsed": 6178248,
+      "taskMs": 80,
+      "heapUsed": 6175140,
       "heapAfterGc": 4992360,
+      "layoutMs": 4,
+      "domNodes": 221,
+      "boardNodes": 27,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 73.70000000298023,
+      "restMs": 97,
+      "scriptMs": 22,
+      "taskMs": 82,
+      "heapUsed": 6226640,
+      "heapAfterGc": 4992348,
+      "layoutMs": 4,
+      "domNodes": 221,
+      "boardNodes": 27,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 72,
+      "restMs": 95.80000000447035,
+      "scriptMs": 21,
+      "taskMs": 79,
+      "heapUsed": 6255780,
+      "heapAfterGc": 4992348,
       "layoutMs": 4,
       "domNodes": 221,
       "boardNodes": 27,
@@ -306,14 +434,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 25.899999998509884,
-    "mountedMs": 27.5,
-    "restMs": 56.100000001490116,
+    "firstDrawMs": 23.5,
+    "mountedMs": 25.299999997019768,
+    "restMs": 49.600000001490116,
     "scriptMs": 1,
-    "taskMs": 35,
-    "heapUsed": 2563892,
+    "taskMs": 32,
+    "heapUsed": 2585936,
     "heapAfterGc": 1814664,
-    "layoutMs": 9,
+    "layoutMs": 6,
     "frame": [
      988,
      556
@@ -328,19 +456,19 @@
       "ask"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 378
+     "ms": 389
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 23,
-    "restMs": 49,
+    "firstDrawMs": 29,
+    "restMs": 56,
     "boardNodes": 46,
     "domNodes": 75,
     "heapAfterGc": 1814664,
-    "heapUsed": 2565276,
+    "heapUsed": 2572404,
     "scriptMs": 1,
-    "taskMs": 31,
+    "taskMs": 38,
     "errors": [],
     "play": {
      "ok": true,
@@ -350,7 +478,7 @@
       "ask"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 377
+     "ms": 380
     },
     "playDark": {
      "ok": true,
@@ -360,24 +488,60 @@
       "ask"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 378
+     "ms": 389
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 24.19999999552965,
+    "mountedMs": 30.5,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 22.5,
-      "mountedMs": 24.19999999552965,
-      "restMs": 48.69999999552965,
+      "firstDrawMs": 24.200000002980232,
+      "mountedMs": 25.899999998509884,
+      "restMs": 54.29999999701977,
       "scriptMs": 1,
-      "taskMs": 31,
-      "heapUsed": 2565276,
+      "taskMs": 33,
+      "heapUsed": 2564748,
       "heapAfterGc": 1814664,
-      "layoutMs": 6,
+      "layoutMs": 8,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 75,
+      "boardNodes": 46,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.899999998509884,
+      "mountedMs": 30.69999999552965,
+      "restMs": 57.5,
+      "scriptMs": 1,
+      "taskMs": 38,
+      "heapUsed": 2572404,
+      "heapAfterGc": 1814728,
+      "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 75,
+      "boardNodes": 46,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.600000001490116,
+      "mountedMs": 30.5,
+      "restMs": 55.80000000447035,
+      "scriptMs": 1,
+      "taskMs": 38,
+      "heapUsed": 2584584,
+      "heapAfterGc": 1814664,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -389,26 +553,58 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 80,
-    "restMs": 108,
+    "firstDrawMs": 77,
+    "restMs": 106,
     "boardNodes": 23,
     "domNodes": 220,
-    "heapAfterGc": 4959328,
-    "heapUsed": 6122952,
-    "scriptMs": 22,
-    "taskMs": 89,
+    "heapAfterGc": 4959232,
+    "heapUsed": 6109340,
+    "scriptMs": 21,
+    "taskMs": 87,
     "errors": [
      "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
     ],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 79.89999999850988,
-      "restMs": 107.60000000149012,
-      "scriptMs": 22,
+      "firstDrawMs": 80,
+      "restMs": 112.70000000298023,
+      "scriptMs": 21,
       "taskMs": 89,
-      "heapUsed": 6122952,
-      "heapAfterGc": 4959328,
+      "heapUsed": 6109340,
+      "heapAfterGc": 4959316,
+      "layoutMs": 8,
+      "domNodes": 220,
+      "boardNodes": 23,
+      "errors": [
+       "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+      ],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 77,
+      "restMs": 105.69999999552965,
+      "scriptMs": 21,
+      "taskMs": 87,
+      "heapUsed": 6106804,
+      "heapAfterGc": 4959220,
+      "layoutMs": 7,
+      "domNodes": 220,
+      "boardNodes": 23,
+      "errors": [
+       "fit-hit The smallest part the learner plays on answer is 52.4 board units; band:middle needs 56"
+      ],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 77.10000000149012,
+      "restMs": 105.79999999701977,
+      "scriptMs": 21,
+      "taskMs": 87,
+      "heapUsed": 6112092,
+      "heapAfterGc": 4959232,
       "layoutMs": 7,
       "domNodes": 220,
       "boardNodes": 23,
@@ -449,14 +645,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 24.19999999552965,
-    "mountedMs": 25.19999999552965,
-    "restMs": 48.19999999552965,
+    "firstDrawMs": 26.19999999552965,
+    "mountedMs": 27.19999999552965,
+    "restMs": 54.69999999552965,
     "scriptMs": 1,
-    "taskMs": 32,
-    "heapUsed": 2673832,
-    "heapAfterGc": 1776364,
-    "layoutMs": 7,
+    "taskMs": 34,
+    "heapUsed": 2691324,
+    "heapAfterGc": 1776352,
+    "layoutMs": 8,
     "frame": [
      988,
      556
@@ -471,19 +667,19 @@
       "take"
      ],
      "line": "One of four equal parts: one quarter.",
-     "ms": 1733
+     "ms": 1756
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 21,
-    "restMs": 52,
+    "firstDrawMs": 23,
+    "restMs": 48,
     "boardNodes": 152,
     "domNodes": 180,
     "heapAfterGc": 1776352,
-    "heapUsed": 2672216,
+    "heapUsed": 2690644,
     "scriptMs": 1,
-    "taskMs": 29,
+    "taskMs": 31,
     "errors": [],
     "play": {
      "ok": true,
@@ -493,7 +689,7 @@
       "take"
      ],
      "line": "One of four equal parts: one quarter.",
-     "ms": 1743
+     "ms": 1746
     },
     "playDark": {
      "ok": true,
@@ -503,19 +699,19 @@
       "take"
      ],
      "line": "One of four equal parts: one quarter.",
-     "ms": 1733
+     "ms": 1756
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 22.30000000447035,
+    "mountedMs": 23.799999997019768,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 21.30000000447035,
-      "mountedMs": 22.30000000447035,
-      "restMs": 52.30000000447035,
+      "firstDrawMs": 21.700000002980232,
+      "mountedMs": 22.600000001490116,
+      "restMs": 47.30000000447035,
       "scriptMs": 1,
       "taskMs": 29,
       "heapUsed": 2672216,
@@ -528,26 +724,90 @@
       "domNodes": 180,
       "boardNodes": 152,
       "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 22.599999994039536,
+      "mountedMs": 23.799999997019768,
+      "restMs": 47.599999994039536,
+      "scriptMs": 1,
+      "taskMs": 31,
+      "heapUsed": 2690644,
+      "heapAfterGc": 1776352,
+      "layoutMs": 6,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 180,
+      "boardNodes": 152,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 26.900000005960464,
+      "mountedMs": 28,
+      "restMs": 58.900000005960464,
+      "scriptMs": 1,
+      "taskMs": 35,
+      "heapUsed": 2692352,
+      "heapAfterGc": 1776340,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 180,
+      "boardNodes": 152,
+      "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 75,
-    "restMs": 100,
+    "firstDrawMs": 71,
+    "restMs": 96,
     "boardNodes": 43,
     "domNodes": 237,
     "heapAfterGc": 4927472,
-    "heapUsed": 6087368,
-    "scriptMs": 21,
-    "taskMs": 83,
+    "heapUsed": 6087904,
+    "scriptMs": 20,
+    "taskMs": 79,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 74.70000000298023,
-      "restMs": 99.70000000298023,
+      "firstDrawMs": 73,
+      "restMs": 101.19999999552965,
+      "scriptMs": 20,
+      "taskMs": 81,
+      "heapUsed": 6092660,
+      "heapAfterGc": 4927460,
+      "layoutMs": 4,
+      "domNodes": 237,
+      "boardNodes": 43,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 71,
+      "restMs": 96.10000000149012,
       "scriptMs": 21,
-      "taskMs": 83,
+      "taskMs": 79,
+      "heapUsed": 6087904,
+      "heapAfterGc": 4927476,
+      "layoutMs": 4,
+      "domNodes": 237,
+      "boardNodes": 43,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 70.70000000298023,
+      "restMs": 96.40000000596046,
+      "scriptMs": 20,
+      "taskMs": 78,
       "heapUsed": 6087368,
       "heapAfterGc": 4927472,
       "layoutMs": 4,
@@ -589,12 +849,12 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 22.600000001490116,
-    "mountedMs": 23.700000002980232,
-    "restMs": 48.900000005960464,
+    "firstDrawMs": 22.799999997019768,
+    "mountedMs": 23.899999998509884,
+    "restMs": 49.19999999552965,
     "scriptMs": 1,
     "taskMs": 30,
-    "heapUsed": 2650452,
+    "heapUsed": 2635832,
     "heapAfterGc": 1795640,
     "layoutMs": 6,
     "frame": [
@@ -611,19 +871,19 @@
       "take"
      ],
      "line": "One whole group: one third of the cookies.",
-     "ms": 3582
+     "ms": 3604
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 22,
-    "restMs": 49,
+    "firstDrawMs": 26,
+    "restMs": 57,
     "boardNodes": 114,
     "domNodes": 143,
     "heapAfterGc": 1795640,
-    "heapUsed": 2628864,
+    "heapUsed": 2630788,
     "scriptMs": 1,
-    "taskMs": 30,
+    "taskMs": 33,
     "errors": [],
     "play": {
      "ok": true,
@@ -633,7 +893,7 @@
       "take"
      ],
      "line": "One whole group: one third of the cookies.",
-     "ms": 3584
+     "ms": 3594
     },
     "playDark": {
      "ok": true,
@@ -643,24 +903,60 @@
       "take"
      ],
      "line": "One whole group: one third of the cookies.",
-     "ms": 3582
+     "ms": 3604
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 22.899999998509884,
+    "mountedMs": 26.899999998509884,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 21.80000000447035,
-      "mountedMs": 22.899999998509884,
-      "restMs": 48.899999998509884,
+      "firstDrawMs": 23.899999998509884,
+      "mountedMs": 24.899999998509884,
+      "restMs": 56.80000000447035,
       "scriptMs": 1,
-      "taskMs": 30,
-      "heapUsed": 2628864,
+      "taskMs": 31,
+      "heapUsed": 2629420,
       "heapAfterGc": 1795640,
-      "layoutMs": 6,
+      "layoutMs": 8,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 143,
+      "boardNodes": 114,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 25.600000001490116,
+      "mountedMs": 26.899999998509884,
+      "restMs": 49.399999998509884,
+      "scriptMs": 1,
+      "taskMs": 33,
+      "heapUsed": 2650412,
+      "heapAfterGc": 1795640,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 143,
+      "boardNodes": 114,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.600000001490116,
+      "mountedMs": 29.80000000447035,
+      "restMs": 62.5,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2630788,
+      "heapAfterGc": 1795640,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -672,24 +968,52 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 77,
-    "restMs": 102,
+    "firstDrawMs": 71,
+    "restMs": 98,
     "boardNodes": 71,
     "domNodes": 265,
-    "heapAfterGc": 5032980,
-    "heapUsed": 6425704,
-    "scriptMs": 22,
-    "taskMs": 85,
+    "heapAfterGc": 5032512,
+    "heapUsed": 6404796,
+    "scriptMs": 21,
+    "taskMs": 78,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 77,
-      "restMs": 101.5,
-      "scriptMs": 22,
-      "taskMs": 85,
-      "heapUsed": 6425704,
-      "heapAfterGc": 5032980,
+      "firstDrawMs": 71,
+      "restMs": 99.39999999850988,
+      "scriptMs": 21,
+      "taskMs": 79,
+      "heapUsed": 6338460,
+      "heapAfterGc": 5031820,
+      "layoutMs": 4,
+      "domNodes": 265,
+      "boardNodes": 71,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 70.20000000298023,
+      "restMs": 95.70000000298023,
+      "scriptMs": 21,
+      "taskMs": 77,
+      "heapUsed": 6427468,
+      "heapAfterGc": 5032944,
+      "layoutMs": 4,
+      "domNodes": 265,
+      "boardNodes": 71,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 70.70000000298023,
+      "restMs": 98.40000000596046,
+      "scriptMs": 21,
+      "taskMs": 78,
+      "heapUsed": 6404796,
+      "heapAfterGc": 5032512,
       "layoutMs": 4,
       "domNodes": 265,
       "boardNodes": 71,
@@ -728,14 +1052,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 21.700000002980232,
-    "mountedMs": 22.899999998509884,
-    "restMs": 52.399999998509884,
+    "firstDrawMs": 25.200000002980232,
+    "mountedMs": 26.5,
+    "restMs": 54.20000000298023,
     "scriptMs": 1,
-    "taskMs": 29,
-    "heapUsed": 2554324,
-    "heapAfterGc": 1781832,
-    "layoutMs": 6,
+    "taskMs": 33,
+    "heapUsed": 2577296,
+    "heapAfterGc": 1781896,
+    "layoutMs": 8,
     "frame": [
      988,
      556
@@ -753,14 +1077,14 @@
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 26,
-    "restMs": 57,
+    "firstDrawMs": 28,
+    "restMs": 54,
     "boardNodes": 206,
     "domNodes": 234,
-    "heapAfterGc": 1781896,
-    "heapUsed": 2570940,
+    "heapAfterGc": 1781832,
+    "heapUsed": 2569644,
     "scriptMs": 1,
-    "taskMs": 35,
+    "taskMs": 36,
     "errors": [],
     "play": {
      "ok": true,
@@ -768,7 +1092,7 @@
      "at": 3,
      "answered": [],
      "line": "Rule hundredths, and shade seven more.",
-     "ms": 9
+     "ms": 10
     },
     "playDark": {
      "ok": true,
@@ -782,18 +1106,54 @@
      988,
      556
     ],
-    "mountedMs": 27.600000001490116,
+    "mountedMs": 29.30000000447035,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 26.100000001490116,
-      "mountedMs": 27.600000001490116,
-      "restMs": 56.600000001490116,
+      "firstDrawMs": 23.5,
+      "mountedMs": 24.899999998509884,
+      "restMs": 46.600000001490116,
       "scriptMs": 1,
-      "taskMs": 35,
-      "heapUsed": 2570940,
-      "heapAfterGc": 1781896,
+      "taskMs": 31,
+      "heapUsed": 2563696,
+      "heapAfterGc": 1781832,
       "layoutMs": 8,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 234,
+      "boardNodes": 206,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.100000001490116,
+      "mountedMs": 29.5,
+      "restMs": 55.30000000447035,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2576608,
+      "heapAfterGc": 1781832,
+      "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 234,
+      "boardNodes": 206,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 27.900000005960464,
+      "mountedMs": 29.30000000447035,
+      "restMs": 54.400000005960464,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2569644,
+      "heapAfterGc": 1781832,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -805,24 +1165,52 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 74,
-    "restMs": 105,
+    "firstDrawMs": 71,
+    "restMs": 97,
     "boardNodes": 109,
     "domNodes": 303,
-    "heapAfterGc": 4936496,
-    "heapUsed": 6148532,
-    "scriptMs": 21,
-    "taskMs": 82,
+    "heapAfterGc": 4936484,
+    "heapUsed": 6129308,
+    "scriptMs": 20,
+    "taskMs": 78,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 73.79999999701977,
-      "restMs": 105.19999999552965,
-      "scriptMs": 21,
-      "taskMs": 82,
-      "heapUsed": 6148532,
-      "heapAfterGc": 4936496,
+      "firstDrawMs": 72,
+      "restMs": 97,
+      "scriptMs": 20,
+      "taskMs": 80,
+      "heapUsed": 6105968,
+      "heapAfterGc": 4936472,
+      "layoutMs": 4,
+      "domNodes": 303,
+      "boardNodes": 109,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 69.79999999701977,
+      "restMs": 97,
+      "scriptMs": 20,
+      "taskMs": 78,
+      "heapUsed": 6129308,
+      "heapAfterGc": 4936484,
+      "layoutMs": 4,
+      "domNodes": 303,
+      "boardNodes": 109,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 70.5,
+      "restMs": 99.70000000298023,
+      "scriptMs": 20,
+      "taskMs": 78,
+      "heapUsed": 6184500,
+      "heapAfterGc": 4936688,
       "layoutMs": 4,
       "domNodes": 303,
       "boardNodes": 109,
@@ -863,12 +1251,12 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 27.399999998509884,
-    "mountedMs": 28.399999998509884,
-    "restMs": 61.5,
+    "firstDrawMs": 26.899999998509884,
+    "mountedMs": 27.799999997019768,
+    "restMs": 58.20000000298023,
     "scriptMs": 1,
-    "taskMs": 36,
-    "heapUsed": 2672768,
+    "taskMs": 35,
+    "heapUsed": 2688508,
     "heapAfterGc": 1835904,
     "layoutMs": 9,
     "frame": [
@@ -885,19 +1273,19 @@
       "ask"
      ],
      "line": "Two sevenths are left.",
-     "ms": 3598
+     "ms": 3617
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 26,
+    "firstDrawMs": 28,
     "restMs": 52,
     "boardNodes": 80,
     "domNodes": 110,
-    "heapAfterGc": 1835904,
-    "heapUsed": 2672728,
+    "heapAfterGc": 1835892,
+    "heapUsed": 2672448,
     "scriptMs": 1,
-    "taskMs": 34,
+    "taskMs": 36,
     "errors": [],
     "play": {
      "ok": true,
@@ -907,7 +1295,7 @@
       "ask"
      ],
      "line": "Two sevenths are left.",
-     "ms": 3617
+     "ms": 3619
     },
     "playDark": {
      "ok": true,
@@ -917,24 +1305,60 @@
       "ask"
      ],
      "line": "Two sevenths are left.",
-     "ms": 3598
+     "ms": 3617
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 26.600000001490116,
+    "mountedMs": 29,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 25.5,
-      "mountedMs": 26.600000001490116,
-      "restMs": 52.399999998509884,
+      "firstDrawMs": 22.799999997019768,
+      "mountedMs": 23.799999997019768,
+      "restMs": 48,
       "scriptMs": 1,
-      "taskMs": 34,
-      "heapUsed": 2672728,
+      "taskMs": 31,
+      "heapUsed": 2672448,
+      "heapAfterGc": 1835892,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 110,
+      "boardNodes": 80,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 30.100000001490116,
+      "mountedMs": 31.100000001490116,
+      "restMs": 58.5,
+      "scriptMs": 1,
+      "taskMs": 39,
+      "heapUsed": 2668876,
       "heapAfterGc": 1835904,
-      "layoutMs": 9,
+      "layoutMs": 10,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 110,
+      "boardNodes": 80,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 27.899999998509884,
+      "mountedMs": 29,
+      "restMs": 51.5,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2672548,
+      "heapAfterGc": 1835892,
+      "layoutMs": 8,
       "frame": [
        988,
        556
@@ -946,24 +1370,52 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 81,
-    "restMs": 111,
+    "firstDrawMs": 80,
+    "restMs": 104,
     "boardNodes": 67,
     "domNodes": 261,
-    "heapAfterGc": 5205000,
-    "heapUsed": 6607660,
+    "heapAfterGc": 5204552,
+    "heapUsed": 6607472,
     "scriptMs": 23,
-    "taskMs": 92,
+    "taskMs": 90,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 81.39999999850988,
-      "restMs": 110.59999999403954,
+      "firstDrawMs": 81.19999999552965,
+      "restMs": 113,
       "scriptMs": 23,
       "taskMs": 92,
-      "heapUsed": 6607660,
-      "heapAfterGc": 5205000,
+      "heapUsed": 6618072,
+      "heapAfterGc": 5204780,
+      "layoutMs": 9,
+      "domNodes": 261,
+      "boardNodes": 67,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 79.69999999552965,
+      "restMs": 103.09999999403954,
+      "scriptMs": 23,
+      "taskMs": 90,
+      "heapUsed": 6607472,
+      "heapAfterGc": 5204552,
+      "layoutMs": 9,
+      "domNodes": 261,
+      "boardNodes": 67,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 79.39999999850988,
+      "restMs": 104.10000000149012,
+      "scriptMs": 24,
+      "taskMs": 90,
+      "heapUsed": 6602540,
+      "heapAfterGc": 5204472,
       "layoutMs": 9,
       "domNodes": 261,
       "boardNodes": 67,
@@ -986,17 +1438,16 @@
    "tier": "widget",
    "statusQuoPage": "Board-Player.html",
    "ccrBytes": {
-    "total": 196439,
-    "js": 145581,
-    "css": 816,
-    "data": 47331,
-    "specs": 2120,
-    "fileBytes": 196439,
+    "total": 206055,
+    "js": 153369,
+    "css": 590,
+    "data": 49124,
+    "specs": 2111,
+    "fileBytes": 206055,
     "types": [
      "text",
      "story",
-     "callout",
-     "list"
+     "callout"
     ],
     "notes": [
      "css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js)."
@@ -1004,37 +1455,37 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 24.099999994039536,
+    "firstDrawMs": 24.100000001490116,
     "mountedMs": 25,
-    "restMs": 50.5,
+    "restMs": 48.69999999552965,
     "scriptMs": 1,
-    "taskMs": 31,
-    "heapUsed": 2631256,
-    "heapAfterGc": 1820536,
-    "layoutMs": 6,
+    "taskMs": 32,
+    "heapUsed": 2735736,
+    "heapAfterGc": 1816504,
+    "layoutMs": 7,
     "frame": [
      988,
      556
     ],
-    "domNodes": 53,
-    "boardNodes": 29,
+    "domNodes": 63,
+    "boardNodes": 28,
     "play": {
      "ok": true,
      "steps": 9,
      "at": 9,
      "answered": [],
      "line": "So the box holds 48 sweets.",
-     "ms": 1711
+     "ms": 1722
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 25,
-    "restMs": 56,
-    "boardNodes": 29,
-    "domNodes": 53,
-    "heapAfterGc": 1820484,
-    "heapUsed": 2641868,
+    "firstDrawMs": 26,
+    "restMs": 52,
+    "boardNodes": 28,
+    "domNodes": 63,
+    "heapAfterGc": 1816556,
+    "heapUsed": 2727148,
     "scriptMs": 1,
     "taskMs": 33,
     "errors": [],
@@ -1044,7 +1495,7 @@
      "at": 9,
      "answered": [],
      "line": "So the box holds 48 sweets.",
-     "ms": 1698
+     "ms": 1713
     },
     "playDark": {
      "ok": true,
@@ -1052,88 +1503,88 @@
      "at": 9,
      "answered": [],
      "line": "So the box holds 48 sweets.",
-     "ms": 1711
+     "ms": 1722
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 26.100000001490116,
+    "mountedMs": 26.799999997019768,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 22,
-      "mountedMs": 22.899999998509884,
-      "restMs": 49.899999998509884,
+      "firstDrawMs": 24.399999998509884,
+      "mountedMs": 25.200000002980232,
+      "restMs": 47.20000000298023,
       "scriptMs": 1,
-      "taskMs": 29,
-      "heapUsed": 2641868,
-      "heapAfterGc": 1820472,
-      "layoutMs": 6,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 53,
-      "boardNodes": 29,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 28.399999998509884,
-      "mountedMs": 29.399999998509884,
-      "restMs": 57.599999994039536,
-      "scriptMs": 1,
-      "taskMs": 36,
-      "heapUsed": 2650636,
-      "heapAfterGc": 1820484,
+      "taskMs": 32,
+      "heapUsed": 2735876,
+      "heapAfterGc": 1816516,
       "layoutMs": 8,
       "frame": [
        988,
        556
       ],
-      "domNodes": 53,
-      "boardNodes": 29,
+      "domNodes": 63,
+      "boardNodes": 28,
       "errors": []
      },
      {
       "theme": "light",
-      "firstDrawMs": 25.200000002980232,
-      "mountedMs": 26.100000001490116,
-      "restMs": 55.5,
+      "firstDrawMs": 29,
+      "mountedMs": 30,
+      "restMs": 59.19999999552965,
+      "scriptMs": 1,
+      "taskMs": 37,
+      "heapUsed": 2721440,
+      "heapAfterGc": 1816556,
+      "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 63,
+      "boardNodes": 28,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 25.899999998509884,
+      "mountedMs": 26.799999997019768,
+      "restMs": 51.5,
       "scriptMs": 1,
       "taskMs": 33,
-      "heapUsed": 2630396,
-      "heapAfterGc": 1820484,
-      "layoutMs": 8,
+      "heapUsed": 2727148,
+      "heapAfterGc": 1816580,
+      "layoutMs": 7,
       "frame": [
        988,
        556
       ],
-      "domNodes": 53,
-      "boardNodes": 29,
+      "domNodes": 63,
+      "boardNodes": 28,
       "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 79,
+    "firstDrawMs": 78,
     "restMs": 106,
     "boardNodes": 121,
     "domNodes": 315,
-    "heapAfterGc": 5212968,
-    "heapUsed": 7089316,
+    "heapAfterGc": 5212980,
+    "heapUsed": 7092556,
     "scriptMs": 24,
-    "taskMs": 90,
+    "taskMs": 88,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 80.80000000447035,
-      "restMs": 112.90000000596046,
+      "firstDrawMs": 79.10000000149012,
+      "restMs": 104.70000000298023,
       "scriptMs": 24,
-      "taskMs": 91,
-      "heapUsed": 7094400,
+      "taskMs": 89,
+      "heapUsed": 7088464,
       "heapAfterGc": 5212980,
       "layoutMs": 8,
       "domNodes": 315,
@@ -1143,12 +1594,12 @@
       "page": "Board-Player.html"
      },
      {
-      "firstDrawMs": 79.19999999552965,
-      "restMs": 105,
+      "firstDrawMs": 77.80000000447035,
+      "restMs": 106.40000000596046,
       "scriptMs": 24,
-      "taskMs": 90,
-      "heapUsed": 7089316,
-      "heapAfterGc": 5212968,
+      "taskMs": 88,
+      "heapUsed": 7109452,
+      "heapAfterGc": 5212980,
       "layoutMs": 8,
       "domNodes": 315,
       "boardNodes": 121,
@@ -1157,12 +1608,12 @@
       "page": "Board-Player.html"
      },
      {
-      "firstDrawMs": 79.10000000149012,
-      "restMs": 105.90000000596046,
+      "firstDrawMs": 78.19999999552965,
+      "restMs": 105.5,
       "scriptMs": 24,
-      "taskMs": 89,
-      "heapUsed": 7051888,
-      "heapAfterGc": 5212956,
+      "taskMs": 88,
+      "heapUsed": 7092556,
+      "heapAfterGc": 5212980,
       "layoutMs": 8,
       "domNodes": 315,
       "boardNodes": 121,
@@ -1204,14 +1655,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 27.30000000447035,
-    "mountedMs": 28.80000000447035,
-    "restMs": 54.400000005960464,
+    "firstDrawMs": 24.30000000447035,
+    "mountedMs": 25.80000000447035,
+    "restMs": 48.80000000447035,
     "scriptMs": 1,
-    "taskMs": 36,
-    "heapUsed": 2886236,
+    "taskMs": 33,
+    "heapUsed": 2880948,
     "heapAfterGc": 1846460,
-    "layoutMs": 9,
+    "layoutMs": 7,
     "frame": [
      988,
      556
@@ -1226,19 +1677,19 @@
       "judge"
      ],
      "line": "Eleven twelfths, not three sevenths.",
-     "ms": 6839
+     "ms": 6874
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 26,
-    "restMs": 53,
+    "firstDrawMs": 30,
+    "restMs": 55,
     "boardNodes": 157,
     "domNodes": 193,
-    "heapAfterGc": 1846512,
-    "heapUsed": 2903276,
+    "heapAfterGc": 1846524,
+    "heapUsed": 2880652,
     "scriptMs": 1,
-    "taskMs": 35,
+    "taskMs": 39,
     "errors": [],
     "play": {
      "ok": true,
@@ -1248,7 +1699,7 @@
       "judge"
      ],
      "line": "Eleven twelfths, not three sevenths.",
-     "ms": 6817
+     "ms": 6856
     },
     "playDark": {
      "ok": true,
@@ -1258,24 +1709,60 @@
       "judge"
      ],
      "line": "Eleven twelfths, not three sevenths.",
-     "ms": 6839
+     "ms": 6874
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 27.099999994039536,
+    "mountedMs": 31.299999997019768,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 25.69999999552965,
-      "mountedMs": 27.099999994039536,
-      "restMs": 53,
+      "firstDrawMs": 25.299999997019768,
+      "mountedMs": 26.69999999552965,
+      "restMs": 55,
       "scriptMs": 1,
-      "taskMs": 35,
-      "heapUsed": 2903276,
-      "heapAfterGc": 1846512,
+      "taskMs": 34,
+      "heapUsed": 2879512,
+      "heapAfterGc": 1853344,
       "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 193,
+      "boardNodes": 157,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 29.799999997019768,
+      "mountedMs": 31.399999998509884,
+      "restMs": 56.100000001490116,
+      "scriptMs": 1,
+      "taskMs": 39,
+      "heapUsed": 2890292,
+      "heapAfterGc": 1846524,
+      "layoutMs": 10,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 193,
+      "boardNodes": 157,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 29.69999999552965,
+      "mountedMs": 31.299999997019768,
+      "restMs": 54,
+      "scriptMs": 1,
+      "taskMs": 39,
+      "heapUsed": 2880652,
+      "heapAfterGc": 1846448,
+      "layoutMs": 10,
       "frame": [
        988,
        556
@@ -1287,24 +1774,52 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 84,
-    "restMs": 113,
+    "firstDrawMs": 81,
+    "restMs": 107,
     "boardNodes": 55,
     "domNodes": 249,
-    "heapAfterGc": 5277488,
-    "heapUsed": 6846036,
+    "heapAfterGc": 5277500,
+    "heapUsed": 6819408,
     "scriptMs": 27,
-    "taskMs": 95,
+    "taskMs": 92,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 83.5,
-      "restMs": 113,
+      "firstDrawMs": 83.30000000447035,
+      "restMs": 113.40000000596046,
       "scriptMs": 27,
-      "taskMs": 95,
-      "heapUsed": 6846036,
-      "heapAfterGc": 5277488,
+      "taskMs": 94,
+      "heapUsed": 6809124,
+      "heapAfterGc": 5277484,
+      "layoutMs": 7,
+      "domNodes": 249,
+      "boardNodes": 55,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 80.80000000447035,
+      "restMs": 106.5,
+      "scriptMs": 27,
+      "taskMs": 92,
+      "heapUsed": 6852924,
+      "heapAfterGc": 5277500,
+      "layoutMs": 7,
+      "domNodes": 249,
+      "boardNodes": 55,
+      "errors": [],
+      "routed": null,
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 80.59999999403954,
+      "restMs": 105.5,
+      "scriptMs": 26,
+      "taskMs": 92,
+      "heapUsed": 6819408,
+      "heapAfterGc": 5277500,
       "layoutMs": 7,
       "domNodes": 249,
       "boardNodes": 55,
@@ -1327,12 +1842,12 @@
    "tier": "kit-sequence",
    "statusQuoPage": "Chapter-Kits.html",
    "ccrBytes": {
-    "total": 158871,
-    "js": 112074,
-    "css": 816,
-    "data": 42873,
-    "specs": 2502,
-    "fileBytes": 158871,
+    "total": 167680,
+    "js": 120047,
+    "css": 590,
+    "data": 43476,
+    "specs": 2691,
+    "fileBytes": 167680,
     "types": [
      "text",
      "sequence"
@@ -1343,154 +1858,139 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 24.200000002980232,
-    "mountedMs": 25.100000001490116,
-    "restMs": 56,
+    "firstDrawMs": 23,
+    "mountedMs": 23.799999997019768,
+    "restMs": 46.899999998509884,
     "scriptMs": 1,
-    "taskMs": 31,
-    "heapUsed": 2472584,
-    "heapAfterGc": 1752516,
-    "layoutMs": 8,
+    "taskMs": 30,
+    "heapUsed": 2509764,
+    "heapAfterGc": 1763996,
+    "layoutMs": 7,
     "frame": [
      988,
      556
     ],
-    "domNodes": 57,
-    "boardNodes": 36,
+    "domNodes": 77,
+    "boardNodes": 45,
     "play": {
      "ok": true,
-     "steps": 6,
-     "at": 6,
+     "steps": 7,
+     "at": 7,
      "answered": [],
      "line": "The board writes the next term: 9 + 2 = 11.",
-     "ms": 4486
+     "ms": 5365
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 25,
-    "restMs": 49,
-    "boardNodes": 36,
-    "domNodes": 57,
-    "heapAfterGc": 1752464,
-    "heapUsed": 2491820,
+    "firstDrawMs": 26,
+    "restMs": 54,
+    "boardNodes": 45,
+    "domNodes": 77,
+    "heapAfterGc": 1764008,
+    "heapUsed": 2497292,
     "scriptMs": 1,
-    "taskMs": 32,
+    "taskMs": 34,
     "errors": [],
     "play": {
      "ok": true,
-     "steps": 6,
-     "at": 6,
+     "steps": 7,
+     "at": 7,
      "answered": [],
      "line": "The board writes the next term: 9 + 2 = 11.",
-     "ms": 4476
+     "ms": 5357
     },
     "playDark": {
      "ok": true,
-     "steps": 6,
-     "at": 6,
+     "steps": 7,
+     "at": 7,
      "answered": [],
      "line": "The board writes the next term: 9 + 2 = 11.",
-     "ms": 4486
+     "ms": 5365
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 25.80000000447035,
+    "mountedMs": 26.799999997019768,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 20.80000000447035,
-      "mountedMs": 21.600000001490116,
-      "restMs": 47.400000005960464,
+      "firstDrawMs": 23.399999998509884,
+      "mountedMs": 24.200000002980232,
+      "restMs": 54.20000000298023,
       "scriptMs": 1,
-      "taskMs": 28,
-      "heapUsed": 2470104,
-      "heapAfterGc": 1752464,
-      "layoutMs": 6,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 57,
-      "boardNodes": 36,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 24.80000000447035,
-      "mountedMs": 25.80000000447035,
-      "restMs": 49,
-      "scriptMs": 1,
-      "taskMs": 32,
-      "heapUsed": 2491820,
-      "heapAfterGc": 1752452,
-      "layoutMs": 7,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 57,
-      "boardNodes": 36,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 25.299999997019768,
-      "mountedMs": 26.299999997019768,
-      "restMs": 55.599999994039536,
-      "scriptMs": 1,
-      "taskMs": 33,
-      "heapUsed": 2492112,
-      "heapAfterGc": 1752464,
+      "taskMs": 31,
+      "heapUsed": 2495748,
+      "heapAfterGc": 1764008,
       "layoutMs": 8,
       "frame": [
        988,
        556
       ],
-      "domNodes": 57,
-      "boardNodes": 36,
+      "domNodes": 77,
+      "boardNodes": 45,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 28.30000000447035,
+      "mountedMs": 29.200000002980232,
+      "restMs": 57.399999998509884,
+      "scriptMs": 1,
+      "taskMs": 36,
+      "heapUsed": 2497292,
+      "heapAfterGc": 1764008,
+      "layoutMs": 10,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 77,
+      "boardNodes": 45,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 25.799999997019768,
+      "mountedMs": 26.799999997019768,
+      "restMs": 49,
+      "scriptMs": 1,
+      "taskMs": 34,
+      "heapUsed": 2509728,
+      "heapAfterGc": 1764060,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 77,
+      "boardNodes": 45,
       "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 86,
-    "restMs": 148,
+    "firstDrawMs": 84,
+    "restMs": 150,
     "boardNodes": 27,
     "domNodes": 1752,
-    "heapAfterGc": 3474132,
-    "heapUsed": 5669804,
+    "heapAfterGc": 3474260,
+    "heapUsed": 5678800,
     "scriptMs": 22,
-    "taskMs": 121,
+    "taskMs": 117,
     "errors": [],
-    "presetRestMs": 18.299999997019768,
+    "presetRestMs": 20.19999999552965,
     "runs": [
      {
-      "firstDrawMs": 87.89999999850988,
-      "pageRestMs": 137.39999999850988,
-      "presetRestMs": 18.299999997019768,
-      "restMs": 155.69999999552965,
+      "firstDrawMs": 86.30000000447035,
+      "pageRestMs": 133.90000000596046,
+      "presetRestMs": 20.299999997019768,
+      "restMs": 154.20000000298023,
       "scriptMs": 22,
-      "taskMs": 122,
-      "heapUsed": 5671904,
-      "heapAfterGc": 3474132,
-      "layoutMs": 18,
-      "domNodes": 1752,
-      "boardNodes": 27,
-      "errors": [],
-      "page": "Chapter-Kits.html"
-     },
-     {
-      "firstDrawMs": 86.20000000298023,
-      "pageRestMs": 130,
-      "presetRestMs": 18.299999997019768,
-      "restMs": 148.29999999701977,
-      "scriptMs": 23,
       "taskMs": 120,
-      "heapUsed": 5646756,
-      "heapAfterGc": 3474036,
+      "heapUsed": 5678800,
+      "heapAfterGc": 3474212,
       "layoutMs": 18,
       "domNodes": 1752,
       "boardNodes": 27,
@@ -1498,14 +1998,29 @@
       "page": "Chapter-Kits.html"
      },
      {
-      "firstDrawMs": 85.69999999552965,
-      "pageRestMs": 129.59999999403954,
-      "presetRestMs": 17.30000000447035,
-      "restMs": 146.89999999850988,
+      "firstDrawMs": 83.60000000149012,
+      "pageRestMs": 131.39999999850988,
+      "presetRestMs": 18.69999999552965,
+      "restMs": 150.09999999403954,
       "scriptMs": 22,
-      "taskMs": 121,
-      "heapUsed": 5669804,
-      "heapAfterGc": 3474612,
+      "taskMs": 117,
+      "heapUsed": 5669816,
+      "heapAfterGc": 3474324,
+      "layoutMs": 18,
+      "domNodes": 1752,
+      "boardNodes": 27,
+      "errors": [],
+      "page": "Chapter-Kits.html"
+     },
+     {
+      "firstDrawMs": 84.10000000149012,
+      "pageRestMs": 129.70000000298023,
+      "presetRestMs": 20.19999999552965,
+      "restMs": 149.89999999850988,
+      "scriptMs": 22,
+      "taskMs": 117,
+      "heapUsed": 5680108,
+      "heapAfterGc": 3474260,
       "layoutMs": 18,
       "domNodes": 1752,
       "boardNodes": 27,
@@ -1527,12 +2042,12 @@
    "tier": "kit-sequence",
    "statusQuoPage": "Chapter-Kits.html",
    "ccrBytes": {
-    "total": 158577,
-    "js": 112074,
-    "css": 816,
-    "data": 42873,
-    "specs": 2202,
-    "fileBytes": 158577,
+    "total": 167335,
+    "js": 120047,
+    "css": 590,
+    "data": 43476,
+    "specs": 2340,
+    "fileBytes": 167335,
     "types": [
      "text",
      "sequence"
@@ -1543,19 +2058,19 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 22.299999997019768,
-    "mountedMs": 23.299999997019768,
-    "restMs": 48.600000001490116,
+    "firstDrawMs": 25.5,
+    "mountedMs": 26.30000000447035,
+    "restMs": 55.899999998509884,
     "scriptMs": 1,
-    "taskMs": 31,
-    "heapUsed": 2482180,
-    "heapAfterGc": 1753672,
-    "layoutMs": 7,
+    "taskMs": 33,
+    "heapUsed": 2524524,
+    "heapAfterGc": 1764268,
+    "layoutMs": 9,
     "frame": [
      988,
      556
     ],
-    "domNodes": 71,
+    "domNodes": 82,
     "boardNodes": 50,
     "play": {
      "ok": true,
@@ -1563,19 +2078,19 @@
      "at": 7,
      "answered": [],
      "line": "The rule gives every step, and the next term.",
-     "ms": 2766
+     "ms": 2747
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 22,
-    "restMs": 48,
+    "firstDrawMs": 28,
+    "restMs": 56,
     "boardNodes": 50,
-    "domNodes": 71,
-    "heapAfterGc": 1753672,
-    "heapUsed": 2482180,
+    "domNodes": 82,
+    "heapAfterGc": 1764268,
+    "heapUsed": 2500756,
     "scriptMs": 1,
-    "taskMs": 30,
+    "taskMs": 36,
     "errors": [],
     "play": {
      "ok": true,
@@ -1583,7 +2098,7 @@
      "at": 7,
      "answered": [],
      "line": "The rule gives every step, and the next term.",
-     "ms": 2774
+     "ms": 2776
     },
     "playDark": {
      "ok": true,
@@ -1591,91 +2106,91 @@
      "at": 7,
      "answered": [],
      "line": "The rule gives every step, and the next term.",
-     "ms": 2766
+     "ms": 2747
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 22.600000001490116,
+    "mountedMs": 28.600000001490116,
     "runs": [
      {
       "theme": "light",
       "firstDrawMs": 20.799999997019768,
-      "mountedMs": 21.600000001490116,
-      "restMs": 47.19999999552965,
+      "mountedMs": 21.69999999552965,
+      "restMs": 50.099999994039536,
       "scriptMs": 1,
       "taskMs": 28,
-      "heapUsed": 2482180,
-      "heapAfterGc": 1753736,
+      "heapUsed": 2514460,
+      "heapAfterGc": 1764268,
       "layoutMs": 6,
       "frame": [
        988,
        556
       ],
-      "domNodes": 71,
+      "domNodes": 82,
       "boardNodes": 50,
       "errors": []
      },
      {
       "theme": "light",
-      "firstDrawMs": 25.30000000447035,
-      "mountedMs": 26.399999998509884,
-      "restMs": 53.30000000447035,
+      "firstDrawMs": 28.299999997019768,
+      "mountedMs": 29.399999998509884,
+      "restMs": 57.69999999552965,
       "scriptMs": 1,
-      "taskMs": 33,
-      "heapUsed": 2482140,
-      "heapAfterGc": 1753672,
-      "layoutMs": 7,
+      "taskMs": 36,
+      "heapUsed": 2500504,
+      "heapAfterGc": 1764268,
+      "layoutMs": 10,
       "frame": [
        988,
        556
       ],
-      "domNodes": 71,
+      "domNodes": 82,
       "boardNodes": 50,
       "errors": []
      },
      {
       "theme": "light",
-      "firstDrawMs": 21.600000001490116,
-      "mountedMs": 22.600000001490116,
-      "restMs": 48.399999998509884,
+      "firstDrawMs": 27.69999999552965,
+      "mountedMs": 28.600000001490116,
+      "restMs": 55.600000001490116,
       "scriptMs": 1,
-      "taskMs": 30,
-      "heapUsed": 2485224,
-      "heapAfterGc": 1753672,
-      "layoutMs": 7,
+      "taskMs": 36,
+      "heapUsed": 2500756,
+      "heapAfterGc": 1764268,
+      "layoutMs": 9,
       "frame": [
        988,
        556
       ],
-      "domNodes": 71,
+      "domNodes": 82,
       "boardNodes": 50,
       "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 90,
-    "restMs": 159,
+    "firstDrawMs": 84,
+    "restMs": 151,
     "boardNodes": 23,
     "domNodes": 1762,
     "heapAfterGc": 3513892,
-    "heapUsed": 4741624,
-    "scriptMs": 25,
-    "taskMs": 128,
+    "heapUsed": 4727692,
+    "scriptMs": 23,
+    "taskMs": 121,
     "errors": [],
-    "presetRestMs": 18.399999998509884,
+    "presetRestMs": 17.19999999552965,
     "runs": [
      {
-      "firstDrawMs": 88,
+      "firstDrawMs": 86,
       "pageRestMs": 135.19999999552965,
-      "presetRestMs": 18.299999997019768,
-      "restMs": 153.49999999254942,
+      "presetRestMs": 17.19999999552965,
+      "restMs": 152.3999999910593,
       "scriptMs": 23,
-      "taskMs": 125,
-      "heapUsed": 4729100,
-      "heapAfterGc": 3514168,
+      "taskMs": 122,
+      "heapUsed": 4725884,
+      "heapAfterGc": 3513880,
       "layoutMs": 18,
       "domNodes": 1762,
       "boardNodes": 23,
@@ -1683,30 +2198,30 @@
       "page": "Chapter-Kits.html"
      },
      {
-      "firstDrawMs": 89.89999999850988,
-      "pageRestMs": 140.79999999701977,
-      "presetRestMs": 18.399999998509884,
-      "restMs": 159.19999999552965,
-      "scriptMs": 25,
-      "taskMs": 128,
-      "heapUsed": 4748108,
+      "firstDrawMs": 83.5,
+      "pageRestMs": 134.29999999701977,
+      "presetRestMs": 16.799999997019768,
+      "restMs": 151.09999999403954,
+      "scriptMs": 23,
+      "taskMs": 121,
+      "heapUsed": 4729132,
       "heapAfterGc": 3513892,
-      "layoutMs": 19,
+      "layoutMs": 18,
       "domNodes": 1762,
       "boardNodes": 23,
       "errors": [],
       "page": "Chapter-Kits.html"
      },
      {
-      "firstDrawMs": 91.60000000149012,
-      "pageRestMs": 139.40000000596046,
-      "presetRestMs": 19.19999999552965,
-      "restMs": 158.60000000149012,
-      "scriptMs": 26,
-      "taskMs": 133,
-      "heapUsed": 4741624,
+      "firstDrawMs": 83.39999999850988,
+      "pageRestMs": 125.09999999403954,
+      "presetRestMs": 18.5,
+      "restMs": 143.59999999403954,
+      "scriptMs": 23,
+      "taskMs": 120,
+      "heapUsed": 4727692,
       "heapAfterGc": 3513892,
-      "layoutMs": 20,
+      "layoutMs": 17,
       "domNodes": 1762,
       "boardNodes": 23,
       "errors": [],
@@ -1727,12 +2242,12 @@
    "tier": "kit-sequence",
    "statusQuoPage": "Chapter-Kits.html",
    "ccrBytes": {
-    "total": 172205,
-    "js": 118625,
-    "css": 816,
-    "data": 45617,
-    "specs": 6536,
-    "fileBytes": 172205,
+    "total": 181117,
+    "js": 126680,
+    "css": 590,
+    "data": 46220,
+    "specs": 6746,
+    "fileBytes": 181117,
     "types": [
      "text",
      "dot-field",
@@ -1744,170 +2259,170 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 24.69999999552965,
-    "mountedMs": 26,
-    "restMs": 54.100000001490116,
+    "firstDrawMs": 23.5,
+    "mountedMs": 25,
+    "restMs": 50.399999998509884,
     "scriptMs": 1,
     "taskMs": 33,
-    "heapUsed": 2694704,
-    "heapAfterGc": 1846544,
-    "layoutMs": 8,
+    "heapUsed": 2717564,
+    "heapAfterGc": 1860596,
+    "layoutMs": 7,
     "frame": [
      988,
      556
     ],
-    "domNodes": 141,
-    "boardNodes": 119,
+    "domNodes": 176,
+    "boardNodes": 133,
     "play": {
      "ok": true,
      "steps": 17,
      "at": 17,
      "answered": [],
-     "line": "Each square number adds an L, and the L's are the odd numbers.",
-     "ms": 12758
+     "line": "What it shows: each square number adds an L, and the L's are the odd numbers.",
+     "ms": 13480
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 26,
-    "restMs": 55,
-    "boardNodes": 119,
-    "domNodes": 141,
-    "heapAfterGc": 1846556,
-    "heapUsed": 2694576,
+    "firstDrawMs": 29,
+    "restMs": 53,
+    "boardNodes": 133,
+    "domNodes": 176,
+    "heapAfterGc": 1860596,
+    "heapUsed": 2724136,
     "scriptMs": 1,
-    "taskMs": 35,
+    "taskMs": 38,
     "errors": [],
     "play": {
      "ok": true,
      "steps": 17,
      "at": 17,
      "answered": [],
-     "line": "Each square number adds an L, and the L's are the odd numbers.",
-     "ms": 12820
+     "line": "What it shows: each square number adds an L, and the L's are the odd numbers.",
+     "ms": 13481
     },
     "playDark": {
      "ok": true,
      "steps": 17,
      "at": 17,
      "answered": [],
-     "line": "Each square number adds an L, and the L's are the odd numbers.",
-     "ms": 12758
+     "line": "What it shows: each square number adds an L, and the L's are the odd numbers.",
+     "ms": 13480
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 27.69999999552965,
+    "mountedMs": 30.5,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 24.19999999552965,
-      "mountedMs": 25.69999999552965,
-      "restMs": 54.69999999552965,
+      "firstDrawMs": 24.900000005960464,
+      "mountedMs": 26.30000000447035,
+      "restMs": 53.400000005960464,
       "scriptMs": 1,
       "taskMs": 33,
-      "heapUsed": 2694948,
-      "heapAfterGc": 1846556,
-      "layoutMs": 7,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 141,
-      "boardNodes": 119,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 26.19999999552965,
-      "mountedMs": 27.69999999552965,
-      "restMs": 59.19999999552965,
-      "scriptMs": 1,
-      "taskMs": 35,
-      "heapUsed": 2683940,
-      "heapAfterGc": 1846556,
-      "layoutMs": 7,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 141,
-      "boardNodes": 119,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 28.099999994039536,
-      "mountedMs": 29.69999999552965,
-      "restMs": 55,
-      "scriptMs": 1,
-      "taskMs": 37,
-      "heapUsed": 2694576,
-      "heapAfterGc": 1846544,
+      "heapUsed": 2726756,
+      "heapAfterGc": 1860736,
       "layoutMs": 8,
       "frame": [
        988,
        556
       ],
-      "domNodes": 141,
-      "boardNodes": 119,
+      "domNodes": 176,
+      "boardNodes": 133,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 29.600000001490116,
+      "mountedMs": 31,
+      "restMs": 56.69999999552965,
+      "scriptMs": 1,
+      "taskMs": 38,
+      "heapUsed": 2724136,
+      "heapAfterGc": 1860596,
+      "layoutMs": 10,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 176,
+      "boardNodes": 133,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 29,
+      "mountedMs": 30.5,
+      "restMs": 52.79999999701977,
+      "scriptMs": 1,
+      "taskMs": 38,
+      "heapUsed": 2717484,
+      "heapAfterGc": 1860596,
+      "layoutMs": 10,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 176,
+      "boardNodes": 133,
       "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 92,
-    "restMs": 168,
+    "firstDrawMs": 84,
+    "restMs": 160,
     "boardNodes": 96,
     "domNodes": 1838,
-    "heapAfterGc": 3551816,
-    "heapUsed": 4767440,
-    "scriptMs": 26,
-    "taskMs": 132,
+    "heapAfterGc": 3551804,
+    "heapUsed": 4778608,
+    "scriptMs": 24,
+    "taskMs": 123,
     "errors": [],
-    "presetRestMs": 28.299999997019768,
+    "presetRestMs": 28.599999994039536,
     "runs": [
      {
-      "firstDrawMs": 91.70000000298023,
-      "pageRestMs": 143.60000000149012,
-      "presetRestMs": 27.5,
-      "restMs": 171.10000000149012,
-      "scriptMs": 26,
-      "taskMs": 134,
-      "heapUsed": 4774224,
-      "heapAfterGc": 3551816,
-      "layoutMs": 21,
-      "domNodes": 1838,
-      "boardNodes": 96,
-      "errors": [],
-      "page": "Chapter-Kits.html"
-     },
-     {
-      "firstDrawMs": 90.69999999552965,
-      "pageRestMs": 138.10000000149012,
-      "presetRestMs": 28.299999997019768,
-      "restMs": 166.39999999850988,
-      "scriptMs": 25,
-      "taskMs": 132,
-      "heapUsed": 4767440,
-      "heapAfterGc": 3551816,
-      "layoutMs": 20,
-      "domNodes": 1838,
-      "boardNodes": 96,
-      "errors": [],
-      "page": "Chapter-Kits.html"
-     },
-     {
-      "firstDrawMs": 92.60000000149012,
-      "pageRestMs": 139,
-      "presetRestMs": 28.599999994039536,
-      "restMs": 167.59999999403954,
-      "scriptMs": 26,
-      "taskMs": 132,
-      "heapUsed": 4760464,
+      "firstDrawMs": 85,
+      "pageRestMs": 130.70000000298023,
+      "presetRestMs": 28.69999999552965,
+      "restMs": 159.39999999850988,
+      "scriptMs": 24,
+      "taskMs": 124,
+      "heapUsed": 4779116,
       "heapAfterGc": 3551804,
-      "layoutMs": 20,
+      "layoutMs": 18,
+      "domNodes": 1838,
+      "boardNodes": 96,
+      "errors": [],
+      "page": "Chapter-Kits.html"
+     },
+     {
+      "firstDrawMs": 84,
+      "pageRestMs": 131.69999999552965,
+      "presetRestMs": 28.299999997019768,
+      "restMs": 159.99999999254942,
+      "scriptMs": 25,
+      "taskMs": 123,
+      "heapUsed": 4778608,
+      "heapAfterGc": 3551804,
+      "layoutMs": 18,
+      "domNodes": 1838,
+      "boardNodes": 96,
+      "errors": [],
+      "page": "Chapter-Kits.html"
+     },
+     {
+      "firstDrawMs": 83.60000000149012,
+      "pageRestMs": 132.30000000447035,
+      "presetRestMs": 28.599999994039536,
+      "restMs": 160.89999999850988,
+      "scriptMs": 24,
+      "taskMs": 123,
+      "heapUsed": 4763048,
+      "heapAfterGc": 3551816,
+      "layoutMs": 18,
       "domNodes": 1838,
       "boardNodes": 96,
       "errors": [],
@@ -1928,17 +2443,15 @@
    "tier": "open",
    "statusQuoPage": "Chapter-Kits.html",
    "ccrBytes": {
-    "total": 169221,
-    "js": 117443,
-    "css": 816,
-    "data": 48048,
-    "specs": 2312,
-    "fileBytes": 169221,
+    "total": 177149,
+    "js": 127860,
+    "css": 590,
+    "data": 45714,
+    "specs": 2113,
+    "fileBytes": 177149,
     "types": [
      "text",
-     "figure",
-     "maths-text",
-     "sequence"
+     "figure"
     ],
     "notes": [
      "css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js)."
@@ -1946,39 +2459,39 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 25.899999998509884,
-    "mountedMs": 27.200000002980232,
-    "restMs": 53.29999999701977,
+    "firstDrawMs": 23.700000002980232,
+    "mountedMs": 24.899999998509884,
+    "restMs": 51.20000000298023,
     "scriptMs": 1,
-    "taskMs": 34,
-    "heapUsed": 2844816,
-    "heapAfterGc": 1841704,
-    "layoutMs": 8,
+    "taskMs": 31,
+    "heapUsed": 2793204,
+    "heapAfterGc": 1816708,
+    "layoutMs": 7,
     "frame": [
      988,
      556
     ],
-    "domNodes": 148,
-    "boardNodes": 125,
+    "domNodes": 147,
+    "boardNodes": 114,
     "play": {
      "ok": true,
      "steps": 8,
      "at": 8,
      "answered": [],
      "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number.",
-     "ms": 1395
+     "ms": 1437
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 24,
-    "restMs": 50,
-    "boardNodes": 125,
-    "domNodes": 148,
-    "heapAfterGc": 1841704,
-    "heapUsed": 2833880,
+    "firstDrawMs": 29,
+    "restMs": 55,
+    "boardNodes": 114,
+    "domNodes": 147,
+    "heapAfterGc": 1816696,
+    "heapUsed": 2796284,
     "scriptMs": 1,
-    "taskMs": 32,
+    "taskMs": 37,
     "errors": [],
     "play": {
      "ok": true,
@@ -1986,7 +2499,7 @@
      "at": 8,
      "answered": [],
      "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number.",
-     "ms": 1384
+     "ms": 1407
     },
     "playDark": {
      "ok": true,
@@ -1994,122 +2507,122 @@
      "at": 8,
      "answered": [],
      "line": "64 = 27 + 37: each cube is the last cube plus a hexagonal number.",
-     "ms": 1395
+     "ms": 1437
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 25.299999997019768,
+    "mountedMs": 30.19999999552965,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 23.899999998509884,
-      "mountedMs": 25.299999997019768,
-      "restMs": 50.19999999552965,
+      "firstDrawMs": 25.700000002980232,
+      "mountedMs": 27,
+      "restMs": 54.5,
       "scriptMs": 1,
-      "taskMs": 32,
-      "heapUsed": 2833880,
-      "heapAfterGc": 1841768,
-      "layoutMs": 7,
-      "frame": [
-       988,
-       556
-      ],
-      "domNodes": 148,
-      "boardNodes": 125,
-      "errors": []
-     },
-     {
-      "theme": "light",
-      "firstDrawMs": 29.19999999552965,
-      "mountedMs": 30.69999999552965,
-      "restMs": 58,
-      "scriptMs": 1,
-      "taskMs": 37,
-      "heapUsed": 2824716,
-      "heapAfterGc": 1841692,
+      "taskMs": 33,
+      "heapUsed": 2796336,
+      "heapAfterGc": 1816696,
       "layoutMs": 9,
       "frame": [
        988,
        556
       ],
-      "domNodes": 148,
-      "boardNodes": 125,
+      "domNodes": 147,
+      "boardNodes": 114,
       "errors": []
      },
      {
       "theme": "light",
-      "firstDrawMs": 23.399999998509884,
-      "mountedMs": 24.899999998509884,
-      "restMs": 49.600000001490116,
+      "firstDrawMs": 29.69999999552965,
+      "mountedMs": 31,
+      "restMs": 58.5,
       "scriptMs": 1,
-      "taskMs": 32,
-      "heapUsed": 2837160,
-      "heapAfterGc": 1841704,
-      "layoutMs": 7,
+      "taskMs": 38,
+      "heapUsed": 2795052,
+      "heapAfterGc": 1816696,
+      "layoutMs": 9,
       "frame": [
        988,
        556
       ],
-      "domNodes": 148,
-      "boardNodes": 125,
+      "domNodes": 147,
+      "boardNodes": 114,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 29,
+      "mountedMs": 30.19999999552965,
+      "restMs": 53.100000001490116,
+      "scriptMs": 1,
+      "taskMs": 37,
+      "heapUsed": 2796284,
+      "heapAfterGc": 1816696,
+      "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 147,
+      "boardNodes": 114,
       "errors": []
      }
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 91,
-    "restMs": 160,
+    "firstDrawMs": 84,
+    "restMs": 147,
     "boardNodes": 135,
     "domNodes": 1752,
     "heapAfterGc": 3462028,
-    "heapUsed": 4685668,
-    "scriptMs": 25,
-    "taskMs": 128,
+    "heapUsed": 4690116,
+    "scriptMs": 23,
+    "taskMs": 119,
     "errors": [],
-    "presetRestMs": 18.19999999552965,
+    "presetRestMs": 18.5,
     "runs": [
      {
-      "firstDrawMs": 90.60000000149012,
-      "pageRestMs": 140.5,
-      "presetRestMs": 19.19999999552965,
-      "restMs": 159.69999999552965,
-      "scriptMs": 25,
-      "taskMs": 127,
-      "heapUsed": 4685668,
-      "heapAfterGc": 3462284,
-      "layoutMs": 19,
+      "firstDrawMs": 85.20000000298023,
+      "pageRestMs": 128.5,
+      "presetRestMs": 18.5,
+      "restMs": 147,
+      "scriptMs": 23,
+      "taskMs": 119,
+      "heapUsed": 4697700,
+      "heapAfterGc": 3462028,
+      "layoutMs": 17,
       "domNodes": 1752,
       "boardNodes": 135,
       "errors": [],
       "page": "Chapter-Kits.html"
      },
      {
-      "firstDrawMs": 90.60000000149012,
-      "pageRestMs": 140.79999999701977,
-      "presetRestMs": 18.19999999552965,
-      "restMs": 158.99999999254942,
-      "scriptMs": 25,
-      "taskMs": 130,
-      "heapUsed": 4679280,
+      "firstDrawMs": 84.20000000298023,
+      "pageRestMs": 123.60000000149012,
+      "presetRestMs": 18.5,
+      "restMs": 142.10000000149012,
+      "scriptMs": 23,
+      "taskMs": 119,
+      "heapUsed": 4690116,
       "heapAfterGc": 3462028,
-      "layoutMs": 19,
+      "layoutMs": 17,
       "domNodes": 1752,
       "boardNodes": 135,
       "errors": [],
       "page": "Chapter-Kits.html"
      },
      {
-      "firstDrawMs": 92.20000000298023,
-      "pageRestMs": 141.89999999850988,
-      "presetRestMs": 18.100000001490116,
-      "restMs": 160,
-      "scriptMs": 24,
-      "taskMs": 128,
-      "heapUsed": 4687244,
+      "firstDrawMs": 84.19999999552965,
+      "pageRestMs": 133.59999999403954,
+      "presetRestMs": 18.5,
+      "restMs": 152.09999999403954,
+      "scriptMs": 23,
+      "taskMs": 119,
+      "heapUsed": 4664504,
       "heapAfterGc": 3462028,
-      "layoutMs": 19,
+      "layoutMs": 17,
       "domNodes": 1752,
       "boardNodes": 135,
       "errors": [],
@@ -2146,12 +2659,12 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 25,
-    "mountedMs": 25.69999999552965,
-    "restMs": 55.099999994039536,
+    "firstDrawMs": 24.399999998509884,
+    "mountedMs": 25,
+    "restMs": 54.79999999701977,
     "scriptMs": 1,
-    "taskMs": 33,
-    "heapUsed": 2376136,
+    "taskMs": 32,
+    "heapUsed": 2392188,
     "heapAfterGc": 1730152,
     "layoutMs": 8,
     "frame": [
@@ -2168,19 +2681,19 @@
       "answer"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 410
+     "ms": 400
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 22,
-    "restMs": 47,
+    "firstDrawMs": 27,
+    "restMs": 55,
     "boardNodes": 17,
     "domNodes": 44,
     "heapAfterGc": 1730164,
-    "heapUsed": 2393300,
+    "heapUsed": 2397980,
     "scriptMs": 1,
-    "taskMs": 29,
+    "taskMs": 34,
     "errors": [],
     "play": {
      "ok": true,
@@ -2190,7 +2703,7 @@
       "answer"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 405
+     "ms": 386
     },
     "playDark": {
      "ok": true,
@@ -2200,24 +2713,60 @@
       "answer"
      ],
      "line": "Three of four equal parts: three quarters.",
-     "ms": 410
+     "ms": 400
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 22.80000000447035,
+    "mountedMs": 27.700000002980232,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 22.100000001490116,
-      "mountedMs": 22.80000000447035,
-      "restMs": 47.30000000447035,
+      "firstDrawMs": 22.5,
+      "mountedMs": 23.19999999552965,
+      "restMs": 54.19999999552965,
       "scriptMs": 1,
-      "taskMs": 29,
-      "heapUsed": 2393300,
+      "taskMs": 30,
+      "heapUsed": 2401408,
       "heapAfterGc": 1730164,
-      "layoutMs": 7,
+      "layoutMs": 8,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 44,
+      "boardNodes": 17,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 27.100000001490116,
+      "mountedMs": 27.900000005960464,
+      "restMs": 54.5,
+      "scriptMs": 1,
+      "taskMs": 34,
+      "heapUsed": 2377812,
+      "heapAfterGc": 1730164,
+      "layoutMs": 9,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 44,
+      "boardNodes": 17,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 26.900000005960464,
+      "mountedMs": 27.700000002980232,
+      "restMs": 55,
+      "scriptMs": 1,
+      "taskMs": 34,
+      "heapUsed": 2397980,
+      "heapAfterGc": 1730152,
+      "layoutMs": 9,
       "frame": [
        988,
        556
@@ -2229,24 +2778,24 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 78,
-    "restMs": 147,
+    "firstDrawMs": 75,
+    "restMs": 145,
     "boardNodes": 12,
     "domNodes": 219,
-    "heapAfterGc": 5302908,
-    "heapUsed": 6895604,
+    "heapAfterGc": 5302664,
+    "heapUsed": 6944208,
     "scriptMs": 21,
-    "taskMs": 95,
+    "taskMs": 93,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 77.80000000447035,
-      "restMs": 147,
+      "firstDrawMs": 77.70000000298023,
+      "restMs": 150.39999999850988,
       "scriptMs": 21,
       "taskMs": 95,
-      "heapUsed": 6895604,
-      "heapAfterGc": 5302908,
+      "heapUsed": 6944208,
+      "heapAfterGc": 5302760,
       "layoutMs": 8,
       "domNodes": 219,
       "boardNodes": 12,
@@ -2254,6 +2803,40 @@
       "routed": {
        "built": true,
        "buildMs": 20
+      },
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 75.39999999850988,
+      "restMs": 144.5,
+      "scriptMs": 21,
+      "taskMs": 93,
+      "heapUsed": 6896056,
+      "heapAfterGc": 5302664,
+      "layoutMs": 8,
+      "domNodes": 219,
+      "boardNodes": 12,
+      "errors": [],
+      "routed": {
+       "built": true,
+       "buildMs": 20
+      },
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 75.19999999552965,
+      "restMs": 144,
+      "scriptMs": 21,
+      "taskMs": 92,
+      "heapUsed": 6948800,
+      "heapAfterGc": 5302540,
+      "layoutMs": 8,
+      "domNodes": 219,
+      "boardNodes": 12,
+      "errors": [],
+      "routed": {
+       "built": true,
+       "buildMs": 21
       },
       "page": "Board-Player.html"
      }
@@ -2272,12 +2855,12 @@
    "tier": "routing",
    "statusQuoPage": "Board-Player.html (router build)",
    "ccrBytes": {
-    "total": 154644,
-    "js": 112691,
+    "total": 154726,
+    "js": 112773,
     "css": 590,
     "data": 39952,
     "specs": 551,
-    "fileBytes": 154644,
+    "fileBytes": 154726,
     "types": [
      "text",
      "dot-field"
@@ -2288,14 +2871,14 @@
    },
    "ccrDark": {
     "theme": "dark",
-    "firstDrawMs": 23.700000002980232,
-    "mountedMs": 24.400000005960464,
-    "restMs": 53.900000005960464,
+    "firstDrawMs": 23.899999998509884,
+    "mountedMs": 24.600000001490116,
+    "restMs": 53.899999998509884,
     "scriptMs": 1,
     "taskMs": 31,
-    "heapUsed": 2403552,
-    "heapAfterGc": 1739340,
-    "layoutMs": 8,
+    "heapUsed": 2393196,
+    "heapAfterGc": 1739704,
+    "layoutMs": 9,
     "frame": [
      988,
      556
@@ -2308,19 +2891,19 @@
      "at": 1,
      "answered": [],
      "line": "1 dot, then 3, then 5: each picture is the one before and 2 more dots. The 4th box is yours to fill.",
-     "ms": 345
+     "ms": 355
     },
     "errors": []
    },
    "ccr": {
-    "firstDrawMs": 22,
-    "restMs": 54,
+    "firstDrawMs": 24,
+    "restMs": 49,
     "boardNodes": 29,
     "domNodes": 55,
-    "heapAfterGc": 1739232,
-    "heapUsed": 2402624,
+    "heapAfterGc": 1739704,
+    "heapUsed": 2407656,
     "scriptMs": 1,
-    "taskMs": 29,
+    "taskMs": 31,
     "errors": [],
     "play": {
      "ok": true,
@@ -2328,7 +2911,7 @@
      "at": 1,
      "answered": [],
      "line": "1 dot, then 3, then 5: each picture is the one before and 2 more dots. The 4th box is yours to fill.",
-     "ms": 356
+     "ms": 346
     },
     "playDark": {
      "ok": true,
@@ -2336,24 +2919,60 @@
      "at": 1,
      "answered": [],
      "line": "1 dot, then 3, then 5: each picture is the one before and 2 more dots. The 4th box is yours to fill.",
-     "ms": 345
+     "ms": 355
     },
     "frame": [
      988,
      556
     ],
-    "mountedMs": 22.899999998509884,
+    "mountedMs": 24.700000002980232,
     "runs": [
      {
       "theme": "light",
-      "firstDrawMs": 22.299999997019768,
-      "mountedMs": 22.899999998509884,
-      "restMs": 54,
+      "firstDrawMs": 22.100000001490116,
+      "mountedMs": 23.200000002980232,
+      "restMs": 45,
       "scriptMs": 1,
       "taskMs": 29,
-      "heapUsed": 2402624,
-      "heapAfterGc": 1739232,
+      "heapUsed": 2407656,
+      "heapAfterGc": 1739692,
       "layoutMs": 8,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 55,
+      "boardNodes": 29,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 23.899999998509884,
+      "mountedMs": 24.700000002980232,
+      "restMs": 48.80000000447035,
+      "scriptMs": 1,
+      "taskMs": 31,
+      "heapUsed": 2404184,
+      "heapAfterGc": 1739704,
+      "layoutMs": 7,
+      "frame": [
+       988,
+       556
+      ],
+      "domNodes": 55,
+      "boardNodes": 29,
+      "errors": []
+     },
+     {
+      "theme": "light",
+      "firstDrawMs": 24.19999999552965,
+      "mountedMs": 24.899999998509884,
+      "restMs": 49.600000001490116,
+      "scriptMs": 1,
+      "taskMs": 32,
+      "heapUsed": 2416860,
+      "heapAfterGc": 1739704,
+      "layoutMs": 7,
       "frame": [
        988,
        556
@@ -2365,23 +2984,23 @@
     ]
    },
    "statusQuo": {
-    "firstDrawMs": 78,
+    "firstDrawMs": 76,
     "restMs": 145,
     "boardNodes": 25,
     "domNodes": 225,
-    "heapAfterGc": 5148228,
-    "heapUsed": 6515328,
+    "heapAfterGc": 5148252,
+    "heapUsed": 6519776,
     "scriptMs": 21,
-    "taskMs": 94,
+    "taskMs": 91,
     "errors": [],
     "presetRestMs": null,
     "runs": [
      {
-      "firstDrawMs": 77.60000000149012,
-      "restMs": 145.39999999850988,
-      "scriptMs": 21,
-      "taskMs": 94,
-      "heapUsed": 6515328,
+      "firstDrawMs": 77.09999999403954,
+      "restMs": 146.59999999403954,
+      "scriptMs": 20,
+      "taskMs": 93,
+      "heapUsed": 6519776,
       "heapAfterGc": 5148228,
       "layoutMs": 8,
       "domNodes": 225,
@@ -2389,7 +3008,41 @@
       "errors": [],
       "routed": {
        "built": true,
+       "buildMs": 21
+      },
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 75.60000000149012,
+      "restMs": 144.20000000298023,
+      "scriptMs": 21,
+      "taskMs": 91,
+      "heapUsed": 6515772,
+      "heapAfterGc": 5148420,
+      "layoutMs": 8,
+      "domNodes": 225,
+      "boardNodes": 25,
+      "errors": [],
+      "routed": {
+       "built": true,
        "buildMs": 20
+      },
+      "page": "Board-Player.html"
+     },
+     {
+      "firstDrawMs": 75.20000000298023,
+      "restMs": 144.79999999701977,
+      "scriptMs": 21,
+      "taskMs": 91,
+      "heapUsed": 6546400,
+      "heapAfterGc": 5148252,
+      "layoutMs": 8,
+      "domNodes": 225,
+      "boardNodes": 25,
+      "errors": [],
+      "routed": {
+       "built": true,
+       "buildMs": 18
       },
       "page": "Board-Player.html"
      }
@@ -2407,13 +3060,13 @@
  },
  "totals": {
   "ccr": {
-   "bytes": 2633357,
-   "js": 1902744,
-   "data": 678519,
-   "firstDrawMs": 360,
-   "restMs": 779,
-   "boardNodes": 1236,
-   "heapAfterGc": 26984264,
+   "bytes": 2677462,
+   "js": 1945032,
+   "data": 679787,
+   "firstDrawMs": 402,
+   "restMs": 802,
+   "boardNodes": 1247,
+   "heapAfterGc": 26989116,
    "scriptMs": 15,
    "errors": 0
   },
@@ -2421,23 +3074,23 @@
    "bytes": 41456002,
    "js": 25029824,
    "data": 12085315,
-   "firstDrawMs": 1222,
-   "restMs": 1891,
+   "firstDrawMs": 1167,
+   "restMs": 1814,
    "boardNodes": 878,
-   "heapAfterGc": 70108216,
-   "scriptMs": 345,
+   "heapAfterGc": 70107244,
+   "scriptMs": 333,
    "errors": 1
   }
  },
  "ratios": {
-  "bytes": 15.742644085097464,
-  "js": 13.154593576434875,
-  "data": 17.81131405310684,
-  "firstDrawMs": 3.3944444444444444,
-  "restMs": 2.4274711168164314,
-  "boardNodes": 0.7103559870550162,
-  "heapAfterGc": 2.598114812395847,
-  "scriptMs": 23
+  "bytes": 15.483320398197995,
+  "js": 12.868592393338515,
+  "data": 17.778090784319208,
+  "firstDrawMs": 2.9029850746268657,
+  "restMs": 2.2618453865336656,
+  "boardNodes": 0.7040898155573376,
+  "heapAfterGc": 2.5976117187387686,
+  "scriptMs": 22.2
  },
  "ratiosNote": "status quo / ccr over the totals of the targets: above 1 means ccr is smaller or faster",
  "discovery": {
@@ -2627,8 +3280,8 @@
   "ccr": {
    "code": {
     "files": 43,
-    "bytes": 440151,
-    "lines": 7778
+    "bytes": 440380,
+    "lines": 7780
    },
    "css": {
     "files": 0,
@@ -2642,8 +3295,8 @@
     "lines": 6539
    },
    "total": {
-    "bytes": 680814,
-    "lines": 14317,
+    "bytes": 681043,
+    "lines": 14319,
     "files": 79
    },
    "what": "runtime/*.js, components/*/draw.js and card.json, base/*.json",
@@ -2721,6 +3374,7 @@
     "spec/motion-reference.md",
     "spec/component-reference.md",
     "spec/motion-reference.json",
+    "README.md",
     "packs/chapters/CBG06P1C01/chapter.json",
     "packs/chapters/CBG06P1C01/presets/growing-picture-squares-as-dots.json",
     "components/counting/card.json",
@@ -2738,7 +3392,7 @@
     "widgets/claim-and-judge/widget.json",
     "widgets/question-and-answer/widget.json"
    ],
-   "count": 19,
+   "count": 20,
    "folderCount": 2
   }
  },

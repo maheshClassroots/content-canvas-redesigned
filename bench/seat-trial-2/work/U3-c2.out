@@ -1,0 +1,111 @@
+{
+  "version": "0.1.0",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "board": {
+    "ccr": 1,
+    "layout": "ask",
+    "moment": "try",
+    "layoutSettings": {
+      "arrangement": "onModelAbove"
+    },
+    "claim": "15 counters are dealt into 5 equal groups.",
+    "header": {
+      "caption": "15 counters, 5 equal groups"
+    },
+    "components": [
+      {
+        "type": "counting",
+        "variant": "groups",
+        "values": {
+          "groups": 5,
+          "perGroup": 3,
+          "left": 0,
+          "thing": "dot",
+          "dealt": false
+        },
+        "id": "model",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      },
+      {
+        "id": "keys",
+        "slot": "stem",
+        "type": "pad",
+        "variant": "keys",
+        "role": "instruction",
+        "values": {
+          "mode": "whole",
+          "digits": 2,
+          "blank": "answer",
+          "point": "down"
+        }
+      },
+      {
+        "id": "answer",
+        "slot": "control",
+        "type": "blank",
+        "variant": "slot",
+        "role": "instruction",
+        "values": {
+          "lead": "In one group:",
+          "form": "whole",
+          "size": "figure"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "look",
+        "by": "app",
+        "line": "Here are 15 counters."
+      },
+      {
+        "id": "deal",
+        "by": "app",
+        "line": "Watch: the 15 counters are dealt one at a time into 5 groups.",
+        "do": [
+          {
+            "move": "deal",
+            "target": {
+              "id": "model"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ask",
+        "by": "learner",
+        "line": "Every group got the same. Count one group. How many counters are in it?",
+        "expect": {
+          "verb": "key",
+          "on": "keys",
+          "answer": 3
+        },
+        "ladder": {
+          "reply": "Look at one group only and count its counters.",
+          "hints": [
+            "Point to each counter in the first group as you count.",
+            "The groups are equal, so any group gives the answer."
+          ],
+          "show": "auto"
+        },
+        "right": {
+          "line": "Yes: 15 counters in 5 equal groups makes 3 in each group.",
+          "do": [
+            {
+              "move": "exit",
+              "target": {
+                "id": "keys"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "key": "question-and-answer",
+    "band": "middle"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "version": "0.1.0",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "canvas://schema/sequence.strip",
+    "title": "sequence.strip",
+    "description": "A number sequence as a strip of equal boxes, the step on an arc between terms, blanks for the next terms.",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slot": {
+        "type": "string"
+      },
+      "type": {
+        "const": "sequence"
+      },
+      "variant": {
+        "const": "strip"
+      },
+      "values": {
+        "type": "object",
+        "properties": {
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999999
+            },
+            "description": "every term, the ones to find included",
+            "default": [
+              1,
+              3,
+              5,
+              7,
+              9,
+              11
+            ],
+            "maxItems": 8,
+            "minItems": 1
+          },
+          "shown": {
+            "type": "integer",
+            "description": "terms written at rest; the others come in by steps",
+            "default": 4,
+            "minimum": 0,
+            "maximum": 8
+          },
+          "blanks": {
+            "type": "integer",
+            "description": "dashed blank boxes after the written terms",
+            "default": 2,
+            "minimum": 0,
+            "maximum": 8
+          },
+          "arcs": {
+            "type": "integer",
+            "description": "step arcs drawn at rest (-1: between the written terms)",
+            "default": -1,
+            "minimum": -1,
+            "maximum": 7
+          },
+          "op": {
+            "enum": [
+              "+",
+              "x"
+            ],
+            "description": "the step adds or multiplies",
+            "default": "+"
+          },
+          "sums": {
+            "type": "boolean",
+            "description": "a sum pill (7 + 2 = 9) waits under each later term",
+            "default": false
+          },
+          "steps": {
+            "type": "boolean",
+            "description": "the steps as chips under the gaps, with how they grow",
+            "default": false
+          },
+          "rule": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "a rule line: [start, add]",
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "ruleFilled": {
+            "type": "boolean",
+            "description": "the rule's slots show their numbers",
+            "default": false
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "fill: numbers to pick from, shown under the strip",
+            "maxItems": 4
+          },
+          "pickable": {
+            "type": "boolean",
+            "description": "terms are tap targets (pick)",
+            "default": false
+          },
+          "list": {
+            "type": "boolean",
+            "description": "list first: the written terms come as a plain line (1, 3, 5, 7, ...) and the spread move puts each in its box",
+            "default": false
+          },
+          "spread": {
+            "type": "boolean",
+            "description": "list: the line is already spread into boxes",
+            "default": false
+          },
+          "close": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "description": "a closing line under the boxes, hidden until entered; what follows its first = sits in chips (1 + 3 + 5 = 9 = 3 times 3)",
+            "maxItems": 16
+          }
+        },
+        "additionalProperties": false
+      },
+      "preset": {
+        "enum": [
+          "odd-numbers",
+          "rule-on-the-steps"
+        ]
+      },
+      "role": {
+        "enum": [
+          "context",
+          "explanation",
+          "instruction"
+        ]
+      },
+      "focus": {
+        "type": "boolean"
+      },
+      "compare": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "slot",
+      "type",
+      "variant"
+    ],
+    "additionalProperties": false
+  }
+}

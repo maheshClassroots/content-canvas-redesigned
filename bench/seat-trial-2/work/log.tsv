@@ -1,0 +1,43 @@
+O	pointer	8342	0	ccr pointer
+O	usage	213	0	ccr 
+U1	r1	344	0	ccr route {"need":"A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.","grade":5}
+U1	r2	2240	0	ccr route {"widget":"question-and-answer","object":"fraction.grid","grade":5,"asks":"type","numbers":["45/100"]}
+U1	s1	2746	0	ccr schema fraction.grid
+U1	c1	2788	1	ccr check bench/seat-trial-2/U1.json
+U1	c2	2269	0	ccr check bench/seat-trial-2/U1.json
+U1	b1	3328	0	ccr bundle bench/seat-trial-2/U1.json --out bench/seat-trial-2/out/U1.html
+U2	r1	2247	0	ccr route {"widget":"question-and-answer","object":"number-line.parts","grade":6,"numbers":["5/8","2/8"],"asks":"pick"}
+U2	s1	3189	0	ccr schema number-line.parts
+O	tools	2891	0	mcp tools/list {}
+O	res	9173	0	mcp resources/list {}
+O	prompts	554	0	mcp prompts/list {}
+U2	card-nl	6744	0	mcp resources/read {"uri":"canvas://card/number-line"}
+U2	c1	440	1	ccr check bench/seat-trial-2/U2.json
+U2	c2	438	1	ccr check bench/seat-trial-2/U2.json
+U2	c3	3927	1	ccr check bench/seat-trial-2/U2.json
+U2	c4	3333	0	ccr check bench/seat-trial-2/U2.json
+U2	probe	3331	0	ccr check bench/seat-trial-2/work/U2-probe.json
+U2	b1	3308	0	ccr bundle bench/seat-trial-2/U2.json --out bench/seat-trial-2/out/U2.html
+U3	r1	219	0	ccr route {"object":"counting.groups","numbers":[15,5],"grade":4,"asks":"count"}
+U3	r2	167	0	ccr route {"model":"counting","idea":"equal groups","numbers":[15,5],"grade":4,"asks":"count"}
+U3	f1	390	0	ccr find {"q":"equal groups"}
+U3	card-ct	5570	0	mcp resources/read {"uri":"canvas://card/counting"}
+U3	r3	2081	0	ccr route {"model":"equal-groups","idea":"sharing","numbers":[15,5],"grade":4,"asks":"count"}
+U3	c1	440	1	ccr check bench/seat-trial-2/U3.json
+U3	r4	2244	0	ccr route {"widget":"question-and-answer","object":"counting.groups","numbers":[15,5],"grade":4}
+U3	c2	2524	0	ccr check bench/seat-trial-2/U3.json
+U3	b1	3330	0	ccr bundle bench/seat-trial-2/U3.json --out bench/seat-trial-2/out/U3.html
+U4	r1	1746	0	ccr route {"widget":"sequence-strip","grade":7,"numbers":[3,7,11,15]}
+U4	s1	4355	0	ccr schema sequence.strip
+U4	c1	4982	1	ccr check bench/seat-trial-2/U4.json
+U4	c2	303	1	ccr check bench/seat-trial-2/U4.json
+U4	c3	5009	1	ccr check bench/seat-trial-2/U4.json
+U4	e1	4690	0	ccr expand bench/seat-trial-2/U4.json
+U4	c4	73	0	ccr check bench/seat-trial-2/U4.json
+U4	b1	2856	0	ccr bundle bench/seat-trial-2/U4.json --out bench/seat-trial-2/out/U4.html
+U2	c5	3818	0	ccr check bench/seat-trial-2/U2.json
+U2	c6	3819	0	ccr check bench/seat-trial-2/U2.json
+U2	b2	3308	0	ccr bundle bench/seat-trial-2/U2.json --out bench/seat-trial-2/out/U2.html
+U3	c3r	3958	1	ccr check bench/seat-trial-2/U3.json --render
+U3	c4r	3312	0	ccr check bench/seat-trial-2/U3.json --render
+U3	b2	3420	0	ccr bundle bench/seat-trial-2/U3.json --out bench/seat-trial-2/out/U3.html

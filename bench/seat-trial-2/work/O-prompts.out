@@ -1,0 +1,26 @@
+{
+ "prompts": [
+  {
+   "name": "build-board",
+   "description": "Steps to build one board through the Canvas tools.",
+   "arguments": [
+    {
+     "name": "need",
+     "description": "what the board must teach, in a sentence or as need JSON",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "build-phase",
+   "description": "Steps to build a phase (several boards) through the Canvas tools.",
+   "arguments": [
+    {
+     "name": "phase",
+     "description": "the phase: its boards and what each teaches",
+     "required": false
+    }
+   ]
+  }
+ ]
+}

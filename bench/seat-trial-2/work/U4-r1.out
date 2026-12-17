@@ -1,0 +1,53 @@
+{
+  "version": "0.1.0",
+  "choice": {
+    "widget": "sequence-strip",
+    "layout": "stage",
+    "fits": [
+      "sequence.strip"
+    ]
+  },
+  "why": [
+    "rule:widget-first"
+  ],
+  "skeleton": {
+    "ccr": 1,
+    "widget": "sequence-strip",
+    "band": "upper",
+    "holes": {
+      "claim": "",
+      "strip": null,
+      "setup": ""
+    }
+  },
+  "fill": [
+    "$.holes.claim",
+    "$.holes.strip",
+    "$.holes.setup"
+  ],
+  "optional": [
+    "title",
+    "spread",
+    "rule",
+    "arcs",
+    "tests",
+    "asks",
+    "fills",
+    "makes",
+    "result"
+  ],
+  "holes": {
+    "title": "a short header over the strip",
+    "claim": "the one sentence the board shows",
+    "strip": "the strip, its terms written at rest hidden until setup (arcs 0 so each arc comes with its step); the chapter pack's preset",
+    "setup": "the setup line: the terms come in",
+    "spread": "list presets (give the strip list: true): the line as the plain list spreads apart and each number gets its box",
+    "rule": "rule presets: the learner's turn, the rule with blank slots, its first slot gold; the rule is written in (ruleFilled) as the first test begins",
+    "arcs": "the step shown on the arc into term `at`, the gold on that term: { id, line, at }",
+    "tests": "the rule tried on the step into term `at`, its number marked correct: { id, line, at }",
+    "asks": "learner fills, before the app fills: { id, line, at, value, reply, right } (the value keyed in the open blank)",
+    "fills": "the app writes the next term into blank `at`, with its arc and sum: { id, line, at }",
+    "makes": "the rule makes the next step and term `at` (step chip, rise, arc, box, sum): { id, line, at }",
+    "result": "the closing line; the gold is released"
+  }
+}

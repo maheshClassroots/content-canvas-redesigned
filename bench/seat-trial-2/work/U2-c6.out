@@ -1,0 +1,166 @@
+{
+  "version": "0.1.0",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "board": {
+    "ccr": 1,
+    "layout": "ask",
+    "moment": "try",
+    "claim": "Start at 5/8 and hop back 2 eighths.",
+    "header": {
+      "caption": "Take away on a line"
+    },
+    "components": [
+      {
+        "type": "number-line",
+        "variant": "wide",
+        "values": {
+          "min": 0,
+          "max": 1,
+          "denominator": 8,
+          "labels": "all",
+          "points": [
+            "5/8"
+          ],
+          "pointLabels": false
+        },
+        "id": "model",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      },
+      {
+        "id": "work",
+        "slot": "stem",
+        "type": "maths-text",
+        "variant": "expression",
+        "role": "instruction",
+        "values": {
+          "items": [
+            "Start at 5/8",
+            "5/8 − 2/8 = ?"
+          ]
+        }
+      },
+      {
+        "id": "answers",
+        "slot": "list",
+        "type": "option",
+        "variant": "set",
+        "role": "instruction",
+        "values": {
+          "options": [
+            "7/8",
+            "3/8",
+            "2/8"
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "look",
+        "by": "app",
+        "line": "The line from 0 to 1 is cut into 8 equal parts."
+      },
+      {
+        "id": "hops",
+        "by": "app",
+        "line": "Start at 5/8. Take away 2/8: hop back one eighth, then one more.",
+        "do": [
+          {
+            "set": {
+              "id": "model",
+              "values": {
+                "min": 0,
+                "max": 1,
+                "denominator": 8,
+                "labels": "all",
+                "points": [
+                  "5/8"
+                ],
+                "pointLabels": false,
+                "hops": [
+                  {
+                    "from": "5/8",
+                    "to": "4/8",
+                    "label": "−1/8"
+                  },
+                  {
+                    "from": "4/8",
+                    "to": "3/8",
+                    "label": "−1/8"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ask",
+        "by": "learner",
+        "line": "Where do the hops land? Pick 5/8 − 2/8.",
+        "expect": {
+          "verb": "choose",
+          "on": {
+            "id": "answers",
+            "part": "choice"
+          },
+          "answer": {
+            "index": 1
+          }
+        },
+        "ladder": {
+          "reply": "Count the hops back from 5/8 along the eighths.",
+          "hints": [
+            "Each hop back is one eighth less.",
+            "5 eighths take away 2 eighths leaves 3 eighths."
+          ],
+          "show": "auto"
+        },
+        "right": {
+          "line": "Yes: two hops back from 5/8 lands on 3/8.",
+          "do": [
+            {
+              "move": "carry",
+              "target": {
+                "id": "answers",
+                "part": "label",
+                "index": 1
+              },
+              "args": {
+                "to": {
+                  "id": "work",
+                  "part": "blank"
+                },
+                "value": "3/8",
+                "form": "fill"
+              }
+            },
+            {
+              "set": {
+                "id": "work",
+                "values": {
+                  "items": [
+                    "Start at 5/8",
+                    "5/8 − 2/8 = 3/8"
+                  ]
+                }
+              }
+            },
+            {
+              "move": "exit",
+              "target": {
+                "id": "answers"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "key": "question-and-answer",
+    "band": "upper"
+  }
+}

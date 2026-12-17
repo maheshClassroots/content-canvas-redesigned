@@ -1,0 +1,55 @@
+{
+  "ccr": 1,
+  "widget": "sequence-strip",
+  "band": "upper",
+  "profile": "practice",
+  "holes": {
+    "title": "3, 7, 11, 15, ...",
+    "claim": "Each term is the one before plus 4.",
+    "strip": {
+      "type": "sequence",
+      "variant": "strip",
+      "values": {
+        "terms": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "shown": 4,
+        "blanks": 1,
+        "arcs": 0
+      }
+    },
+    "setup": "Here is a sequence: 3, 7, 11, 15, and then?",
+    "arcs": [
+      {
+        "id": "step-1",
+        "line": "3 to 7: add 4.",
+        "at": 1
+      },
+      {
+        "id": "step-2",
+        "line": "7 to 11: add 4 again.",
+        "at": 2
+      },
+      {
+        "id": "step-3",
+        "line": "11 to 15: add 4 again.",
+        "at": 3
+      }
+    ],
+    "asks": [
+      {
+        "id": "next",
+        "line": "Every step adds 4. What is the next term?",
+        "at": 4,
+        "value": 19,
+        "reply": "Start at 15 and add the same step again.",
+        "right": "Yes: 15 + 4 = 19."
+      }
+    ],
+    "result": "Each term is the one before plus 4: 3, 7, 11, 15, 19."
+  }
+}

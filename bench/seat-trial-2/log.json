@@ -1,0 +1,388 @@
+{
+ "date": "2026-12-17",
+ "note": "Seat trial 2, after the tooling fixes. Same rules as trial 1: only node bin/ccr.mjs (pointer, find, route, schema, check, expand, bundle) and mcp/server.mjs (tools/list, resources/list, prompts/list, resources/read canvas://card/<type>) through a one-call stdio client (work/mcp.mjs). No source, spec or study read. bytesReturned = wc -c of each command's full output (work/<task>-<step>.out); bytesRead = what entered the seat's context (some answers were filtered to ok/errors/warnings or to one key; the bundle stdout of U2 to U4 was not read). Renders are the builder tool check/render.mjs (not counted as reading).",
+ "orientation": {
+  "commands": [
+   "ccr pointer",
+   "ccr (usage)",
+   "mcp tools/list",
+   "mcp resources/list",
+   "mcp prompts/list"
+  ],
+  "bytesReturned": 21173,
+  "bytesRead": 14105
+ },
+ "tasks": {
+  "U1": {
+   "need": "Grade 5: A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.",
+   "route": "widget question-and-answer + fraction.grid, entry fraction 45/100",
+   "commands": [
+    {
+     "step": "r1",
+     "cmd": "ccr route {\"need\":\"A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.\",\"grade\":5}",
+     "bytesReturned": 344,
+     "bytesRead": 344,
+     "result": "refused: unknown need field(s): need (still no free-text field; fields listed without meanings)"
+    },
+    {
+     "step": "r2",
+     "cmd": "ccr route {\"widget\":\"question-and-answer\",\"object\":\"fraction.grid\",\"grade\":5,\"asks\":\"type\",\"numbers\":[\"45/100\"]}",
+     "bytesReturned": 2240,
+     "bytesRead": 2240,
+     "result": "skeleton + hole meanings"
+    },
+    {
+     "step": "s1",
+     "cmd": "ccr schema fraction.grid",
+     "bytesReturned": 2746,
+     "bytesRead": 2746
+    },
+    {
+     "step": "c1",
+     "cmd": "ccr check bench/seat-trial-2/U1.json",
+     "bytesReturned": 2788,
+     "bytesRead": 1500,
+     "result": "1 error: $.holes.label is not on the menu of fraction.grid; the fix lists the menu (exact)"
+    },
+    {
+     "step": "c2",
+     "cmd": "ccr check bench/seat-trial-2/U1.json",
+     "bytesReturned": 2269,
+     "bytesRead": 400,
+     "result": "ok"
+    },
+    {
+     "step": "b1",
+     "cmd": "ccr bundle bench/seat-trial-2/U1.json --out bench/seat-trial-2/out/U1.html",
+     "bytesReturned": 3328,
+     "bytesRead": 3328,
+     "result": "stdout is still the full byte table (3.3 KB)"
+    }
+   ],
+   "bytesReturned": 13715,
+   "bytesRead": 10558,
+   "iterations": 2,
+   "errors": [
+    {
+     "error": "check:param-bounds $.holes.label '\"label\" is not on the menu of fraction.grid', fix 'Use: numerator, denominator, ...'",
+     "fixExact": true
+    }
+   ],
+   "renderErrors": 0,
+   "bundleBytes": 185678,
+   "teaches": "yes: 45 of 100 squares shaded (4 columns and 5), 0.45 = [45/100] keyed and judged. But the grid draws about 96 px square in the ask layout, small for counting 100 squares, and check:focus-fills did not warn.",
+   "confusions": [
+    "route has no free-text need field and no meanings for asks/form/whole/given/moment",
+    "the grid has no label param (the entry hole 'label' fits only some models); readout was the only place for 0.45"
+   ]
+  },
+  "U2": {
+   "need": "Grade 6: Subtract 5/8 - 2/8 on a number line in eighths with hops; learner picks the answer from options.",
+   "route": "widget question-and-answer + number-line (parts, then wide), acts set the hops, options",
+   "commands": [
+    {
+     "step": "r1",
+     "cmd": "ccr route {\"widget\":\"question-and-answer\",\"object\":\"number-line.parts\",\"grade\":6,\"numbers\":[\"5/8\",\"2/8\"],\"asks\":\"pick\"}",
+     "bytesReturned": 2247,
+     "bytesRead": 2247
+    },
+    {
+     "step": "s1",
+     "cmd": "ccr schema number-line.parts",
+     "bytesReturned": 3189,
+     "bytesRead": 1900
+    },
+    {
+     "step": "card-nl",
+     "cmd": "mcp resources/read {\"uri\":\"canvas://card/number-line\"}",
+     "bytesReturned": 6744,
+     "bytesRead": 6744
+    },
+    {
+     "step": "c1",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 440,
+     "bytesRead": 375,
+     "result": "2 errors: working/worked must be a list (exact)"
+    },
+    {
+     "step": "c2",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 438,
+     "bytesRead": 373,
+     "result": "2 errors: count 1 is below 2 (exact, but only after the first fix: a hidden iteration)"
+    },
+    {
+     "step": "c3",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 3927,
+     "bytesRead": 3102,
+     "result": "2 errors: use the minus sign U+2212; the fix gives the exact rewritten string (exact)"
+    },
+    {
+     "step": "c4",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 3333,
+     "bytesRead": 47,
+     "result": "ok"
+    },
+    {
+     "step": "probe",
+     "cmd": "ccr check bench/seat-trial-2/work/U2-probe.json",
+     "bytesReturned": 3331,
+     "bytesRead": 47,
+     "result": "probe: a hyphen-minus in holes.worked passes check (the notation check skips worked)"
+    },
+    {
+     "step": "b1",
+     "cmd": "ccr bundle bench/seat-trial-2/U2.json --out bench/seat-trial-2/out/U2.html",
+     "bytesReturned": 3308,
+     "bytesRead": 0
+    },
+    {
+     "step": "c5",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 3818,
+     "bytesRead": 47,
+     "result": "ok (hops via set instead of the hop move)"
+    },
+    {
+     "step": "c6",
+     "cmd": "ccr check bench/seat-trial-2/U2.json",
+     "bytesReturned": 3819,
+     "bytesRead": 47,
+     "result": "ok (variant wide, no point label)"
+    },
+    {
+     "step": "b2",
+     "cmd": "ccr bundle bench/seat-trial-2/U2.json --out bench/seat-trial-2/out/U2.html",
+     "bytesReturned": 3308,
+     "bytesRead": 0
+    }
+   ],
+   "bytesReturned": 37902,
+   "bytesRead": 14929,
+   "iterations": 6,
+   "errors": [
+    {
+     "error": "check:hole working must be a list",
+     "fixExact": true
+    },
+    {
+     "error": "check:hole working: count 1 is below 2",
+     "fixExact": true,
+     "why": "reported only after the list fix"
+    },
+    {
+     "error": "check:notation minus U+2212 in working[1] and lines.ask",
+     "fixExact": true,
+     "why": "the same hyphen in worked[1] is not reported"
+    }
+   ],
+   "renderErrors": 0,
+   "renderRounds": 3,
+   "bundleBytes": 204274,
+   "teaches": "yes after two look rounds: two -1/8 hops back from 5/8 on a wide eighths line, options 7/8, 3/8, 2/8. Round 1 (hop move with args {from: 5/8, to: 3/8}) passed check and render with 0 errors but drew ONE hop labelled -1/4 and moved the point onto 3/8 before the ask (wrong unit, answer given away). Round 2 (parts variant, point label on) drew '-1/8 -1/8' over '5/8' as one smudge, and the line was about 240 px wide. 0 render errors in every round.",
+   "confusions": [
+    "hop move args are undocumented; a guess passed every check and drew a misleading picture",
+    "route gave parts (440 x 300), which draws small in the 760-wide model slot; wide was the right variant",
+    "working and worked need at least 2 lines; the hole text does not say so",
+    "no check sees text colliding inside a model (point label x hop label)"
+   ]
+  },
+  "U3": {
+   "need": "Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.",
+   "route": "raw route gave counting.groups + verb count; check refused its answer; then widget question-and-answer + counting.groups (entry, then options)",
+   "commands": [
+    {
+     "step": "r1",
+     "cmd": "ccr route {\"object\":\"counting.groups\",\"numbers\":[15,5],\"grade\":4,\"asks\":\"count\"}",
+     "bytesReturned": 219,
+     "bytesRead": 219,
+     "result": "refused: object needs a widget; name a model, visual or idea"
+    },
+    {
+     "step": "r2",
+     "cmd": "ccr route {\"model\":\"counting\",\"idea\":\"equal groups\",\"numbers\":[15,5],\"grade\":4,\"asks\":\"count\"}",
+     "bytesReturned": 167,
+     "bytesRead": 167,
+     "result": "refused: no component serves model counting + idea equal groups"
+    },
+    {
+     "step": "f1",
+     "cmd": "ccr find {\"q\":\"equal groups\"}",
+     "bytesReturned": 390,
+     "bytesRead": 390,
+     "result": "multi-word find works: counting"
+    },
+    {
+     "step": "card-ct",
+     "cmd": "mcp resources/read {\"uri\":\"canvas://card/counting\"}",
+     "bytesReturned": 5570,
+     "bytesRead": 5570
+    },
+    {
+     "step": "r3",
+     "cmd": "ccr route {\"model\":\"equal-groups\",\"idea\":\"sharing\",\"numbers\":[15,5],\"grade\":4,\"asks\":\"count\"}",
+     "bytesReturned": 2081,
+     "bytesRead": 2081,
+     "result": "NEW: a learner step skeleton with the answer shape, numbers bound (groups 5, perGroup 3); but the answer is {count: 3}"
+    },
+    {
+     "step": "c1",
+     "cmd": "ccr check bench/seat-trial-2/U3.json",
+     "bytesReturned": 440,
+     "bytesRead": 394,
+     "result": "check:answer-shape refuses the answer route itself proposed: count is every thing; the fix example is {count: 7}, not the value (15)"
+    },
+    {
+     "step": "r4",
+     "cmd": "ccr route {\"widget\":\"question-and-answer\",\"object\":\"counting.groups\",\"numbers\":[15,5],\"grade\":4}",
+     "bytesReturned": 2244,
+     "bytesRead": 400,
+     "result": "widget route: values {} (numbers are not bound on the widget path)"
+    },
+    {
+     "step": "c2",
+     "cmd": "ccr check bench/seat-trial-2/U3.json",
+     "bytesReturned": 2524,
+     "bytesRead": 47,
+     "result": "ok (entry)"
+    },
+    {
+     "step": "b1",
+     "cmd": "ccr bundle bench/seat-trial-2/U3.json --out bench/seat-trial-2/out/U3.html",
+     "bytesReturned": 3330,
+     "bytesRead": 0
+    },
+    {
+     "step": "c3r",
+     "cmd": "ccr check bench/seat-trial-2/U3.json --render",
+     "bytesReturned": 3958,
+     "bytesRead": 636,
+     "result": "2 errors: working[0] is 27 characters, at most 24 (exact, names the hole)"
+    },
+    {
+     "step": "c4r",
+     "cmd": "ccr check bench/seat-trial-2/U3.json --render",
+     "bytesReturned": 3312,
+     "bytesRead": 47,
+     "result": "ok: true, but render: {skipped: check/render.mjs exports no render()}"
+    },
+    {
+     "step": "b2",
+     "cmd": "ccr bundle bench/seat-trial-2/U3.json --out bench/seat-trial-2/out/U3.html",
+     "bytesReturned": 3420,
+     "bytesRead": 0
+    }
+   ],
+   "bytesReturned": 27655,
+   "bytesRead": 9951,
+   "iterations": 4,
+   "errors": [
+    {
+     "error": "check:answer-shape count on counting.groups",
+     "fixExact": false,
+     "why": "route proposed {count: 3}; the fix gives a generic {count: 7}, not the number (15), and does not say count cannot mean one group"
+    },
+    {
+     "error": "check:param-bounds holes.working[0] 27 characters, at most 24",
+     "fixExact": true
+    }
+   ],
+   "renderErrors": 7,
+   "bundleBytes": 203901,
+   "teaches": "no: counting.groups draws 5 groups of 3 in one row, about 1150 to 1530 units wide, in a 760-wide model slot. At 988 only 4 groups show and the 5th is cut at the board edge (check:inside-slot at every frame). Static check and check --render both say ok. The learner cannot see the 5 equal groups.",
+   "confusions": [
+    "route's learner skeleton and check disagree on what count means",
+    "no way to ask 'count one group' with the count verb; fell back to a pad, then options",
+    "check --render is silently skipped yet returns ok: true",
+    "inside-slot is still render-only (trial-1 lesser fix not done); counting.groups does not scale its things to the slot"
+   ]
+  },
+  "U4": {
+   "need": "Grade 7: A sequence 3, 7, 11, 15, ...; learner fills the next term.",
+   "route": "widget sequence-strip, then expanded to a raw board with moment try and choices",
+   "commands": [
+    {
+     "step": "r1",
+     "cmd": "ccr route {\"widget\":\"sequence-strip\",\"grade\":7,\"numbers\":[3,7,11,15]}",
+     "bytesReturned": 1746,
+     "bytesRead": 1746,
+     "result": "skeleton + hole meanings"
+    },
+    {
+     "step": "s1",
+     "cmd": "ccr schema sequence.strip",
+     "bytesReturned": 4355,
+     "bytesRead": 2300
+    },
+    {
+     "step": "c1",
+     "cmd": "ccr check bench/seat-trial-2/U4.json",
+     "bytesReturned": 4982,
+     "bytesRead": 295,
+     "result": "check:moment-acts: a model board asks nothing; fix: set moment to try"
+    },
+    {
+     "step": "c2",
+     "cmd": "ccr check bench/seat-trial-2/U4.json",
+     "bytesReturned": 303,
+     "bytesRead": 257,
+     "result": "\"moment\" is not a field of a widget instance (the fix cannot be applied)"
+    },
+    {
+     "step": "c3",
+     "cmd": "ccr check bench/seat-trial-2/U4.json",
+     "bytesReturned": 5009,
+     "bytesRead": 295,
+     "result": "profile practice: the same moment-acts error"
+    },
+    {
+     "step": "e1",
+     "cmd": "ccr expand bench/seat-trial-2/U4.json",
+     "bytesReturned": 4690,
+     "bytesRead": 4690,
+     "result": "expand to the raw board"
+    },
+    {
+     "step": "c4",
+     "cmd": "ccr check bench/seat-trial-2/U4.json",
+     "bytesReturned": 73,
+     "bytesRead": 47,
+     "result": "ok on the raw board with moment try and choices"
+    },
+    {
+     "step": "b1",
+     "cmd": "ccr bundle bench/seat-trial-2/U4.json --out bench/seat-trial-2/out/U4.html",
+     "bytesReturned": 2856,
+     "bytesRead": 0
+    }
+   ],
+   "bytesReturned": 24014,
+   "bytesRead": 9630,
+   "iterations": 4,
+   "errors": [
+    {
+     "error": "check:moment-acts $.holes.asks[0].by",
+     "fixExact": false,
+     "why": "the widget expands to moment model and an instance cannot set moment, so the sequence-strip asks hole can never pass"
+    }
+   ],
+   "renderErrors": 0,
+   "bundleBytes": 167018,
+   "teaches": "yes: 3, 7, 11, 15 with +4 arcs; the learner picks 19 from 4, 18, 19, 23 and the arc and box fill. 15 stays gold at the end (the expanded result step has no release).",
+   "confusions": [
+    "the sequence-strip asks hole is offered but unusable",
+    "how the learner enters the blank was unclear; choices made it a pick"
+   ]
+  }
+ },
+ "totals": {
+  "bytesReturned": 124459,
+  "bytesRead": 59173,
+  "checkIterations": 16,
+  "renderErrors": 7,
+  "perTaskReadAvg": 11267
+ }
+}

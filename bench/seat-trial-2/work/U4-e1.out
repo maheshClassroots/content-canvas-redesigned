@@ -1,0 +1,213 @@
+{
+  "version": "0.1.0",
+  "board": {
+    "ccr": 1,
+    "layout": "stage",
+    "moment": "model",
+    "claim": "Each term is the one before plus 4.",
+    "header": {
+      "caption": "3, 7, 11, 15, ..."
+    },
+    "components": [
+      {
+        "type": "sequence",
+        "variant": "strip",
+        "values": {
+          "terms": [
+            3,
+            7,
+            11,
+            15,
+            19
+          ],
+          "shown": 4,
+          "blanks": 1,
+          "arcs": 0
+        },
+        "id": "strip",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      }
+    ],
+    "steps": [
+      {
+        "id": "setup",
+        "by": "app",
+        "line": "Here is a sequence: 3, 7, 11, 15, and then?",
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "strip"
+            }
+          }
+        ]
+      },
+      {
+        "id": "step-1",
+        "by": "app",
+        "line": "3 to 7: add 4.",
+        "do": [
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term"
+            },
+            "args": {
+              "release": true
+            }
+          },
+          {
+            "together": [
+              {
+                "move": "enter",
+                "target": {
+                  "id": "strip",
+                  "part": "arc",
+                  "index": 1
+                }
+              },
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term",
+                  "index": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "step-2",
+        "by": "app",
+        "line": "7 to 11: add 4 again.",
+        "do": [
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term"
+            },
+            "args": {
+              "release": true
+            }
+          },
+          {
+            "together": [
+              {
+                "move": "enter",
+                "target": {
+                  "id": "strip",
+                  "part": "arc",
+                  "index": 2
+                }
+              },
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term",
+                  "index": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "step-3",
+        "by": "app",
+        "line": "11 to 15: add 4 again.",
+        "do": [
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term"
+            },
+            "args": {
+              "release": true
+            }
+          },
+          {
+            "together": [
+              {
+                "move": "enter",
+                "target": {
+                  "id": "strip",
+                  "part": "arc",
+                  "index": 3
+                }
+              },
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term",
+                  "index": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "next",
+        "by": "learner",
+        "line": "Every step adds 4. What is the next term?",
+        "expect": {
+          "verb": "fill",
+          "on": {
+            "id": "strip",
+            "part": "blank"
+          },
+          "answer": {
+            "value": 19
+          }
+        },
+        "ladder": {
+          "reply": "Start at 15 and add the same step again.",
+          "show": "auto"
+        },
+        "right": {
+          "line": "Yes: 15 + 4 = 19.",
+          "do": [
+            {
+              "together": [
+                {
+                  "move": "enter",
+                  "target": {
+                    "id": "strip",
+                    "part": "arc",
+                    "index": 4
+                  }
+                },
+                {
+                  "move": "enter",
+                  "target": {
+                    "id": "strip",
+                    "part": "sum",
+                    "index": 4
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "result",
+        "by": "app",
+        "line": "Each term is the one before plus 4: 3, 7, 11, 15, 19.",
+        "do": []
+      }
+    ],
+    "key": "sequence-strip",
+    "band": "upper",
+    "profile": "practice"
+  }
+}

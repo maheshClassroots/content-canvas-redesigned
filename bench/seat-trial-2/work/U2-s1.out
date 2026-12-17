@@ -1,0 +1,132 @@
+{
+  "version": "0.1.0",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "canvas://schema/number-line.parts",
+    "title": "number-line.parts",
+    "description": "Numbers placed on a line: points and their hops, ticks as wholes or equal parts.",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slot": {
+        "type": "string"
+      },
+      "type": {
+        "const": "number-line"
+      },
+      "variant": {
+        "const": "parts"
+      },
+      "values": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "description": "the left end",
+            "default": 0,
+            "minimum": -100,
+            "maximum": 100
+          },
+          "max": {
+            "type": "integer",
+            "description": "the right end",
+            "default": 1,
+            "minimum": -100,
+            "maximum": 100
+          },
+          "denominator": {
+            "type": "integer",
+            "description": "equal parts per whole (0: whole ticks only)",
+            "default": 4,
+            "minimum": 0,
+            "maximum": 12
+          },
+          "labels": {
+            "enum": [
+              "all",
+              "ends",
+              "wholes",
+              "none"
+            ],
+            "description": "which ticks are named",
+            "default": "all"
+          },
+          "wholes": {
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "whole numbers over or under the line",
+            "default": "above"
+          },
+          "points": {
+            "type": "array",
+            "items": {},
+            "description": "points on the line: numbers or a/b",
+            "maxItems": 12
+          },
+          "pointLabels": {
+            "type": "boolean",
+            "description": "each point named over it",
+            "default": false
+          },
+          "hops": {
+            "type": "array",
+            "items": {},
+            "description": "drawn hops {from, to, label}",
+            "maxItems": 12
+          },
+          "tap": {
+            "enum": [
+              "none",
+              "place",
+              "pick"
+            ],
+            "description": "what a tap on the line does",
+            "default": "none"
+          },
+          "hue": {
+            "enum": [
+              "violet",
+              "blue",
+              "orange",
+              "teal",
+              "pink",
+              "grape",
+              "azure"
+            ],
+            "description": "the marks' hue (ticks and numbers stay neutral)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "preset": {
+        "enum": [
+          "sevenths-wide"
+        ]
+      },
+      "role": {
+        "enum": [
+          "context",
+          "explanation",
+          "instruction"
+        ]
+      },
+      "focus": {
+        "type": "boolean"
+      },
+      "compare": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "slot",
+      "type",
+      "variant"
+    ],
+    "additionalProperties": false
+  }
+}

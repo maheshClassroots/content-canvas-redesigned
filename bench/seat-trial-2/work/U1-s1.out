@@ -1,0 +1,119 @@
+{
+  "version": "0.1.0",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "canvas://schema/fraction.grid",
+    "title": "fraction.grid",
+    "description": "Equal parts of a whole: cut, shaded, picked, compared.",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slot": {
+        "type": "string"
+      },
+      "type": {
+        "const": "fraction"
+      },
+      "variant": {
+        "const": "grid"
+      },
+      "values": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "description": "parts shaded",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 400
+          },
+          "denominator": {
+            "type": "integer",
+            "description": "parts per whole",
+            "default": 4,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "shaded": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "shaded parts by place",
+            "maxItems": 400
+          },
+          "shadeable": {
+            "type": "boolean",
+            "description": "tap shades a part",
+            "default": false
+          },
+          "pickParts": {
+            "type": "boolean",
+            "description": "tap picks a part",
+            "default": false
+          },
+          "ruled": {
+            "enum": [
+              "hundredths",
+              "tenths",
+              "none"
+            ],
+            "description": "grid lines",
+            "default": "hundredths"
+          },
+          "shares": {
+            "type": "array",
+            "items": {},
+            "description": "grid runs {n, hue}",
+            "maxItems": 4
+          },
+          "readout": {
+            "type": "string",
+            "description": "beside the grid",
+            "maxLength": 16
+          },
+          "hue": {
+            "enum": [
+              "violet",
+              "blue",
+              "orange",
+              "teal",
+              "pink",
+              "grape",
+              "azure"
+            ],
+            "description": "referent hue"
+          }
+        },
+        "additionalProperties": false
+      },
+      "preset": {
+        "enum": [
+          "three-quarters"
+        ]
+      },
+      "role": {
+        "enum": [
+          "context",
+          "explanation",
+          "instruction"
+        ]
+      },
+      "focus": {
+        "type": "boolean"
+      },
+      "compare": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "slot",
+      "type",
+      "variant"
+    ],
+    "additionalProperties": false
+  }
+}

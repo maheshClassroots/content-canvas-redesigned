@@ -1,0 +1,58 @@
+# Content Canvas redesigned (ccr)
+
+A design system for maths learning applets, rebuilt from scratch. It took only the **intent** of the current Content Canvas (journey_studio_mcpiser, 2.5.0), never its code. Why and how: [CHARTER.md](CHARTER.md). The spec and its decisions: [SPEC.md](SPEC.md).
+
+## Tiers
+
+| Tier | What | Where | Seat can change |
+|---|---|---|---|
+| 0 Base (locked) | board space, bands, type, colour (8 hues), states, layouts, moves, sounds, verb answer shapes | `base/*.json` | nothing |
+| 1 Basic (locked) | surface, text, button, option, pill, focus-frame, list, table, maths-text, blank, pad, callout, media, target, slider, counter, toggle, arrange, card-turn | `components/<type>/` | values within bounds |
+| 2 Domain (tuned) | fraction, fraction-chart, number-line, counting, tape, sequence, dot-field, figure, story | `components/<type>/` | values within bounds |
+| 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon | `widgets/<id>/` | holes only |
+| Packs | materials (roti, paper, cookie, sweets; cocoa and apple hues); chapter CBG06P1C01 presets | `packs/` | choose a preset |
+
+**Profiles.** Learn is the base. Practice holds answers until Check (`profiles/`).
+
+## A component is a folder
+
+`components/<type>/card.json` is the single authored home, under 5 KB: purpose, notFor, menu with bounds, variants (parts, verbs, states), cross rules, presets and examples. Next to it sits `draw.js`.
+
+Components never paint their own states. They mark parts with a kind, and the runtime paints states from `base/states.json`.
+
+Nothing else lists components. To add one, add a folder; the catalogue, router, MCP server and bundler find it. See [components/README.md](components/README.md).
+
+## Seats: route, fill, check, bundle
+
+```
+node bin/ccr.mjs pointer                      # the short list (about 8 KB)
+node bin/ccr.mjs route need.json              # widget + holes, or a board skeleton with a learner step
+node bin/ccr.mjs schema question-and-answer   # holes (about 6 KB); schema fraction bar for one variant
+node bin/ccr.mjs check spec.json [--render]   # one error shape: {check, path, message, fix}
+node bin/ccr.mjs bundle spec.json --out a.html  # one self-contained applet page
+node bin/ccr.mjs mcp                          # the same five tools over MCP (stdio), plus canvas:// resources and prompts
+```
+
+Seats write specs only, so no style or motion can be written wrong. Every rule is a check: [spec/acceptance.md](spec/acceptance.md).
+
+## Builders
+
+```
+node bin/ccr.mjs test                         # static suite (rules, notation, validator, router, cards, widgets, css tokens, MCP, bundle)
+node check/render.mjs <spec> --out <dir>      # drawn checks at 988, 776, phone x light, dark, every step + the wrong-answer ladder
+node check/ui-test.mjs                        # real pointer and keyboard input
+node check/moves-test.mjs                     # 22 moves, timing, reduced motion
+node tools/serve.mjs                          # then /catalogue.html and /player.html?spec=...
+node bench/tools/compare.mjs                  # both systems on the 15 bench targets
+```
+
+The drawn checks need Playwright, found through `NODE_PATH`; see `check/render.mjs`.
+
+## Where things are
+
+| Path | Holds |
+|---|---|
+| `spec/` | architecture (binding), acceptance, rulings, visual, component and motion references |
+| `study/` | the intent studies the rebuild came from |
+| `taxonomy/` | the map from old id kinds to new; old ids live on as `aliases` |
+| `bench/` | targets, status-quo screenshots, rebuild specs, results ([REPORT.md](bench/results/REPORT.md)), seat trials |

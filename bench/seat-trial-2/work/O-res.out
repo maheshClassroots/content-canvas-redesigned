@@ -1,0 +1,254 @@
+{
+ "resources": [
+  {
+   "uri": "canvas://pointer",
+   "name": "pointer",
+   "description": "The short list: widgets, components, layouts. Read this first.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/bands",
+   "name": "base/bands",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/layouts",
+   "name": "base/layouts",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/moves",
+   "name": "base/moves",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/sounds",
+   "name": "base/sounds",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/states",
+   "name": "base/states",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/tokens",
+   "name": "base/tokens",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/type",
+   "name": "base/type",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://base/verbs",
+   "name": "base/verbs",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/arrange",
+   "name": "card/arrange",
+   "description": "Things the learner moves: placed in slots, sorted into bins, put in order, or matched to partners; drag, or tap to pick and tap to place.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/blank",
+   "name": "card/blank",
+   "description": "The answer slot in a line: shown by a \"?\", filled by the pad, a key or a dropped pill, judged on its own.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/button",
+   "name": "card/button",
+   "description": "A learning action: check, show, flip, replay, retry, or a maths operation.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/callout",
+   "name": "card/callout",
+   "description": "One short aside beside what it serves: a fact, a pointer label on a part, or a claim someone in the story makes.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/card-turn",
+   "name": "card/card-turn",
+   "description": "A card the learner turns: two faces of one idea (flip), or an answer hidden under a cover until they commit (reveal).",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/counter",
+   "name": "card/counter",
+   "description": "A whole-number value the learner steps up and down with minus and plus; the value it reaches is judged.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/counting",
+   "name": "card/counting",
+   "description": "Things to count: counters in rows, or a collection dealt into equal groups with what is left over.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/dot-field",
+   "name": "card/dot-field",
+   "description": "Countable dots: a square or triangular number, or a growing picture of stages (each the last plus a new part).",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/figure",
+   "name": "card/figure",
+   "description": "A cube of unit cubes seen from its corner, a hexagon of dots, or both side by side at one pitch.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/focus-frame",
+   "name": "card/focus-frame",
+   "description": "Marks what is being worked on now: a tint behind the work, or a gold ring when asked for.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/fraction",
+   "name": "card/fraction",
+   "description": "Equal parts of a whole: cut, shaded, picked, compared.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/fraction-chart",
+   "name": "card/fraction-chart",
+   "description": "A fraction wall: rows of equal unit pieces, one row per fraction, every row one whole long.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/list",
+   "name": "card/list",
+   "description": "Short left-aligned rows: bullets, numbered points, a checklist, or steps in order.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/maths-text",
+   "name": "card/maths-text",
+   "description": "Notation in text: an expression, a stacked fraction, or a number with one digit highlighted.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/media",
+   "name": "card/media",
+   "description": "A picture in a fixed box that keeps its information, with a one-sentence description.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/number-line",
+   "name": "card/number-line",
+   "description": "Numbers placed on a line: points and their hops, ticks as wholes or equal parts.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/option",
+   "name": "card/option",
+   "description": "A set of 2 to 4 answers the learner chooses one of; judged in place.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/pad",
+   "name": "card/pad",
+   "description": "A number or fraction pad a child enters a number with; the entry fills its blank and is judged once, as it lands.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/pill",
+   "name": "card/pill",
+   "description": "Name a word, term or value on the board (text pill), or make it tappable (tap pill).",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/sequence",
+   "name": "card/sequence",
+   "description": "A number sequence as a strip of equal boxes, the step on an arc between terms, blanks for the next terms.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/slider",
+   "name": "card/slider",
+   "description": "A value the learner drags along a track; it snaps to steps, arrow keys step it, and the value let go is judged.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/story",
+   "name": "card/story",
+   "description": "A word problem's own object drawn to carry the maths (road, tank, box), and its working.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/surface",
+   "name": "card/surface",
+   "description": "A tint behind words or things for structure, grouping or a moment's focus; tappable or a card by setting.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/table",
+   "name": "card/table",
+   "description": "A small grid of values (5 x 5 at most), or key-value pairs as a two-column table.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/tape",
+   "name": "card/tape",
+   "description": "A bar model: a whole split into parts with one unknown, or two tapes compared on one scale.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/target",
+   "name": "card/target",
+   "description": "Things to tap on a drawing (points, lines, zones or things), each a button with a label; one painter and one judge serve all.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/text",
+   "name": "card/text",
+   "description": "Every kind of words on the board, one step of the type ladder per role.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://card/toggle",
+   "name": "card/toggle",
+   "description": "A switch the learner turns on or off; the on or off it rests at is judged.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/claim-and-judge",
+   "name": "widget/claim-and-judge",
+   "description": "A claim someone makes about a model, on its own card; the model builds the evidence, the learner judges it, and the verdict lands on the card.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/cube-to-hexagon",
+   "name": "widget/cube-to-hexagon",
+   "description": "A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges, faces), is summed, travels to a hexagon of dots, and is peeled to leave the cube before; the strip of cubes closes on n x n x n = the last cube + a hexagonal number.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/growing-picture",
+   "name": "widget/growing-picture",
+   "description": "A kit sequence on a growing picture: each picture is the last plus a new part, counted alone and added to the old total, the totals dropping into a strip of boxes.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/question-and-answer",
+   "name": "widget/question-and-answer",
+   "description": "A question about one model with one answer, picked from option cards or keyed on a pad; the answer fills the ? of the working.",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/sequence-strip",
+   "name": "widget/sequence-strip",
+   "description": "A kit sequence on one sequence strip: the terms come in, the step is shown on an arc term by term, a rule is tried on every step, and the next terms are written (by the app, or keyed by the learner in their blank).",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "canvas://widget/story-scene",
+   "name": "widget/story-scene",
+   "description": "A word problem opened as its scene: the story's object is built as it is told, the clue is a fact card under it, the working grows beside it, and the answer lands on the object's own label.",
+   "mimeType": "application/json"
+  }
+ ]
+}

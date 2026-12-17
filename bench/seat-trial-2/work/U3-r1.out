@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "refused": {
+    "reason": "the need names no model, visual or idea (or widget)",
+    "ask": "ask:need",
+    "fields": [
+      "widget",
+      "model",
+      "visual",
+      "idea"
+    ]
+  }
+}

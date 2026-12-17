@@ -18,14 +18,13 @@ export const css = `
 .ccr-df [data-part="stage"]:not([data-state="default"]) > .ccr-df-hit,.ccr-df [data-part="stage"][data-overlay] > .ccr-df-hit{fill:var(--p-fill);fill-opacity:1;stroke:var(--p-edge);stroke-width:var(--p-width)}
 .ccr-df [data-part="stage"]{cursor:pointer}
 .ccr-df [data-part="stage"] .ccr-df-dot[data-state="default"]:not([data-overlay]):not([data-flag]){fill:var(--h-base);stroke:none}
-.ccr-df .ccr-df-label{fill:var(--ccr-muted);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label)}
-.ccr-df .ccr-df-note{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-label);font-weight:800}
+.ccr-df .ccr-df-label{fill:var(--ccr-muted);stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-weight-label)}
+.ccr-df .ccr-df-note{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:800}
 .ccr-df .ccr-df-blank{cursor:pointer}
 .ccr-board .ccr-df .ccr-df-blank[data-state="default"]:not([data-overlay]):not([data-flag]){fill:none;stroke-width:var(--ccr-stroke-emphasis);stroke-dasharray:var(--ccr-dash-ghost)}
 .ccr-df .ccr-df-count{fill:var(--h-text);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:800;font-variant-numeric:tabular-nums}
 `;
 
-const LABEL_H = 30; // one label line
 const COUNT_H = 34; // one count line
 
 /** The dots of stage k (1-based) of a shape: [{ col, row, new }], col from the left, row from the bottom. */
@@ -50,6 +49,9 @@ export function draw(ctx) {
   const v = ctx.values;
   const W = ctx.box.w, H = ctx.box.h;
   const hit = ctx.hitUnits ? ctx.hitUnits() : 56;
+  // stage labels and notes are model words: drawn 1:1 in board units, so they land at ctx.modelText() (the label step)
+  const MT = ctx.modelText ? ctx.modelText() : 16;
+  const LABEL_H = Math.max(30, Math.ceil(MT * 1.875)); // one label line
   const s = ctx.s;
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-df');
@@ -61,8 +63,8 @@ export function draw(ctx) {
     ctx.part(c, { name: 'dot', index: dotIndex++, kind: 'figure', data });
     return c;
   };
-  const text = (cls, x, y, str, part, k, hidden) => {
-    const t = s('text', { class: cls, x: +x.toFixed(2), y: +y.toFixed(2), 'text-anchor': 'middle' }, ctx.text(str));
+  const text = (cls, x, y, str, part, k, hidden, size) => {
+    const t = s('text', { class: cls, x: +x.toFixed(2), y: +y.toFixed(2), 'text-anchor': 'middle', ...(size ? { 'font-size': size } : {}) }, ctx.text(str));
     if (part) ctx.part(t, { name: part, index: k, kind: 'text' });
     if (hidden) t.dataset.ccrOut = '';
     return t;
@@ -130,9 +132,9 @@ export function draw(ctx) {
         ctx.part(g, { name: 'stage', index: k - 1, kind: 'figure', hit: true, data });
         svg.append(g);
       }
-      let ty = yb + p / 2 + 22;
-      if (labels.length) { svg.append(text('ccr-df-label', mid, ty, labels[k - 1] || '', 'label', k - 1, !labels[k - 1])); ty += LABEL_H; }
-      if (notes.length) { svg.append(text('ccr-df-note', mid, ty, notes[k - 1] || '', 'note', k - 1, !notes[k - 1])); ty += LABEL_H; }
+      let ty = yb + p / 2 + Math.max(22, Math.ceil(MT * 1.375));
+      if (labels.length) { svg.append(text('ccr-df-label', mid, ty, labels[k - 1] || '', 'label', k - 1, !labels[k - 1], MT)); ty += LABEL_H; }
+      if (notes.length) { svg.append(text('ccr-df-note', mid, ty, notes[k - 1] || '', 'note', k - 1, !notes[k - 1], MT)); ty += LABEL_H; }
       svg.append(text('ccr-df-count', mid, ty + (labels.length ? 0 : 4), String(stageDots(shape, k).length), 'count', k - 1, !v.counts));
       x += (sw + gapDots) * p;
     }

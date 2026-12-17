@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "count": 1,
+  "results": [
+    {
+      "id": "counting",
+      "kind": "component",
+      "tier": "domain",
+      "status": "core",
+      "line": "Things to count: counters in rows, or a collection dealt into equal groups with what is left over.",
+      "uri": "canvas://card/counting",
+      "variants": [
+        "counters",
+        "groups"
+      ]
+    }
+  ]
+}

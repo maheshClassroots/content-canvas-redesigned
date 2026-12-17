@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "ok": false,
+  "errors": [
+    {
+      "check": "check:hole",
+      "severity": "error",
+      "path": "$.holes.working",
+      "message": "working: count 1 is below 2",
+      "fix": "Give at least 2."
+    },
+    {
+      "check": "check:hole",
+      "severity": "error",
+      "path": "$.holes.worked",
+      "message": "worked: count 1 is below 2",
+      "fix": "Give at least 2."
+    }
+  ],
+  "warnings": []
+}

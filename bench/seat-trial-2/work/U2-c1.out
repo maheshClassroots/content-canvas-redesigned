@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "ok": false,
+  "errors": [
+    {
+      "check": "check:hole",
+      "severity": "error",
+      "path": "$.holes.working",
+      "message": "working must be a list",
+      "fix": "Give a list of string."
+    },
+    {
+      "check": "check:hole",
+      "severity": "error",
+      "path": "$.holes.worked",
+      "message": "worked must be a list",
+      "fix": "Give a list of string."
+    }
+  ],
+  "warnings": []
+}

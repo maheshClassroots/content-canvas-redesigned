@@ -1,0 +1,144 @@
+{
+  "version": "0.1.0",
+  "ok": true,
+  "boards": [
+    "sequence-plus-four"
+  ],
+  "bytes": {
+    "total": 167018,
+    "js": 120047,
+    "css": 590,
+    "data": 43561,
+    "specs": 1952,
+    "base": {
+      "tokens": 8545,
+      "type": 1560,
+      "bands": 708,
+      "states": 9151,
+      "layouts": 444,
+      "moves": 17107,
+      "sounds": 1920,
+      "verbs": 97
+    },
+    "components": {
+      "text": {
+        "js": 3794,
+        "card": 857
+      },
+      "sequence": {
+        "js": 13907,
+        "card": 2271
+      }
+    },
+    "modules": {
+      "runtime/sound.js": {
+        "js": 5037,
+        "source": 7216
+      },
+      "runtime/moves.js": {
+        "js": 20132,
+        "source": 25116
+      },
+      "runtime/resolve.js": {
+        "js": 7027,
+        "source": 9278
+      },
+      "runtime/parts.js": {
+        "js": 7865,
+        "source": 11147
+      },
+      "runtime/style.js": {
+        "js": 15027,
+        "source": 17250
+      },
+      "runtime/text.js": {
+        "js": 1748,
+        "source": 2933
+      },
+      "runtime/ladder.js": {
+        "js": 1824,
+        "source": 2982
+      },
+      "runtime/verbs.js": {
+        "js": 6579,
+        "source": 10103
+      },
+      "runtime/board.js": {
+        "js": 22690,
+        "source": 30943
+      },
+      "runtime/index.js": {
+        "js": 3344,
+        "source": 4802
+      },
+      "components/maths-text/draw.js": {
+        "js": 6307,
+        "source": 7756
+      },
+      "components/text/draw.js": {
+        "js": 3794,
+        "source": 4243
+      },
+      "components/sequence/draw.js": {
+        "js": 13907,
+        "source": 19278
+      }
+    }
+  },
+  "kept": {
+    "types": [
+      "text",
+      "sequence"
+    ],
+    "modules": [
+      "runtime/sound.js",
+      "runtime/moves.js",
+      "runtime/resolve.js",
+      "runtime/parts.js",
+      "runtime/style.js",
+      "runtime/text.js",
+      "runtime/ladder.js",
+      "runtime/verbs.js",
+      "runtime/board.js",
+      "runtime/index.js",
+      "components/maths-text/draw.js",
+      "components/text/draw.js",
+      "components/sequence/draw.js"
+    ],
+    "hues": [
+      "violet",
+      "blue",
+      "orange",
+      "gold"
+    ],
+    "layouts": [
+      "stage"
+    ],
+    "moves": [
+      "enter",
+      "exit",
+      "rest",
+      "highlight",
+      "ring",
+      "shake",
+      "bounce"
+    ],
+    "sounds": [
+      "right",
+      "wrong",
+      "tick",
+      "whoosh",
+      "drop",
+      "nudge",
+      "scratch"
+    ],
+    "profiles": [
+      "learn"
+    ],
+    "movesMore": false
+  },
+  "notes": [
+    "css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js)."
+  ],
+  "out": "/Users/mahesh/Documents/mahesh/build Journey/content-canvas-redesigned/bench/seat-trial-2/out/U4.html"
+}

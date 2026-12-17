@@ -1,0 +1,59 @@
+{
+  "ccr": 1,
+  "widget": "question-and-answer",
+  "band": "middle",
+  "holes": {
+    "title": "15 in 5 equal groups",
+    "claim": "15 counters are dealt into 5 equal groups.",
+    "model": {
+      "type": "counting",
+      "variant": "groups",
+      "values": {
+        "groups": 5,
+        "perGroup": 3,
+        "left": 0,
+        "thing": "dot",
+        "dealt": false
+      }
+    },
+    "acts": [
+      {
+        "id": "deal",
+        "line": "Watch: the 15 counters are dealt one at a time into 5 groups.",
+        "do": [
+          {
+            "move": "deal",
+            "target": {
+              "id": "model"
+            }
+          }
+        ]
+      }
+    ],
+    "lines": {
+      "look": "Here are 15 counters.",
+      "ask": "Every group got the same. Count one group. How many counters are in it?",
+      "right": "Yes: 15 counters in 5 equal groups makes 3 in each group."
+    },
+    "reply": "Look at one group only and count its counters.",
+    "hints": [
+      "Point to each counter in the first group as you count.",
+      "The groups are equal, so any group gives the answer."
+    ],
+    "working": [
+      "15 in 5 equal groups",
+      "In one group: ?"
+    ],
+    "worked": [
+      "15 in 5 equal groups",
+      "In one group: 3"
+    ],
+    "found": "3",
+    "options": [
+      "5",
+      "3",
+      "15"
+    ],
+    "right": 1
+  }
+}

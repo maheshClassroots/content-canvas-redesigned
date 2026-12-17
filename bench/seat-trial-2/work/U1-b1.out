@@ -1,0 +1,166 @@
+{
+  "version": "0.1.0",
+  "ok": true,
+  "boards": [
+    "question-and-answer"
+  ],
+  "bytes": {
+    "total": 185678,
+    "js": 135793,
+    "css": 590,
+    "data": 47093,
+    "specs": 1333,
+    "base": {
+      "tokens": 6963,
+      "type": 1560,
+      "bands": 708,
+      "states": 9957,
+      "layouts": 1590,
+      "moves": 15962,
+      "sounds": 1920,
+      "verbs": 75
+    },
+    "components": {
+      "text": {
+        "js": 3794,
+        "card": 857
+      },
+      "fraction": {
+        "js": 16672,
+        "card": 3149
+      },
+      "pad": {
+        "js": 6729,
+        "card": 1084
+      },
+      "blank": {
+        "js": 2659,
+        "card": 818
+      }
+    },
+    "modules": {
+      "runtime/sound.js": {
+        "js": 5037,
+        "source": 7216
+      },
+      "runtime/moves.js": {
+        "js": 20132,
+        "source": 25116
+      },
+      "runtime/resolve.js": {
+        "js": 7027,
+        "source": 9278
+      },
+      "runtime/parts.js": {
+        "js": 7865,
+        "source": 11147
+      },
+      "runtime/style.js": {
+        "js": 15027,
+        "source": 17250
+      },
+      "runtime/text.js": {
+        "js": 1748,
+        "source": 2933
+      },
+      "runtime/ladder.js": {
+        "js": 1824,
+        "source": 2982
+      },
+      "runtime/verbs.js": {
+        "js": 6579,
+        "source": 10103
+      },
+      "runtime/board.js": {
+        "js": 22690,
+        "source": 30943
+      },
+      "runtime/index.js": {
+        "js": 3344,
+        "source": 4802
+      },
+      "components/maths-text/draw.js": {
+        "js": 6307,
+        "source": 7756
+      },
+      "components/text/draw.js": {
+        "js": 3794,
+        "source": 4243
+      },
+      "packs/materials/index.js": {
+        "js": 3593,
+        "source": 5089
+      },
+      "components/fraction/draw.js": {
+        "js": 16672,
+        "source": 22651
+      },
+      "components/pad/draw.js": {
+        "js": 6729,
+        "source": 8452
+      },
+      "components/blank/draw.js": {
+        "js": 2659,
+        "source": 3569
+      }
+    }
+  },
+  "kept": {
+    "types": [
+      "text",
+      "fraction",
+      "pad",
+      "blank"
+    ],
+    "modules": [
+      "runtime/sound.js",
+      "runtime/moves.js",
+      "runtime/resolve.js",
+      "runtime/parts.js",
+      "runtime/style.js",
+      "runtime/text.js",
+      "runtime/ladder.js",
+      "runtime/verbs.js",
+      "runtime/board.js",
+      "runtime/index.js",
+      "components/maths-text/draw.js",
+      "components/text/draw.js",
+      "packs/materials/index.js",
+      "components/fraction/draw.js",
+      "components/pad/draw.js",
+      "components/blank/draw.js"
+    ],
+    "hues": [
+      "violet",
+      "gold"
+    ],
+    "layouts": [
+      "ask"
+    ],
+    "moves": [
+      "enter",
+      "exit",
+      "rest",
+      "ring",
+      "shake",
+      "bounce"
+    ],
+    "sounds": [
+      "right",
+      "wrong",
+      "tick",
+      "whoosh",
+      "drop",
+      "nudge",
+      "scratch"
+    ],
+    "profiles": [
+      "learn"
+    ],
+    "movesMore": false
+  },
+  "notes": [
+    "css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js)."
+  ],
+  "out": "/Users/mahesh/Documents/mahesh/build Journey/content-canvas-redesigned/bench/seat-trial-2/out/U1.html"
+}

@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "ok": false,
+  "errors": [
+    {
+      "check": "check:answer-shape",
+      "severity": "error",
+      "path": "$.steps[1].expect.answer",
+      "message": "an entry is judged when every thing is counted, so count is the number of things",
+      "fix": "Write count on counting.groups is judged on { \"count\": whole number } (one or more keys, or a bare count), e.g. {\"count\":7}."
+    }
+  ],
+  "warnings": []
+}

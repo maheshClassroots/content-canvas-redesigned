@@ -1,0 +1,1 @@
+usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp

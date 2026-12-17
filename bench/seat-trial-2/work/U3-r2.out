@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "refused": {
+    "reason": "no component serves model \"counting\" and idea \"equal groups\"",
+    "ask": "ask:component-for-counting"
+  }
+}

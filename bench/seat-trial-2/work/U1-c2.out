@@ -1,0 +1,97 @@
+{
+  "version": "0.1.0",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "board": {
+    "ccr": 1,
+    "layout": "ask",
+    "moment": "try",
+    "layoutSettings": {
+      "arrangement": "onModelAbove"
+    },
+    "claim": "0.45 of the hundred grid is shaded.",
+    "header": {
+      "caption": "0.45 of the grid"
+    },
+    "components": [
+      {
+        "type": "fraction",
+        "variant": "grid",
+        "values": {
+          "numerator": 45,
+          "denominator": 100,
+          "ruled": "hundredths",
+          "readout": "0.45"
+        },
+        "id": "model",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      },
+      {
+        "id": "keys",
+        "slot": "stem",
+        "type": "pad",
+        "variant": "keys",
+        "role": "instruction",
+        "values": {
+          "mode": "fraction",
+          "digits": 3,
+          "blank": "answer",
+          "point": "down"
+        }
+      },
+      {
+        "id": "answer",
+        "slot": "control",
+        "type": "blank",
+        "variant": "slot",
+        "role": "instruction",
+        "values": {
+          "lead": "0.45 =",
+          "form": "fraction",
+          "size": "figure"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "look",
+        "by": "app",
+        "line": "The grid has 100 equal squares. 0.45 of it is shaded."
+      },
+      {
+        "id": "ask",
+        "by": "learner",
+        "line": "Type 0.45 as a fraction in hundredths.",
+        "expect": {
+          "verb": "key",
+          "on": "keys",
+          "answer": "45/100"
+        },
+        "ladder": {
+          "reply": "Count the shaded squares. How many squares make the whole?",
+          "hints": [
+            "Each column of 10 squares is one tenth. 4 columns and 5 more squares are shaded.",
+            "The bottom number is 100, the number of squares in the whole."
+          ],
+          "show": "auto"
+        },
+        "right": {
+          "line": "Yes: 45 of the 100 squares are shaded, so 0.45 is 45/100.",
+          "do": [
+            {
+              "move": "exit",
+              "target": {
+                "id": "keys"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "key": "question-and-answer",
+    "band": "middle"
+  }
+}

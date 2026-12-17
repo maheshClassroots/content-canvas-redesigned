@@ -1,0 +1,162 @@
+{
+  "version": "0.1.0",
+  "ok": false,
+  "errors": [
+    {
+      "check": "check:param-bounds",
+      "severity": "error",
+      "path": "$.holes.working[0]",
+      "message": "holes.working[0]: \"15 counters, 5 equal groups\" is 27 characters, at most 24",
+      "fix": "Cut it to 24 characters or fewer.",
+      "board": "$.components[1].values.items[0]"
+    },
+    {
+      "check": "check:param-bounds",
+      "severity": "error",
+      "path": "$.holes.worked[0]",
+      "message": "holes.worked[0]: \"15 counters, 5 equal groups\" is 27 characters, at most 24",
+      "fix": "Cut it to 24 characters or fewer.",
+      "board": "$.steps[2].right.do[1].set.values.items[0]"
+    }
+  ],
+  "warnings": [],
+  "board": {
+    "ccr": 1,
+    "layout": "ask",
+    "moment": "try",
+    "claim": "15 counters are dealt into 5 equal groups.",
+    "header": {
+      "caption": "15 counters, 5 equal groups"
+    },
+    "components": [
+      {
+        "type": "counting",
+        "variant": "groups",
+        "values": {
+          "groups": 5,
+          "perGroup": 3,
+          "left": 0,
+          "thing": "dot",
+          "dealt": false
+        },
+        "id": "model",
+        "slot": "model",
+        "role": "explanation",
+        "focus": true
+      },
+      {
+        "id": "work",
+        "slot": "stem",
+        "type": "maths-text",
+        "variant": "expression",
+        "role": "instruction",
+        "values": {
+          "items": [
+            "15 counters, 5 equal groups",
+            "In one group: ?"
+          ]
+        }
+      },
+      {
+        "id": "answers",
+        "slot": "list",
+        "type": "option",
+        "variant": "set",
+        "role": "instruction",
+        "values": {
+          "options": [
+            "5",
+            "3",
+            "15"
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "look",
+        "by": "app",
+        "line": "Here are 15 counters."
+      },
+      {
+        "id": "deal",
+        "by": "app",
+        "line": "Watch: the 15 counters are dealt one at a time into 5 groups.",
+        "do": [
+          {
+            "move": "deal",
+            "target": {
+              "id": "model"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ask",
+        "by": "learner",
+        "line": "Every group got the same. Count one group. How many counters are in it?",
+        "expect": {
+          "verb": "choose",
+          "on": {
+            "id": "answers",
+            "part": "choice"
+          },
+          "answer": {
+            "index": 1
+          }
+        },
+        "ladder": {
+          "reply": "Look at one group only and count its counters.",
+          "hints": [
+            "Point to each counter in the first group as you count.",
+            "The groups are equal, so any group gives the answer."
+          ],
+          "show": "auto"
+        },
+        "right": {
+          "line": "Yes: 15 counters in 5 equal groups makes 3 in each group.",
+          "do": [
+            {
+              "move": "carry",
+              "target": {
+                "id": "answers",
+                "part": "label",
+                "index": 1
+              },
+              "args": {
+                "to": {
+                  "id": "work",
+                  "part": "blank"
+                },
+                "value": "3",
+                "form": "fill"
+              }
+            },
+            {
+              "set": {
+                "id": "work",
+                "values": {
+                  "items": [
+                    "15 counters, 5 equal groups",
+                    "In one group: 3"
+                  ]
+                }
+              }
+            },
+            {
+              "move": "exit",
+              "target": {
+                "id": "answers"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "key": "question-and-answer",
+    "band": "middle"
+  },
+  "render": {
+    "skipped": "fix the static errors first"
+  }
+}

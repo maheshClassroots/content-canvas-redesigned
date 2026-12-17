@@ -1,0 +1,55 @@
+{
+  "spec": "bench/seat-trial-2/U2.json",
+  "key": "U2",
+  "errors": [],
+  "warnings": [],
+  "measures": {
+    "renderMs": {
+      "988/light": 26.5,
+      "776/light": 25.5,
+      "phone/light": 32.5,
+      "988/dark": 29,
+      "776/dark": 30.1,
+      "phone/dark": 24.5
+    },
+    "domNodes": 111,
+    "bytesLoaded": 167210
+  },
+  "shots": [
+    "U2-988-light-0-mount.png",
+    "U2-988-light-1-look.png",
+    "U2-988-light-2-hops.png",
+    "U2-988-light-3-ask.png",
+    "U2-988-light-ladder-1-ask-reply.png",
+    "U2-988-light-ladder-2-ask-hint.png",
+    "U2-988-light-ladder-3-ask-right.png",
+    "U2-776-light-0-mount.png",
+    "U2-776-light-1-look.png",
+    "U2-776-light-2-hops.png",
+    "U2-776-light-3-ask.png",
+    "U2-phone-light-0-mount.png",
+    "U2-phone-light-1-look.png",
+    "U2-phone-light-2-hops.png",
+    "U2-phone-light-3-ask.png",
+    "U2-988-dark-0-mount.png",
+    "U2-988-dark-1-look.png",
+    "U2-988-dark-2-hops.png",
+    "U2-988-dark-3-ask.png",
+    "U2-988-dark-ladder-1-ask-reply.png",
+    "U2-988-dark-ladder-2-ask-hint.png",
+    "U2-988-dark-ladder-3-ask-right.png",
+    "U2-776-dark-0-mount.png",
+    "U2-776-dark-1-look.png",
+    "U2-776-dark-2-hops.png",
+    "U2-776-dark-3-ask.png",
+    "U2-phone-dark-0-mount.png",
+    "U2-phone-dark-1-look.png",
+    "U2-phone-dark-2-hops.png",
+    "U2-phone-dark-3-ask.png"
+  ],
+  "counts": {
+    "errors": 0,
+    "warnings": 0,
+    "shots": 30
+  }
+}

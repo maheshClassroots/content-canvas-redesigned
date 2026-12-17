@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "ok": false,
+  "errors": [
+    {
+      "check": "check:hole",
+      "severity": "error",
+      "path": "$.moment",
+      "message": "\"moment\" is not a field of a widget instance",
+      "fix": "Use only: ccr, widget, key, band, profile, holes."
+    }
+  ],
+  "warnings": []
+}

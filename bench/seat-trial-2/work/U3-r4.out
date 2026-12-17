@@ -1,0 +1,69 @@
+{
+  "version": "0.1.0",
+  "choice": {
+    "widget": "question-and-answer",
+    "layout": "ask",
+    "type": "counting",
+    "variant": "groups",
+    "values": {},
+    "slot": "model"
+  },
+  "why": [
+    "rule:widget-first",
+    "rule:widget-fits"
+  ],
+  "skeleton": {
+    "ccr": 1,
+    "widget": "question-and-answer",
+    "band": "middle",
+    "holes": {
+      "claim": "",
+      "model": {
+        "type": "counting",
+        "variant": "groups",
+        "values": {}
+      },
+      "lines": {
+        "look": "",
+        "ask": "",
+        "right": ""
+      },
+      "reply": ""
+    }
+  },
+  "fill": [
+    "$.holes.claim",
+    "$.holes.lines",
+    "$.holes.reply"
+  ],
+  "optional": [
+    "title",
+    "look",
+    "acts",
+    "working",
+    "worked",
+    "found",
+    "options",
+    "right",
+    "entry",
+    "label",
+    "hints"
+  ],
+  "holes": {
+    "title": "a short header over the model",
+    "claim": "the one sentence the board shows",
+    "model": "the model the question is about, wide enough for the model slot (760 x 232; beside the pad 408 x 476)",
+    "look": "acts on the model while the tutor says lines.look (emphasis on a part, braces); empty: the model is just shown",
+    "acts": "app steps on the model before the ask, each { id, line, do } (e.g. the hops on a line)",
+    "working": "options only: the working under the model, with \"?\" where the answer goes",
+    "worked": "options only: the same working complete, as the board ends",
+    "found": "options only: the right value as it travels into the ?",
+    "options": "2 to 4 option cards, unlettered, parallel in form",
+    "right": "with options: the index of the right option, from 0",
+    "entry": "instead of options: a pad beside the model; mode whole | decimal | fraction, form whole | fraction (the box: one slot, or top over bottom), answer (a number for whole, \"3/4\" for fraction), lead (the working before the box, \"\" for none), digits (most digits per box)",
+    "label": "with entry: the label the model takes when the answer is right (3/4 under the bar)",
+    "lines": "what the tutor says",
+    "reply": "said after the first wrong try; nothing moves",
+    "hints": "up to two hints, the 2nd and 3rd rungs; then the right option is shown"
+  }
+}

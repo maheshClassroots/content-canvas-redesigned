@@ -1,0 +1,36 @@
+{
+  "ccr": 1,
+  "widget": "question-and-answer",
+  "band": "middle",
+  "holes": {
+    "title": "0.45 of the grid",
+    "claim": "0.45 of the hundred grid is shaded.",
+    "model": {
+      "type": "fraction",
+      "variant": "grid",
+      "values": {
+        "numerator": 45,
+        "denominator": 100,
+        "ruled": "hundredths",
+        "readout": "0.45"
+      }
+    },
+    "lines": {
+      "look": "The grid has 100 equal squares. 0.45 of it is shaded.",
+      "ask": "Type 0.45 as a fraction in hundredths.",
+      "right": "Yes: 45 of the 100 squares are shaded, so 0.45 is 45/100."
+    },
+    "entry": {
+      "mode": "fraction",
+      "form": "fraction",
+      "answer": "45/100",
+      "lead": "0.45 =",
+      "digits": 3
+    },
+    "reply": "Count the shaded squares. How many squares make the whole?",
+    "hints": [
+      "Each column of 10 squares is one tenth. 4 columns and 5 more squares are shaded.",
+      "The bottom number is 100, the number of squares in the whole."
+    ]
+  }
+}

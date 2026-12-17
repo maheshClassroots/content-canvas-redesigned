@@ -1,0 +1,103 @@
+{
+  "version": "0.1.0",
+  "choice": {
+    "type": "counting",
+    "variant": "groups",
+    "values": {
+      "groups": 5,
+      "perGroup": 3,
+      "left": 0
+    },
+    "layout": "stage",
+    "slot": "model"
+  },
+  "why": [
+    "rule:serves-model-idea",
+    "rule:card-order",
+    "rule:read-n-into-g",
+    "rule:numbers-bind",
+    "rule:layout-stage"
+  ],
+  "skeleton": {
+    "ccr": 1,
+    "key": "counting-groups",
+    "band": "middle",
+    "profile": "learn",
+    "layout": "stage",
+    "claim": "",
+    "header": {
+      "caption": ""
+    },
+    "components": [
+      {
+        "id": "counting",
+        "slot": "model",
+        "type": "counting",
+        "variant": "groups",
+        "values": {
+          "groups": 5,
+          "perGroup": 3,
+          "left": 0
+        },
+        "role": "explanation",
+        "focus": true
+      }
+    ],
+    "steps": [
+      {
+        "id": "look",
+        "by": "app",
+        "line": "",
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "counting"
+            }
+          }
+        ]
+      },
+      {
+        "id": "count",
+        "by": "learner",
+        "line": "",
+        "expect": {
+          "verb": "count",
+          "on": "counting",
+          "answer": {
+            "count": 3
+          }
+        },
+        "ladder": {
+          "reply": "",
+          "hints": [
+            ""
+          ],
+          "show": "auto"
+        },
+        "right": {
+          "line": ""
+        }
+      }
+    ]
+  },
+  "fill": [
+    "$.claim",
+    "$.steps[0].line",
+    "$.header.caption",
+    "$.steps[1].line",
+    "$.steps[1].expect.answer",
+    "$.steps[1].ladder.reply",
+    "$.steps[1].ladder.hints",
+    "$.steps[1].right.line"
+  ],
+  "answer": "count on counting.groups is judged on { \"count\": whole number } (one or more keys, or a bare count), e.g. {\"count\":7}",
+  "others": [],
+  "struck": [
+    {
+      "candidate": "counting.counters",
+      "rule": "rule:numbers-bind",
+      "why": "A candidate none of whose values come from the need's numbers is struck."
+    }
+  ]
+}
