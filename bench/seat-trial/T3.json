@@ -1,0 +1,40 @@
+{
+  "ccr": 1,
+  "key": "twelve-in-three-groups",
+  "band": "middle",
+  "profile": "learn",
+  "layout": "stage",
+  "claim": "Twelve counters dealt into 3 equal groups: one group is one third of the twelve.",
+  "header": { "caption": "Tap one third of the counters" },
+  "components": [
+    {
+      "id": "set",
+      "slot": "model",
+      "type": "counting",
+      "variant": "groups",
+      "values": { "groups": 3, "perGroup": 4, "thing": "dot", "dealt": false },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "deal",
+      "by": "app",
+      "line": "Here are twelve counters. Watch them go one by one into 3 equal groups.",
+      "do": [ { "move": "enter", "target": { "id": "set" } }, { "move": "deal", "target": { "id": "set" } } ]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "The twelve are shared into 3 equal groups. Tap the group that is one third of them.",
+      "expect": { "verb": "pick", "on": { "id": "set", "part": "group" }, "answer": { "count": 4 } },
+      "ladder": {
+        "reply": "One third means one of the 3 equal groups. Tap a whole group, not one counter.",
+        "hints": [ "Each group has 4 counters. 4 is one third of 12." ],
+        "show": "auto"
+      },
+      "right": { "line": "Yes. That group has 4 counters, and 4 is one third of 12." }
+    }
+  ]
+}

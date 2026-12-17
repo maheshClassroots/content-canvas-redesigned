@@ -1,3 +1,5 @@
 check/out/
 node_modules/
 .DS_Store
+bench/seat-trial/out/
+bench/seat-trial/work/

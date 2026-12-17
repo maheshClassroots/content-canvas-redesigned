@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-17",
+  "note": "bytesReturned = full stdout of every command; bytesRead = what actually entered the seat's context (large answers were head-ed or filtered with node). Renders are the builder tool check/render.mjs, not counted as seat reading except the one-line summary.",
+  "orientation": {
+    "commands": ["node bin/ccr.mjs pointer", "node bin/ccr.mjs (usage)"],
+    "bytesReturned": 8510,
+    "bytesRead": 8510
+  },
+  "tasks": {
+    "T1": {
+      "need": "Grade 4: 2/5 strip shaded, pick the fraction from three options (question-and-answer)",
+      "commands": [
+        {"cmd": "route {need:<text>, grade:4}", "bytes": 344, "result": "refused: unknown need field(s): need"},
+        {"cmd": "route {widget:question-and-answer, object:fraction}", "bytes": 599, "result": "refused: must be type.variant (fits list given)"},
+        {"cmd": "route {widget:question-and-answer, object:fraction.bar, grade:4}", "bytes": 2126, "result": "skeleton + hole descriptions"},
+        {"cmd": "schema fraction", "bytes": 15802, "result": "all 5 variants repeated in full"},
+        {"cmd": "schema fraction.bar", "bytes": 3564},
+        {"cmd": "schema question-and-answer", "bytes": 53684, "bytesRead": 4793, "result": "inlines every fitting model schema; filtered to holes minus model"},
+        {"cmd": "check T1.json #1", "bytes": 3362, "result": "2 errors, text is longer than 24"},
+        {"cmd": "check T1.json #2", "bytes": 2916, "result": "ok"},
+        {"cmd": "bundle T1.json", "bytes": 3713},
+        {"cmd": "render (builder tool)", "bytes": 118, "result": "0 errors; PNG showed working line '2 of 5 equal parts' leaked the answer"},
+        {"cmd": "check T1.json #3 (after pedagogic fix)", "bytes": 2916, "bytesRead": 120, "result": "ok"},
+        {"cmd": "bundle + render again", "result": "0 errors"}
+      ],
+      "bytesReturned": 89144,
+      "bytesRead": 37457,
+      "iterations": 3,
+      "errors": [
+        {"error": "check:param-bounds $.components[1].values.items 'text is longer than 24' fix 'Shorten it.'", "fixExact": false, "why": "path points at the expanded board (components[1]) not at the hole the seat wrote ($.holes.working); 'Shorten it' does not say which hole"}
+      ],
+      "renderErrors": 0,
+      "bundleBytes": 257137,
+      "confusions": [
+        "route takes no free-text need field; the field list (asks, form, whole, given, moment ...) has no meanings or allowed values",
+        "object must be type.variant; refusal lists fits, good",
+        "schema <widget> is 53.7 KB: it inlines every model schema; route's 'holes' block (2 KB) was enough",
+        "schema <type> without variant repeats shared params per variant (15.8 KB vs 3.6 KB)",
+        "'working' semantics unclear: a natural working line leaked the answer; nothing warns",
+        "renderer shot '2-ask' shows the solved state; the true ask state appears only in ladder-1"
+      ]
+    },
+    "T2": {
+      "need": "Grade 6: place 3/4 on a 0-1 line in quarters; wrong-try hint 'count the jumps from 0'",
+      "commands": [
+        {"cmd": "find {text:...}", "bytes": 190, "result": "error: unknown facet text (facets listed)"},
+        {"cmd": "find {q:'place a point on a number line'}", "bytes": 56, "result": "0 results"},
+        {"cmd": "find {q:'number line'}", "bytes": 56, "result": "0 results (space vs hyphen)"},
+        {"cmd": "find {q:place} / {q:number-line} / {model:number-line} / {idea:place}", "bytes": 1845, "result": "q:place found number-line, arrange, option"},
+        {"cmd": "route {model:number-line, asks:place, numbers:[3/4], grade:6}", "bytes": 1015, "result": "raw board skeleton, variant point (integer line) not parts; only a look step, no learner step"},
+        {"cmd": "mcp resources/read canvas://card/number-line", "bytes": 6745, "bytesRead": 5626},
+        {"cmd": "check T2.json #1", "bytes": 73, "result": "ok (no board echo for raw boards)"},
+        {"cmd": "bundle + render", "bytes": 2799, "bytesRead": 200, "result": "0 errors; target number not visible on board, nothing shows why"},
+        {"cmd": "check T2.json #2 (header + hops on right)", "bytes": 73, "result": "ok"},
+        {"cmd": "bundle + render", "result": "0 errors"}
+      ],
+      "bytesReturned": 12852,
+      "bytesRead": 10253,
+      "iterations": 2,
+      "errors": [],
+      "renderErrors": 0,
+      "bundleBytes": 156838,
+      "confusions": [
+        "no widget covers 'learner places a point'; route falls back to a raw board with no learner step, so expect/ladder/right shapes had to be guessed from T1's expanded board",
+        "route picked number-line.point (integer line) though numbers were fractions",
+        "expect.answer is untyped ({} in schema board); {value:'3/4'} was a guess that happened to work",
+        "claim is not drawn on a stage board; without a header the learner never sees which number to place",
+        "find q only matches single tokens; 'number line' finds nothing"
+      ]
+    },
+    "T3": {
+      "need": "Grade 5: 12 counters dealt into 3 equal groups; tap the group that is one third",
+      "commands": [
+        {"cmd": "route {model:counting, asks:pick, numbers:[12,3], grade:5}", "bytes": 984, "result": "chose counting.counters, groups only in 'others'"},
+        {"cmd": "mcp resources/read canvas://card/counting", "bytes": 5571},
+        {"cmd": "check T3.json #1 answer {index:[0,1,2]}", "bytes": 73, "result": "ok"},
+        {"cmd": "render", "result": "1 error (phone inside-slot); right path shows the group judged WRONG"},
+        {"cmd": "check probe (bogus answer, bogus part)", "bytes": 317, "result": "part caught with exact fix; bogus answer not caught"},
+        {"cmd": "mcp prompts/get build-board + tools/list", "bytes": 3522},
+        {"cmd": "schema board (grep answer)", "bytes": 16259, "bytesRead": 1000, "result": "expect.answer: {} untyped"},
+        {"cmd": "check+render answer {any:true}", "bytes": 73, "result": "check ok, render right path still wrong"},
+        {"cmd": "check+render answer {index:1}", "bytes": 73, "result": "check ok, render right path still wrong"},
+        {"cmd": "read render report.json", "bytes": 2147, "bytesRead": 1200, "result": "no info on how the right path was played"},
+        {"cmd": "check+render answer {count:4} / {value:4} / {indices:[4..7]}", "bytes": 219, "result": "count:4 renders the group judged right"},
+        {"cmd": "check T3.json final + bundle + render", "bytes": 73}
+      ],
+      "bytesReturned": 32267,
+      "bytesRead": 13112,
+      "iterations": 6,
+      "errors": [
+        {"error": "check:part-exists 'counting.groups draws no part nonsense' fix 'Use one of: thing, group, remainder, count.'", "fixExact": true, "why": "probe only"},
+        {"error": "render check:inside-slot set draws [82,108,805,364] outside slot model [82,108,760,364] @ phone; fix 'Fewer items, or a layout with a bigger slot.'", "fixExact": false, "why": "the need fixes 3 groups of 4; stage is already the only layout; check (static) passes, only the render catches it"}
+      ],
+      "renderErrors": 1,
+      "bundleBytes": 145461,
+      "confusions": [
+        "the answer shape for pick on a group is undocumented; 3 wrong guesses passed check silently and only the render showed the board judging the right tap wrong",
+        "route ignored numbers [12,3] and chose counters, not groups",
+        "the need is ambiguous: every group is one third; {count:4} accepts any group, which is right, but a seat must discover it",
+        "after a wrong tap the red mark on the stray counter stays on screen after the right answer",
+        "move 'deal' args are undocumented; {move:deal, target:{id}} worked"
+      ]
+    },
+    "T4": {
+      "need": "Grade 7: claim 2/3 > 3/5, learner judges, then the fraction chart shows why",
+      "commands": [
+        {"cmd": "route {widget:claim-and-judge, object:fraction-chart.rows, grade:7}", "bytes": 2050},
+        {"cmd": "mcp resources/read canvas://card/fraction-chart", "bytes": 4100, "bytesRead": 3412},
+        {"cmd": "check T4.json #1 (evidence [] , later [2 steps])", "bytes": 260, "result": "1 error evidence count 0 below 1"},
+        {"cmd": "check T4.json #2 (2/3 row as evidence, 3/5 row as later)", "bytes": 3408, "result": "ok"},
+        {"cmd": "bundle + render", "result": "0 errors"}
+      ],
+      "bytesReturned": 9818,
+      "bytesRead": 9130,
+      "iterations": 2,
+      "errors": [
+        {"error": "check:hole $.holes.evidence 'evidence: count 0 is below 1' fix 'Give at least 1.'", "fixExact": true, "why": "path is the seat's own hole; fix is exact. But the need wanted 'judge first, then show why' and the widget forces evidence before judging"}
+      ],
+      "renderErrors": 0,
+      "bundleBytes": 155225,
+      "confusions": [
+        "evidence is required (min 1) even when the need is judge-then-explain; 'later' exists but cannot stand alone",
+        "row targeting {id:'model', part:'row', index} was a guess (id 'model' learned from T1's echoed board); it worked",
+        "route skeleton has right:null and verdict:null with no allowed values except in the hole text"
+      ]
+    }
+  },
+  "totals": {"bytesReturned": 152591, "bytesRead": 78462, "checkIterations": 13, "renderErrors": 1}
+}

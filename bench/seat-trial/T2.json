@@ -1,0 +1,99 @@
+{
+  "ccr": 1,
+  "key": "number-line-place-3-4",
+  "band": "upper",
+  "profile": "learn",
+  "layout": "stage",
+  "claim": "Place 3/4 on the number line from 0 to 1.",
+  "components": [
+    {
+      "id": "line",
+      "slot": "model",
+      "type": "number-line",
+      "variant": "parts",
+      "values": {
+        "min": 0,
+        "max": 1,
+        "denominator": 4,
+        "labels": "ends",
+        "tap": "place"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "This line goes from 0 to 1. It is cut into 4 equal jumps, so each jump is one quarter.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "by": "learner",
+      "line": "Tap the line where 3/4 belongs.",
+      "expect": {
+        "verb": "place",
+        "on": {
+          "id": "line",
+          "part": "tick"
+        },
+        "answer": {
+          "value": "3/4"
+        }
+      },
+      "ladder": {
+        "reply": "Count the jumps from 0. Each jump is one quarter.",
+        "hints": [
+          "Three quarters means 3 jumps of one quarter, starting at 0."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. Three jumps of one quarter from 0 land on 3/4.",
+        "do": [
+          {
+            "set": {
+              "id": "line",
+              "values": {
+                "min": 0,
+                "max": 1,
+                "denominator": 4,
+                "labels": "ends",
+                "tap": "place",
+                "hops": [
+                  {
+                    "from": 0,
+                    "to": "1/4",
+                    "label": "1"
+                  },
+                  {
+                    "from": "1/4",
+                    "to": "2/4",
+                    "label": "2"
+                  },
+                  {
+                    "from": "2/4",
+                    "to": "3/4",
+                    "label": "3"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "header": {
+    "caption": "Where is 3/4 on the line?"
+  }
+}

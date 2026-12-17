@@ -1,0 +1,29 @@
+{
+  "ccr": 1,
+  "widget": "question-and-answer",
+  "band": "middle",
+  "holes": {
+    "title": "Which fraction is shaded?",
+    "claim": "The strip is cut into 5 equal parts and 2 of them are shaded.",
+    "model": {
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 2, "denominator": 5 }
+    },
+    "working": ["shaded / all parts", "= ?"],
+    "worked": ["shaded / all parts", "= 2/5"],
+    "found": "2/5",
+    "options": ["2/5", "3/5", "2/3"],
+    "right": 0,
+    "lines": {
+      "look": "Look at the strip. Count the equal parts, then count the shaded parts.",
+      "ask": "Which fraction of the strip is shaded?",
+      "right": "Yes. 2 of the 5 equal parts are shaded, so the strip shows two fifths."
+    },
+    "reply": "Count all the equal parts first. That number goes on the bottom.",
+    "hints": [
+      "There are 5 equal parts in the whole strip.",
+      "2 parts are shaded, so the top number is 2."
+    ]
+  }
+}
