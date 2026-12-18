@@ -30,7 +30,7 @@ export const css = `
 .ccr-arrange-tray{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:var(--ccr-space-inner);--p-radius:var(--ccr-radius-shape);
   border-radius:var(--p-radius);min-height:calc(var(--ccr-hit) + var(--ccr-edge-pill));min-width:calc(var(--ccr-hit) * 2)}
 .ccr-arrange-item{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;
-  --p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
+  --p-radius:var(--ccr-radius-control);border-radius:var(--p-radius);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
   min-width:var(--ccr-hit);min-height:var(--ccr-hit);margin-bottom:var(--p-edge-h);touch-action:none;user-select:none;-webkit-user-select:none;
   font-size:var(--ccr-type-c-chip);font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);white-space:nowrap;position:relative}
 .ccr-arrange-item[data-held]{z-index:3;rotate:2.5deg;filter:drop-shadow(var(--ccr-shadow-held));cursor:grabbing}

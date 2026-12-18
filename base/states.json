@@ -49,13 +49,6 @@
         "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
         "complete": { "border": [3, "base"], "badge": "complete" }
       },
-      "pill": {
-        "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [4, "fill2"] },
-        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [4, "base"] },
-        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [4, "line2"] },
-        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [4, "line2"] },
-        "complete": { "fill": "optionSelectedFace", "text": "text", "border": [2, "base"], "edge": [0, "fill2"], "badge": "complete" }
-      },
       "group": {
         "default":  { "fill": "groupFill", "text": "text" },
         "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
@@ -209,12 +202,12 @@
         "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
       },
       "pill": {
-        "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [4, "fill2"] },
+        "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [5, "fill2"] },
         "hover":    { "fill": "fill" },
         "selected": { "fill": "optionSelectedFace", "text": "text", "border": [3, "select"], "edge": [0, "fill2"] },
-        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [4, "base"] },
-        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [4, "line2"] },
-        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [4, "line2"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [5, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [5, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [5, "line2"] },
         "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "fill2"], "badge": "correct" },
         "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "fill2"], "badge": "wrong" },
         "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "fill2"], "badge": "correct" },
@@ -296,7 +289,7 @@
   },
   "badgeSize": {
     "large": { "size": 26, "at": -12, "glyph": 15, "looks": ["surface.*", "control.option", "control.button-primary", "control.button-secondary", "control.box", "figure.*"] },
-    "small": { "size": 22, "at": -10, "glyph": 13, "looks": ["control.option-raised", "control.pill", "control.switch", "surface.pill"] }
+    "small": { "size": 22, "at": -10, "glyph": 13, "looks": ["control.option-raised", "control.pill", "control.switch"] }
   },
   "attention": { "ring": "attention.ring", "width": 3, "gap": 4, "pulseTo": 6, "pulses": 2, "periodMs": 1400, "hidesWhilePressed": true, "reducedMotion": "held still" },
   "persistence": { "wrong": "kept until the question is solved", "correct": "kept until the stage changes" },
@@ -308,7 +301,7 @@
       "draw": { "default": "a lighter tint (groupFill)", "tappable": "2 border + 1 edge in fill2", "muted": "surface2 face, muted ink", "highlight": "gold tint, for a moment", "attention": "gold ring" }
     },
     "surface": {
-      "kind": "surface", "means": "a tint under content: highlight, structure", "looks": ["surface.plain", "surface.light", "surface.none", "surface.tappable", "surface.pill", "surface.fact", "surface.pointer", "surface.highlight", "surface.slot"],
+      "kind": "surface", "means": "a tint under content: highlight, structure", "looks": ["surface.plain", "surface.light", "surface.none", "surface.tappable", "surface.fact", "surface.pointer", "surface.highlight", "surface.slot"],
       "functional": ["default", "emphasis", "disabled", "muted"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["tappable: border + edge"], "judged": "self",
       "draw": { "default": "its tint (fill)", "tappable": "2 border + 1 edge in fill2", "emphasis": "brighter: fill2 face, base border and edge", "disabled": "surface2 face, faint ink", "muted": "drawn as excluded: surface2, muted ink", "highlight": "gold tint", "attention": "gold ring", "complete": "3 border in base + tick", "correct": "keeps its tint, 3 border in correct.mark + tick (or none)", "wrong": "keeps its tint, 3 border in wrong.mark + cross (or none)" }
     },
@@ -325,7 +318,7 @@
     "tap-pill": {
       "kind": "control", "means": "a term, choice or draggable option", "looks": ["control.pill"],
       "functional": ["default", "emphasis", "selected", "disabled"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["hover", "pressed", "dragged: lifted, shadow", "dropped: rests, edge back"], "judged": "self",
-      "draw": { "default": "P1: optionSelectedFace, 2 border + 4 edge in fill2 (chapter 06: white, line2 border)", "emphasis": "fill2 face, base border and edge", "selected": "3 border in select, edge spent", "disabled": "surface2 face, faint ink, same edge depth", "attention": "gold ring", "complete": "base border + tick, no edge", "correct": "correct tint, 2 border in correct.mark + tick, no edge", "wrong": "wrong tint, 2 border in wrong.mark + cross, no edge" }
+      "draw": { "default": "P1: a light-tint button: optionSelectedFace, 2 border + 5 edge in fill2, button radius (chapter 06: white, line2 border)", "emphasis": "fill2 face, base border and edge", "selected": "3 border in select, edge spent", "disabled": "surface2 face, faint ink, same edge depth", "attention": "gold ring", "complete": "base border + tick, no edge", "correct": "correct tint, 2 border in correct.mark + tick, no edge", "wrong": "wrong tint, 2 border in wrong.mark + cross, no edge" }
     },
     "option": {
       "kind": "control", "means": "one choice in a multiple-choice set", "looks": ["control.option", "control.option-raised", "control.box"],
