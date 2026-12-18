@@ -78,6 +78,29 @@ export function kit(ctx) {
       if (!from || from === to) return Promise.resolve();
       return done(anim(el, [{ fill: from }, { fill: to }], { duration: D('enter'), delay, easing: E('move') }));
     },
+    /** A number travels from one drawn element to another anywhere on the board (even another component's):
+     *  a copy in the board's own layer, looking like `look` (default: `to`), lands where `to` is drawn, then goes.
+     *  `to` is held hidden meanwhile (shown when the copy lands). */
+    async fly(from, to, { look = to, text, lift = X('arcLift') / 2 } = {}) {
+      if (reduced || !from || !to) return;
+      const host = to.closest('.ccr-board') || document.body;
+      const hb = host.getBoundingClientRect(), sc = host.offsetWidth ? hb.width / host.offsetWidth : 1;
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), cs = getComputedStyle(look);
+      const copy = document.createElement('div');
+      copy.textContent = text ?? from.textContent;
+      for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor', 'borderRadius', 'padding', 'fontVariantNumeric']) copy.style[k] = cs[k];
+      Object.assign(copy.style, { position: 'absolute', margin: '0', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', zIndex: '3', pointerEvents: 'none',
+        width: `${b.width / sc}px`, height: `${b.height / sc}px`, left: `${(a.left + a.width / 2 - hb.left) / sc - b.width / sc / 2}px`, top: `${(a.top + a.height / 2 - hb.top) / sc - b.height / sc / 2}px` });
+      copy.dataset.ccrMotion = ''; copy.setAttribute('aria-hidden', 'true');
+      host.append(copy);
+      const was = to.style.visibility; to.style.visibility = 'hidden';
+      const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / sc, dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / sc;
+      sound('sound:whoosh');
+      await this.go(copy, dx, dy, { lift });
+      sound('sound:drop');
+      to.style.visibility = was;
+      copy.remove();
+    },
     /** A copy of what was drawn, laid over the new drawing and faded away (what changed cross-fades; the rest holds). */
     fadeOver(copy, { delay = 0 } = {}) {
       if (!copy) return Promise.resolve();

@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Growing picture (squares as dots): rebuilt on the new approach</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1240px; padding: 0 16px; color: #222; background: #fafafa; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 6px; } h3 { font-size: 14px; margin: 16px 0 4px; }
+  p.lede { color: #555; margin: 0 0 18px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 8px; }
+  .pair img { width: 100%; display: block; } figcaption { font-size: 13px; color: #555; margin-top: 6px; }
+  table { border-collapse: collapse; background: #fff; font-size: 14px; margin: 6px 0; }
+  th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: right; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; } td.l { text-align: left; }
+  .step img { width: 100%; border: 1px solid #ddd; background: #fff; border-radius: 6px; }
+  .ok { color: #1a7f37; font-weight: 600; } .warn { color: #9a6700; font-weight: 600; }
+</style>
+<h1>Growing picture (squares as dots): rebuilt on the new approach</h1>
+<p class="lede">The Chapter Kits board "Square numbers as dots 1, 4, 9, 16, 25" (CBG06P1C01), rebuilt in ccr the way the cube-to-hexagon pilot was: component own moves, timings from the motion tokens, checked with the filmstrip against the old board. 18 Dec 2026, local only.</p>
+
+<h2>Both boards playing</h2>
+<div class="pair">
+  <figure><img src="img/motion-gp/old.gif" alt="The old board playing its 17 steps"><figcaption>Old (Chapter Kits, status quo)</figcaption></figure>
+  <figure><img src="img/motion-gp/new.gif" alt="The rebuilt ccr board playing its 17 steps"><figcaption>New (ccr, rebuilt)</figcaption></figure>
+</div>
+
+<h2>What changed in the board</h2>
+<table>
+  <tr><th>Moment</th><th>ccr before</th><th>ccr now (as the old board)</th></tr>
+  <tr><td>The picture</td><td class="l">All five pictures side by side from the start</td><td class="l">One picture grows in place, then the five stand in a row at the close</td></tr>
+  <tr><td>Grow</td><td class="l">The next picture fades in whole</td><td class="l">The old part greys, the picture recentres, the new L comes in dot by dot, then lights gold and its count is written</td></tr>
+  <tr><td>Count</td><td class="l">A "1 + 3 = 4" pill fades in under the box</td><td class="l">One running sum under the strip: the last total leaves, the count flies from the picture into it, the new total is written</td></tr>
+  <tr><td>Drop</td><td class="l">The box's number fades in</td><td class="l">The total flies from the sum into its box, which lights gold</td></tr>
+  <tr><td>Close</td><td class="l">The pills leave, a separate closing line enters</td><td class="l">The pictures come in a row one by one, named; "= 5 times 5" is written on the same sum</td></tr>
+</table>
+
+<h2>Each step in numbers (ms; peak = most animations running at once)</h2>
+<table>
+  <tr><th>Step</th><th>Old</th><th>ccr before</th><th>ccr now</th><th>now: peak</th></tr>
+<tr><td>picture-1</td><td>2088</td><td>808</td><td>3799</td><td>2</td></tr>
+<tr><td>drop-1</td><td>1080</td><td>789</td><td>1848</td><td>2</td></tr>
+<tr><td>grow-2</td><td>5389</td><td>1449</td><td>3953</td><td>4</td></tr>
+<tr><td>count-2</td><td>1908</td><td>480</td><td>2777</td><td>3</td></tr>
+<tr><td>drop-2</td><td>1060</td><td>1176</td><td>1709</td><td>2</td></tr>
+<tr><td>grow-3</td><td>5519</td><td>1450</td><td>4219</td><td>6</td></tr>
+<tr><td>count-3</td><td>2294</td><td>469</td><td>3220</td><td>5</td></tr>
+<tr><td>drop-3</td><td>1097</td><td>1171</td><td>1801</td><td>2</td></tr>
+<tr><td>grow-4</td><td>5755</td><td>1450</td><td>4269</td><td>9</td></tr>
+<tr><td>count-4</td><td>2296</td><td>473</td><td>3228</td><td>7</td></tr>
+<tr><td>drop-4</td><td>1109</td><td>1185</td><td>1729</td><td>2</td></tr>
+<tr><td>grow-5</td><td>5923</td><td>1451</td><td>4344</td><td>16</td></tr>
+<tr><td>count-5</td><td>2299</td><td>470</td><td>3197</td><td>9</td></tr>
+<tr><td>drop-5</td><td>1107</td><td>1168</td><td>1738</td><td>2</td></tr>
+<tr><td>result</td><td>1564</td><td>470</td><td>828</td><td>1</td></tr>
+<tr><td>squares</td><td>3382</td><td>762</td><td>5284</td><td>5</td></tr>
+<tr><td>what-it-shows</td><td>968</td><td>1040</td><td>1110</td><td>2</td></tr>
+  <tr><th>Whole board</th><th>44.8 s</th><th>16.3 s</th><th>49.1 s</th><th></th></tr>
+</table>
+
+<h2>How well it aligns with the design system</h2>
+<table>
+  <tr><th>Layer</th><th>What the rebuild used</th><th>What it had to add</th></tr>
+  <tr><td>Tokens</td><td class="l">Every duration, easing and distance from <code>base/tokens.json</code> motion; colours only from the hue ladders and state paint</td><td class="l">None</td></tr>
+  <tr><td>States</td><td class="l">muted (grey rings for the old part), highlight (gold), default at rest, all from <code>base/states.json</code></td><td class="l">None</td></tr>
+  <tr><td>Shared moves</td><td class="l">enter, exit, highlight, draw (the arc), state, text: 6 of the 22</td><td class="l">None</td></tr>
+  <tr><td>Motion kit</td><td class="l">arrive and leave, typing in, bounce, fade over</td><td class="l"><code>fly</code>: a number travels from one component to another (picture to sum, sum to box)</td></tr>
+  <tr><td>Components</td><td class="l">dot-field.growing and sequence.strip, as before</td><td class="l">dot-field: values <code>view</code>, <code>at</code>; moves <code>grow</code>, <code>row</code>. sequence: values <code>running</code>, <code>upto</code>, <code>closed</code>; moves <code>sum</code>, <code>drop</code>, <code>close</code>. Both cards still under the 5120 B budget (5097 B and 5115 B)</td></tr>
+  <tr><td>Widget</td><td class="l">Same holes, same 17 steps, same tutor lines</td><td class="l">The step lists now call the own moves; the preset asks for <code>view: "one"</code></td></tr>
+  <tr><td>Rules</td><td class="l"><code>check:gold-one</code> fired when the old order was copied (gold dot and gold sum number together) and steered the fix: the gold now passes picture, then sum, then box</td><td class="l">None</td></tr>
+  <tr><td>Checks</td><td class="l">render: <span class="ok">0 errors</span>, 108 shots, both themes, three frames, reduced motion holds. Filmstrip: <span class="ok">no step jumps</span>. Tests: 496 unit tests, fit, moves, relayout, UI, MCP all pass</td><td class="l"><span class="warn">12 warnings</span>, all <code>check:focus-fills</code>: the early pictures (one dot, then 2 by 2) fill under 60% of their slot. That is the point of growing in place; the pitch is planned for the 5 by 5.</td></tr>
+  <tr><td>Core fix</td><td class="l" colspan="2">The rebuild found a bug in the shared <code>highlight</code> move. Releasing a part that was never lit made a gold tile and faded it out (every dot flashed), and it made every strip box blink white. Both are fixed in <code>runtime/moves.js</code> for every board.</td></tr>
+</table>
+
+<h2>Still different from the old board</h2>
+<ul>
+  <li><b>Gold:</b> the old board filled the new dots gold. The design system's highlight puts a gold tile behind a violet dot.</li>
+  <li><b>One gold at a time:</b> the old board lit the new dots, their count and the sum's new number together. The rule allows one, so the gold passes along.</li>
+  <li><b>Arcs:</b> the old arcs ran under the boxes, the new one gold. The ccr strip keeps its arcs above the boxes, violet, with "+ 5" on them; the new one draws in.</li>
+  <li><b>New dots while they arrive:</b> blue in the old board, violet here (then gold).</li>
+  <li><b>Pace:</b> count steps take 2.8 to 3.2 s (old 1.9 to 2.3 s), drops 1.7 s (old 1.1 s), the close 5.3 s (old 3.4 s). The board is 4 s longer overall.</li>
+  <li><b>The board glides</b> a little as the picture grows (the strip moves down to make room). The old stage was fixed.</li>
+</ul>
+
+<h2>Step by step (old above, new below)</h2>
+<div class="step"><h3>picture-1</h3><img src="img/motion-gp/step-0-picture-1.png" alt="picture-1 frames, old and new"></div>
+<div class="step"><h3>drop-1</h3><img src="img/motion-gp/step-1-drop-1.png" alt="drop-1 frames, old and new"></div>
+<div class="step"><h3>grow-2</h3><img src="img/motion-gp/step-2-grow-2.png" alt="grow-2 frames, old and new"></div>
+<div class="step"><h3>count-2</h3><img src="img/motion-gp/step-3-count-2.png" alt="count-2 frames, old and new"></div>
+<div class="step"><h3>drop-2</h3><img src="img/motion-gp/step-4-drop-2.png" alt="drop-2 frames, old and new"></div>
+<div class="step"><h3>grow-3</h3><img src="img/motion-gp/step-5-grow-3.png" alt="grow-3 frames, old and new"></div>
+<div class="step"><h3>count-3</h3><img src="img/motion-gp/step-6-count-3.png" alt="count-3 frames, old and new"></div>
+<div class="step"><h3>drop-3</h3><img src="img/motion-gp/step-7-drop-3.png" alt="drop-3 frames, old and new"></div>
+<div class="step"><h3>grow-4</h3><img src="img/motion-gp/step-8-grow-4.png" alt="grow-4 frames, old and new"></div>
+<div class="step"><h3>count-4</h3><img src="img/motion-gp/step-9-count-4.png" alt="count-4 frames, old and new"></div>
+<div class="step"><h3>drop-4</h3><img src="img/motion-gp/step-10-drop-4.png" alt="drop-4 frames, old and new"></div>
+<div class="step"><h3>grow-5</h3><img src="img/motion-gp/step-11-grow-5.png" alt="grow-5 frames, old and new"></div>
+<div class="step"><h3>count-5</h3><img src="img/motion-gp/step-12-count-5.png" alt="count-5 frames, old and new"></div>
+<div class="step"><h3>drop-5</h3><img src="img/motion-gp/step-13-drop-5.png" alt="drop-5 frames, old and new"></div>
+<div class="step"><h3>result</h3><img src="img/motion-gp/step-14-result.png" alt="result frames, old and new"></div>
+<div class="step"><h3>squares</h3><img src="img/motion-gp/step-15-squares.png" alt="squares frames, old and new"></div>
+<div class="step"><h3>what-it-shows</h3><img src="img/motion-gp/step-16-what-it-shows.png" alt="what-it-shows frames, old and new"></div>

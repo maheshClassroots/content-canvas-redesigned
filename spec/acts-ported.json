@@ -6,6 +6,13 @@
     "cubes.sumShell": { "status": "ported", "home": "figure.corner move sum" },
     "cubes.toHexagon": { "status": "ported", "home": "figure.corner move travel" },
     "cubes.peelShell": { "status": "ported", "home": "figure.corner move peel" },
-    "cubes.closeShell": { "status": "ported", "home": "figure.corner move close, then enter (term, arc) and highlight", "gap": "the strip's steps no longer draw one after another with each box lit gold in turn: only +37 enters" }
+    "cubes.closeShell": { "status": "ported", "home": "figure.corner move close, then enter (term, arc) and highlight", "gap": "the strip's steps no longer draw one after another with each box lit gold in turn: only +37 enters" },
+    "any.growPart": { "status": "ported", "home": "dot-field.growing move grow { stage } (view one: the picture recentres, the new part in dot by dot, its count) + shared highlight and draw (the arc)" },
+    "any.sumPart": { "status": "ported", "home": "sequence.strip move sum { at, from } (running: the last total leaves, the part flies in from the picture count, the new total is written)" },
+    "any.countInto": { "status": "ported", "home": "sequence.strip move drop { at } (the running total flies into its box) + shared exit, enter, highlight" },
+    "any.restPicture": { "status": "shared", "home": "state default on the dots + move exit on the count" },
+    "any.showSquares": { "status": "ported", "home": "dot-field.growing move row { labels, notes } + sequence.strip move close" },
+    "any.showClaim": { "status": "shared", "home": "text header caption" },
+    "strip.lightNew": { "status": "shared", "home": "move highlight (release, then the one box)" }
   }
 }

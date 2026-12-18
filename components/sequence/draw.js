@@ -1,3 +1,5 @@
+import { kit } from '../../packs/motion/kit.js';
+
 // sequence - the sequence strip. Terms sit in one row of equal boxes (63.2 tall, one width: the widest
 // term or the hit size); the step is drawn on an arc over each gap ("+ 2" at the apex).
 // Parts (index = the term's place, from 0):
@@ -13,6 +15,10 @@
 //                 takes it away and each number travels out to its box (blanks wait dashed after it)
 //   close         a closing line under the boxes ("1 + 3 + 5 = 9 = 3 × 3"), hidden until entered; what
 //                 follows its first "=" sits in chips. It takes the sums' row (exit the sums first).
+//   run, run-term[i], run-total[i]  (running: true) the running sum in the close row: the new parts (the first
+//                 term, then each step) added up to term `upto` (1 + 3 + 5 = 9). Own moves: sum { at, from } (the
+//                 last total goes, part `at` flies in from another component's part, the new total is written),
+//                 drop { at } (the total flies into box `at`), close (the close's words after the sum are written).
 // Verbs: fill { value, index? } writes into the first open blank (or blank index) and is judged there.
 //        pick { index } (pickable) taps a term.
 // A pad fills it too: pad.blank = this id; the pad calls set({ value }) as it is keyed (update shows it in
@@ -46,6 +52,8 @@ export const css = `
 .ccr-seq-arc .ccr-seq-head{fill:var(--h-base);stroke:none}
 .ccr-seq-arc:not([data-state="default"]) .ccr-seq-head,.ccr-seq-arc[data-overlay] .ccr-seq-head{fill:var(--p-edge)}
 .ccr-seq [data-seq-held]{visibility:hidden}
+.ccr-seq [data-seq-off]{display:none}
+.ccr-seq [data-part="run-term"][data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
 .ccr-seq-list{position:absolute;left:0;width:100%;display:flex;justify-content:center;align-items:center;white-space:pre;
   font-size:var(--ccr-type-title);font-weight:var(--ccr-weight-title);line-height:1;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
 .ccr-seq-list[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
@@ -90,7 +98,7 @@ export function draw(ctx) {
   const stepsH = v.steps ? 14 + 36 + 70 : 0;
   const ruleH = v.rule ? GAP + 60 : 0;
   const choicesH = (v.choices || []).length ? GAP + K + 4 : 0;
-  const closeH = (v.close || []).length && !sumsH ? 12 + 40 : 0; // a close line takes the sums' row when there is one
+  const closeH = ((v.close || []).length || v.running) && !sumsH ? 12 + 40 : 0; // a close line takes the sums' row when there is one
   // the arcs' room shrinks (never under 56) when the slot is tight, so the strip keeps inside its slot (V9)
   const arcH = Math.max(56, Math.min(ARC_H, H - (bh + sumsH + stepsH + ruleH + choicesH + closeH)));
   const total = arcH + bh + sumsH + stepsH + ruleH + choicesH + closeH;
@@ -174,7 +182,45 @@ export function draw(ctx) {
 
   // ---- the closing line under the boxes (hidden until entered) ----
   const close = v.close || [];
-  if (close.length) {
+  // ---- the running sum (running: true): every part drawn once, shown up to `upto` (no redraw as it grows) ----
+  const run = { terms: [], plus: [], eq: [], tot: [], extra: [] };
+  let runEl = null;
+  const sign = (t) => /^[=+−×÷-]$/.test(t) || t === 'x';
+  if (v.running) {
+    runEl = h('div', { class: 'ccr-seq-close', role: 'math' });
+    terms.forEach((t, i) => {
+      const d = i ? t - terms[i - 1] : t;
+      if (i) runEl.append(run.plus[i] = h('span', {}, '+'));
+      const c = h('span', { class: 'ccr-seq-chip' }, ctx.text(String(d)));
+      ctx.part(c, { name: 'run-term', index: i, kind: 'surface', look: 'plain', data: { index: i, value: d } });
+      runEl.append(run.terms[i] = c);
+      if (i) {
+        const tc = h('span', { class: 'ccr-seq-chip' }, ctx.text(String(t)));
+        ctx.part(tc, { name: 'run-total', index: i, kind: 'surface', look: 'group', data: { index: i, value: t } });
+        runEl.append(run.eq[i] = h('span', {}, '='), run.tot[i] = tc);
+      }
+    });
+    // the close's words after its running part (1 + 3 + 5 = 9, then = 3 times 3)
+    for (const raw of close.slice(2 * N + 1)) {
+      const t = ctx.text(String(raw).trim());
+      if (sign(t)) { runEl.append(run.extra[run.extra.length] = h('span', {}, t === 'x' ? '×' : t)); continue; }
+      const c = h('span', { class: 'ccr-seq-chip' }, t);
+      ctx.part(c, { name: 'close-term', kind: 'surface', look: 'group', data: { value: t } });
+      runEl.append(run.extra[run.extra.length] = c);
+    }
+    runEl.style.top = `${fmt(rowY + bh + 12)}px`;
+    ctx.part(runEl, { name: 'run', index: 0, kind: 'text' });
+    root.append(runEl);
+  }
+  const showRun = (upto, closed) => {
+    if (!runEl) return;
+    const off = (n, on) => { if (!n) return; if (on) n.dataset.seqOff = ''; else delete n.dataset.seqOff; };
+    run.terms.forEach((n, i) => { off(n, i > upto); off(run.plus[i], i > upto); off(run.eq[i], i !== upto); off(run.tot[i], i !== upto); });
+    run.extra.forEach((n) => off(n, !closed));
+    runEl.setAttribute('aria-label', [...runEl.children].filter((n) => !n.hasAttribute('data-seq-off')).map((n) => n.textContent).join(' '));
+  };
+  showRun(v.running ? (v.upto ?? -1) : -1, !!v.closed);
+  if (close.length && !v.running) {
     const line = h('div', { class: 'ccr-seq-close', role: 'math', 'aria-label': close.join(' ') });
     let after = false;
     for (const raw of close) {
@@ -283,9 +329,54 @@ export function draw(ctx) {
     await Promise.all([...anims, ...blanksIn].map((a) => a.finished.catch(() => {})));
   }
 
+  // a drawn part of any component on the board: { id, part, index? } (the last one in view without index)
+  const find = (f) => {
+    if (!f) return null;
+    const b = root.closest('.ccr-board') || root;
+    const all = [...b.querySelectorAll(`[data-comp="${f.id}"][data-part="${f.part}"]`)].filter((n) => !n.hasAttribute('data-ccr-out'));
+    return f.index === undefined ? all.pop() : all.find((n) => n.dataset.index === String(f.index));
+  };
+  /** sum: the running sum takes part `at` (from: the part it flies in from), and its new total. */
+  async function sum({ at = 0, from } = {}) {
+    const K = kit(ctx);
+    const was = run.eq[at - 1] ? [run.eq[at - 1], run.tot[at - 1]] : [];
+    // the last total leaves; the + is written as the part flies in
+    if (!K.reduced && was.length && !was[0].hasAttribute('data-seq-off')) await K.leave(was);
+    ctx.set({ upto: at });
+    for (const n of was) for (const a of n.getAnimations()) a.cancel();
+    if (K.reduced || !runEl) return;
+    const eq = run.eq[at] ? [run.eq[at], run.tot[at]] : [];
+    for (const n of eq) n.style.opacity = '0';
+    const src = find(from);
+    if (run.plus[at]) K.typeIn([run.plus[at]]);
+    if (src) await K.fly(src, run.terms[at]); else await K.typeIn([run.terms[at]]);
+    const landed = K.bounce(run.terms[at]);
+    for (const n of eq) n.style.opacity = '';
+    if (eq.length) { K.sound('sound:tick'); await K.typeIn(eq); await K.bounce(eq[1], true); }
+    await landed;
+  }
+  /** drop: the running total travels into box `at` (the step then enters the term there). */
+  async function drop({ at = 0 } = {}) {
+    const K = kit(ctx);
+    if (K.reduced || !runEl) return;
+    const up = (ctx.values.upto ?? -1), src = up > 0 ? run.tot[up] : run.terms[Math.max(0, up)];
+    const to = blankEls[at] || boxes[at];
+    if (src && to) await K.fly(src, to, { look: src, lift: K.X('arcLift') / 3 });
+  }
+  /** close: the close's words after the running sum are written (= 5 times 5). */
+  async function closeUp() {
+    const K = kit(ctx);
+    ctx.set({ upto: N - 1, closed: true });
+    if (K.reduced || !run.extra.length) return;
+    K.sound('sound:tick');
+    await K.typeIn(run.extra);
+    await K.bounce(run.extra[run.extra.length - 1], true);
+  }
+
   return {
-    moves: { spread },
+    moves: { spread, ...(v.running ? { sum, drop, close: closeUp } : {}) },
     update(values) {
+      if (v.running && ('upto' in values || 'closed' in values)) { v.upto = values.upto; v.closed = values.closed; showRun(values.upto ?? -1, !!values.closed); }
       const i = openBlank(); if (i !== undefined && 'value' in values) write(i, values.value);
       // the rule's slots are written in place (no redraw, so what has entered stays in)
       if (values.ruleFilled && v.rule) ruleSlots.forEach((n, k) => { n.textContent = String(v.rule[k]); n.dataset.look = 'blank-filled'; });

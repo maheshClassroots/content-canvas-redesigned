@@ -9,36 +9,19 @@
   "params": {
     "n": { "type": "integer", "min": 0, "max": 12, "default": 4, "means": "the square's side" },
     "plan": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "the side it will reach, so nothing shrinks (0: n)" },
-    "rows": {
-      "type": "list",
-      "of": { "type": "integer", "min": 1, "max": 8 },
-      "minItems": 1,
-      "maxItems": 6,
-      "default": [4],
-      "means": "triangle: the rows of each triangle"
-    },
-    "shape": {
-      "type": "enum",
-      "values": ["square", "triangle", "two-rows", "odd"],
-      "default": "square",
-      "means": "growing: the picture each stage grows (odd: two columns filled from the top, 2k - 1 dots)"
-    },
+    "rows": { "type": "list", "of": { "type": "integer", "min": 1, "max": 8 }, "minItems": 1, "maxItems": 6, "default": [4], "means": "triangle: the rows of each triangle" },
+    "shape": { "type": "enum", "values": ["square", "triangle", "two-rows", "odd"], "default": "square", "means": "growing: the picture (odd: two columns from the top, 2k - 1 dots)" },
     "terms": { "type": "integer", "min": 2, "max": 8, "default": 4, "means": "growing: how many stages" },
     "labels": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a short label under each stage" },
     "counts": { "type": "boolean", "default": false, "means": "the number of dots under each stage (or the square)" },
-    "notes": {
-      "type": "list",
-      "of": { "type": "string", "maxLength": 24 },
-      "maxItems": 8,
-      "means": "growing: a bold ink line under each stage, under its label (1 times 1 = 1, or the term number)"
-    },
-    "blank": {
-      "type": "integer",
-      "min": 0,
-      "max": 3,
-      "default": 0,
-      "means": "growing: the last stages drawn as empty dashed boxes, the learner's to fill"
-    }
+    "notes": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a bold line under each label (1 times 1 = 1)" },
+    "blank": { "type": "integer", "min": 0, "max": 3, "default": 0, "means": "growing: the last stages as dashed boxes to fill" },
+    "view": { "type": "enum", "values": ["row", "one"], "default": "row", "means": "growing: stages in a row, or one (at) growing in place" },
+    "at": { "type": "integer", "min": 0, "max": 8, "default": 0, "means": "one: the stage drawn (0: none yet)" }
+  },
+  "moves": {
+    "grow": { "means": "one: stage + 1 grows in dot by dot, then its count", "args": { "stage": { "type": "integer", "min": 0, "max": 7, "required": true, "means": "from 0" } } },
+    "row": { "means": "the stages come in a row, named", "args": { "labels": { "type": "list", "of": "string", "maxItems": 8, "means": "labels" }, "notes": { "type": "list", "of": "string", "maxItems": 8, "means": "notes" } } }
   },
   "variants": {
     "square": {
@@ -60,10 +43,11 @@
     },
     "growing": {
       "purpose": "stages of a pattern in a row; dot data { stage, new } marks each stage's new part",
-      "params": ["shape", "terms", "labels", "counts", "notes", "blank"],
+      "params": ["shape", "terms", "labels", "counts", "notes", "blank", "view", "at"],
       "parts": ["stage", "dot", "label", "note", "count"],
       "counts": { "stage": "terms", "label": "terms", "count": "terms", "note": "terms" },
       "verbs": ["pick"],
+      "moves": ["grow", "row"],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:dot-field.growing", "variant:growing-picture.dots"]
     }

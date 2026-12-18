@@ -1,3 +1,5 @@
+import { kit } from '../../packs/motion/kit.js';
+
 // dot-field - countable dots. Drawn 1:1 in its slot (viewBox = the slot box).
 //   square:   n x n dots on a pitch planned for `plan`; dot data { col, row, ring } counted from the
 //             bottom-left (ring k = the k-th L: col == k or row == k).
@@ -5,6 +7,10 @@
 //   growing:  stages 1..terms of a shape in a row, bottoms on one line, one pitch for all;
 //             dot data { stage, new } (new: not in the stage before). label[k], note[k] and count[k] under each stage.
 //             The last `blank` stages are empty dashed boxes (look target) for the learner.
+//             view "one": only stage `at` (0: none yet), centred, on a pitch planned for the last stage; dots
+//             ordered by the stage they came in (index i is the same dot at every stage); count[at - 1] is the
+//             new part's size, under it. Own moves: grow { stage } (the picture recentres, the new part comes
+//             in dot by dot, its count is written) and row { labels, notes } (every stage in a row, one by one).
 // Parts: dot[i] (figure), stage[k] (growing: the stage's group, with a hit area; the tap target for pick),
 //        label[k], note[k], count[k] (text; count hidden unless counts: true).
 // Rest looks only: a dot at rest is the hue's base; every other state paints from --p-* (muted: an empty
@@ -32,14 +38,14 @@ export function stageDots(shape, k) {
   const out = [];
   if (shape === 'triangle') {
     // rows from the top: 1, 2, ..., k dots, centred; the new part is the bottom row
-    for (let r = 0; r < k; r++) for (let c = 0; c <= r; c++) out.push({ col: c + (k - 1 - r) / 2, row: k - 1 - r, new: r === k - 1 });
+    for (let r = 0; r < k; r++) for (let c = 0; c <= r; c++) out.push({ col: c + (k - 1 - r) / 2, row: k - 1 - r, new: r === k - 1, born: r + 1 });
   } else if (shape === 'odd') {
     // 2k - 1 dots in two columns, filled row by row from the top; the new part is the last two
-    for (let i = 0; i < 2 * k - 1; i++) out.push({ col: i % 2, row: -Math.floor(i / 2), new: k > 1 && i >= 2 * k - 3 });
+    for (let i = 0; i < 2 * k - 1; i++) out.push({ col: i % 2, row: -Math.floor(i / 2), new: k > 1 && i >= 2 * k - 3, born: i ? Math.floor((i - 1) / 2) + 2 : 1 });
   } else if (shape === 'two-rows') {
-    for (let c = 0; c < k; c++) for (let r = 0; r < 2; r++) out.push({ col: c, row: r, new: c === k - 1 });
+    for (let c = 0; c < k; c++) for (let r = 0; r < 2; r++) out.push({ col: c, row: r, new: c === k - 1, born: c + 1 });
   } else {
-    for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) out.push({ col: c, row: r, new: c === k - 1 || r === k - 1 });
+    for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) out.push({ col: c, row: r, new: c === k - 1 || r === k - 1, born: Math.max(c, r) + 1 });
   }
   return out;
 }
@@ -96,6 +102,23 @@ export function draw(ctx) {
       x += (n + 1.5) * p;
     });
     svg.setAttribute('aria-label', `Triangles of dots with ${rows.join(', ')} rows`);
+  } else if (v.view === 'one') {
+    // one picture, stage `at`, centred; the pitch is planned for the last stage so nothing shrinks
+    const shape = v.shape || 'square', T = v.terms || 4, at = Math.max(0, Math.min(T, v.at || 0));
+    const [fw, fh] = sizeOf(shape, T);
+    const room = H - COUNT_H - 12;
+    const p = Math.min(64, (W - 16) / (fw + 1), room / fh), r = p * 0.32;
+    const pts = at ? stageDots(shape, at).map((d, i) => ({ ...d, i })).sort((a, b) => a.born - b.born || a.i - b.i) : [];
+    const xs = pts.map((d) => d.col * p), ys = pts.map((d) => -d.row * p);
+    const mx = pts.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0, my = pts.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0;
+    const ox = W / 2 - mx, oy = room / 2 + 6 - my;
+    for (const d of pts) svg.append(dot(ox + d.col * p, oy - d.row * p, r, { stage: d.born - 1, new: d.born === at }));
+    if (at) {
+      const fresh = pts.filter((d) => d.born === at);
+      const cxNew = ox + Math.max(...fresh.map((d) => d.col)) * p, yb = oy + Math.max(...ys) + p / 2 + 26;
+      svg.append(text('ccr-df-count', cxNew, yb, String(fresh.length), 'count', at - 1, false));
+    }
+    svg.setAttribute('aria-label', at ? `Picture ${at} of ${T}: ${pts.length} dots, ${pts.filter((d) => d.born === at).length} new` : 'A growing picture, not yet drawn');
   } else {
     const shape = v.shape || 'square', T = v.terms || 4;
     const labels = v.labels || [], notes = v.notes || [], blanks = v.blank || 0;
@@ -149,6 +172,7 @@ export function draw(ctx) {
   ctx.el.append(svg);
 
   return {
+    ...(variant === 'growing' ? { moves: growMoves(ctx) } : {}),
     verbs: { pick: ({ index } = {}) => ({ value: { index }, target: { part: 'stage', index } }) },
     candidates: (verb, answer) => {
       const want = typeof answer === 'object' && answer ? answer.index : answer;
@@ -156,4 +180,63 @@ export function draw(ctx) {
       return [{ index: want }, ...[...Array(T).keys()].filter((i) => i !== want).slice(0, 2).map((i) => ({ index: i }))];
     },
   };
+}
+
+// ---- own moves (growing): the picture grows in place, then the stages stand in a row ----
+function growMoves(ctx) {
+  const q = (sel) => [...ctx.el.querySelectorAll(sel)];
+  const dots = () => q('.ccr-df-dot');
+  /** grow: picture `stage + 1` stands; the dots there glide to the new centre, the new part comes in dot by dot, its count is written. */
+  async function grow({ stage = 0 } = {}) {
+    const K = kit(ctx);
+    const was = dots().map((d) => [+d.getAttribute('cx'), +d.getAttribute('cy')]);
+    ctx.set({ view: 'one', at: stage + 1 });
+    if (K.reduced) return;
+    const now = dots(), fresh = now.slice(was.length); // dots are ordered by the stage they came in
+    const count = q('.ccr-df-count').filter((t) => !t.hasAttribute('data-ccr-out'));
+    for (const d of fresh) d.style.opacity = '0';
+    for (const c of count) c.style.opacity = '0';
+    if (was.length) K.sound('sound:whoosh');
+    await Promise.all(now.slice(0, was.length).map((d, i) => K.done(K.anim(d, [{ translate: `${(was[i][0] - +d.getAttribute('cx')).toFixed(2)}px ${(was[i][1] - +d.getAttribute('cy')).toFixed(2)}px` }, { translate: '0 0' }],
+      { duration: K.D('morph'), easing: K.E('move') }))));
+    for (let i = 0; i < fresh.length; i++) {
+      const d = fresh[i];
+      d.style.opacity = '';
+      K.sound('sound:tick');
+      Object.assign(d.style, { transformBox: 'fill-box', transformOrigin: 'center' });
+      K.anim(d, [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.25, offset: 0.6 }, { opacity: 1, scale: 1 }], { duration: K.D('enter'), easing: K.E('out') });
+      await K.wait(Math.max(K.D('typeGap'), Math.min(K.D('deal') / 2, 900 / fresh.length)));
+    }
+    await K.wait(K.D('enter'));
+    for (const c of count) c.style.opacity = '';
+    K.sound('sound:pop');
+    await K.typeIn(count);
+  }
+  /** row: the picture gives way to every stage in a row, named, coming in one at a time. */
+  async function row({ labels, notes } = {}) {
+    const K = kit(ctx);
+    const old = ctx.el.querySelector('svg') && ctx.el.querySelector('svg').cloneNode(true);
+    ctx.set({ view: 'row', ...(labels ? { labels } : {}), ...(notes ? { notes } : {}) });
+    if (K.reduced) return;
+    const stages = q('[data-part="stage"]'), words = (k) => q(`.ccr-df-label[data-index="${k}"],.ccr-df-note[data-index="${k}"]`);
+    if (old) {
+      for (const e of [old, ...old.querySelectorAll('*')]) { e.removeAttribute('data-part'); e.removeAttribute('data-comp'); }
+      Object.assign(old.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none' });
+      old.dataset.ccrMotion = ''; old.setAttribute('aria-hidden', 'true');
+      ctx.el.append(old);
+    }
+    for (const g of stages) g.style.opacity = '0';
+    for (const w of q('.ccr-df-label,.ccr-df-note')) w.style.opacity = '0';
+    await K.fadeOver(old);
+    for (let k = 0; k < stages.length; k++) {
+      stages[k].style.opacity = '';
+      for (const w of words(k)) w.style.opacity = '';
+      K.sound('sound:pop');
+      K.anim(stages[k], [{ opacity: 0, translate: `0 ${K.X('rise')}px` }, { opacity: 1, translate: '0 0' }], { duration: K.D('enter'), easing: K.E('out') });
+      K.typeIn(words(k), { delay: K.D('fast') });
+      await K.wait(K.D('enter') + K.D('fast'));
+    }
+    await K.wait(K.D('enter'));
+  }
+  return { grow, row };
 }

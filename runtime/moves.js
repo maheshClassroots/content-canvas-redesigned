@@ -326,7 +326,9 @@ M.highlight = {
   async p(t, a, r) {
     const off = isRel(a), tint = col(r, 'highlight-tint'), j = [];
     for (const el of t) {
-      if (isS(el)) { const n = behind(el, 'highlight'); n.style.fill = tint; j.push(an(r, n, [{ opacity: +off }, { opacity: +!off }], D('enter'), 'ease')); continue; }
+      if (isS(el)) { if (off && !tied(el.parentNode, 'highlight', el)) continue; // releasing what was never lit: nothing to fade
+        const n = behind(el, 'highlight'); n.style.fill = tint; j.push(an(r, n, [{ opacity: +off }, { opacity: +!off }], D('enter'), 'ease')); continue; }
+      if (off && !el.hasAttribute('data-ccr-was')) continue;
       const cs = getComputedStyle(el), now = { backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow === 'none' ? '0 0 0 0px transparent' : cs.boxShadow, color: cs.color };
       j.push(an(r, el, [now, off ? { backgroundColor: 'transparent', boxShadow: '0 0 0 0px transparent', color: getComputedStyle(el.parentElement).color } : { backgroundColor: tint, boxShadow: `0 0 0 4px ${tint}`, color: col(r, 'highlight-ink') }], D('enter'), 'ease'));
     }
