@@ -3,14 +3,14 @@
   "chapter": "CBG06P1C01",
   "title": "Patterns in Mathematics (CBSE Grade 6, algebra, patterns)",
   "band": "upper",
-  "about": "The chapter pack for the G06C01 kits (D9). The general shape of each kit's sequence lives in its widget (widgets/<kit>/widget.json, a template with holes); what is lesson-specific (the numbers, the lines, which stage is new, the captions) lives here as presets: complete widget instances. Each preset is also kept as its widget's reference board (widgets/<kit>/boards/) and as its bench rebuild (bench/rebuild/<key>.json); those are copies of the files here.",
+  "about": "The chapter pack for the G06C01 kits (D9). The general shape of each kit's sequence lives in its widget (widgets/<kit>/widget.json, a template with holes); what is lesson-specific (the numbers, the lines, which stage is new, the captions) lives here as presets: complete widget instances. These presets are the only copy: tools/specs.mjs lists them as their widget's reference boards and, by their key, as bench rebuilds (no copies under widgets/<kit>/boards/ or bench/rebuild/).",
   "kits": {
     "sequence-strip": {
       "widget": "widget:sequence-strip",
       "component": "sequence.strip",
       "presets": {
-        "odd-numbers": { "file": "presets/sequence-strip-odd-numbers.json", "board": "widgets/sequence-strip/boards/odd-numbers.json", "idea": "add", "status-quo": "Odd numbers 1, 3, 5, 7" },
-        "rule-on-the-steps": { "file": "presets/sequence-strip-rule-on-the-steps.json", "board": "widgets/sequence-strip/boards/rule-on-the-steps.json", "idea": "rule", "status-quo": "Test a rule on the steps" }
+        "odd-numbers": { "file": "presets/sequence-strip-odd-numbers.json", "idea": "add", "status-quo": "Odd numbers 1, 3, 5, 7" },
+        "rule-on-the-steps": { "file": "presets/sequence-strip-rule-on-the-steps.json", "idea": "rule", "status-quo": "Test a rule on the steps" }
       },
       "sequence": ["setup (list presets: the plain list)", "find-pattern (list presets: the list spreads into boxes)", "your-rule (rule presets: blank slots; the rule is written as the first test begins)", "arcs: one per step, the gold on its term", "tests: the rule tried on each step", "asks: the learner keys the next term in its blank", "fills: the app writes the next term", "makes: the rule makes the next step and term", "result"],
       "learner": "Learners answer: put the kit's questions in the asks hole (value, reply), before the fills they precede."
@@ -19,7 +19,7 @@
       "widget": "widget:growing-picture",
       "component": "dot-field.growing",
       "presets": {
-        "squares-as-dots": { "file": "presets/growing-picture-squares-as-dots.json", "board": "widgets/growing-picture/boards/squares-as-dots.json", "idea": "squares", "status-quo": "Square numbers as dots 1, 4, 9, 16, 25" }
+        "squares-as-dots": { "file": "presets/growing-picture-squares-as-dots.json", "idea": "squares", "status-quo": "Square numbers as dots 1, 4, 9, 16, 25" }
       },
       "sequence": ["picture-1", "drop-1", "per picture k: grow-k, count-k, drop-k", "result", "squares", "what-it-shows"]
     },
@@ -28,7 +28,7 @@
       "component": "figure.corner",
       "tier": "open",
       "presets": {
-        "side-4": { "file": "presets/cube-to-hexagon-side-4.json", "board": "widgets/cube-to-hexagon/boards/side-4.json", "idea": "shell", "status-quo": "A cube from its corner (side 4)" }
+        "side-4": { "file": "presets/cube-to-hexagon-side-4.json", "idea": "shell", "status-quo": "A cube from its corner (side 4)" }
       },
       "sequence": ["cube", "corner", "edges", "faces", "sum", "travel", "peel", "close"]
     }

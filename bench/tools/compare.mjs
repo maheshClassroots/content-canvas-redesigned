@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { specPath } from '../../tools/specs.mjs';
 
 const require = createRequire((process.env.NODE_PATH || '.') + '/');
 const { chromium } = require('playwright');
@@ -111,7 +112,7 @@ async function cdpMetrics(cdp) {
 // ---------------------------------------------------------------- ccr
 function bundle(key) {
   const out = path.join(APPLETS, key + '.html');
-  const txt = execFileSync('node', [path.join(REPO, 'bin/ccr.mjs'), 'bundle', path.join(BENCH, 'rebuild', key + '.json'), '--out', out], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const txt = execFileSync('node', [path.join(REPO, 'bin/ccr.mjs'), 'bundle', path.join(REPO, specPath(key) || `bench/rebuild/${key}.json`), '--out', out], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 });
   const r = JSON.parse(txt);
   const b = r.bytes || {};
   return { total: b.total, js: b.js, css: b.css, data: b.data, specs: b.specs, fileBytes: size(out), types: r.kept && r.kept.types, notes: r.notes };

@@ -13,6 +13,7 @@ import { route } from '../router/route.js';
 import { answerEntry, matchAnswer } from '../runtime/resolve.js';
 import { answerForms } from '../runtime/validate.js';
 import { plan, solve } from '../runtime/layout.js';
+import { widgetBoards, packPresets } from '../tools/specs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = REPO;
@@ -323,12 +324,19 @@ async function libraryTests() {
   let wdirs = [];
   try { wdirs = fs.readdirSync(path.join(REPO, 'widgets')).sort(); } catch { /* none */ }
   for (const w of wdirs) {
-    const bdir = path.join(REPO, 'widgets', w, 'boards');
-    if (!fs.existsSync(bdir)) continue;
-    for (const f of fs.readdirSync(bdir).filter((f) => f.endsWith('.json')).sort()) {
-      const errs = validate(readJSON(path.join(bdir, f)), lib).filter((e) => e.severity !== 'warn');
-      out.push(t(`widget board ${w}/${f}`, !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
+    // the widget's own boards and its chapter-pack presets (the one copy of each: tools/specs.mjs)
+    for (const f of widgetBoards(w, REPO)) {
+      const errs = validate(readJSON(path.join(REPO, f)), lib).filter((e) => e.severity !== 'warn');
+      out.push(t(`widget board ${w}: ${f}`, !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
     }
+  }
+  // check:one-copy: a chapter-pack preset is the only copy of its board; no widget board or bench rebuild repeats its key
+  {
+    const keys = new Map(packPresets(REPO).filter((p) => p.key).map((p) => [p.key, p.path]));
+    const others = [...wdirs.flatMap((w) => widgetBoards(w, REPO).filter((f) => f.startsWith('widgets/'))),
+      ...(fs.existsSync(path.join(REPO, 'bench', 'rebuild')) ? fs.readdirSync(path.join(REPO, 'bench', 'rebuild')).filter((f) => f.endsWith('.json')).map((f) => `bench/rebuild/${f}`) : [])];
+    const dup = others.filter((f) => { const k = (readJSON(path.join(REPO, f)) || {}).key; return k && keys.has(k); }).map((f) => `${f} repeats ${keys.get(readJSON(path.join(REPO, f)).key)}`);
+    out.push(t('one-copy: pack presets are not copied', !dup.length, dup.join('; ')));
   }
   const bench = path.join(REPO, 'bench', 'rebuild');
   if (fs.existsSync(bench)) {

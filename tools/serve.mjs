@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { widgetBoards } from './specs.mjs';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
@@ -43,9 +44,7 @@ export function createServer() {
         try { files = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }
         return { name, boards: files.map((f) => `${dir}/${f}`) };
       });
-      const wb = listing('widgets', 'widget.json').flatMap((w) => {
-        try { return fs.readdirSync(path.join(ROOT, 'widgets', w, 'boards')).filter((f) => f.endsWith('.json')).sort().map((f) => `widgets/${w}/boards/${f}`); } catch { return []; }
-      });
+      const wb = listing('widgets', 'widget.json').flatMap((w) => widgetBoards(w, ROOT)); // own boards + chapter-pack presets
       groups.splice(1, 0, { name: 'Widget boards', boards: wb });
       return send(res, 200, JSON.stringify({ groups }), MIME['.json']);
     }
