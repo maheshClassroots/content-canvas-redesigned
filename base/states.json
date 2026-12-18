@@ -362,17 +362,8 @@
     }
   },
   "divergences": {
-    "about": "Where a ccr component variant takes a state its chapter 06 element does not list. Kept as they are (18 Dec 2026: only the pill and secondary button looks changed); each is a decision for later. tools test: check:state-element fails on a divergence not listed here.",
+    "about": "Where a ccr component variant takes a state its chapter 06 element does not list. 18 Dec 2026: controls are judged in the outcome slot and muted/revealed follow 06 (the human: follow chapter 06 for both); only the text-family ones remain, kept for now. tools test: check:state-element fails on a divergence not listed here.",
     "list": {
-      "arrange.set":           { "states": ["muted", "revealed"], "why": "a tap pill (chip) takes neither in 06; ccr mutes the chips not in play and reveals a chip's right home" },
-      "blank.slot":            { "states": ["muted", "revealed"], "why": "an input field takes neither in 06; ccr reveals the answer in the blank after the ladder" },
-      "button.action":         { "states": ["selected", "correct", "wrong"], "why": "06 judges a button in its outcome slot and never selects it; ccr can badge it" },
-      "counter.step":          { "states": ["selected", "correct", "wrong", "complete"], "why": "06 judges a counter in its outcome slot; ccr badges its value box" },
-      "slider.track":          { "states": ["selected", "correct", "wrong", "revealed", "complete"], "why": "06 judges a slider in its outcome slot; ccr badges its thumb" },
-      "toggle.switch":         { "states": ["selected", "correct", "wrong", "complete"], "why": "06 has no switch row; ccr maps it to the slider (a value the learner sets) and badges it" },
-      "option.set":            { "states": ["muted"], "why": "06 options take disabled, not muted; ccr recedes the options not picked once the answer is judged" },
-      "pad.keys":              { "states": ["muted", "revealed"], "why": "06 number pad takes neither; ccr reveals the answer in its box after the ladder" },
-      "pill.tap":              { "states": ["muted", "revealed"], "why": "06 tap pill takes neither; ccr mutes and reveals like an option" },
       "text.line":             { "states": ["selected", "disabled"], "why": "06 text takes neither; ccr outlines a selected line and fades an out-of-play one" },
       "list.rows":             { "states": ["selected", "disabled"], "why": "as text.line" },
       "table.grid":            { "states": ["selected", "disabled"], "why": "as text.line" },

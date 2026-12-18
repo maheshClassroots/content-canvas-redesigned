@@ -236,7 +236,7 @@ const frames = (r, k) => [...r.board.querySelectorAll(`[data-ccr-motion=frame][d
 const fbox = (n) => (n.tagName === 'rect' ? ['x', 'y', 'width', 'height'].map((k) => +n.getAttribute(k)) : ['left', 'top', 'width', 'height'].map((k) => parseFloat(n.style[k])));
 M.frame = {
   ms: (a, n, i) => (a.form === 'answer' || a.stressed || a.form === 'release' || i.travel ? D('enter') : D('fast')),
-  s: (t, a) => (a.form === 'release' ? null : a.form === 'answer' || a.stressed ? 'sound:solved' : 'sound:tick'),
+  s: (t, a) => (a.form === 'release' || a.quiet ? null : a.form === 'answer' || a.stressed ? 'sound:solved' : 'sound:tick'), // quiet: a shown answer is not solved
   node: (t, a, r) => memo(r, 'n', () => {
     const p = J.T.frame.pad, svg = t.every((el) => isS(el) && el.parentNode === t[0].parentNode), kind = a.form === 'answer' || a.stressed ? 'answer' : 'focus';
     const u = svg ? uni(t.map((el) => el.getBBox()).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height }))) : uni(t.map((el) => bx(r, el)));

@@ -205,6 +205,53 @@ export class Parts {
       if (!node.isConnected) { o.mark?.remove(); o.ring?.remove(); this.overlay.delete(node); continue; }
       this.placeSvg(node, o);
     }
+    for (const [id, o] of this.outcomes || []) {
+      if (!o.rec.el.isConnected) { o.el.remove(); this.outcomes.delete(id); continue; }
+      this.placeOutcome(o);
+    }
+  }
+
+  /**
+   * outcome(rec, result): the outcome slot (chapter 06). A control judged beside itself (button, slider, counter,
+   * switch) never takes correct or wrong: its verdict is a mark in the slot beside it. result 'correct' | 'wrong' | null.
+   */
+  outcome(rec, result, tref = null) {
+    this.outcomes = this.outcomes || new Map();
+    const id = rec.spec.id;
+    let o = this.outcomes.get(id);
+    const root = rec.el.firstElementChild || rec.el;
+    // D5: a practice board shows no tick on a control, only the not-yet cross
+    if (result === 'correct' && this.board.profile === 'practice') result = null;
+    if (!result) { if (o) { o.el.remove(); this.outcomes.delete(id); } root.removeAttribute('aria-description'); return; }
+    if (!o) {
+      const el = rec.el.ownerDocument.createElement('span');
+      el.className = 'ccr-mark ccr-outcome';
+      el.dataset.outcome = id;
+      this.board.overlayEl.appendChild(el);
+      o = { el, rec };
+      this.outcomes.set(id, o);
+    }
+    o.tref = tref;
+    o.el.dataset.mark = result;
+    o.el.textContent = ((((this.board.base.states || {}).badges || {})[result]) || {}).glyph || '';
+    root.setAttribute('aria-description', result === 'wrong' ? 'not yet' : 'right');
+    this.placeOutcome(o);
+  }
+
+  /** The slot sits one tight gap beside the control's drawn box, centred on it (left of it when the board ends). */
+  placeOutcome(o) {
+    const root = o.rec.el.firstElementChild || o.rec.el;
+    const box = this.board.rectOf(root);
+    if (!box) return;
+    // centred on the judged part (a slider's thumb, a counter's value), beside the whole control
+    const part = o.tref && o.tref.part !== undefined ? this.find(o.tref)[0] : null;
+    const at = (part && (isSvg(part.node) ? this.drawnRect(part.node) : this.board.rectOf(part.node))) || box;
+    const t = this.board.base.tokens || {};
+    const size = (t.sizes || {}).outcome || 28, gap = (t.spacing || {}).tight || 8;
+    const W = ((t.board || {}).width) || 924;
+    let x = box.x + box.w + gap;
+    if (x + size > W) x = box.x - gap - size;
+    Object.assign(o.el.style, { left: `${x}px`, top: `${at.y + at.h / 2 - size / 2}px`, right: 'auto' });
   }
 
   dropOverlay(node) {

@@ -74,12 +74,12 @@
       "do": [{ "state": "muted", "target": { "id": "pic-a" } }]
     },
     {
-      "id": "muted-option",
+      "id": "disabled-option",
       "by": "app",
-      "line": "The second option steps back: muted, and it still presses.",
+      "line": "The second option is out of play: disabled, it no longer presses.",
       "do": [
         { "state": "default", "target": { "id": "pic-a" } },
-        { "state": "muted", "target": { "id": "opts", "part": "choice", "index": 1 } }
+        { "state": "disabled", "target": { "id": "opts", "part": "choice", "index": 1 } }
       ]
     },
     {

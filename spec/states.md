@@ -34,14 +34,18 @@ What a part may be set to is decided by its **element**:
 
 The library page section "States by element" draws every element in every state with the real paint, in both themes.
 
+## Judging and show-it (ruling S2)
+
+- **Outcome slot:** button, slider, counter and toggle are judged in a mark beside the control, never on it. A practice board shows only the cross.
+- **Show-it by element:**
+  - option: `revealed`
+  - figure: `revealed` on a practice board; framed as the answer (Frame `answer`, quiet) on a Learn board
+  - field, pad, counter, slider: the answer is written in place, with no mark, and a stale cross in the slot is cleared
+  - tap pill and chips: gold highlight
+- **A part that now shows the right answer drops its wrong mark.** The wrong tries that stay wrong keep theirs until the question is solved.
+
 ## Divergences (kept as they are)
 
-`base/states.json` `divergences.list` records 15 places where a ccr variant takes a state its element does not list. Each comes with a reason.
-
-The ones that matter most for a decision:
-
-- **button, slider, counter, toggle take correct and wrong.** Chapter 06 judges these in the outcome slot beside the control, and never on the control itself.
-- **option, tap pill, arrange chips and pad take muted and revealed.** ccr recedes the answers that were not picked and reveals the right one after the ladder. Chapter 06 uses disabled for the first, and allows revealed only on an option or a practice target.
-- **text, list, table and maths-text take selected and disabled.** Chapter 06 text takes neither.
+`base/states.json` `divergences.list` records the places where a ccr variant takes a state its element does not list. Each comes with a reason. Only the text family is left: text, list, table and maths-text take selected and disabled, which chapter 06 text does not.
 
 `check:state-element` (in `node bin/ccr.mjs test`) fails on any new divergence, and also on a recorded one that is no longer true.

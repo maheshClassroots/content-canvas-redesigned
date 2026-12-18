@@ -234,6 +234,8 @@ const FIXED = `
   outline:var(--ccr-ring-w) solid var(--ccr-ring);outline-offset:0;pointer-events:none;z-index:1}
 :active>.ccr-ring{visibility:hidden}
 .ccr-overlay .ccr-ring,.ccr-overlay .ccr-mark{position:absolute}
+/* the outcome slot beside a control (chapter 06): the verdict, never on the control */
+.ccr-overlay .ccr-outcome{width:var(--ccr-size-outcome);height:var(--ccr-size-outcome);font-size:var(--ccr-size-badge-glyph)}
 /* a figure's badge may sit on its drawing: a surface halo keeps it apart */
 .ccr-overlay .ccr-mark{box-shadow:0 0 0 3px var(--ccr-surface)}
 /* keyboard focus: the same ring, held still */

@@ -17,7 +17,7 @@
       "params": ["value", "lead", "trail", "size", "form"],
       "parts": ["blank", "value", "line"],
       "verbs": ["key", "place"],
-      "element": "field", "states": ["default", "muted", "emphasis", "attention", "correct", "wrong", "revealed", "disabled"],
+      "element": "field", "states": ["default", "emphasis", "attention", "correct", "wrong", "disabled"],
       "aliases": ["variant:blank.slot"]
     }
   },

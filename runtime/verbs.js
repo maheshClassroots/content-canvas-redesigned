@@ -14,6 +14,9 @@ import { createLadder } from './ladder.js';
 import { notate } from './text.js';
 import { bare, isObj, CHECK, answerEntry, matchAnswer } from './resolve.js';
 
+// Elements whose show-it writes the answer in place (chapter 06 'written'), with no paint.
+const WRITTEN = ['field', 'pad', 'counter', 'slider'];
+
 
 export class Verbs {
   constructor(board) {
@@ -120,7 +123,9 @@ export class Verbs {
     b.releaseAttention();
     // { quiet: true }: the ladder closes the act but no verdict mark is painted (flip, commit: "not judged").
     if (!out.quiet) {
-      b.setState(tref, right ? 'correct' : 'wrong');
+      const judgedRec = b.comps.get(tref.id);
+      if (judgedRec && b.judgedIn(judgedRec) === 'slot') b.parts.outcome(judgedRec, right ? 'correct' : 'wrong', tref);
+      else b.setState(tref, right ? 'correct' : 'wrong');
       for (const n of b.targets(tref)) n.dataset.ccrJudged = '';
     }
     if (rec && rec.api.judged) rec.api.judged({ right, target: tref, value: out.value });
@@ -142,7 +147,12 @@ export class Verbs {
     return r;
   }
 
-  /** Show-it: the right answer drawn as revealed beside the kept wrong attempt. */
+  /**
+   * Show-it (chapter 06): the right answer is shown by what its element allows. Revealed (correct tint, dashed edge)
+   * only on an option, or a figure on a practice board; a field, pad, counter or slider has the answer written in place;
+   * a figure on a Learn board is framed as the answer (Frame answer, quiet: no solved sound); a tap pill or chip takes
+   * the gold highlight. A part that now shows the right answer drops its wrong mark.
+   */
   async show(live, rec) {
     const b = this.board;
     const step = live.step;
@@ -156,9 +166,24 @@ export class Verbs {
       const index = isObj(answer) ? answer.index : typeof answer === 'number' ? answer : undefined;
       refs = part !== null && index !== undefined ? [{ part, index }] : [{}];
     }
+    const E = (b.base.states || {}).elements || {};
     for (const r of refs) {
       const tref = { id, ...r };
-      b.setState(tref, 'revealed');
+      const trec = b.comps.get(tref.id);
+      const el = trec ? b.elementOf(trec) : null;
+      const reveals = ((E[el] || {}).learning || []).includes('revealed') && (el !== 'figure' || b.profile === 'practice');
+      // a part that now shows the right answer (written in, or moved home) no longer carries the wrong mark
+      if (trec) {
+        const parts = tref.part !== undefined ? b.parts.find(tref) : b.parts.all(tref.id).filter((p) => p.name === b.rootPart(trec));
+        for (const p of parts) if (p.node.dataset.state === 'wrong') b.parts.paint(p, 'default');
+      }
+      if (reveals) b.setState(tref, 'revealed');
+      else if (WRITTEN.includes(el)) {
+        // reveal() wrote the answer in place (06: written, the settled answer); the kept cross no longer refers to anything
+        if (b.judgedIn(trec) === 'slot') b.parts.outcome(trec, null);
+        continue;
+      }
+      else await b.runActs([el === 'figure' ? { move: 'frame', form: 'answer', quiet: true, target: tref } : { move: 'highlight', target: tref }]);
     }
     b.emit('shown', { id: step.id, answer });
   }

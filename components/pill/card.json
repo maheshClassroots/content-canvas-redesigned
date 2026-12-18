@@ -22,7 +22,7 @@
       "params": ["label"],
       "parts": ["face", "label"],
       "verbs": ["tap", "choose"],
-      "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:pill.tap"]
     }
   },

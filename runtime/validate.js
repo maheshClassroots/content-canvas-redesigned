@@ -411,7 +411,7 @@ export function validate(spec, lib = {}) {
         if (!known.includes(st)) add('id-defined', `${ap}.state`, `state "${a.state}" is not defined`, `Use one of: ${known.join(', ')}.`);
         else if (t && t.e.variant && t.e.variant.states) {
           const allowed = list(t.e.variant.states);
-          const ok = allowed.includes(st) || (FLAGS.includes(st) && allowed.includes('correct'));
+          const ok = allowed.includes(st); // chapter 06: an element takes only the states it lists
           if (!ok) add('state-not-allowed', `${ap}.state`, `${t.e.card.type}.${t.e.variantId} does not take state "${st}"`, `Allowed: ${allowed.join(', ')}.`);
         }
         if (a.flag !== undefined && !FLAGS.includes(a.flag)) add('id-defined', `${ap}.flag`, `flag "${a.flag}" is not defined`, `Use one of: ${FLAGS.join(', ')}.`);

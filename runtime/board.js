@@ -527,7 +527,7 @@ export class Board {
     if (!rec) return [this.fail('check:id-defined', `no component "${ref.id}"`)];
     const allowed = ((rec.card.variants || {})[rec.variantId] || {}).states || rec.card.states;
     if (Array.isArray(allowed)) {
-      const ok = allowed.includes(st) || (['revealed', 'complete'].includes(st) && allowed.includes('correct')) || (st === 'default');
+      const ok = allowed.includes(st) || st === 'default'; // chapter 06: an element takes only the states it lists
       if (!ok) return [this.fail('check:state-not-allowed', `${bare(rec.card.type)}.${rec.variantId} does not take state "${st}"`, `Allowed: ${allowed.join(', ')}.`)];
     }
     let targets = ref.part !== undefined ? this.parts.find(ref) : this.parts.all(ref.id).filter((p) => p.name === this.rootPart(rec));
@@ -552,6 +552,18 @@ export class Board {
       return;
     }
     this.setState(CHECK, 'disabled');
+  }
+
+  /** The chapter 06 element a component is (base/states.json elements): its card's, or figure for a domain model. */
+  elementOf(rec) {
+    const v = (rec.card.variants || {})[rec.variantId] || {};
+    return v.element || rec.card.element || (rec.card.tier === 'domain' ? 'figure' : null);
+  }
+
+  /** Where the element is judged: 'self', 'slot' (the outcome slot beside it) or 'none'. */
+  judgedIn(rec) {
+    const e = (((this.base.states || {}).elements || {})[this.elementOf(rec)]) || {};
+    return e.judged || 'self';
   }
 
   /** The part a whole-component ref paints: the variant's first part. */

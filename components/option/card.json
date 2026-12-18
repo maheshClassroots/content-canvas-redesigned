@@ -16,7 +16,7 @@
       "parts": ["choice", "label", "letter", "group"],
       "counts": { "choice": "len(options)", "label": "len(options)", "letter": "len(options)" },
       "verbs": ["choose"],
-      "element": "option", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "attention", "revealed", "complete"],
+      "element": "option", "states": ["default", "selected", "correct", "wrong", "disabled", "attention", "revealed", "complete"],
       "aliases": ["variant:option.box", "variant:option.raised"]
     }
   },
