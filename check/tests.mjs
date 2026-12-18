@@ -12,6 +12,7 @@ import { loadLib, pointer, bare } from '../runtime/lib.js';
 import { route } from '../router/route.js';
 import { answerEntry, matchAnswer } from '../runtime/resolve.js';
 import { answerForms } from '../runtime/validate.js';
+import { plan, solve } from '../runtime/layout.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = REPO;
@@ -88,6 +89,61 @@ function expandTests() {
   const msgs = bad.errors.map((e) => e.path).sort().join(' ');
   out.push(t('expand hole errors', bad.errors.length >= 4 && bad.errors.every((e) => e.check === 'check:hole'), msgs));
   out.push(t('expand is pure', same(expand(w, inst), s) && inst.holes.m.slot === 'elsewhere'));
+  return out;
+}
+
+// the pure layout solver: every frame x flow x zone presence, mirror, the anchor column, header <= 104, vis >= 55%
+function layoutTests() {
+  const G = readJSON(path.join(REPO, 'base/layout.json'));
+  const out = [];
+  const W = G.board.width, H = G.board.height, P = G.pad, IH = H - 2 * P;
+  const inside = (b, x0, x1) => b[0] >= x0 - 0.01 && b[0] + b[2] <= x1 + 0.01 && b[1] >= P - 0.01 && b[1] + b[3] <= H - P + 0.01;
+  const overlap = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+  const measure = (k) => (k.startsWith('h') ? 40 : k.startsWith('f') ? 84 : k.startsWith('c') ? 60 : k.startsWith('e') ? 48 : G.row);
+  const frames = [['stack', {}], ['stack', { mirror: true }], ['stack', { header: 'column' }], ['stack', { header: 'column', mirror: true }],
+    ['beside', {}], ['beside', { mirror: true }], ['beside', { header: 'top' }], ['beside', { split: 'major' }]];
+  const flows = [['one', {}, 1], ['one', { explain: 'beside' }, 1], ['across', {}, 2], ['across', {}, 3], ['across', {}, 4], ['across', { explain: 'beside' }, 2], ['down', {}, 3]];
+  let n = 0; const bad = [];
+  for (const [frame, fs] of frames) for (const [flow, ws, k] of flows) for (const zh of [0, 1]) for (const zf of [0, 1]) for (const vin of [0, 1]) {
+    if (frame === 'beside' && flow === 'across') continue; // beside holds one or down
+    const members = [];
+    if (zh) members.push({ key: 'h1', slot: 'header' });
+    for (let i = 1; i <= k; i++) { members.push({ key: `v${i}`, slot: `v${i}` }); if (!(flow !== 'down' && ws.explain === 'beside' && i > 1)) members.push({ key: `e${i}`, slot: `e${i}` }); }
+    if (flow === 'across' && k === 2 && !ws.explain) members.push({ key: 'rel', slot: 'relation' });
+    if (zf) members.push({ key: 'f1', slot: 'footer' });
+    const L = plan({ frame, flow, frameSettings: fs, flowSettings: ws }, members, (key) => vin || !/^[ve]|^rel/.test(key));
+    const r = solve(L, G, measure);
+    n++;
+    const tag = `${frame}${JSON.stringify(fs)}/${flow}${JSON.stringify(ws)}x${k} h${zh} f${zf} vis${vin}`;
+    const x0 = frame === 'beside' || fs.header === 'column' ? G.side.beside : G.side.stack;
+    const keys = Object.keys(r.boxes).filter((q) => vin || !/^[ve]|^rel/.test(q)); // out-of-view items keep a reserved box
+    if (keys.some((q) => !inside(r.boxes[q], x0, W - x0))) bad.push(`${tag}: a box leaves the board`);
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) if (overlap(r.boxes[keys[i]], r.boxes[keys[j]]) > 1) bad.push(`${tag}: ${keys[i]} overlaps ${keys[j]}`);
+    if (!!r.zones.header !== !!(zh && members.length)) bad.push(`${tag}: header zone ${!!r.zones.header}`);
+    if (!!r.zones.footer !== !!zf) bad.push(`${tag}: footer zone ${!!r.zones.footer}`);
+    if (r.zones.header && fs.header !== 'column' && frame === 'stack' && r.zones.header[3] > G.headerMax) bad.push(`${tag}: header over ${G.headerMax}`);
+    if (vin && frame === 'stack' && fs.header !== 'column' && r.zones.vis[3] < G.visMin * IH) bad.push(`${tag}: vis under ${G.visMin}`);
+    if (r.over > 0.5) bad.push(`${tag}: over ${r.over}`);
+  }
+  out.push(t(`solver: ${n} frame x flow x zone-presence cases stay on the board, apart, and without overflow`, !bad.length, bad.slice(0, 4).join('; ')));
+  // mirror flips the stack frame left-right
+  const two = [{ key: 'h1', slot: 'header' }, { key: 'v1', slot: 'v1' }, { key: 'e1', slot: 'e1' }];
+  const a = solve(plan({ frame: 'beside', flow: 'one' }, two), G, measure), b = solve(plan({ frame: 'beside', flow: 'one', frameSettings: { mirror: true } }, two), G, measure);
+  out.push(t('solver: beside puts the imagery left; mirror puts it right', a.boxes.v1[0] < a.boxes.e1[0] && b.boxes.v1[0] > b.boxes.e1[0]));
+  const c = solve(plan({ frame: 'stack', flow: 'one', frameSettings: { header: 'column' } }, two), G, measure);
+  out.push(t('solver: the anchor column holds the header full height at the side; vis beside it', c.zones.header[3] === IH && c.zones.header[0] === G.side.column && c.boxes.v1[0] >= c.zones.header[0] + G.column));
+  const cm = solve(plan({ frame: 'stack', flow: 'one', frameSettings: { header: 'column', mirror: true } }, two), G, measure);
+  out.push(t('solver: a mirrored anchor column sits on the right', cm.zones.header[0] + cm.zones.header[2] === W - G.side.column && cm.boxes.v1[0] < cm.zones.header[0]));
+  const big = solve(plan({ frame: 'stack', flow: 'one' }, [{ key: 'h1', slot: 'header' }, { key: 'h2', slot: 'header' }, { key: 'v1', slot: 'v1' }]), G, () => 60);
+  out.push(t('solver: a header past 104 units is visible to check:zone-share', big.zones.header[3] > G.headerMax));
+  const one = solve(plan({ frame: 'stack', flow: 'one' }, [{ key: 'h1', slot: 'header' }, { key: 'v1', slot: 'v1' }, { key: 'f1', slot: 'footer' }]), G, measure);
+  out.push(t('solver: header + vis + footer: vis keeps at least 55% and takes the rest', one.zones.vis[3] >= G.visMin * IH && Math.abs(one.zones.vis[3] - (IH - 40 - 84 - 2 * G.gap)) < 0.01));
+  const alone = solve(plan({ frame: 'stack', flow: 'one' }, [{ key: 'h1', slot: 'header' }, { key: 'v1', slot: 'v1' }], (k) => k === 'h1'), G, measure);
+  out.push(t('solver: a header alone sits centred (zones exist only when in view)', !alone.zones.vis && Math.abs(alone.zones.header[1] - (P + (IH - 40) / 2)) < 0.01));
+  const hug = solve(plan({ frame: 'stack', flow: 'one', kind: 'intro' }, [{ key: 'h1', slot: 'header' }, { key: 'v1', slot: 'v1' }]), G, measure, () => 100);
+  out.push(t('solver: a words board keeps its block together, centred', Math.abs(hug.boxes.v1[1] - hug.zones.header[1] - 40 - G.gap) < 0.01 && Math.abs(hug.zones.header[1] - (P + (IH - 160) / 2)) < 0.01));
+  const fat = solve(plan({ frame: 'stack', flow: 'one' }, [{ key: 'v1', slot: 'v1' }, { key: 'f1', slot: 'footer' }]), G, () => 500);
+  out.push(t('solver: content that will not fit reports over (check:fit)', fat.over > 0));
   return out;
 }
 
@@ -507,6 +563,7 @@ export async function runAll({ only } = {}) {
   await add('expr', exprTests);
   await add('notation', notationTests);
   await add('expand', expandTests);
+  await add('layout', layoutTests);
   let fixLib;
   await add('validate', async () => { const r = await fixtureTests(); fixLib = r.lib; return r.out; });
   await add('router', async () => routerTests(fixLib || (await loadLib(path.join(FIX, 'lib')))));

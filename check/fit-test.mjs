@@ -5,7 +5,7 @@
 // For each domain card and variant, value sets are made from: the defaults, the examples and presets, each
 // numeric param at its max and at its min (the others at default), all numerics at max, and seeded random
 // sets. A set is kept only when the static validator passes it (in bounds, cross rules). Each set is drawn
-// in four real slots (ask model with a header, stem and options; stage model; row model-1; scene model) at
+// in four real slots (stack/one with a header, e1 working and footer options; stack/one; across v1 of two; beside v1) at
 // each frame, with every hidden part shown (a later step may enter it), and check:inside-slot is measured.
 // Exit 1 when any drawing leaves its slot.
 
@@ -35,14 +35,14 @@ function rng(seed) {
 function boards(type, variant, values) {
   const model = (slot) => ({ id: 'model', slot, type, variant, values, role: 'explanation', focus: true });
   return {
-    ask: { ccr: 1, key: 'fit', band: 'middle', layout: 'ask', moment: 'try', header: { caption: 'Fit' },
-      components: [model('model'),
-        { id: 'work', slot: 'stem', type: 'maths-text', variant: 'expression', role: 'instruction', values: { items: ['1 + 1', '2'] } },
-        { id: 'answers', slot: 'list', type: 'option', variant: 'set', role: 'instruction', values: { options: ['1', '2', '3'] } }],
+    ask: { ccr: 1, key: 'fit', band: 'middle', frame: 'stack', flow: 'one', moment: 'try', header: { caption: 'Fit' },
+      components: [model('v1'),
+        { id: 'work', slot: 'e1', type: 'maths-text', variant: 'expression', role: 'instruction', values: { items: ['1 + 1', '2'] } },
+        { id: 'answers', slot: 'footer', type: 'option', variant: 'set', role: 'instruction', values: { options: ['1', '2', '3'] } }],
       steps: [] },
-    stage: { ccr: 1, key: 'fit', band: 'middle', layout: 'stage', moment: 'model', header: { caption: 'Fit' }, components: [model('model')], steps: [] },
-    row: { ccr: 1, key: 'fit', band: 'middle', layout: 'row', moment: 'model', components: [model('model-1')], steps: [] },
-    scene: { ccr: 1, key: 'fit', band: 'middle', layout: 'scene', moment: 'model', components: [model('model')], steps: [] },
+    stage: { ccr: 1, key: 'fit', band: 'middle', frame: 'stack', flow: 'one', moment: 'model', header: { caption: 'Fit' }, components: [model('v1')], steps: [] },
+    row: { ccr: 1, key: 'fit', band: 'middle', frame: 'stack', flow: 'across', moment: 'model', components: [model('v1'), { ...model('v2'), id: 'twin', focus: false }], steps: [] },
+    scene: { ccr: 1, key: 'fit', band: 'middle', frame: 'beside', flow: 'one', moment: 'model', components: [model('v1')], steps: [] },
   };
 }
 
