@@ -69,7 +69,7 @@ Text shorthands stay: `"header": { "title": "...", "statement": "...", "eyebrow"
 | divider | at most 40% | words only allowed |
 | feedback | at most 50% | words only allowed |
 
-Fill is the tight bounding box of the authored teaching content (union of drawn content boxes), excluding actions,
+Fill is the height the authored teaching content covers (the rows of its drawn boxes, merged), excluding actions,
 padding and empty wrapper space, over the usable height (board minus padding). Never inflate type or add empty
 panels to pass.
 
@@ -135,3 +135,30 @@ kind, and maps each old slot name to a new one.
 
 Old `"layout": "<preset or alias>"` boards still load: `runtime/resolve.js` rewrites them to frame/flow/slots and
 `check:alias` warns. The repo's own boards and widgets are migrated to the new form.
+
+## 10. Implementation calls (where the contract left room)
+
+Recorded by the rebuild (runtime/layout.js, runtime/board.js, check/measure.js); each is the smallest call that kept
+the contract workable.
+
+- **Fill** counts the rows the drawn content covers (its boxes merged top to bottom), not one bounding box: the empty
+  band between a header and a small model is "empty wrapper space" and does not count. Measured at the board's
+  fullest step (check/render.mjs); content under 55% and words boards over their cap are errors.
+- **Visuals hug.** A visual is drawn once at its least box (every zone present) so type never steps down; it then
+  takes only the height it draws, and the block centres in the visualisation. A `set` that changes what a visual
+  draws re-measures it and the board glides at the next relayout.
+- **Words boards** (`intro`, `section`, `divider`, `feedback`) keep header, visualisation and footer together as one
+  centred block; a `content` board's visualisation takes all the rest.
+- **Items are reserved.** A `vK`/`eK`/`cK` keeps its place in the flow while out of view, so an entering item never
+  pushes its neighbours; per-step presence decides only whether the zones exist.
+- **Exits** close their zone at rest (the step's acts finish first, then the board glides).
+- **Text acts** hide the new text, glide the board, then enter the text (the glide still comes before the act).
+- **`down` rows** take the height of the taller of the visual (with its control) and its explanation.
+- **`relation`** takes its own measured height, centred on the row.
+- **Presets.** `scene`'s callout maps to `c1` (under the object) rather than `e1`, so a scene keeps its working in
+  `e1`; the first free slot wins when an old slot maps to a taken one (v, then e, then footer). Alias `layout:C01` stays
+  on one preset only.
+- **one-visual** is read as: a `content` board has a `vK` that is not words-only (`text`, `list`).
+- **Static estimates** (`validate.js`): `zone-share` and `reading-load` are warns (estimated heights); `fit` is an error
+  past half a unit. The drawn `zone-share` (check/measure.js) is an error.
+- **Schema budget.** The MCP board schema grew with frame/flow/kind and the relayout act; its budget moved from 5 KB to 6 KB.
