@@ -18,10 +18,10 @@
     "result": { "means": "the closing line; the gold is released", "kind": "string", "maxLength": 160, "optional": true }
   },
   "template": {
-    "ccr": 1, "layout": "stage", "moment": { "$if": "asks", "$value": "try", "$else": "model" },
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": { "$if": "asks", "$value": "try", "$else": "model" },
     "claim": { "$hole": "claim" },
     "header": { "$if": "title", "caption": { "$hole": "title" } },
-    "components": [ { "$hole": "strip", "id": "strip", "slot": "model", "role": "explanation", "focus": true } ],
+    "components": [ { "$hole": "strip", "id": "strip", "slot": "v1", "role": "explanation", "focus": true } ],
     "steps": [
       { "id": "setup", "by": "app", "line": { "$hole": "setup" }, "do": [ { "move": "enter", "target": { "id": "strip" } } ] },
       { "$if": "spread", "id": "find-pattern", "by": "app", "line": { "$hole": "spread" },

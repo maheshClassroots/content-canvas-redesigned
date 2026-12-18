@@ -94,7 +94,8 @@
   },
   "template": {
     "ccr": 1,
-    "layout": "scene",
+    "frame": "beside",
+    "flow": "one",
     "moment": "model",
     "claim": {
       "$hole": "claim"
@@ -103,12 +104,12 @@
       {
         "$hole": "object",
         "id": "object",
-        "slot": "model",
+        "slot": "v1",
         "role": "context"
       },
       {
         "id": "clue",
-        "slot": "callout",
+        "slot": "c1",
         "type": "callout",
         "variant": "fact",
         "role": "context",
@@ -120,7 +121,7 @@
       },
       {
         "id": "work",
-        "slot": "body",
+        "slot": "e1",
         "type": "story",
         "variant": "working",
         "role": "explanation",

@@ -21,14 +21,14 @@
   },
   "atLeastOne": [ { "holes": ["evidence", "later"], "means": "the evidence is built before the judging (evidence), after it (later), or both" } ],
   "template": {
-    "ccr": 1, "layout": "ask", "layoutSettings": { "arrangement": "claim" }, "moment": "try",
+    "ccr": 1, "frame": "stack", "frameSettings": { "header": "column" }, "flow": "one", "moment": "try",
     "claim": { "$hole": "claim" },
     "header": { "$if": "title", "caption": { "$hole": "title" } },
     "components": [
-      { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true },
-      { "id": "claim", "slot": "claim", "type": "callout", "variant": "claim", "role": "context", "values": { "who": { "$hole": "says.who" }, "text": { "$hole": "says.text" } } },
-      { "$if": "working", "id": "work", "slot": "stem", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
-      { "id": "verdicts", "slot": "list", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } }
+      { "$hole": "model", "id": "model", "slot": "v1", "role": "explanation", "focus": true },
+      { "id": "claim", "slot": "header", "type": "callout", "variant": "claim", "role": "context", "values": { "who": { "$hole": "says.who" }, "text": { "$hole": "says.text" } } },
+      { "$if": "working", "id": "work", "slot": "e1", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
+      { "id": "verdicts", "slot": "footer", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } }
     ],
     "steps": [
       { "id": "claim", "by": "app", "line": { "$hole": "lines.claim" }, "do": [ { "move": "enter", "target": { "id": "claim" } } ] },

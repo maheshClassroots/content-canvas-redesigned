@@ -128,11 +128,14 @@ export async function render(spec, opts = {}) {
       if (best < 3 - 0.01) record({ check: 'check:contrast-graphic', severity: 'error', path: s.path, message: `${s.what} is ${best.toFixed(2)}:1 against its neighbour; needs 3:1`, fix: 'The paint comes from the state matrix and tokens: check the state and theme.' }, `${frame}/${theme}/${label}`);
     }
     for (const f of m.findings) record(f, `${frame}/${theme}/${label}`);
+    const fk = `${frame}/${theme}`;
+    if (!label.startsWith('ladder')) { (fills[fk] ||= []).push(m.fill); kinds[fk] = m.kind; }
     report.measures.domNodes = Math.max(report.measures.domNodes, m.nodes);
     return m;
   }
 
   const restStates = {};
+  const fills = {}, kinds = {};
   for (const theme of o.themes) {
     for (const frame of o.frames) {
       const { p, ctx, bytes } = await page(frame, theme);
@@ -167,6 +170,17 @@ export async function render(spec, opts = {}) {
       }
       await ctx.close();
     }
+  }
+
+  // check:fill (L8): the tight box of the teaching content over the usable height, at the board's fullest step
+  const layoutJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'base/layout.json'), 'utf8'));
+  for (const [at, list] of Object.entries(fills)) {
+    const kind = kinds[at] || 'content';
+    const [lo, hi] = ((layoutJson.kinds || {})[kind] || {}).fill || [0, 1];
+    const most = Math.max(0, ...list);
+    report.measures.fill = { ...(report.measures.fill || {}), [at]: Math.round(most * 100) / 100 };
+    if (most < lo - 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height at its fullest; at least ${Math.round(lo * 100)}%`, fix: 'Draw the model to its room (one visual that explains), or set the board kind; never add empty panels or bigger type.' }, at);
+    if (most > hi + 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height; at most ${Math.round(hi * 100)}%`, fix: `Say less on a ${kind} board, or make it a content board.` }, at);
   }
 
   // check:reduced-motion: the same rest states with full motion

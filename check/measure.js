@@ -181,6 +181,23 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     }
   }
 
+  // --- check:zone-share (drawn: the solved zones) and the fill (check:fill is judged over the steps by render.mjs)
+  const G = board.G || {}, zones = (board.layout || {}).zones || {}, cur = board.cur || {};
+  const IH = (G.board ? G.board.height : 519.75) - 2 * (G.pad || 24);
+  const kind = board.spec.kind || 'content';
+  if (zones.header && G.headerMax && zones.header[3] > G.headerMax + 0.5 && (cur.frameSettings || {}).header !== 'column') {
+    add('zone-share', 'header', `the header is ${Math.round(zones.header[3])} units tall; at most ${G.headerMax} (a fifth of the board)`, 'Keep the header to its title, statement or anchor; move the rest to the footer or the visualisation.');
+  }
+  if (kind === 'content' && zones.vis && G.visMin && zones.vis[3] < G.visMin * IH - 0.5) {
+    add('zone-share', 'vis', `the visualisation keeps ${Math.round((100 * zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.');
+  }
+  let fu = null;
+  for (const d of drawn) {
+    if (d.host.dataset.type === 'button' || d.id === '$check') continue; // actions are not teaching content
+    fu = fu ? { t: Math.min(fu.t, d.u.y), b: Math.max(fu.b, bottom(d.u)) } : { t: d.u.y, b: bottom(d.u) };
+  }
+  const fill = fu ? Math.min(1, (Math.min(fu.b, IH + (G.pad || 24)) - Math.max(fu.t, G.pad || 24)) / IH) : 0;
+
   // --- check:context-quiet
   for (const host of root.querySelectorAll('[data-info="context"].ccr-c')) {
     if (host.querySelector('[data-overlay]')) add('context-quiet', host.dataset.comp, `context "${host.dataset.comp}" carries emphasis or attention`, 'Point at the teaching object instead.');
@@ -237,7 +254,7 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
   }
 
-  return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page) };
+  return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page), fill, kind };
 }
 
 function hex(c) {

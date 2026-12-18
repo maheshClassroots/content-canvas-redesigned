@@ -1,6 +1,6 @@
 // Layout: frame + zones + flow (spec/layout.md). Pure: no DOM, no stored boxes.
 //   plan(cur, members, inView) -> the layout problem for what is in view now
-//   solve(L, G, measure)       -> { boxes: { key: [x, y, w, h] }, zones: { header, footer, vis }, over }
+//   solve(L, G, measure, hug)  -> { boxes: { key: [x, y, w, h] }, zones: { header, footer, vis }, over }
 // G is base/layout.json. measure(key, width) -> the natural height of a header, footer, eK or cK member
 // (the browser measures the DOM; Node estimates from type metrics, see estimate()).
 
@@ -50,8 +50,11 @@ export function plan(cur, members, inView = () => true) {
 
 const sumOf = (hs, g) => (hs.length ? hs.reduce((a, b) => a + b, 0) + g * (hs.length - 1) : 0);
 
-/** solve(L, G, measure) -> { boxes, zones, over }. Every number in board units. */
-export function solve(L, G, measure = () => G.row) {
+/**
+ * solve(L, G, measure, hug) -> { boxes, zones, over }. Every number in board units.
+ * hug(key, width) -> the height a visual draws at that width (Infinity or 0: it takes all the room it gets).
+ */
+export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
   const W = G.board.width, H = G.board.height, P = G.pad, gap = G.gap, mg = G.memberGap;
   const fs = L.frameSettings || {}, ws = L.flowSettings || {};
   const beside = L.frame === 'beside';
@@ -64,22 +67,26 @@ export function solve(L, G, measure = () => G.row) {
   const hts = (keys, w) => keys.map((k) => Math.max(0, Number(measure(k, w)) || 0));
   const stackAt = (keys, hs, x, y, w) => { let yy = y; keys.forEach((k, i) => { boxes[k] = [x, yy, w, hs[i]]; yy += hs[i] + mg; }); };
 
-  // the flow of the items inside a box; withE: explanations live here (not in a beside frame's text column)
+  // the flow of the items inside a box, as a centred flex column would lay it out: controls and words keep their
+  // height, a visual takes the rest up to its own drawn height (hug), and the block is centred; withE: the
+  // explanations live here (not in a beside frame's text column)
   function flow(x, y, w, h, withE) {
     const items = L.items, n = items.length;
     if (!n) return;
     const meas = (k, ww) => (k ? Math.max(0, Number(measure(k, ww)) || 0) : 0);
+    const hg = (k, ww) => { const v = k ? Number(hug(k, ww)) : NaN; return v > 0 ? v : Infinity; };
     if (L.flow === 'down') {
       const anyE = withE && items.some((it) => it.e);
       const vw = anyE ? (w - gap) * (1 - G.explainBeside) : w, ew = w - vw - gap;
       const rh = (h - gap * (n - 1)) / n;
-      items.forEach((it, i) => {
-        const ry = y + i * (rh + gap);
-        const ch = meas(it.c, vw);
-        if (it.c) boxes[it.c] = [x, ry + rh - ch, vw, ch];
-        if (it.v) boxes[it.v] = [x, ry, vw, Math.max(0, rh - (ch ? ch + gap : 0))];
-        if (withE && it.e) boxes[it.e] = [x + vw + gap, ry, ew, rh];
-      });
+      const rows = items.map((it) => { const ch = meas(it.c, vw); const vh = Math.max(0, Math.min(rh - (ch ? ch + gap : 0), hg(it.v, vw))); return { it, ch, vh, h: vh + (ch ? ch + gap : 0) }; });
+      let ry = y + (h - (rows.reduce((t, r) => t + r.h, 0) + gap * (n - 1))) / 2;
+      for (const { it, ch, vh, h: hh } of rows) {
+        if (it.v) boxes[it.v] = [x, ry, vw, vh];
+        if (it.c) boxes[it.c] = [x, ry + vh + gap, vw, ch];
+        if (withE && it.e) boxes[it.e] = [x + vw + gap, ry, ew, hh];
+        ry += hh + gap;
+      }
       return;
     }
     if (L.flow === 'across') {
@@ -90,34 +97,34 @@ export function solve(L, G, measure = () => G.row) {
       const iw = (rowW - gap * (n - 1) - (rel ? rel + gap : 0)) / n;
       const cRow = Math.max(0, ...items.map((it) => meas(it.c, iw)));
       const eRow = withE && !eBeside ? Math.max(0, ...items.map((it) => meas(it.e, iw))) : 0;
-      const vh = Math.max(0, h - (cRow ? cRow + gap : 0) - (eRow ? eRow + gap : 0));
-      over += Math.max(0, -(h - (cRow ? cRow + gap : 0) - (eRow ? eRow + gap : 0)));
+      const room = h - (cRow ? cRow + gap : 0) - (eRow ? eRow + gap : 0);
+      over += Math.max(0, -room);
+      const vh = Math.max(0, Math.min(room, Math.max(...items.map((it) => hg(it.v, iw)))));
+      const y0 = y + Math.max(0, room - vh) / 2;
       items.forEach((it, i) => {
         const ix = x + i * (iw + gap) + (rel && i > 0 ? rel + gap : 0);
-        if (it.v) boxes[it.v] = [ix, y, iw, vh];
-        if (it.c) boxes[it.c] = [ix, y + vh + gap, iw, cRow];
-        if (withE && !eBeside && it.e) boxes[it.e] = [ix, y + vh + gap + (cRow ? cRow + gap : 0), iw, eRow];
+        if (it.v) boxes[it.v] = [ix, y0, iw, vh];
+        if (it.c) boxes[it.c] = [ix, y0 + vh + gap, iw, cRow];
+        if (withE && !eBeside && it.e) boxes[it.e] = [ix, y0 + vh + gap + (cRow ? cRow + gap : 0), iw, eRow];
       });
-      if (rel) boxes[L.relation] = [x + iw + gap, y, rel, vh];
+      if (rel) boxes[L.relation] = [x + iw + gap, y0, rel, vh];
       if (ew) boxes[items[0].e] = [x + rowW + gap, y, ew, h];
       return;
     }
     // one
     const it = items[0];
-    if (withE && ws.explain === 'beside' && it.e) {
-      const vw = (w - gap) * (1 - G.explainBeside);
-      const ch = meas(it.c, vw);
-      if (it.v) boxes[it.v] = [x, y, vw, Math.max(0, h - (ch ? ch + gap : 0))];
-      if (it.c) boxes[it.c] = [x, y + h - ch, vw, ch];
-      boxes[it.e] = [x + vw + gap, y, w - vw - gap, h];
-      return;
-    }
-    const ch = meas(it.c, w), eh = withE ? meas(it.e, w) : 0;
-    const vh = h - (ch ? ch + gap : 0) - (eh ? eh + gap : 0);
-    over += Math.max(0, -vh);
-    if (it.v) boxes[it.v] = [x, y, w, Math.max(0, vh)];
-    if (it.c) boxes[it.c] = [x, y + Math.max(0, vh) + gap, w, ch];
-    if (withE && it.e) boxes[it.e] = [x, y + Math.max(0, vh) + (ch ? ch + gap : 0) + gap, w, eh];
+    const beside = withE && ws.explain === 'beside' && it.e;
+    const vw = beside ? (w - gap) * (1 - G.explainBeside) : w;
+    const ch = meas(it.c, vw), eh = withE && !beside ? meas(it.e, w) : 0;
+    const room = h - (ch ? ch + gap : 0) - (eh ? eh + gap : 0);
+    over += Math.max(0, -room);
+    const vh = Math.max(0, Math.min(room, hg(it.v, vw)));
+    let yy = y + Math.max(0, room - vh) / 2;
+    if (it.v) boxes[it.v] = [x, yy, vw, vh];
+    yy += vh + gap;
+    if (it.c) { boxes[it.c] = [x, yy, vw, ch]; yy += ch + gap; }
+    if (beside) boxes[it.e] = [x + vw + gap, y, w - vw - gap, h];
+    else if (withE && it.e) boxes[it.e] = [x, yy, w, eh];
   }
 
   // a column of zones: header (top), the visualisation (the rest), footer (foot); centred when nothing is in vis

@@ -69,10 +69,8 @@
   },
   "template": {
     "ccr": 1,
-    "layout": "working",
-    "layoutSettings": {
-      "arrangement": "lines"
-    },
+    "frame": "stack",
+    "flow": "one",
     "moment": "model",
     "claim": {
       "$hole": "claim"
@@ -81,7 +79,7 @@
       {
         "$hole": "figure",
         "id": "fig",
-        "slot": "model",
+        "slot": "v1",
         "role": "explanation",
         "focus": true
       }

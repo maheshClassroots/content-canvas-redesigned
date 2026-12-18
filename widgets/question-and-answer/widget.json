@@ -23,17 +23,16 @@
     "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the right option is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
   },
   "template": {
-    "ccr": 1, "layout": "ask", "moment": "try",
-    "layoutSettings": { "$if": "entry", "arrangement": "onModelAbove" },
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
     "claim": { "$hole": "claim" },
     "header": { "$if": "title", "caption": { "$hole": "title" } },
     "components": [
-      { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true },
-      { "$if": "working", "id": "work", "slot": "stem", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
-      { "$if": "options", "id": "answers", "slot": "list", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } },
-      { "$if": "entry", "id": "keys", "slot": "stem", "type": "pad", "variant": "keys", "role": "instruction",
-        "values": { "mode": { "$hole": "entry.mode" }, "digits": { "$hole": "entry.digits" }, "blank": "answer", "point": "down" } },
-      { "$if": "entry", "id": "answer", "slot": "control", "type": "blank", "variant": "slot", "role": "instruction",
+      { "$hole": "model", "id": "model", "slot": "v1", "role": "explanation", "focus": true },
+      { "$if": "working", "id": "work", "slot": "e1", "type": "maths-text", "variant": "expression", "role": "instruction", "values": { "items": { "$hole": "working" } } },
+      { "$if": "options", "id": "answers", "slot": "footer", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } },
+      { "$if": "entry", "id": "keys", "slot": "footer", "type": "pad", "variant": "keys", "role": "instruction",
+        "values": { "mode": { "$hole": "entry.mode" }, "digits": { "$hole": "entry.digits" }, "blank": "answer", "point": "up" } },
+      { "$if": "entry", "id": "answer", "slot": "c1", "type": "blank", "variant": "slot", "role": "instruction",
         "values": { "lead": { "$hole": "entry.lead" }, "form": { "$hole": "entry.form" }, "size": "figure" } }
     ],
     "steps": [

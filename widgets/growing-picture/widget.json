@@ -18,11 +18,11 @@
     "shows": { "means": "what it shows, said and written over the pictures", "kind": "string", "maxLength": 120 }
   },
   "template": {
-    "ccr": 1, "layout": "page", "layoutSettings": { "arrangement": "definition" }, "moment": "model",
+    "ccr": 1, "frame": "stack", "flow": "down", "moment": "model",
     "claim": { "$hole": "claim" },
     "components": [
-      { "$hole": "picture", "id": "pics", "slot": "body-1", "role": "explanation", "focus": true },
-      { "id": "strip", "slot": "body-2", "type": "sequence", "variant": "strip", "role": "explanation",
+      { "$hole": "picture", "id": "pics", "slot": "v1", "role": "explanation", "focus": true },
+      { "id": "strip", "slot": "v2", "type": "sequence", "variant": "strip", "role": "explanation",
         "values": { "terms": { "$hole": "totals" }, "shown": 0, "blanks": { "$hole": "boxes" }, "arcs": 0, "sums": true, "close": { "$hole": "close" } } }
     ],
     "steps": [
@@ -55,7 +55,7 @@
                 { "$if": "close", "move": "exit", "target": { "id": "strip", "part": "sum" } },
                 { "$if": "close", "move": "enter", "target": { "id": "strip", "part": "close" } } ] },
       { "id": "what-it-shows", "by": "app", "line": { "$hole": "shows" },
-        "do": [ { "text": { "slot": "title", "caption": { "$hole": "shows" } } } ] }
+        "do": [ { "text": { "slot": "header", "caption": { "$hole": "shows" } } } ] }
     ]
   },
   "events": ["event:act"],

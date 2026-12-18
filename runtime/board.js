@@ -121,6 +121,7 @@ export class Board {
     const withCheck = this.checkMode && (sp.components || []).some((c) => c.id === on);
     const comps = [...(sp.components || [])];
     if (withCheck) comps.push({ id: CHECK, slot: 'footer', type: 'button', preset: 'check', role: 'instruction' });
+    this.order = comps.map((c) => c.id); // spec order (components load in any order)
 
     // text shorthands, then components (drawn in a provisional box: zone members are measured, models wait)
     if (sp.header) await this.renderText('header', sp.header, { quiet: true });
@@ -148,7 +149,7 @@ export class Board {
   members() {
     const out = [];
     for (const z of ['header', 'footer']) if (this.textSlots.has(z)) out.push({ key: z, slot: z });
-    for (const id of this.comps.keys()) out.push({ key: id, slot: this.slotOf.get(id) });
+    for (const id of this.order || []) if (this.comps.has(id)) out.push({ key: id, slot: this.slotOf.get(id) });
     for (const k of this.textSlots.keys()) if (k !== 'header' && k !== 'footer') out.push({ key: k, slot: k });
     return out;
   }
@@ -183,30 +184,53 @@ export class Board {
   /** Solve the layout for what is in view now (plus what is about to enter). */
   solveNow(all = false) {
     const L = plan(this.cur, this.members(), all ? () => true : (k) => this.inViewKey(k));
-    return solve(L, this.G, (k, w) => this.measureKey(k, w));
+    return solve(L, this.G, (k, w) => this.measureKey(k, w), (k) => { const r = this.comps.get(k); return r && r.hug ? r.hug.h : Infinity; });
   }
 
   /**
    * Draw every component in the box it gets when everything it shares the board with is in view (its least box,
-   * so type never steps down as zones come and go). Zone members (natural height) are drawn first and measured.
+   * so type never steps down as zones come and go). Zone members (natural height) are drawn first and measured;
+   * then the visuals, which are measured again so each takes only the height it draws (hug) and the block centres.
    */
-  drawAll({ first = false, only } = {}) {
-    const zoneMember = (rec) => !/^[v]|relation/.test(this.slotOf.get(rec.spec.id) || '');
+  drawAll({ first = false } = {}) {
+    const visual = (rec) => /^v|^relation/.test(this.slotOf.get(rec.spec.id) || '');
+    const domain = (rec) => (rec.card || {}).tier === 'domain';
     if (first) {
       const wide = solve(plan(this.cur, this.members(), () => true), this.G, () => this.G.row).boxes;
-      for (const rec of this.comps.values()) if (zoneMember(rec)) { const b = wide[rec.spec.id] || [0, 0, 760, this.G.row]; this.drawIn(rec, [b[2], (rec.card || {}).tier === 'domain' ? this.G.headerMax : this.G.row]); }
+      for (const rec of this.comps.values()) if (!visual(rec)) { const b = wide[rec.spec.id] || [0, 0, 760, this.G.row]; this.drawIn(rec, [b[2], domain(rec) ? this.G.headerMax : this.G.row]); }
     }
-    this.full = this.solveNow(true);
-    for (const rec of this.comps.values()) {
-      if (only && !only.includes(rec.spec.id)) continue;
-      const b = this.full.boxes[rec.spec.id];
-      if (!b) continue;
-      const want = [b[2], b[3]];
-      const had = rec.drawBox;
-      if (!had || ((!zoneMember(rec) || (rec.card || {}).tier === 'domain') && (Math.abs(had[0] - want[0]) > 1 || Math.abs(had[1] - want[1]) > 1))) {
-        if (had) this.redraw(rec, want); else this.drawIn(rec, want);
+    for (const rec of this.comps.values()) delete rec.hug;
+    const fit = (full) => {
+      for (const rec of this.comps.values()) {
+        const b = full.boxes[rec.spec.id];
+        if (!b) continue;
+        const want = [b[2], b[3]], had = rec.drawBox;
+        this.box(this.slotEls[rec.spec.id], b);
+        if (!had) this.drawIn(rec, want);
+        else if ((visual(rec) || domain(rec)) && (Math.abs(had[0] - want[0]) > 1 || Math.abs(had[1] - want[1]) > 1)) this.redraw(rec, want);
       }
+    };
+    fit(this.solveNow(true));
+    for (const rec of this.comps.values()) if (visual(rec)) rec.hug = this.drawnHeight(rec);
+    this.full = this.solveNow(true);
+  }
+
+  /** The height a visual draws (its union, hidden parts included: a later step may enter them), in board units. */
+  drawnHeight(rec) {
+    const el = rec.el;
+    if (!el || !el.isConnected || !rec.drawBox) return null;
+    let t = Infinity, b = -Infinity;
+    for (const n of el.querySelectorAll('*')) {
+      if (n.closest('.ccr-mark,.ccr-ring')) continue;
+      const paints = n instanceof this.doc.defaultView.SVGElement || n.hasAttribute('data-cc-kind') || [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!paints || (n.tagName === 'svg' && n.querySelector('*'))) continue;
+      const r = n.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      t = Math.min(t, r.top); b = Math.max(b, r.bottom);
     }
+    if (!(b > t)) return null;
+    const sc = this.scale || 1, top = (t - this.slotEls[rec.spec.id].getBoundingClientRect().top) / sc;
+    return { top: Math.max(0, top - 1), h: Math.min(rec.drawBox[1], Math.ceil((b - t) / sc) + 2) };
   }
 
   drawIn(rec, box) { rec.drawBox = box; this.draw(rec); }
@@ -237,8 +261,10 @@ export class Board {
     const ease = ((((this.base.moves || {}).tokens || {}).easing || {})['ease-move'] || {}).value || 'ease-in-out';
     for (const { key } of this.members()) {
       const el = this.slotEls[key];
-      const b = res.boxes[key] || (this.full && this.full.boxes[key]);
+      let b = res.boxes[key] || (this.full && this.full.boxes[key]);
       if (!el || !b) continue;
+      const rec = this.comps.get(key);
+      if (rec && rec.hug && rec.drawBox) b = [b[0], b[1] - rec.hug.top, b[2], rec.drawBox[1]];
       const was = el.dataset.box && JSON.parse(el.dataset.box);
       this.box(el, b);
       const seen = this.inViewKey(key) && !this.pending.has(key);
@@ -459,6 +485,8 @@ export class Board {
     rec.values = { ...rec.values, ...values };
     if (rec.api.update) { rec.ver = (rec.ver || 0) + 1; rec.api.update(rec.values); this.fitComp(rec); }
     else this.redraw(rec);
+    // a visual that now draws more (or less) takes that height: the board glides at the next relayout
+    if (rec.hug) { const hg = this.drawnHeight(rec); if (hg && Math.abs(hg.h - rec.hug.h) > 1) { rec.hug = hg; this.full = this.solveNow(true); } }
   }
 
   // ----- text slots -----
@@ -615,7 +643,7 @@ export class Board {
       if (a.flag) this.setState(ref, a.flag);
       return;
     }
-    if (a.set) { this.setValues(a.set.id, a.set.values || {}); return; }
+    if (a.set) { this.setValues(a.set.id, a.set.values || {}); await this.relayout(); return; }
     if (a.text) {
       const { slot, ...rest } = a.text;
       const merged = Object.values(rest).every((v) => v === '' || v === null) ? null : rest;
