@@ -24,7 +24,7 @@
       "counts": { "face": "2", "content": "2" },
       "verbs": ["flip"],
       "moves": ["turn"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "element": "card", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:card-turn.flip"]
     },
     "reveal": {
@@ -33,7 +33,7 @@
       "parts": ["card", "cover", "content"],
       "verbs": ["commit"],
       "moves": ["uncover"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "element": "card", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:card-turn.reveal"]
     }
   },

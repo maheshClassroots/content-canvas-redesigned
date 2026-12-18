@@ -18,7 +18,7 @@
       "parts": ["callout", "answer", "digit", "decimal", "remove", "put"],
       "counts": { "digit": "10", "decimal": "1", "remove": "1", "put": "1", "answer": "1" },
       "verbs": ["key"],
-      "states": ["default", "muted", "disabled", "emphasis", "attention", "correct", "wrong", "revealed"],
+      "element": "pad", "states": ["default", "muted", "disabled", "emphasis", "attention", "correct", "wrong", "revealed"],
       "aliases": ["variant:pad.whole", "variant:pad.decimal", "variant:pad.fraction"]
     }
   },

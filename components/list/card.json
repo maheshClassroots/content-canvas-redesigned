@@ -16,7 +16,7 @@
       "parts": ["list", "row", "marker", "text"],
       "counts": { "row": "len(items)", "marker": "len(items)", "text": "len(items)" },
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
+      "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
       "aliases": ["variant:list.bulleted", "variant:list.numbered", "variant:list.checklist", "variant:list.stepped"]
     }
   },

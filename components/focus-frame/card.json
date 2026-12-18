@@ -15,7 +15,7 @@
       "params": ["look", "label", "fill"],
       "parts": ["frame", "content"],
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "attention", "complete"],
+      "element": "surface", "states": ["default", "muted", "emphasis", "attention", "complete"],
       "aliases": ["variant:focus-frame.tint", "variant:focus-frame.gold", "variant:focus-frame.ring"]
     }
   },

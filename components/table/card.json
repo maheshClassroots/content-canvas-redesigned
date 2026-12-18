@@ -78,7 +78,7 @@
     "head": "len(columns)"
    },
    "verbs": [],
-   "states": [
+   "element": "text", "states": [
     "default",
     "muted",
     "emphasis",

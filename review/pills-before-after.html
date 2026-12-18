@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pills, chips and secondary button - before and after</title>
+<style>
+  body{margin:0;padding:28px 36px 70px;font:500 15px/1.5 Roboto,'Helvetica Neue',Arial,sans-serif;color:#212529;background:#FBFAF7;max-width:1300px}
+  h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:0}
+  p{color:#495057;margin:6px 0;max-width:950px}
+  .row{display:grid;grid-template-columns:190px 1fr 1fr;gap:18px;padding:20px 0;border-top:1px solid #E9ECEF;align-items:start}
+  h4{margin:0 0 8px;font:700 12px Roboto,Arial;letter-spacing:.06em;text-transform:uppercase;color:#626975}
+  .stage{background:#F8F5FE;border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;min-height:90px}
+  .stage.dk{background:#1A1526}
+  .crop{background-image:var(--src);background-repeat:no-repeat;border-radius:8px;
+        width:calc(var(--w) * var(--s) * 1px);height:calc(var(--h) * var(--s) * 1px);
+        background-size:calc(988px * var(--s)) auto;background-position:calc(var(--x) * var(--s) * -1px) calc(var(--y) * var(--s) * -1px)}
+  .note{grid-column:2 / 4;font-size:13.5px;color:#495057;margin:2px 0 0}
+  .same{font-size:12px;font-weight:700;color:#00721B}
+</style>
+</head>
+<body>
+<h1>Pills, chips and the secondary button: before and after</h1>
+<p>These are the only looks that changed. Everything else stays as it is now. Both columns are real renders of the same example boards before and after the change, light theme, with the dark theme under "after".</p>
+
+<div class="row">
+  <div><h2>Pills</h2><p style="font-size:13px">Text pill, tap pill and the header eyebrow: one style (P1).</p></div>
+  <div><h4>Before</h4><div class="stage">
+    <div class="crop" style="--src:url(img/pill-name-and-tap-988-light-1-look.png);--x:180;--y:20;--w:600;--h:340;--s:.72"></div>
+  </div></div>
+  <div><h4>After</h4><div class="stage">
+    <div class="crop" style="--src:url(img/pill-name-and-tap-988-light-1-look-after.png);--x:180;--y:20;--w:600;--h:340;--s:.72"></div>
+  </div><div class="stage dk" style="margin-top:10px">
+    <div class="crop" style="--src:url(img/pill-name-and-tap-988-dark-1-look-after.png);--x:180;--y:20;--w:600;--h:340;--s:.72"></div>
+  </div></div>
+  <p class="note">"denominator" is in the <b>emphasis</b> state at this step (the one to look at now), so it shows the brighter face. "Is", "3/4" and the "FRACTIONS" eyebrow show the resting pill: light tint, lilac border, deep lilac bottom edge. When judged, a pill takes the correct or wrong tint and the edge settles:</p>
+  <div></div><div></div>
+  <div><div class="stage"><div class="crop" style="--src:url(img/pill-name-and-tap-988-light-ladder-1-tap-right-after.png);--x:680;--y:265;--w:100;--h:90;--s:1"></div></div></div>
+</div>
+
+<div class="row">
+  <div><h2>Chips</h2><p style="font-size:13px">arrange items: the same pill style (P1).</p></div>
+  <div><h4>Before</h4><div class="stage">
+    <div class="crop" style="--src:url(img/arrange-sort-988-light-1-look.png);--x:300;--y:190;--w:390;--h:245;--s:.8"></div>
+  </div></div>
+  <div><h4>After</h4><div class="stage">
+    <div class="crop" style="--src:url(img/arrange-sort-988-light-1-look-after.png);--x:300;--y:190;--w:390;--h:245;--s:.8"></div>
+    <div class="crop" style="--src:url(img/arrange-sort-988-dark-1-look-after.png);--x:300;--y:190;--w:390;--h:245;--s:.8"></div>
+  </div></div>
+</div>
+
+<div class="row">
+  <div><h2>Secondary button</h2><p style="font-size:13px">The white tappable (P2). Primary is unchanged.</p></div>
+  <div><h4>Before</h4><div class="stage">
+    <div class="crop" style="--src:url(img/ask-pick-988-light-2-offer.png);--x:380;--y:235;--w:230;--h:95;--s:.9"></div>
+  </div></div>
+  <div><h4>After</h4><div class="stage">
+    <div class="crop" style="--src:url(img/ask-pick-988-light-2-offer-after.png);--x:380;--y:235;--w:230;--h:95;--s:.9"></div>
+    <div class="crop" style="--src:url(img/ask-pick-988-dark-2-offer-after.png);--x:380;--y:235;--w:230;--h:95;--s:.9"></div>
+  </div></div>
+</div>
+
+<div class="row">
+  <div><h2>Kept as is</h2><p style="font-size:13px">The toggle used the pill paint. It keeps its old look under its own name (<code>control.switch</code>).</p></div>
+  <div><h4>Before</h4><div class="stage">
+    <div class="crop" style="--src:url(img/toggle-switch-988-light-1-ready.png);--x:370;--y:440;--w:250;--h:75;--s:.9"></div>
+  </div></div>
+  <div><h4>After</h4><div class="stage">
+    <div class="crop" style="--src:url(img/toggle-switch-988-light-1-ready-after.png);--x:370;--y:440;--w:250;--h:75;--s:.9"></div>
+  </div><span class="same">unchanged</span></div>
+</div>
+</body>
+</html>

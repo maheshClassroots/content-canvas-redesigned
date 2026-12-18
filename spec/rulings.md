@@ -59,3 +59,13 @@ Show-it comes **at the 4th wrong try at the latest**, and sooner when there are 
 | L8 | **Board kind sets fill:** content at least 55% (one explanatory visual), intro and section at most 60%, divider at most 40%, feedback at most 50%. |
 | L9 | **Reading load by band** follows chapter 03's table (words, elements, visible steps, 30-word passage cap) and supersedes `check:density`'s old ceilings. |
 | L10 | **Fit never shrinks type.** Order: compact padding, scroll list, then `check:fit` errors "cut repetition or split the board". |
+
+## Basic component looks and states (18 Dec 2026, the human)
+
+Everything else keeps its current look. Only the pill, chips and the secondary button change.
+
+| # | Ruling |
+|---|---|
+| P1 | **One pill style.** Every pill (text pill, tap pill, header eyebrow) and every chip (arrange items) is drawn the same way: a light tint face (`optionSelectedFace`), a 2-unit border and a 4-unit bottom edge in `fill2`, and a label in the `text` stop. This diverges from chapter 06, whose tap pill rests white with a `line2` border. The toggle keeps the old pill paint under its own look, `control.switch`. |
+| P2 | **Secondary button is the white tappable:** a `surface` face, a 2-unit border and a 5-unit edge in `neutralEdge`, and a label in the `text` stop. Hover is `tint1`. Primary is unchanged. |
+| S1 | **States follow chapter 06 "States by element".** Every component part is one of the 12 elements (group, surface, card, figure, tap pill, option, field, pad, button, slider, counter, machine), plus text from the 06 States table. `base/states.json` `elements` lists each element's functional and learning states, its conditions, where it is judged (on itself or in the outcome slot), and how 06 draws each state. Every basic variant names its element in its card, and a domain component is a figure. `check:state-element` fails if a variant takes a state its element does not list, unless that state is recorded under `divergences` with a reason. The 15 recorded divergences are kept as they are for now. The biggest one: 06 judges the button, slider, counter and toggle in an outcome slot, while ccr badges them. |

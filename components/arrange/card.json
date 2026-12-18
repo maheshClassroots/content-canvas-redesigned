@@ -16,7 +16,7 @@
       "parts": ["tray", "item", "slot", "label"],
       "counts": { "item": "len(options)" },
       "verbs": ["place", "sort", "order", "match"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match"]
     }
   },

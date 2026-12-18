@@ -33,12 +33,34 @@
   .var b{font-weight:700}
   a.open{font-size:13px;font-weight:600;color:var(--ccr-ink)}
   #theme{font:inherit;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
+  .el{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--ccr-line)}
+  .el h3{font-size:17px}
+  .el .who{font-size:13px;margin-top:6px}
+  .fold{font:700 11px/1 var(--ccr-font);letter-spacing:.06em;text-transform:uppercase;color:var(--ccr-muted);margin:2px 0 6px}
+  .sw-board{position:relative!important;transform:none!important;display:flex;flex-wrap:wrap;gap:14px 12px;align-items:flex-end;padding:14px;border-radius:12px;background:var(--ccr-room);margin-bottom:8px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:96px}
+  .sw>small{font:600 12px/1.25 var(--ccr-font);color:var(--ccr-muted);text-align:center;max-width:130px}
+  .sw [data-cc-kind]:not(svg *){position:relative}
+  .sw .x{display:inline-flex;align-items:center;justify-content:center;font:600 17px/1.2 var(--ccr-font)}
+  .sw .pl{padding:6px 12px;border-radius:var(--ccr-radius-chip);margin-bottom:var(--p-edge-h)}
+  .sw .op{padding:12px 18px;border-radius:var(--ccr-radius-option);min-width:120px;margin-bottom:var(--p-edge-h)}
+  .sw .bk{padding:14px 20px;border-radius:var(--ccr-radius-panel)}
+  .sw .cd{flex-direction:column;padding:14px 18px;border-radius:var(--ccr-radius-panel);margin-bottom:var(--p-edge-h)}
+  .sw .cd span{font-size:13px;font-weight:500}
+  .sw .gp{gap:8px;padding:12px;border-radius:var(--ccr-radius-panel)}
+  .sw .bt{padding:12px 22px;border-radius:var(--ccr-radius-control);margin-bottom:var(--p-edge-h);font-weight:700}
+  .sw .ky{width:46px;height:46px;border-radius:12px;margin-bottom:var(--p-edge-h)}
+  .sw .fd{min-width:64px;height:52px;border-radius:12px;font-size:24px}
+  .sw .wrap{position:relative;display:inline-block;line-height:0;--ccr-mark-size:26px;--ccr-mark-at:-12px;--ccr-mark-glyph:15px}
+  .sw .ccr-mark{position:absolute}
+  .div{font-size:13px;color:var(--ccr-body);margin:4px 0 0}
+  .div b{color:var(--ccr-ink)}
 </style>
 </head>
 <body class="ccr-page">
 <header>
   <h1>Content Canvas redesigned - library</h1>
-  <nav><a href="#how">How it fits</a><a href="#layouts">Layouts</a><a href="#components">Components</a><a href="#moves">Moves</a><a href="#states">States</a></nav>
+  <nav><a href="#how">How it fits</a><a href="#layouts">Layouts</a><a href="#components">Components</a><a href="#moves">Moves</a><a href="#states">States</a><a href="#elements">States by element</a></nav>
   <button id="theme" type="button">Theme</button>
 </header>
 <p class="sub" id="sub">Read live from base/ and components/. Nothing on this page is typed by hand except the "How it fits" notes.</p>
@@ -74,6 +96,7 @@
   <table><thead><tr><th>Name</th><th>Kind</th><th>Means</th></tr></thead><tbody id="st"></tbody></table>
   <h3 style="margin-top:16px">Which element kinds take which states</h3>
   <table><thead><tr><th>Kind</th><th>States</th></tr></thead><tbody id="st-allowed"></tbody></table></section>
+<section id="elements"><h2>States by element</h2><p class="lead" id="el-about"></p><div id="els"></div></section>
 
 <script type="module">
   import { loadBase } from './runtime/index.js';
@@ -83,7 +106,7 @@
   const j = async (u) => (await fetch(u)).json();
   let theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
   document.body.dataset.theme = theme;
-  $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; };
+  $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; document.querySelectorAll('.sw-board').forEach((b) => { b.dataset.theme = theme; }); };
   ensureStyle(await loadBase());
 
   // Example boards to open in the player, by name prefix.
@@ -117,10 +140,11 @@
   $('lay-presets').innerHTML = Object.entries(L.presets).map(([id, p]) => `<tr><td><b>${esc(id)}</b>${p.kind ? ` <span class="tag">${esc(p.kind)}</span>` : ''}</td><td>${esc(p.frame)} / ${esc(p.flow)}${p.arrangements ? `<br><span class="muted">${Object.entries(p.arrangements).map(([a, v]) => `${esc(a)}: ${esc(Object.values(v).join(' '))}`).join('; ')}</span>` : ''}</td><td>${esc(p.intent)}</td><td class="muted">${Object.entries(p.slots || {}).map(([a, b]) => `${esc(a)}&rarr;${esc(b)}`).join(', ')}</td></tr>`).join('');
 
   // Components from their cards.
-  let types = [];
+  let types = []; const cards = {};
   try { types = (await j('/api/components')).components; } catch { types = []; }
   for (const t of types) {
     const c = await j(`components/${t}/card.json`);
+    cards[t] = c;
     const vars = Object.entries(c.variants || {}).map(([k, v]) => `<div class="var"><b>${esc(k)}</b>: ${esc(v.purpose)}${v.verbs?.length ? ` <span class="muted">(learner: ${v.verbs.map(esc).join(', ')})</span>` : ''}</div>`).join('');
     const rules = (c.rules || []).map((r) => esc(r.message)).join('; ');
     const ex = boards.filter((b) => b.split('/').pop().startsWith(t));
@@ -145,6 +169,57 @@
   const row = (kind) => ([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${kind}</td><td>${esc(v.means)}${v.on ? ` <span class="muted">(on ${v.on.map(esc).join(', ')})</span>` : ''}</td></tr>`;
   $('st').innerHTML = [...Object.entries(S.states).map(row('state')), ...Object.entries(S.overlays).map(row('overlay')), ...Object.entries(S.flags).map(row('flag'))].join('');
   $('st-allowed').innerHTML = Object.entries(S.allowed).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.map(esc).join(', ')}</td></tr>`).join('');
+  // States by element (chapter 06), drawn with the real paint.
+  {
+    const E = S.elements, D = (S.divergences || {}).list || {};
+    $('el-about').innerHTML = 'Chapter 06 <i>States by element</i>: every component part is one of these elements, and takes only the states its element lists. Each swatch below is drawn by the runtime paint (base/states.json), in the page theme. <b>Functional</b> states say what the learner can do; <b>learning</b> states pair the element with a mark. Where a ccr component takes a state its element does not list, it is recorded as a divergence (kept as is for now).';
+    const mark = (k) => `<span class="ccr-mark" data-mark="${k}">${k === 'wrong' ? '✕' : '✓'}</span>`;
+    const ring = '<span class="ccr-ring"></span>';
+    // state -> attributes + extras
+    const at = (st) => ({
+      default: ['data-state="default"', ''], selected: ['data-state="selected"', ''], muted: ['data-state="muted"', ''], disabled: ['data-state="disabled"', ''],
+      emphasis: ['data-state="default" data-overlay="emphasis"', ''], attention: ['data-state="default"', ring],
+      correct: ['data-state="correct"', mark('correct')], wrong: ['data-state="wrong"', mark('wrong')],
+      complete: ['data-state="default" data-flag="complete"', mark('complete')], revealed: ['data-state="correct" data-flag="revealed"', mark('correct')],
+    })[st] || ['data-state="default"', ''];
+    const F = (txt) => txt; // label text
+    const draw = {
+      group: (a, x) => `<div class="x gp" data-cc-kind="surface" data-look="group" ${a}><span class="x pl" data-cc-kind="surface" data-look="pill" data-state="default">1/4</span><span class="x pl" data-cc-kind="surface" data-look="pill" data-state="default">2/8</span>${x}</div>`,
+      surface: (a, x) => `<div class="x bk" data-cc-kind="surface" data-look="plain" ${a}>Equal parts${x}</div>`,
+      card: (a, x) => `<div class="x cd" data-cc-kind="surface" data-look="card" ${a}><b>Equal parts</b><span>Four of one whole</span>${x}</div>`,
+      figure: (a, x) => `<span class="wrap"><svg width="92" height="56" viewBox="0 0 92 56"><rect x="4" y="4" width="84" height="48" rx="3" data-cc-kind="figure" data-look="part" ${a}/></svg>${x}</span>`,
+      'tap-pill': (a, x) => `<span class="x pl" data-cc-kind="control" data-look="pill" ${a}>3/8${x}</span>`,
+      option: (a, x) => `<span class="x op" data-cc-kind="control" data-look="option" ${a}>One third${x}</span>`,
+      field: (a, x) => `<span class="x fd" data-cc-kind="surface" data-look="blank" ${a}>?${x}</span>`,
+      pad: (a, x, st) => `<span class="x ky" data-cc-kind="control" data-look="key" data-state="${st === 'disabled' ? 'disabled' : 'default'}">7</span><span class="x fd" data-cc-kind="surface" data-look="blank-filled" ${a}>27${x}</span>`,
+      button: (a, x) => `<span class="x bt" data-cc-kind="control" data-look="button-primary" ${a}>Next${x}</span><span class="x bt" data-cc-kind="control" data-look="button-secondary" ${a}>Show me again${x}</span>`,
+      slider: (a, x) => `<span class="wrap"><svg width="120" height="40" viewBox="0 0 120 40"><line x1="8" y1="20" x2="112" y2="20" stroke="var(--ccr-line2)" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="20" r="13" data-cc-kind="figure" data-look="thumb" ${a}/></svg>${x}</span>`,
+      counter: (a, x) => `<span class="x ky" data-cc-kind="control" data-look="key" ${a}>−</span><span class="x fd" data-cc-kind="surface" data-look="plain" ${a}>7${x}</span><span class="x ky" data-cc-kind="control" data-look="key" ${a}>+</span>`,
+      text: (a, x) => `<span data-cc-kind="text" data-look="plain" ${a} style="font-size:18px">Four equal parts</span>`,
+    };
+    const who = (el) => {
+      const list = [];
+      for (const [t, c] of Object.entries(cards)) for (const [v, d] of Object.entries(c.variants || {})) {
+        const e = d.element || c.element || (c.tier === 'domain' ? 'figure' : null);
+        if (e === el) list.push(`${t}.${v}`);
+        for (const [look, e2] of Object.entries(d.elementByLook || {})) if (e2 === el) list.push(`${t}.${v} (${look})`);
+      }
+      return list;
+    };
+    let html = '';
+    for (const [id, e] of Object.entries(E)) {
+      if (id === 'about') continue;
+      const ccr = who(id);
+      const fold = (name, sts) => sts.length && draw[id] ? `<div class="fold">${name}</div><div class="ccr-board sw-board" data-theme="${document.body.dataset.theme || 'light'}">${sts.map((st) => { const [a, x] = at(st); return `<div class="sw"><div style="display:flex;gap:8px;align-items:flex-end">${draw[id](a, x, st)}</div><small title="${esc((e.draw || {})[st] || '')}">${esc(st)}</small></div>`; }).join('')}</div>` : '';
+      const divs = ccr.map((c) => c.split(' ')[0]).filter((c, i, a) => a.indexOf(c) === i && D[c]).map((c) => `<div class="div"><b>${esc(c)}</b> also takes ${D[c].states.map(esc).join(', ')}: ${esc(D[c].why)}</div>`).join('');
+      html += `<div class="el"><div><h3>${esc(id)}</h3><p class="muted">${esc(e.means)}</p>
+        <p class="who"><b>Judged:</b> ${e.judged === 'slot' ? 'in the outcome slot beside it' : e.judged === 'self' ? 'on itself' : 'never'}</p>
+        ${e.conditions?.length ? `<p class="who"><b>Conditions:</b> ${e.conditions.map(esc).join('; ')}</p>` : ''}
+        <p class="who"><b>ccr:</b> ${ccr.length ? ccr.map(esc).join(', ') : esc(e.ccr || 'none')}</p></div>
+        <div>${fold('Functional', ['default', ...e.functional.filter((x) => x !== 'default')])}${fold('Learning', e.learning)}${divs}${draw[id] ? '' : '<p class="muted">No ccr component draws this element yet.</p>'}</div></div>`;
+    }
+    $('els').innerHTML = html;
+  }
   $('sub').textContent += ` ${Object.keys(L.frames).length} frames · ${Object.keys(L.flows).length} flows · ${Object.keys(L.presets).length} presets · ${types.length} components · ${M.moves.length} moves.`;
 </script>
 </body>

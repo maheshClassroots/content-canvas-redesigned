@@ -15,7 +15,7 @@
       "params": ["label", "primary", "shape"],
       "parts": ["face", "label"],
       "verbs": ["tap"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "element": "button", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:button.primary", "variant:button.secondary", "variant:button.symbol"]
     }
   },

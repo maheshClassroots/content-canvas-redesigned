@@ -15,7 +15,7 @@
       "params": ["text", "tappable"],
       "parts": ["fact"],
       "verbs": ["tap"],
-      "states": ["default", "emphasis", "muted", "disabled", "attention"],
+      "element": "surface", "states": ["default", "emphasis", "muted", "disabled", "attention"],
       "aliases": ["variant:callout.fact"]
     },
     "pointer": {
@@ -23,7 +23,7 @@
       "params": ["text"],
       "parts": ["label", "tail"],
       "verbs": [],
-      "states": ["default", "muted", "disabled"],
+      "element": "surface", "states": ["default", "muted", "disabled"],
       "aliases": ["variant:callout.pointer"]
     },
     "claim": {
@@ -31,7 +31,7 @@
       "params": ["text", "who"],
       "parts": ["claim", "who", "words", "badge"],
       "verbs": [],
-      "states": ["default", "emphasis", "attention", "muted", "disabled", "correct", "wrong"],
+      "element": "card", "states": ["default", "emphasis", "attention", "muted", "disabled", "correct", "wrong"],
       "aliases": ["variant:callout.claim", "type:claim-card"]
     }
   },

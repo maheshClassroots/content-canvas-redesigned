@@ -14,7 +14,7 @@
       "params": ["label", "checked"],
       "parts": ["switch", "label"],
       "verbs": ["toggle"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "element": "slider", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:toggle.switch"]
     }
   },

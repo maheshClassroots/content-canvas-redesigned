@@ -20,7 +20,7 @@
       "params": ["min", "max", "step", "value", "readout", "notches", "label", "unit"],
       "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
       "verbs": ["slide"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "element": "slider", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:slider.bubble", "variant:slider.labels", "variant:slider.counter", "variant:slider.object"]
     }
   },

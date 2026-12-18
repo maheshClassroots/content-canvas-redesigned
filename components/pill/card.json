@@ -14,7 +14,7 @@
       "params": ["label", "eyebrow"],
       "parts": ["face", "label"],
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "attention", "disabled", "complete"],
+      "element": "surface", "states": ["default", "muted", "emphasis", "attention", "disabled", "complete"],
       "aliases": ["variant:pill.text", "variant:pill.eyebrow"]
     },
     "tap": {
@@ -22,7 +22,7 @@
       "params": ["label"],
       "parts": ["face", "label"],
       "verbs": ["tap", "choose"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:pill.tap"]
     }
   },

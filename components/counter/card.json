@@ -17,7 +17,7 @@
       "params": ["min", "max", "value", "held", "label"],
       "parts": ["group", "minus", "value", "plus"],
       "verbs": ["step"],
-      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
+      "element": "counter", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:counter.step"]
     }
   },

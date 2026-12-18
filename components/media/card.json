@@ -81,7 +81,7 @@
     "caption"
    ],
    "verbs": [],
-   "states": [
+   "element": "figure", "states": [
     "default",
     "selected",
     "muted",

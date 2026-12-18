@@ -49,6 +49,13 @@
         "wrong":    { "border": [3, "wrong.mark"], "badge": "wrong" },
         "complete": { "border": [3, "base"], "badge": "complete" }
       },
+      "pill": {
+        "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [4, "fill2"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [4, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [4, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [4, "line2"] },
+        "complete": { "fill": "optionSelectedFace", "text": "text", "border": [2, "base"], "edge": [0, "fill2"], "badge": "complete" }
+      },
       "group": {
         "default":  { "fill": "groupFill", "text": "text" },
         "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"] },
@@ -169,7 +176,8 @@
         "complete": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "edge"], "badge": "complete" }
       },
       "button-secondary": {
-        "default":  { "fill": "fill", "text": "text", "edge": [5, "secondaryButtonEdge"] },
+        "default":  { "fill": "surface", "text": "text", "border": [2, "neutralEdge"], "edge": [5, "neutralEdge"] },
+        "hover":    { "fill": "tint1" },
         "selected": { "fill": "fill", "text": "text", "border": [3, { "light": "fill2", "dark": "base" }], "edge": [0, "edge"] },
         "emphasis": { "fill": "base", "text": "onBase", "edge": [5, "edge"] },
         "muted":    { "fill": "line2", "text": "ink", "edge": [5, "mutedEdge"] },
@@ -201,6 +209,18 @@
         "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
       },
       "pill": {
+        "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [4, "fill2"] },
+        "hover":    { "fill": "fill" },
+        "selected": { "fill": "optionSelectedFace", "text": "text", "border": [3, "select"], "edge": [0, "fill2"] },
+        "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [4, "base"] },
+        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [4, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [4, "line2"] },
+        "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "fill2"], "badge": "correct" },
+        "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "fill2"], "badge": "wrong" },
+        "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "fill2"], "badge": "correct" },
+        "complete": { "fill": "optionSelectedFace", "text": "text", "border": [2, "base"], "edge": [0, "fill2"], "badge": "complete" }
+      },
+      "switch": {
         "default":  { "fill": "fill", "text": "text", "border": [2, "fill2"], "edge": [1, "fill2"] },
         "selected": { "fill": "fill", "text": "text", "border": [2, "select"], "edge": [0, "fill2"] },
         "emphasis": { "fill": "fill2", "text": "text", "border": [2, "base"], "edge": [1, "base"] },
@@ -276,8 +296,96 @@
   },
   "badgeSize": {
     "large": { "size": 26, "at": -12, "glyph": 15, "looks": ["surface.*", "control.option", "control.button-primary", "control.button-secondary", "control.box", "figure.*"] },
-    "small": { "size": 22, "at": -10, "glyph": 13, "looks": ["control.option-raised", "control.pill"] }
+    "small": { "size": 22, "at": -10, "glyph": 13, "looks": ["control.option-raised", "control.pill", "control.switch", "surface.pill"] }
   },
   "attention": { "ring": "attention.ring", "width": 3, "gap": 4, "pulseTo": 6, "pulses": 2, "periodMs": 1400, "hidesWhilePressed": true, "reducedMotion": "held still" },
-  "persistence": { "wrong": "kept until the question is solved", "correct": "kept until the stage changes" }
+  "persistence": { "wrong": "kept until the question is solved", "correct": "kept until the stage changes" },
+  "elements": {
+    "about": "Content Canvas 2.5.0 chapter 06 'States by element' (read live 18 Dec 2026): the 12 elements a component part is, and the states each takes. Every basic component variant names its element (card.json variants.<id>.element, with elementByLook where one variant draws several); a domain component is a stage object, so its element is figure unless its card says otherwise. Functional states say what the learner can do; learning states pair the element with a mark. Hover, pressed, dragged, dropped, typing, filled, at a limit and the machine steps are conditions, not states. judged: self = correct/wrong drawn on the element; slot = in the outcome slot beside it; none = never judged. draw: how chapter 06 paints each state (token words); the ccr matrix look that paints it is in looks.",
+    "group": {
+      "kind": "surface", "means": "holds related elements as one block", "looks": ["surface.group"],
+      "functional": ["default", "muted"], "learning": ["attention"], "conditions": ["tappable: border + edge"], "judged": "none",
+      "draw": { "default": "a lighter tint (groupFill)", "tappable": "2 border + 1 edge in fill2", "muted": "surface2 face, muted ink", "highlight": "gold tint, for a moment", "attention": "gold ring" }
+    },
+    "surface": {
+      "kind": "surface", "means": "a tint under content: highlight, structure", "looks": ["surface.plain", "surface.light", "surface.none", "surface.tappable", "surface.pill", "surface.fact", "surface.pointer", "surface.highlight", "surface.slot"],
+      "functional": ["default", "emphasis", "disabled", "muted"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["tappable: border + edge"], "judged": "self",
+      "draw": { "default": "its tint (fill)", "tappable": "2 border + 1 edge in fill2", "emphasis": "brighter: fill2 face, base border and edge", "disabled": "surface2 face, faint ink", "muted": "drawn as excluded: surface2, muted ink", "highlight": "gold tint", "attention": "gold ring", "complete": "3 border in base + tick", "correct": "keeps its tint, 3 border in correct.mark + tick (or none)", "wrong": "keeps its tint, 3 border in wrong.mark + cross (or none)" }
+    },
+    "card": {
+      "kind": "surface", "means": "a self-contained subject, acted on whole", "looks": ["surface.card", "surface.claim"],
+      "functional": ["default", "emphasis", "selected", "disabled", "muted"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["pressed"], "judged": "self",
+      "draw": { "default": "tint, 2 border in fill2, 4 edge", "emphasis": "fill2 face, base border, edge in text", "selected": "3 border in select, edge spent", "disabled": "surface2 face, line border, line2 edge, faint ink", "attention": "gold ring", "complete": "3 border in base + tick, no edge", "correct": "3 border in correct.mark + tick, no edge", "wrong": "3 border in wrong.mark + cross, no edge" }
+    },
+    "figure": {
+      "kind": "figure", "means": "a model, picture or diagram on the stage", "looks": ["figure.target", "figure.part", "figure.thumb", "surface.media"],
+      "functional": ["default", "selected", "muted", "emphasis", "disabled"], "learning": ["attention", "complete", "correct", "wrong", "revealed"], "conditions": [], "judged": "self",
+      "draw": { "default": "as drawn", "selected": "3 outline in base", "muted": "rested in place", "highlight": "gold behind", "attention": "gold ring (a stroke swell on a stage object)", "complete": "3 outline in base + tick", "correct": "correct tint, 3 outline in correct.mark + tick beside (judge())", "wrong": "wrong tint, 3 outline in wrong.mark + cross beside, kept until solved", "revealed": "a target on a practice board only: correct tint, dashed correct edge" }
+    },
+    "tap-pill": {
+      "kind": "control", "means": "a term, choice or draggable option", "looks": ["control.pill"],
+      "functional": ["default", "emphasis", "selected", "disabled"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["hover", "pressed", "dragged: lifted, shadow", "dropped: rests, edge back"], "judged": "self",
+      "draw": { "default": "P1: optionSelectedFace, 2 border + 4 edge in fill2 (chapter 06: white, line2 border)", "emphasis": "fill2 face, base border and edge", "selected": "3 border in select, edge spent", "disabled": "surface2 face, faint ink, same edge depth", "attention": "gold ring", "complete": "base border + tick, no edge", "correct": "correct tint, 2 border in correct.mark + tick, no edge", "wrong": "wrong tint, 2 border in wrong.mark + cross, no edge" }
+    },
+    "option": {
+      "kind": "control", "means": "one choice in a multiple-choice set", "looks": ["control.option", "control.option-raised", "control.box"],
+      "functional": ["default", "selected", "disabled"], "learning": ["attention", "complete", "correct", "wrong", "revealed"], "conditions": ["hover", "pressed"], "judged": "self",
+      "draw": { "default": "surface face, 2 border + 1 edge in line2", "selected": "light tint of the hue, 3 border in base, edge spent", "disabled": "surface2 face, faint ink", "attention": "gold ring round the whole set, never one option", "complete": "fill, base border + tick", "correct": "correct tint, 2 border + tick, no edge", "wrong": "wrong tint, 2 border + cross, no edge", "revealed": "on an option not picked: correct tint, dashed correct edge" }
+    },
+    "field": {
+      "kind": "control", "means": "takes a typed answer; derived from a surface", "looks": ["surface.blank", "surface.blank-filled"],
+      "functional": ["default", "disabled", "emphasis"], "learning": ["attention", "correct", "wrong"], "conditions": ["not enabled: reads as a surface"], "judged": "self",
+      "draw": { "default": "an active field", "disabled": "not enabled: reads as a surface", "emphasis": "typing here", "attention": "gold ring: type here", "correct": "correct border + tick (or none)", "wrong": "wrong border + cross (or none)" }
+    },
+    "pad": {
+      "kind": "control", "means": "one answer box in the line; the pad opens beside it", "looks": ["control.key", "control.key-put"],
+      "functional": ["default", "disabled", "emphasis"], "learning": ["attention", "correct", "wrong"], "conditions": ["typing: the pad beside the box", "pressed: a key travels down its edge", "filled", "written: the settled answer"], "judged": "self",
+      "draw": { "default": "tap the box to type", "disabled": "surface2, not in play", "emphasis": "typing", "attention": "gold ring: type here", "correct": "correct border + tick", "wrong": "wrong border + cross" }
+    },
+    "button": {
+      "kind": "control", "means": "a learning action: check, reveal, retry, +", "looks": ["control.button-primary", "control.button-secondary"],
+      "functional": ["default", "emphasis", "muted", "disabled"], "learning": ["attention", "complete"], "conditions": ["hover: face one step lighter", "pressed: face two steps lighter, edge spent", "muted hover: brighter grey"], "judged": "slot",
+      "draw": { "default": "primary: base face, 5 edge in edge; secondary (P2): surface face, neutralEdge border and 5 edge", "emphasis": "the action now: base face", "muted": "line2 face, ink label, mutedEdge edge: still pressable", "disabled": "surface2 face, faint label, same edge depth", "attention": "gold ring: the next act", "complete": "fill, 3 border in base + tick, inert" }
+    },
+    "slider": {
+      "kind": "control", "means": "sets a value along a track", "looks": ["figure.thumb"],
+      "functional": ["default", "emphasis", "muted", "disabled"], "learning": ["attention"], "conditions": ["dragged"], "judged": "slot",
+      "draw": { "default": "track and thumb", "emphasis": "brighter", "muted": "grey, darker edge and markers", "disabled": "surface2", "attention": "gold ring: move this" }
+    },
+    "counter": {
+      "kind": "control", "means": "steps a value up or down", "looks": ["control.key", "surface.plain"],
+      "functional": ["default", "emphasis", "muted", "disabled"], "learning": ["attention"], "conditions": ["at a limit: only that key disables"], "judged": "slot",
+      "draw": { "default": "minus, value, plus", "emphasis": "brighter", "at a limit": "that key disabled", "disabled": "surface2", "attention": "gold ring: set this" }
+    },
+    "machine": {
+      "kind": "control", "means": "inputs go in, an action runs it, a result comes out (adder, function machine, balance)", "looks": [],
+      "functional": ["default", "disabled"], "learning": ["attention", "correct", "wrong"], "conditions": ["waiting: Run disabled until ready", "ready: attention on Run", "running: the machine highlighted gold", "result: judged in its slot"], "judged": "slot",
+      "draw": {}, "ccr": "none yet (a gap)"
+    },
+    "text": {
+      "kind": "text", "means": "words on the board (chapter 06 'States' table; not a row of 'States by element')", "looks": ["text.plain"],
+      "functional": ["default", "emphasis", "muted"], "learning": ["complete"], "conditions": [], "judged": "none",
+      "draw": { "default": "its role on the type ladder", "emphasis": "text stop, weight 800", "muted": "muted ink", "complete": "a tick before it" }
+    }
+  },
+  "divergences": {
+    "about": "Where a ccr component variant takes a state its chapter 06 element does not list. Kept as they are (18 Dec 2026: only the pill and secondary button looks changed); each is a decision for later. tools test: check:state-element fails on a divergence not listed here.",
+    "list": {
+      "arrange.set":           { "states": ["muted", "revealed"], "why": "a tap pill (chip) takes neither in 06; ccr mutes the chips not in play and reveals a chip's right home" },
+      "blank.slot":            { "states": ["muted", "revealed"], "why": "an input field takes neither in 06; ccr reveals the answer in the blank after the ladder" },
+      "button.action":         { "states": ["selected", "correct", "wrong"], "why": "06 judges a button in its outcome slot and never selects it; ccr can badge it" },
+      "counter.step":          { "states": ["selected", "correct", "wrong", "complete"], "why": "06 judges a counter in its outcome slot; ccr badges its value box" },
+      "slider.track":          { "states": ["selected", "correct", "wrong", "revealed", "complete"], "why": "06 judges a slider in its outcome slot; ccr badges its thumb" },
+      "toggle.switch":         { "states": ["selected", "correct", "wrong", "complete"], "why": "06 has no switch row; ccr maps it to the slider (a value the learner sets) and badges it" },
+      "option.set":            { "states": ["muted"], "why": "06 options take disabled, not muted; ccr recedes the options not picked once the answer is judged" },
+      "pad.keys":              { "states": ["muted", "revealed"], "why": "06 number pad takes neither; ccr reveals the answer in its box after the ladder" },
+      "pill.tap":              { "states": ["muted", "revealed"], "why": "06 tap pill takes neither; ccr mutes and reveals like an option" },
+      "text.line":             { "states": ["selected", "disabled"], "why": "06 text takes neither; ccr outlines a selected line and fades an out-of-play one" },
+      "list.rows":             { "states": ["selected", "disabled"], "why": "as text.line" },
+      "table.grid":            { "states": ["selected", "disabled"], "why": "as text.line" },
+      "maths-text.expression": { "states": ["attention", "selected", "disabled"], "why": "as text.line; 06 puts attention on figures and controls only" },
+      "maths-text.fraction":   { "states": ["selected", "disabled"], "why": "as text.line" },
+      "maths-text.digits":     { "states": ["selected", "disabled"], "why": "as text.line" }
+    }
+  }
 }

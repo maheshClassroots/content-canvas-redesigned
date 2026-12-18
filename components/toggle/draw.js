@@ -29,7 +29,7 @@ export function draw(ctx) {
   const { label = '', checked: start = false } = ctx.values;
   let checked = !!start;
   const sw = ctx.h('button', { class: 'ccr-toggle', type: 'button', role: 'switch', 'aria-checked': String(checked) });
-  ctx.part(sw, { name: 'switch', kind: 'control', look: 'pill', hit: true, data: { checked } });
+  ctx.part(sw, { name: 'switch', kind: 'control', look: 'switch', hit: true, data: { checked } });
   const track = ctx.h('span', { class: 'ccr-toggle-track', 'aria-hidden': 'true' }, ctx.h('span', { class: 'ccr-toggle-knob' }));
   const words = ctx.h('span', { class: 'ccr-toggle-label' }, ctx.text(label));
   ctx.part(words, { name: 'label', kind: 'text' });

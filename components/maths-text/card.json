@@ -19,7 +19,7 @@
       "params": ["items", "context"],
       "parts": ["expression", "term", "op", "blank"],
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "attention", "selected", "disabled", "complete"],
+      "element": "text", "states": ["default", "muted", "emphasis", "attention", "selected", "disabled", "complete"],
       "aliases": ["variant:maths-text.expression"]
     },
     "fraction": {
@@ -27,7 +27,7 @@
       "params": ["numerator", "denominator", "whole", "context"],
       "parts": ["fraction", "top", "bar", "bottom"],
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
+      "element": "text", "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
       "aliases": ["variant:maths-text.fraction"]
     },
     "digits": {
@@ -36,7 +36,7 @@
       "parts": ["number", "digit", "dp"],
       "counts": { "digit": "len(number)" },
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
+      "element": "text", "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
       "aliases": ["variant:maths-text.digits"]
     }
   },

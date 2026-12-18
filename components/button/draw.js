@@ -1,5 +1,5 @@
 // button - a learning action. Primary: solid base face, on-base label, 5 edge in the edge stop.
-// Secondary: tint face, text-stop label, 5 edge. Pressing moves the face down by its edge.
+// Secondary: the white tappable (ruling P2): surface face, neutral border and 5 edge, text-stop label. Pressing moves the face down by its edge.
 // Parts: face (kind control, look button-primary | button-secondary), label (kind text).
 
 export const css = `

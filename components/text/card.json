@@ -17,7 +17,7 @@
       "params": ["role", "text", "term", "aside", "number"],
       "parts": ["text", "term", "highlight"],
       "verbs": [],
-      "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
+      "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
       "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption"]
     }
   },

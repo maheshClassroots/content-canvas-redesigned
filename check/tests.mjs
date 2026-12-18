@@ -225,6 +225,36 @@ function routerTests(lib) {
   return out;
 }
 
+// check:state-element: every component variant names a chapter 06 element (base/states.json elements),
+// and every state it takes is one its element lists, or a divergence recorded in states.json.
+function stateElementTests() {
+  const out = [];
+  const S = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'base', 'states.json'), 'utf8'));
+  const E = S.elements || {}, D = (S.divergences || {}).list || {};
+  const takes = (el) => new Set(['default', ...((E[el] || {}).functional || []), ...((E[el] || {}).learning || [])]);
+  const seen = new Set();
+  for (const d of fs.readdirSync(path.join(REPO_ROOT, 'components')).sort()) {
+    const f = path.join(REPO_ROOT, 'components', d, 'card.json');
+    if (!fs.existsSync(f)) continue;
+    const card = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const [v, def] of Object.entries(card.variants || {})) {
+      const id = `${d}.${v}`, el = def.element || card.element || (card.tier === 'domain' ? 'figure' : undefined);
+      if (!E[el]) { out.push(t(`state-element ${id}`, false, `names no chapter 06 element (got "${el}")`)); continue; }
+      const ok = takes(el);
+      for (const e2 of Object.values(def.elementByLook || {})) for (const x of takes(e2)) ok.add(x);
+      const extra = (def.states || card.states || []).filter((x) => !ok.has(x));
+      const listed = (D[id] || {}).states || [];
+      const unlisted = extra.filter((x) => !listed.includes(x));
+      const stale = listed.filter((x) => !extra.includes(x));
+      if (listed.length) seen.add(id);
+      out.push(t(`state-element ${id} (${el})`, !unlisted.length && !stale.length,
+        [unlisted.length && `takes ${unlisted.join(', ')}, which ${el} does not list: record it in divergences or drop it`, stale.length && `divergence lists ${stale.join(', ')} it no longer takes`].filter(Boolean).join('; ')));
+    }
+  }
+  for (const id of Object.keys(D)) if (!seen.has(id)) out.push(t(`state-element divergence ${id} is live`, false, 'no such variant takes these states'));
+  return out;
+}
+
 // check:css-tokens-only over components/*/draw.js `css` exports.
 const NAMED = 'white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|gold|silver|navy|teal|violet|brown|cyan|magenta|lime|maroon|olive|transparent';
 export function cssProblems(css) {
@@ -569,6 +599,7 @@ export async function runAll({ only } = {}) {
   await add('router', async () => routerTests(fixLib || (await loadLib(path.join(FIX, 'lib')))));
   await add('library', libraryTests);
   await add('css', cssTests);
+  await add('state-element', stateElementTests);
   await add('seat', seatTests);
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
   await add('hardening', hardeningTests);

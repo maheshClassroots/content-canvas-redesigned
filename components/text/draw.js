@@ -23,6 +23,8 @@ export const css = `
 .ccr-text-term{display:inline-block;vertical-align:middle;margin-right:var(--ccr-space-tight);padding:var(--ccr-pad-eyebrow-y) var(--ccr-pad-eyebrow-x);
   border-radius:var(--ccr-radius-chip);background:var(--h-fill);color:var(--h-text);font-size:var(--ccr-type-c-eyebrow);
   font-weight:var(--ccr-weight-c-eyebrow);line-height:var(--ccr-line-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
+.ccr-text[data-role="heading"] .ccr-text-term{background:var(--h-sel-face);margin-bottom:var(--ccr-edge-small-control);
+  box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--h-fill2),0 var(--ccr-edge-small-control) 0 0 var(--h-fill2)}
 .ccr-text[data-aside="definition"] .ccr-text-term{font-size:inherit;letter-spacing:0;text-transform:none;font-weight:var(--ccr-weight-label)}
 .ccr-text sup,.ccr-text sub{font-size:calc(1em * var(--ccr-sup-scale));line-height:0}
 .ccr-text[data-role="caption"] .ccr-frac{font-size:0.85em}

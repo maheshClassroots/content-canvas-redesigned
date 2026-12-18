@@ -73,7 +73,7 @@
         "tap",
         "choose"
       ],
-      "states": [
+      "element": "surface", "elementByLook": { "group": "group", "card": "card" }, "states": [
         "default",
         "selected",
         "correct",
