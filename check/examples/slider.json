@@ -26,7 +26,7 @@
     },
     {
       "id": "claim",
-      "slot": "footer",
+      "slot": "e1",
       "type": "text",
       "variant": "line",
       "values": { "role": "body", "text": "Three quarters is three of four equal parts." }

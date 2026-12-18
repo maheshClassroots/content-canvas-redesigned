@@ -1,0 +1,119 @@
+{
+  "ccr": 1,
+  "key": "variation-6-down-explain-beside",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "frame": "stack",
+  "flow": "down",
+  "header": {
+    "title": "Re-cut the same strip"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "p",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Cut in two."
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "b",
+      "slot": "v2",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "q",
+      "slot": "e2",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Cut each part again."
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "c",
+      "slot": "v3",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 4,
+        "denominator": 8
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "r",
+      "slot": "e3",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "And again."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "p"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            },
+            {
+              "move": "enter",
+              "target": "q"
+            },
+            {
+              "move": "enter",
+              "target": "c"
+            },
+            {
+              "move": "enter",
+              "target": "r"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

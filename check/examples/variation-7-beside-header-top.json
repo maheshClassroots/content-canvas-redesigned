@@ -1,0 +1,65 @@
+{
+  "ccr": 1,
+  "key": "variation-7-beside-header-top",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "frame": "beside",
+  "frameSettings": {
+    "header": "top"
+  },
+  "flow": "one",
+  "header": {
+    "title": "Three quarters"
+  },
+  "footer": {
+    "cue": "Count the shaded parts."
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Three of four equal parts."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

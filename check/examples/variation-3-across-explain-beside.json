@@ -1,0 +1,80 @@
+{
+  "ccr": 1,
+  "key": "variation-3-across-explain-beside",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "frame": "stack",
+  "flow": "across",
+  "flowSettings": {
+    "explain": "beside"
+  },
+  "header": {
+    "title": "Two names, one amount"
+  },
+  "footer": {
+    "cue": "Compare the shaded parts."
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "v2",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "e",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Same length shaded."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            },
+            {
+              "move": "enter",
+              "target": "e"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

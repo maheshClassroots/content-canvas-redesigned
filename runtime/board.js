@@ -99,7 +99,7 @@ export class Board {
     this.el = el;
     if (getComputedStyleSafe(this.host).position === 'static') this.host.style.position = 'relative';
     this.host.appendChild(el);
-    this.cur = { frame: sp.frame || 'stack', flow: sp.flow || 'one', frameSettings: { ...(sp.frameSettings || {}) }, flowSettings: { ...(sp.flowSettings || {}) } };
+    this.cur = { kind: sp.kind, frame: sp.frame || 'stack', flow: sp.flow || 'one', frameSettings: { ...(sp.frameSettings || {}) }, flowSettings: { ...(sp.flowSettings || {}) } };
     this.slotOf = new Map();
     this.slotEls = {};
     this.pending = new Set();
@@ -193,7 +193,7 @@ export class Board {
    * then the visuals, which are measured again so each takes only the height it draws (hug) and the block centres.
    */
   drawAll({ first = false } = {}) {
-    const visual = (rec) => /^v|^relation/.test(this.slotOf.get(rec.spec.id) || '');
+    const visual = (rec) => /^v/.test(this.slotOf.get(rec.spec.id) || '');
     const domain = (rec) => (rec.card || {}).tier === 'domain';
     if (first) {
       const wide = solve(plan(this.cur, this.members(), () => true), this.G, () => this.G.row).boxes;

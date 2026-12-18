@@ -191,12 +191,16 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   if (kind === 'content' && zones.vis && G.visMin && zones.vis[3] < G.visMin * IH - 0.5) {
     add('zone-share', 'vis', `the visualisation keeps ${Math.round((100 * zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.');
   }
-  let fu = null;
-  for (const d of drawn) {
-    if (d.host.dataset.type === 'button' || d.id === '$check') continue; // actions are not teaching content
-    fu = fu ? { t: Math.min(fu.t, d.u.y), b: Math.max(fu.b, bottom(d.u)) } : { t: d.u.y, b: bottom(d.u) };
+  // the height the drawn teaching content covers (its rows merged): empty space between blocks does not count
+  const spans = drawn.filter((d) => d.host.dataset.type !== 'button' && d.id !== '$check') // actions are not teaching content
+    .map((d) => [Math.max(d.u.y, G.pad || 24), Math.min(bottom(d.u), IH + (G.pad || 24))]).filter(([t, b]) => b > t).sort((p, q) => p[0] - q[0]);
+  let covered = 0, run = null;
+  for (const [t, b] of spans) {
+    if (run && t <= run[1]) run[1] = Math.max(run[1], b);
+    else { if (run) covered += run[1] - run[0]; run = [t, b]; }
   }
-  const fill = fu ? Math.min(1, (Math.min(fu.b, IH + (G.pad || 24)) - Math.max(fu.t, G.pad || 24)) / IH) : 0;
+  if (run) covered += run[1] - run[0];
+  const fill = Math.min(1, covered / IH);
 
   // --- check:context-quiet
   for (const host of root.querySelectorAll('[data-info="context"].ccr-c')) {

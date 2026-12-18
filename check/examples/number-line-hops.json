@@ -19,7 +19,7 @@
     },
     {
       "id": "work",
-      "slot": "footer",
+      "slot": "e1",
       "type": "maths-text",
       "variant": "expression",
       "values": { "items": ["6/7", "−", "4/7", "=", "?"] },

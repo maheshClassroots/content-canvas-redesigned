@@ -18,7 +18,7 @@
     },
     {
       "id": "again",
-      "slot": "footer",
+      "slot": "c1",
       "type": "button",
       "variant": "action",
       "values": { "label": "Show me again", "primary": false },
@@ -34,7 +34,7 @@
     },
     {
       "id": "claim",
-      "slot": "footer",
+      "slot": "e1",
       "type": "text",
       "variant": "line",
       "values": { "role": "body", "text": "One of three equal parts is one third." }

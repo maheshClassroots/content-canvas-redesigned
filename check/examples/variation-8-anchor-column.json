@@ -1,0 +1,78 @@
+{
+  "ccr": 1,
+  "key": "variation-8-anchor-column",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "frame": "stack",
+  "frameSettings": {
+    "header": "column"
+  },
+  "flow": "one",
+  "components": [
+    {
+      "id": "anchor",
+      "slot": "header",
+      "type": "maths-text",
+      "variant": "expression",
+      "values": {
+        "items": [
+          "3/4",
+          "=",
+          "6/8"
+        ]
+      },
+      "role": "explanation",
+      "anchor": true
+    },
+    {
+      "id": "a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 6,
+        "denominator": 8
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "b",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Each quarter is cut in two."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "anchor"
+            },
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

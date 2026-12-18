@@ -30,7 +30,7 @@ export function slotsFor(flow, flowSettings = {}) {
  */
 export function plan(cur, members, inView = () => true) {
   const L = { frame: cur.frame || 'stack', flow: cur.flow || 'one', frameSettings: cur.frameSettings || {}, flowSettings: cur.flowSettings || {},
-    header: [], footer: [], items: [], relation: null, visIn: false };
+    header: [], footer: [], items: [], relation: null, visIn: false, compact: !!cur.kind && cur.kind !== 'content' };
   let n = L.flow === 'one' ? 1 : 0;
   for (const m of members) { const p = slotPart(m.slot); if (p.k) n = Math.max(n, p.k); }
   if (L.flow !== 'one') n = Math.max(2, Math.min(4, n));
@@ -79,11 +79,16 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
       const anyE = withE && items.some((it) => it.e);
       const vw = anyE ? (w - gap) * (1 - G.explainBeside) : w, ew = w - vw - gap;
       const rh = (h - gap * (n - 1)) / n;
-      const rows = items.map((it) => { const ch = meas(it.c, vw); const vh = Math.max(0, Math.min(rh - (ch ? ch + gap : 0), hg(it.v, vw))); return { it, ch, vh, h: vh + (ch ? ch + gap : 0) }; });
+      const rows = items.map((it) => {
+        const ch = meas(it.c, vw), eh = withE ? meas(it.e, ew) : 0;
+        const vh = Math.max(0, Math.min(rh - (ch ? ch + gap : 0), hg(it.v, vw)));
+        return { it, ch, vh, h: Math.max(vh + (ch ? ch + gap : 0), Math.min(eh, rh)) };
+      });
       let ry = y + (h - (rows.reduce((t, r) => t + r.h, 0) + gap * (n - 1))) / 2;
       for (const { it, ch, vh, h: hh } of rows) {
-        if (it.v) boxes[it.v] = [x, ry, vw, vh];
-        if (it.c) boxes[it.c] = [x, ry + vh + gap, vw, ch];
+        const vy = ry + (hh - vh - (ch ? ch + gap : 0)) / 2;
+        if (it.v) boxes[it.v] = [x, vy, vw, vh];
+        if (it.c) boxes[it.c] = [x, vy + vh + gap, vw, ch];
         if (withE && it.e) boxes[it.e] = [x + vw + gap, ry, ew, hh];
         ry += hh + gap;
       }
@@ -107,7 +112,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
         if (it.c) boxes[it.c] = [ix, y0 + vh + gap, iw, cRow];
         if (withE && !eBeside && it.e) boxes[it.e] = [ix, y0 + vh + gap + (cRow ? cRow + gap : 0), iw, eRow];
       });
-      if (rel) boxes[L.relation] = [x + iw + gap, y0, rel, vh];
+      if (rel) { const rh = Math.min(vh, meas(L.relation, rel) || vh); boxes[L.relation] = [x + iw + gap, y0 + (vh - rh) / 2, rel, rh]; }
       if (ew) boxes[items[0].e] = [x + rowW + gap, y, ew, h];
       return;
     }
@@ -138,7 +143,22 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
       if (hH) { zones.header = [x, y, w, hH]; stackAt(L.header, hh, x, y, w); }
       if (hF) { zones.footer = [x, y + h - hF, w, hF]; stackAt(L.footer, fh, x, y + h - hF, w); }
       zones.vis = [x, top, w, Math.max(0, vh)];
+      const before = new Set(Object.keys(boxes));
       flow(x, top, w, Math.max(0, vh), true);
+      // a words board (intro, section, divider, feedback) keeps its block together, centred: the visualisation
+      // takes only what it draws
+      const vk = Object.keys(boxes).filter((k) => !before.has(k));
+      if (L.compact && vk.length) {
+        const t = Math.min(...vk.map((k) => boxes[k][1])), b = Math.max(...vk.map((k) => boxes[k][1] + boxes[k][3]));
+        const vH = b - t, total = (hH ? hH + gap : 0) + vH + (hF ? hF + gap : 0);
+        if (total < h) {
+          const y0 = y + (h - total) / 2, dv = y0 + (hH ? hH + gap : 0) - t;
+          for (const k of vk) boxes[k] = [boxes[k][0], boxes[k][1] + dv, boxes[k][2], boxes[k][3]];
+          if (hH) { zones.header = [x, y0, w, hH]; stackAt(L.header, hh, x, y0, w); }
+          zones.vis = [x, t + dv, w, vH];
+          if (hF) { zones.footer = [x, t + dv + vH + gap, w, hF]; stackAt(L.footer, fh, x, t + dv + vH + gap, w); }
+        }
+      }
     } else {
       const total = hH + hF + (hH && hF ? gap : 0);
       let yy = y + (h - total) / 2;

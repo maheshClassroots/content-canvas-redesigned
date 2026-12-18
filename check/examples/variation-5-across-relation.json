@@ -1,0 +1,75 @@
+{
+  "ccr": 1,
+  "key": "variation-5-across-relation",
+  "band": "middle",
+  "profile": "learn",
+  "moment": "model",
+  "claim": "A layout check.",
+  "frame": "stack",
+  "flow": "across",
+  "header": {
+    "title": "One half is two quarters"
+  },
+  "components": [
+    {
+      "id": "a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "same",
+      "slot": "relation",
+      "type": "maths-text",
+      "variant": "expression",
+      "values": {
+        "items": [
+          "="
+        ]
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "b",
+      "slot": "v2",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Look.",
+      "do": [
+        {
+          "together": [
+            {
+              "move": "enter",
+              "target": "a"
+            },
+            {
+              "move": "enter",
+              "target": "same"
+            },
+            {
+              "move": "enter",
+              "target": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

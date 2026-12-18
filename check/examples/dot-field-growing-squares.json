@@ -2,7 +2,6 @@
   "ccr": 1,
   "key": "dot-field-growing-squares",
   "band": "middle",
-  "kind": "intro",
   "frame": "stack",
   "flow": "down",
   "moment": "try",

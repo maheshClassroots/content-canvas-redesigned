@@ -1,10 +1,11 @@
 {
   "ccr": 1,
-  "key": "layout-working-lines",
+  "key": "kind-section",
   "band": "middle",
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
+  "kind": "section",
   "frame": "stack",
   "flow": "one",
   "components": [
@@ -13,10 +14,11 @@
       "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": { "kind": "card", "label": "Working goes here." },
+      "values": { "kind": "card", "label": "Body words." },
       "role": "explanation",
       "focus": true
     }
   ],
-  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }]
+  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }],
+  "header": { "title": "A page" }
 }
