@@ -36,24 +36,24 @@
 <h2>Each step in numbers (ms; peak = most animations running at once)</h2>
 <table>
   <tr><th>Step</th><th>Old</th><th>ccr before</th><th>ccr now</th><th>now: peak</th></tr>
-<tr><td>picture-1</td><td>2088</td><td>808</td><td>3799</td><td>2</td></tr>
-<tr><td>drop-1</td><td>1080</td><td>789</td><td>1848</td><td>2</td></tr>
-<tr><td>grow-2</td><td>5389</td><td>1449</td><td>3953</td><td>4</td></tr>
-<tr><td>count-2</td><td>1908</td><td>480</td><td>2777</td><td>3</td></tr>
-<tr><td>drop-2</td><td>1060</td><td>1176</td><td>1709</td><td>2</td></tr>
-<tr><td>grow-3</td><td>5519</td><td>1450</td><td>4219</td><td>6</td></tr>
-<tr><td>count-3</td><td>2294</td><td>469</td><td>3220</td><td>5</td></tr>
-<tr><td>drop-3</td><td>1097</td><td>1171</td><td>1801</td><td>2</td></tr>
-<tr><td>grow-4</td><td>5755</td><td>1450</td><td>4269</td><td>9</td></tr>
-<tr><td>count-4</td><td>2296</td><td>473</td><td>3228</td><td>7</td></tr>
-<tr><td>drop-4</td><td>1109</td><td>1185</td><td>1729</td><td>2</td></tr>
-<tr><td>grow-5</td><td>5923</td><td>1451</td><td>4344</td><td>16</td></tr>
-<tr><td>count-5</td><td>2299</td><td>470</td><td>3197</td><td>9</td></tr>
-<tr><td>drop-5</td><td>1107</td><td>1168</td><td>1738</td><td>2</td></tr>
-<tr><td>result</td><td>1564</td><td>470</td><td>828</td><td>1</td></tr>
-<tr><td>squares</td><td>3382</td><td>762</td><td>5284</td><td>5</td></tr>
-<tr><td>what-it-shows</td><td>968</td><td>1040</td><td>1110</td><td>2</td></tr>
-  <tr><th>Whole board</th><th>44.8 s</th><th>16.3 s</th><th>49.1 s</th><th></th></tr>
+<tr><td>picture-1</td><td>2088</td><td>808</td><td>2923</td><td>1</td></tr>
+<tr><td>drop-1</td><td>1080</td><td>789</td><td>1737</td><td>2</td></tr>
+<tr><td>grow-2</td><td>5389</td><td>1449</td><td>3352</td><td>4</td></tr>
+<tr><td>count-2</td><td>1908</td><td>480</td><td>2768</td><td>3</td></tr>
+<tr><td>drop-2</td><td>1060</td><td>1176</td><td>1839</td><td>2</td></tr>
+<tr><td>grow-3</td><td>5519</td><td>1450</td><td>3531</td><td>6</td></tr>
+<tr><td>count-3</td><td>2294</td><td>469</td><td>3209</td><td>5</td></tr>
+<tr><td>drop-3</td><td>1097</td><td>1171</td><td>1857</td><td>2</td></tr>
+<tr><td>grow-4</td><td>5755</td><td>1450</td><td>3670</td><td>9</td></tr>
+<tr><td>count-4</td><td>2296</td><td>473</td><td>3131</td><td>7</td></tr>
+<tr><td>drop-4</td><td>1109</td><td>1185</td><td>1740</td><td>2</td></tr>
+<tr><td>grow-5</td><td>5923</td><td>1451</td><td>3648</td><td>16</td></tr>
+<tr><td>count-5</td><td>2299</td><td>470</td><td>3131</td><td>9</td></tr>
+<tr><td>drop-5</td><td>1107</td><td>1168</td><td>1759</td><td>2</td></tr>
+<tr><td>result</td><td>1564</td><td>470</td><td>827</td><td>1</td></tr>
+<tr><td>squares</td><td>3382</td><td>762</td><td>4695</td><td>5</td></tr>
+<tr><td>what-it-shows</td><td>968</td><td>1040</td><td>539</td><td>1</td></tr>
+  <tr><th>Whole board</th><th>44.8 s</th><th>16.3 s</th><th>44.4 s</th><th></th></tr>
 </table>
 
 <h2>How well it aligns with the design system</h2>
@@ -66,7 +66,7 @@
   <tr><td>Components</td><td class="l">dot-field.growing and sequence.strip, as before</td><td class="l">dot-field: values <code>view</code>, <code>at</code>; moves <code>grow</code>, <code>row</code>. sequence: values <code>running</code>, <code>upto</code>, <code>closed</code>; moves <code>sum</code>, <code>drop</code>, <code>close</code>. Both cards still under the 5120 B budget (5097 B and 5115 B)</td></tr>
   <tr><td>Widget</td><td class="l">Same holes, same 17 steps, same tutor lines</td><td class="l">The step lists now call the own moves; the preset asks for <code>view: "one"</code></td></tr>
   <tr><td>Rules</td><td class="l"><code>check:gold-one</code> fired when the old order was copied (gold dot and gold sum number together) and steered the fix: the gold now passes picture, then sum, then box</td><td class="l">None</td></tr>
-  <tr><td>Checks</td><td class="l">render: <span class="ok">0 errors</span>, 108 shots, both themes, three frames, reduced motion holds. Filmstrip: <span class="ok">no step jumps</span>. Tests: 496 unit tests, fit, moves, relayout, UI, MCP all pass</td><td class="l"><span class="warn">12 warnings</span>, all <code>check:focus-fills</code>: the early pictures (one dot, then 2 by 2) fill under 60% of their slot. That is the point of growing in place; the pitch is planned for the 5 by 5.</td></tr>
+  <tr><td>Checks</td><td class="l">render: <span class="ok">0 errors</span>, 108 shots, both themes, three frames, reduced motion holds. Filmstrip: <span class="ok">no step jumps</span>. Tests: 496 unit tests, fit, moves, relayout, UI, MCP all pass</td><td class="l"><span class="warn">1 warning</span> (<code>check:focus-largest</code>: the picture's slot is smaller than the strip's). The 12 <code>check:focus-fills</code> warnings went once the picture reserved its room: that check now measures the reserved room, so the early pictures (one dot, then 2 by 2) are not flagged.</td></tr>
   <tr><td>Core fix</td><td class="l" colspan="2">The rebuild found a bug in the shared <code>highlight</code> move. Releasing a part that was never lit made a gold tile and faded it out (every dot flashed), and it made every strip box blink white. Both are fixed in <code>runtime/moves.js</code> for every board.</td></tr>
 </table>
 
@@ -76,8 +76,8 @@
   <li><b>One gold at a time:</b> the old board lit the new dots, their count and the sum's new number together. The rule allows one, so the gold passes along.</li>
   <li><b>Arcs:</b> the old arcs ran under the boxes, the new one gold. The ccr strip keeps its arcs above the boxes, violet, with "+ 5" on them; the new one draws in.</li>
   <li><b>New dots while they arrive:</b> blue in the old board, violet here (then gold).</li>
-  <li><b>Pace:</b> count steps take 2.8 to 3.2 s (old 1.9 to 2.3 s), drops 1.7 s (old 1.1 s), the close 5.3 s (old 3.4 s). The board is 4 s longer overall.</li>
-  <li><b>The board glides</b> a little as the picture grows (the strip moves down to make room). The old stage was fixed.</li>
+  <li><b>Pace:</b> count steps take 2.8 to 3.2 s (old 1.9 to 2.3 s), drops 1.7 to 1.9 s (old 1.1 s), the close 4.7 s (old 3.4 s); grow steps are quicker (3.4 to 3.7 s, old 5.4 to 5.9 s). The whole board is 44.4 s, the old one 44.8 s.</li>
+  <li><b>Stage:</b> fixed, as on the old board. Measured every 16 ms through all 17 steps, nothing on the board moves: the picture reserves the room of its last stage and of the row at the close, the running sum keeps its row while empty, and the header line is held from the start (<code>"header": { "hold": true }</code>). When a board does need to make room, it still glides there (about 600 ms), never jumps.</li>
 </ul>
 
 <h2>Step by step (old above, new below)</h2>

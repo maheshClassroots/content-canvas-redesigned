@@ -209,6 +209,7 @@ export function draw(ctx) {
       runEl.append(run.extra[run.extra.length] = c);
     }
     runEl.style.top = `${fmt(rowY + bh + 12)}px`;
+    runEl.style.minHeight = '40px'; // the row is the sum's from the start, empty or not (the stage never resizes)
     ctx.part(runEl, { name: 'run', index: 0, kind: 'text' });
     root.append(runEl);
   }

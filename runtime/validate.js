@@ -125,7 +125,7 @@ export function validate(spec, lib = {}) {
   for (const z of ['header', 'footer']) {
     const v = spec[z];
     if (v === undefined) continue;
-    const ok = z === 'header' ? ['title', 'statement', 'eyebrow', 'caption'] : ['cue', 'caption'];
+    const ok = [...(z === 'header' ? ['title', 'statement', 'eyebrow', 'caption'] : ['cue', 'caption']), 'hold']; // hold: the room kept from the start
     if (typeof v !== 'string' && !isObj(v)) add('spec-shape', `$.${z}`, `${z} is text: { ${ok.join(', ')} }`, `Give { "${ok[0]}": "..." }.`);
     else if (isObj(v)) for (const k of Object.keys(v)) if (!ok.includes(k) && !k.startsWith('$')) add('spec-shape', `$.${z}.${k}`, `"${k}" is not a ${z} text`, `Use: ${ok.join(', ')}; anything else is a component with "slot": "${z}".`);
   }

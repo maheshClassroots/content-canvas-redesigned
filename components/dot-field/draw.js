@@ -77,6 +77,29 @@ export function draw(ctx) {
     return t;
   };
 
+  // growing: the vertical room each view takes ([top, bottom], board units). Both views reserve the union with an
+  // unpainted box, so the stage keeps one size from the first picture to the row at the close.
+  const oneSpan = () => {
+    const [fw, fh] = sizeOf(v.shape || 'square', v.terms || 4), room = H - COUNT_H - 12;
+    const p = Math.min(64, (W - 16) / (fw + 1), room / fh), cy = room / 2 + 6;
+    return [cy - (fh * p) / 2, cy + (fh * p) / 2 + 34, fw * p];
+  };
+  const rowSpan = () => {
+    const shape = v.shape || 'square', T = v.terms || 4, labels = v.labels || [], notes = v.notes || [];
+    const sizes = Array.from({ length: T }, (_, i) => sizeOf(shape, i + 1));
+    const OFF = Math.max(22, Math.ceil(MT * 1.375));
+    const under = OFF + ((labels.length ? 1 : 0) + (notes.length ? 1 : 0)) * LABEL_H + (labels.length ? 0 : 4) + 14;
+    const widthDots = sizes.reduce((a, [w]) => a + w, 0) + 1.6 * (T - 1), tallest = Math.max(...sizes.map(([, hh]) => hh));
+    const cols = labels.length || notes.length, colW = (W - 16) / T, widest = Math.max(...sizes.map(([w]) => w));
+    const p = Math.min(56, cols ? (colW * 0.8) / widest : (W - 16) / widthDots, (H - under - 8) / tallest);
+    const yb = (H - under + tallest * p) / 2 - p / 2, yt = yb - (tallest - 1) * p;
+    return [shape === 'odd' ? yt - p / 2 : yb + p / 2 - Math.max(tallest * p, hit), yb + p / 2 + under];
+  };
+  const planBox = () => {
+    const [a, b, w] = oneSpan(), [c, d] = rowSpan(), top = Math.max(0, Math.min(a, c)), bot = Math.min(H, Math.max(b, d));
+    return s('rect', { class: 'ccr-df-plan', x: +(W / 2 - w / 2).toFixed(2), y: +top.toFixed(2), width: +w.toFixed(2), height: +(bot - top).toFixed(2), fill: 'none', stroke: 'none', 'aria-hidden': 'true' });
+  };
+
   if (variant === 'square') {
     const n = v.n || 0, side = Math.max(v.plan || 0, n, 1);
     const room = H - COUNT_H - 8;
@@ -112,6 +135,7 @@ export function draw(ctx) {
     const xs = pts.map((d) => d.col * p), ys = pts.map((d) => -d.row * p);
     const mx = pts.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0, my = pts.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0;
     const ox = W / 2 - mx, oy = room / 2 + 6 - my;
+    svg.append(planBox());
     for (const d of pts) svg.append(dot(ox + d.col * p, oy - d.row * p, r, { stage: d.born - 1, new: d.born === at }));
     if (at) {
       const fresh = pts.filter((d) => d.born === at);
@@ -137,6 +161,7 @@ export function draw(ctx) {
     const r = p * 0.32;
     const yb = (H - under + tallest * p) / 2 - p / 2; // bottom dot row centre
     const yt = yb - (tallest - 1) * p; // top dot row centre (odd hangs from the top)
+    if (v.view === 'row') svg.append(planBox()); // a row that a picture grew into keeps the picture's room too
     let x = W / 2 - (widthDots * p) / 2;
     for (let k = 1; k <= T; k++) {
       const [sw, sh] = sizes[k - 1];

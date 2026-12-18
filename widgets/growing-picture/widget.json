@@ -18,15 +18,14 @@
     "shows": {"means": "what it shows, said and written over the pictures", "kind": "string", "maxLength": 120}
   },
   "template": {
-    "ccr": 1, "frame": "stack", "flow": "down", "moment": "model", "claim": {"$hole": "claim"},
+    "ccr": 1, "frame": "stack", "flow": "down", "moment": "model", "claim": {"$hole": "claim"}, "header": {"hold": true},
     "components": [
       {"$hole": "picture", "id": "pics", "slot": "v1", "role": "explanation", "focus": true},
       {"id": "strip", "slot": "v2", "type": "sequence", "variant": "strip", "role": "explanation", "values": {"terms": {"$hole": "totals"}, "shown": 0, "blanks": {"$hole": "boxes"}, "arcs": 0, "running": true, "close": {"$hole": "close"}}}
     ],
     "steps": [
       {"id": "picture-1", "by": "app", "line": {"$hole": "start.picture"},
-        "do": [ {"move": "enter", "target": {"id": "pics"}},
-                {"move": "grow", "target": {"id": "pics"}, "args": {"stage": 0}},
+        "do": [ {"move": "grow", "target": {"id": "pics"}, "args": {"stage": 0}},
                 {"move": "highlight", "target": {"id": "pics", "part": "dot"}},
                 {"move": "sum", "target": {"id": "strip"}, "args": {"at": 0, "from": {"id": "pics", "part": "count"}}} ] },
       {"id": "drop-1", "by": "app", "line": {"$hole": "start.drop"},

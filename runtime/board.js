@@ -158,7 +158,7 @@ export class Board {
 
   inViewKey(key) {
     const rec = this.recOf(key);
-    return !!rec && (this.pending.has(key) || !rec.el.hasAttribute('data-ccr-out'));
+    return !!rec && (this.pending.has(key) || !!rec.held || !rec.el.hasAttribute('data-ccr-out')); // a held slot keeps its room
   }
 
   /** The natural height of a zone member at a width: a hidden copy is measured (board units). */
@@ -495,6 +495,14 @@ export class Board {
   async renderText(slot, content, { quiet = false } = {}) {
     const { card, module } = await this.opts.loader('text');
     if (module.css) addComponentCss('text', module.css, this.doc);
+    // { hold: true } with no words: the slot keeps one line's room from the start, empty, so the stage never
+    // resizes when its words come (they then fade in where the room already is)
+    let hold = false;
+    if (content && typeof content === 'object' && content.hold) {
+      const { hold: _h, ...rest } = content;
+      hold = Object.values(rest).every((v) => v === '' || v === null || v === undefined);
+      content = hold ? { caption: '\u00a0' } : rest;
+    }
     const values = content === null || content === undefined || content === '' ? null : shorthandValues(slotPart(slot).part, content);
     const prev = this.textSlots.get(slot);
     if (!values) {
@@ -508,14 +516,17 @@ export class Board {
     const host = h(this.doc, 'div', { class: 'ccr-c ccr-c-text', 'data-comp': slot, 'data-type': 'text', 'data-text-slot': slot, 'data-info': this.infoOf(slot) });
     Object.assign(host.style, { position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' });
     el.replaceChildren(host);
-    const rec = { spec: c, card, module, slot, variantId: r.variantId, values: r.values, el: host, ver: (prev ? prev.ver || 0 : 0) + 1 };
+    const rec = { spec: c, card, module, slot, variantId: r.variantId, values: r.values, el: host, ver: (prev ? prev.ver || 0 : 0) + 1, held: hold };
     this.textSlots.set(slot, rec);
     this.draw(rec);
+    if (hold) { host.dataset.ccrOut = ''; host.setAttribute('aria-hidden', 'true'); }
     if (quiet) return;
-    // new words come in after the board has made room for them
-    if (!prev) host.dataset.ccrOut = '';
-    await this.relayout(prev ? [] : [slot]);
-    if (!prev) { this.pending.delete(slot); await this.runAct({ move: 'enter', target: { id: slot } }); }
+    // new words come in after the board has made room for them (a held slot already has it)
+    const fresh = !prev || prev.held;
+    if (fresh) host.dataset.ccrOut = '';
+    if (prev && prev.held) this.pending.add(slot); // its room is already there: in view while it enters
+    await this.relayout(!prev ? [slot] : []);
+    if (fresh && !hold) { this.pending.delete(slot); await this.runAct({ move: 'enter', target: { id: slot } }); }
   }
 
   // ----- states -----
