@@ -54,7 +54,7 @@
         pane.className = 'pane ccr-page ccr-panel';
         pane.dataset.theme = theme;
         box.querySelector('.pair').append(pane);
-        const spec = { ccr: 1, key: `${type}-example`, band: 'middle', layout: 'stage', components: [{ id: 'c', slot: 'model', type, variant: ex.variant, values: ex.values }], steps: [] };
+        const spec = { ccr: 1, key: `${type}-example`, band: 'middle', ...(['text', 'list'].includes(type) ? { kind: 'intro' } : {}), frame: 'stack', flow: 'one', components: [{ id: 'c', slot: 'v1', type, variant: ex.variant, values: ex.values }], steps: [] };
         mount(pane, spec, { theme, reducedMotion: true, sounds: false }).catch((e) => { pane.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
       }
     }

@@ -6,7 +6,7 @@ A design system for maths learning applets, rebuilt from scratch. It took only t
 
 | Tier | What | Where | Seat can change |
 |---|---|---|---|
-| 0 Base (locked) | board space, bands, type, colour (8 hues), states, layouts, moves, sounds, verb answer shapes | `base/*.json` | nothing |
+| 0 Base (locked) | board space, bands, type, colour (8 hues), states, layout (frames, flows, presets), moves, sounds, verb answer shapes | `base/*.json` | nothing |
 | 1 Basic (locked) | surface, text, button, option, pill, focus-frame, list, table, maths-text, blank, pad, callout, media, target, slider, counter, toggle, arrange, card-turn | `components/<type>/` | values within bounds |
 | 2 Domain (tuned) | fraction, fraction-chart, number-line, counting, tape, sequence, dot-field, figure, story | `components/<type>/` | values within bounds |
 | 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon | `widgets/<id>/` | holes only |

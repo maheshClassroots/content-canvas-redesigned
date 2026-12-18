@@ -47,7 +47,7 @@
   <h2>How it fits</h2>
   <ul class="rules">
     <li><b>Board.</b> One fixed board, 924 x 520 units, scaled to the frame (988, 776, phone). Positions never change with screen size; only tap size does (56 / 44 px by band).</li>
-    <li><b>Layout</b> picks where things go: a board names one layout and puts each component in a named slot. Layouts are chosen by teaching intent, not by look.</li>
+    <li><b>Layout</b> is three choices: a <b>frame</b> (stack or beside), the <b>zones</b> in view (header, visualisation, footer), and the <b>flow</b> of the visualisation (one, across, down). Each component names a slot; the runtime computes every box and glides the board when the zones change. Presets keep routing by intent one word.</li>
     <li><b>Component</b> is what is drawn: a folder with a card (what it takes, its variants, its rules) and a draw file. It marks parts with a kind and a look; it never paints its own states.</li>
     <li><b>States</b> are painted by the runtime from one matrix, so right, wrong, selected and "look here" mean the same on every component.</li>
     <li><b>Moves</b> are how things change over time: 22 named moves with fixed timings. A step plays moves (a "do" step) or asks (an "expect" step with the hint ladder).</li>
@@ -56,7 +56,14 @@
   </ul>
 </section>
 
-<section id="layouts"><h2>Layouts</h2><p class="lead" id="lay-about"></p><div class="grid" id="lay"></div></section>
+<section id="layouts"><h2>Layouts</h2><p class="lead" id="lay-about"></p>
+  <h3>Zones</h3><table style="margin-top:8px"><thead><tr><th>Zone</th><th>Information</th><th>Holds</th></tr></thead><tbody id="lay-zones"></tbody></table>
+  <h3 style="margin-top:16px">Frames</h3><div class="grid" id="lay-frames" style="margin-top:8px"></div>
+  <h3 style="margin-top:16px">Flows</h3><div class="grid" id="lay-flows" style="margin-top:8px"></div>
+  <h3 style="margin-top:16px">Board kinds</h3><table style="margin-top:8px"><thead><tr><th>Kind</th><th>Fill of the usable height</th></tr></thead><tbody id="lay-kinds"></tbody></table>
+  <h3 style="margin-top:16px">Variations</h3><div class="grid" id="lay-vars" style="margin-top:8px"></div>
+  <h3 style="margin-top:16px">Presets</h3><table style="margin-top:8px"><thead><tr><th>Preset</th><th>Frame / flow</th><th>Intent</th><th>Old slot &rarr; new</th></tr></thead><tbody id="lay-presets"></tbody></table>
+</section>
 <section id="components"><h2>Components</h2><p class="lead">Basic components are locked and shared by every subject; domain components draw maths models. Each lists what it is for, what it is not for, its variants and its own checks.</p>
   <h3 style="margin-top:14px">Basic</h3><div class="grid" id="comp-basic" style="margin-top:8px"></div>
   <h3 style="margin-top:22px">Domain</h3><div class="grid" id="comp-domain" style="margin-top:8px"></div>
@@ -84,21 +91,30 @@
   try { boards = (await j('/api/boards')).groups.flatMap((g) => g.boards); } catch { /* static */ }
   const open = (path, text = 'open in player') => `<a class="open" href="player.html?spec=${encodeURIComponent(path)}">${esc(text)}</a>`;
 
-  // Layouts: slot boxes drawn to scale on the 924 x 520 board.
-  const L = await j('base/layouts.json');
-  $('lay-about').textContent = `${Object.keys(L.layouts).length} layouts, each chosen by what the board teaches. Solid boxes share the leftover height; dashed boxes are fixed height. Not every slot is used on every board.`;
-  for (const [id, l] of Object.entries(L.layouts)) {
-    const rects = Object.entries(l.slots).map(([s, v]) => {
-      const [x, y, w, h] = v.box;
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${v.fixed ? 'fixed' : ''}"/><text x="${x + 10}" y="${y + 38}">${esc(s)}</text>`;
-    }).join('');
-    const ex = boards.filter((b) => b.includes(`/layout-${id}`));
-    $('lay').insertAdjacentHTML('beforeend', `<div class="card"><h3>${esc(id)} <span class="tag">${esc(l.skeleton)}</span></h3>
-      <svg class="lay" viewBox="0 0 ${L.board.width} ${L.board.height}">${rects}</svg>
-      <p>${esc(l.intent)}</p>
-      <p class="muted">Slots: ${Object.keys(l.slots).map(esc).join(', ')}</p>
-      ${ex.length ? `<p>${ex.map((b) => open(b, b.split('/').pop().replace('.json', ''))).join(' · ')}</p>` : ''}</div>`);
-  }
+  // Layouts, from base/layout.json; the boxes are the runtime's own solver on sample members.
+  const L = await j('base/layout.json');
+  const { plan, solve } = await import('./runtime/layout.js');
+  const pct = (a) => `${Math.round(a * 100)}%`;
+  $('lay-about').textContent = `${Object.keys(L.frames).length} frames x ${Object.keys(L.flows).length} flows, zones present only when they hold something in view. Board ${L.board.width} x ${L.board.height}, padding ${L.pad}, gap ${L.gap}; header at most ${L.headerMax} units; the visualisation keeps at least ${pct(L.visMin)} on a content board.`;
+  $('lay-zones').innerHTML = Object.entries(L.zones).map(([k, z]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(z.info)}</td><td>${esc(z.means)}</td></tr>`).join('');
+  const hue = { header: 'var(--ccr-hue-blue-soft, #dbe8ff)', footer: 'var(--ccr-hue-gold-soft, #fff1c9)' };
+  const draw = (cur, members, measure = (k) => (/^h/.test(k) ? 40 : /^f/.test(k) ? 70 : /^c/.test(k) ? 50 : /^e/.test(k) ? 44 : L.row)) => {
+    const r = solve(plan(cur, members), L, measure);
+    const rects = Object.entries(r.boxes).map(([k, [x, y, w, h]]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${/^[hf]/.test(k) ? 'fixed' : ''}"/><text x="${x + 10}" y="${y + Math.min(h - 8, 34)}">${esc(members.find((m) => m.key === k)?.slot || k)}</text>`).join('');
+    return `<svg class="lay" viewBox="0 0 ${L.board.width} ${L.board.height}">${rects}</svg>`;
+  };
+  const M3 = (k = 1, opts = {}) => [{ key: 'h', slot: 'header' }, ...Array.from({ length: k }, (_, i) => [{ key: `v${i + 1}`, slot: `v${i + 1}` }, ...(opts.e === false || (opts.shared && i) ? [] : [{ key: `e${i + 1}`, slot: `e${i + 1}` }]), ...(opts.c ? [{ key: `c${i + 1}`, slot: `c${i + 1}` }] : [])]).flat(), ...(opts.rel ? [{ key: 'rel', slot: 'relation' }] : []), { key: 'f', slot: 'footer' }];
+  const frameCases = [['stack', {}, 'header top'], ['stack', { header: 'column' }, 'anchor column'], ['beside', {}, 'imagery left'], ['beside', { mirror: true }, 'mirror'], ['beside', { header: 'top' }, 'header top'], ['beside', { split: 'major' }, 'split major']];
+  $('lay-frames').innerHTML = frameCases.map(([f, fs, name]) => `<div class="card"><h3>${esc(f)} <span class="tag">${esc(name)}</span></h3>${draw({ frame: f, flow: 'one', frameSettings: fs }, M3())}
+    <p>${esc(L.frames[f].means)}</p><p class="muted">Settings: ${Object.entries(L.frames[f].settings).map(([k, v]) => `${esc(k)} ${v.map(esc).join(' | ')}`).join('; ')}</p></div>`).join('');
+  const flowCases = [['one', {}, M3(1, { c: true })], ['one', { explain: 'beside' }, M3(1)], ['across', {}, M3(2, { e: false, rel: true })], ['across', {}, M3(3, { c: true, e: false })], ['across', { explain: 'beside' }, M3(2, { shared: true })], ['down', {}, M3(3)]];
+  $('lay-flows').innerHTML = flowCases.map(([f, ws, m]) => `<div class="card"><h3>${esc(f)} <span class="tag">${esc(Object.entries(ws).map(([k, v]) => `${k} ${v}`).join(', ') || 'under')}</span></h3>${draw({ frame: 'stack', flow: f, flowSettings: ws }, m)}
+    <p>${esc(L.flows[f].means)}</p></div>`).join('');
+  $('lay-kinds').innerHTML = Object.entries(L.kinds).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pct(v.fill[0])} - ${pct(v.fill[1])}${v.visual ? ' · one explanatory visual' : ' · words only allowed'}</td></tr>`).join('');
+  const vars = boards.filter((b) => /\/(variation|kind)-/.test(b)).sort();
+  $('lay-vars').innerHTML = vars.length ? vars.map((b) => { const n = b.split('/').pop().replace('.json', ''); return `<div class="card"><h3>${esc(n.replace(/^(variation|kind)-/, '').replace(/-/g, ' '))}</h3><p>${open(b, n)}</p></div>`; }).join('')
+    : '<p class="muted">Open check/examples/variation-*.json and kind-*.json in the player (served by tools/serve.mjs).</p>';
+  $('lay-presets').innerHTML = Object.entries(L.presets).map(([id, p]) => `<tr><td><b>${esc(id)}</b>${p.kind ? ` <span class="tag">${esc(p.kind)}</span>` : ''}</td><td>${esc(p.frame)} / ${esc(p.flow)}${p.arrangements ? `<br><span class="muted">${Object.entries(p.arrangements).map(([a, v]) => `${esc(a)}: ${esc(Object.values(v).join(' '))}`).join('; ')}</span>` : ''}</td><td>${esc(p.intent)}</td><td class="muted">${Object.entries(p.slots || {}).map(([a, b]) => `${esc(a)}&rarr;${esc(b)}`).join(', ')}</td></tr>`).join('');
 
   // Components from their cards.
   let types = [];
@@ -129,7 +145,7 @@
   const row = (kind) => ([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${kind}</td><td>${esc(v.means)}${v.on ? ` <span class="muted">(on ${v.on.map(esc).join(', ')})</span>` : ''}</td></tr>`;
   $('st').innerHTML = [...Object.entries(S.states).map(row('state')), ...Object.entries(S.overlays).map(row('overlay')), ...Object.entries(S.flags).map(row('flag'))].join('');
   $('st-allowed').innerHTML = Object.entries(S.allowed).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.map(esc).join(', ')}</td></tr>`).join('');
-  $('sub').textContent += ` ${Object.keys(L.layouts).length} layouts · ${types.length} components · ${M.moves.length} moves.`;
+  $('sub').textContent += ` ${Object.keys(L.frames).length} frames · ${Object.keys(L.flows).length} flows · ${Object.keys(L.presets).length} presets · ${types.length} components · ${M.moves.length} moves.`;
 </script>
 </body>
 </html>

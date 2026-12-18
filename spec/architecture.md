@@ -14,7 +14,7 @@ Content Canvas redesigned (ccr). Spec v0 decisions D1-D22 are accepted as recomm
 ## 1. Repo layout
 
 ```
-base/                tokens.json, type.json, bands.json, states.json, layouts.json, moves.json, sounds.json
+base/                tokens.json, type.json, bands.json, states.json, layout.json, moves.json, sounds.json
 runtime/             index.js (the public API), board.js, style.js, parts.js, moves.js, verbs.js, ladder.js,
                      validate.js, expand.js, expr.js (the tiny rule language), text.js (notation)
 components/<type>/   card.json, draw.js, README.md (optional), test.json (examples that must validate and draw)
@@ -41,7 +41,7 @@ There is no shared list of components. The dev server, the bundler and the tools
 
 - Kinds kept from the status quo keep their prefixes: `type:`, `variant:`, `param:`, `part:`, `interaction:`, `move:`, `layout:`, `slot:`, `state:`, `role:`, `info:`, `moment:`, `band:`, `by:`, `widget:`, `check:` and the rest. See `taxonomy/map.json`.
 - New kinds: `tier:`, `status:`, `hole:`, `event:`, `preset:`, `sequence:`, `ladder:`, `facet:`, `profile:`, `pack:`, `rule:`.
-- In specs, short forms are used where the kind is obvious: `"type": "fraction"`, `"variant": "bar"`, `"layout": "stage"`.
+- In specs, short forms are used where the kind is obvious: `"type": "fraction"`, `"variant": "bar"`, `"preset": "stage"`.
 - An old id that maps to a new one is listed in the card's `aliases`, for example `"aliases": ["variant:fraction.strip-stack"]`.
 
 ## 3. Board space, frames, bands
@@ -152,12 +152,12 @@ export function draw(ctx) {               // ctx: see below
 ```json
 {
   "ccr": 1, "key": "roti-in-quarters", "band": "middle", "profile": "learn",
-  "layout": "stage", "layoutSettings": { "mirror": false },
+  "kind": "content", "frame": "stack", "flow": "one",
   "moment": "try", "claim": "Four equal parts of one roti are quarters.",
   "header": { "title": "...", "eyebrow": "..." },
   "footer": { "cue": "..." },
   "components": [
-    { "id": "roti", "slot": "model", "type": "fraction", "variant": "circle",
+    { "id": "roti", "slot": "v1", "type": "fraction", "variant": "circle",
       "values": { "denominator": 4, "material": "roti" }, "role": "explanation", "focus": true }
   ],
   "steps": [
@@ -180,6 +180,7 @@ export function draw(ctx) {               // ctx: see below
 | set values | `{ "set": { "id": "...", "values": {} } }` |
 | text | `{ "text": { "slot": "footer", "cue": "..." } }` |
 | sound | `{ "sound": "<id>" }` |
+| relayout | `{ "relayout": { "id": "...", "to": "<slot>" } }` or `{ "relayout": { "frame": "...", "flow": "...", "frameSettings": {}, "flowSettings": {} } }` |
 | play together | `{ "together": [ acts ] }` |
 
 - **A target ref** is `{ "id": "<component id>", "part": "<part>", "index": n | [n] | { "where": { "field": value } } }`.
@@ -191,7 +192,7 @@ export function draw(ctx) {               // ctx: see below
   - then `show`: the demonstration. `"auto"` derives it from `expect`.
   - A kept wrong attempt stays marked until solved.
   - Each entry is judged once.
-- **Text slots** (`header`, `footer`, `callout`, ...) are written by name. The runtime renders them with the text components in the layout's text slots.
+- **Text shorthands** `header: { title, statement, eyebrow }` and `footer: { cue }` render with the text component before any component in that zone; text acts name `header`, `footer` or an `eK`. Frame, flow, zones and slots: `spec/layout.md`.
 - **A widget instance** is `{ "ccr": 1, "widget": "question-and-answer", "band": "middle", "holes": { ... } }`. `runtime/expand.js` turns it into a board spec using `widgets/<id>/widget.json`.
 
 ### 7.1 Widget files
@@ -209,7 +210,7 @@ export function draw(ctx) {               // ctx: see below
     "right":   { "means": "index of the right option", "kind": "integer", "min": 0, "max": 3 },
     "lines":   { "means": "what the tutor says at each step", "kind": "object", "keys": ["look", "ask", "right", "reply"] }
   },
-  "template": { "ccr": 1, "layout": "ask", "components": [ { "$hole": "model", "slot": "model" } ], "steps": [ ] },
+  "template": { "ccr": 1, "frame": "stack", "flow": "one", "components": [ { "$hole": "model", "slot": "v1" } ], "steps": [ ] },
   "events": ["event:act", "event:judged", "event:rung"],
   "rules": ["check:gold-one", "..."]
 }
@@ -219,13 +220,19 @@ export function draw(ctx) {               // ctx: see below
 - **`expand.js`** is a pure function `(widget, instance) -> board spec`. It checks the holes against `holes` first and errors with `check:hole`.
 - **Fixed parts.** The widget's step spine, layout and fixed behaviour live in the template; a seat cannot change them.
 
-## 8. Layouts
+## 8. Layout
 
-- `base/layouts.json` holds about 12 layouts by intent.
-- Each layout has a frame (the zones: header context, visualisation, footer context) and slots. Each slot has a box in board units and the info role it holds.
-- **Settings:** `mirror`, which zones are present, and `arrangement` (for row and column layouts).
-- Old layout ids are aliases. For example `layout:P05` → `ask`, `layout:W01` → `scene`, `layout:S01-S03` → `stage`, `layout:L01` and `L02` → `working`.
-- **Packing (D7).** When a step comes to rest, the runtime packs each column's content one region gap apart and centres it. Nothing glides afterwards. There is no authored recentre.
+The contract is `spec/layout.md` (rulings L1-L10 in `spec/rulings.md`). In short:
+
+- A board is a **frame** (`stack`, `beside`), the **zones** in view (`header`, `vis`, `footer`) and the **flow** of the
+  visualisation (`one`, `across`, `down`). Components name slots: `header`, `footer`, `v1`-`v4`, `e1`-`e4`, `c1`-`c4`, `relation`.
+- `runtime/layout.js` is the pure solver: `plan(cur, members, inView)` then `solve(L, G, measure, hug)` gives every box in
+  board units. Measurements are injected (the DOM in the runtime, estimates in `validate.js`, fixed numbers in tests).
+- `base/layout.json` holds the grammar (board, padding, sides, gaps, header cap, vis floor), the board kinds and their fill,
+  and 12 presets (old layout ids) with old-to-new slot maps. Old `"layout"` boards load through `runtime/resolve.js`
+  (`fromLayout`) with a `check:alias` warn.
+- **Over time.** Zone presence is per step. Before a step's acts, the board glides (Web Animations, `ease-move`) into
+  the boxes of what is about to be in view; a `relayout` act moves one component or re-frames; reduced motion lands at once.
 
 ## 9. Moves
 

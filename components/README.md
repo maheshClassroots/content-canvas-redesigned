@@ -86,7 +86,7 @@ Check a component with `node check/render.mjs <a spec using it> --out <dir>` and
   - `runtime/expand.js`: `{ "$each": "<list hole>", "$group": [ ... ] }` emits several items per entry (a grow, count, drop step per picture).
   - `runtime/board.js` runAct: `args.to` may be a target ref; its nodes join the targets and `args.to` becomes the first node, so `carry` goes from a source to a target (a refused ref fails with check:part-exists).
   - `runtime/board.js` snapshot and `runtime/parts.js` snapshot: sorted by component id, because components mount in parallel and the order of a Map or the part list is not fixed (it made check:reduced-motion fail on boards with several component types).
-  - `base/layouts.json`: ask slot `claim` and arrangement `claim` (model above, the claim card beside the working, the verdicts under); ask arrangement `onModelAbove` (the model above, the pad across the board, the blank under; the pad is too wide for `onModelBeside` at the phone hit size); row slot `list` and arrangement `3-options` (three pictures above their options, the label under).
+  - `base/layout.json` (was `base/layouts.json`): the claim board is stack with the header as the anchor column (the claim card), the model in `v1`, the working in `e1` and the verdicts in the footer; the entry board puts the pad in the footer (the pad is too wide beside the model at the phone hit size); a row of pictures is `across` with each option `cK` under its picture. See `spec/layout.md`.
 - A muted option (control `option`) takes a border in the muted ink (4.5:1 as text), so it holds 3:1 in both themes (V10: an option still presses, so its edge carries meaning and is measured).
 
 ## Look pass (17 Dec): model words, focus fill, host chrome

@@ -8,9 +8,14 @@ Severity: **error** blocks; **warn** is reported but does not block.
 
 | Id | Rule | Sev | Source |
 |---|---|---|---|
-| check:spec-shape | A board spec has `ccr`, `key`, `band`, `layout`, `components` and `steps`; unknown fields fail | error | I-SYS, I-CHK |
-| check:id-defined | Every type, variant, layout, slot, move, verb, state, sound, preset and widget named is defined | error | I-RTE, I-DEM |
-| check:slot-exists | Every component sits in a slot its layout has; one component per slot unless the slot allows a layer | error | I-LAY |
+| check:spec-shape | A board spec has `ccr`, `key`, `band`, `components` and `steps` (`kind`, `frame`, `flow` and their settings optional); unknown fields fail | error | I-SYS, I-CHK |
+| check:id-defined | Every type, variant, preset, slot, move, verb, state, sound, preset and widget named is defined | error | I-RTE, I-DEM |
+| check:slot-exists | Every component names a slot of its frame and flow (`header`, `footer`, `vK`/`eK`/`cK` for the flow's items, `relation` across two); one component per `vK`/`eK`/`cK`/`relation`; text acts name `header`, `footer` or `eK` | error | I-LAY |
+| check:zone-role | The header holds context only (text, maths-text, callout, media, pill, surface, table, list); a domain model there is `anchor: true`; an anchor sits in the header, is never exited and is never acted on by the learner | error | I-LAY (L2, L5) |
+| check:one-visual | A `content` board has one explanatory visual (a `vK` that is not words only); other kinds may be words only | error | I-LAY (L8) |
+| check:zone-share | Static estimate (warn) and drawn (error): the header at most 104 units (the anchor column excepted); on a content board the visualisation keeps at least 55% of the usable height | warn / error | I-LAY (L3) |
+| check:fit | The zones fit the board without shrinking type: a static estimate past half a unit, or a drawn overflow, errors with "cut repetition or split the board" | error | I-LAY (L10) |
+| check:footer-echo | The footer cue never repeats Max's line word for word | error | I-LAY |
 | check:param-bounds | Every value is inside its param's type and bounds; values at the bounds still draw | error | I-LIM |
 | check:rule | Every cross rule of the component holds (e.g. numerator against denominator x wholes) | error | I-LIM |
 | check:part-exists | A step names only parts its variant draws; `index` is in range; `where` matches at least one part | error | I-SEQ, I-CMP |
@@ -28,8 +33,8 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:answer-hidden | The picture never shows the answer it asks for at the moment it asks: no text states it, and no act before the ask lands a move on it or marks its part | error | I-SYS |
 | check:move-args | A component's own move takes only the args its card lists (`card.moves`), typed, in bounds and reachable (a hop lands on a tick of its line; by goes a whole number of times); a base move's form is one of its forms | error | I-MOV |
 | check:one-scale | Components compared (same `compare` group) share one unit size | error | I-LAY |
-| check:alias | An old id (a layout's, card's or variant's `aliases`) is read as its new id; the warn names the new id | warn | I-TAX |
-| check:density | Words per text slot and items per list or table stay under the band's ceilings (table rows max 5) | warn | I-LAY, D15 |
+| check:alias | An old id (a preset's, card's or variant's `aliases`) is read as its new id; an old `"layout"` board loads through `runtime/resolve.js` as frame/flow/slots and the warn shows the new form | warn | I-TAX |
+| check:reading-load | By band (`base/bands.json`): re-read words, elements and visible steps under the ceilings; one passage read once, under 30 words (none on early); table rows max 5. Replaces check:density | warn | I-LAY (L9) |
 | check:css-tokens-only | Component CSS uses only `var(--ccr-*)` and `var(--h-*)` values | error | I-FND |
 | check:route-deterministic | The router gives one top answer, the same twice and in any key order | error | I-RTE |
 
@@ -49,6 +54,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:context-quiet | Context pieces carry no attention or emphasis | error | I-LAY |
 | check:verdict-colour | Green and red appear only on judged things | error | I-FND |
 | check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |
+| check:fill | The rows the teaching content covers (drawn boxes merged, actions excluded) over the usable height, at the board's fullest step: content at least 55%; intro and section at most 60%, divider 40%, feedback 50% | error | I-LAY (L8) |
 | check:render | `check --render` ran the drawn checks (Playwright found); a render that cannot run is an error, never a pass | error | I-CHK |
 
 ## C. Library (test)
@@ -57,6 +63,6 @@ Severity: **error** blocks; **warn** is reported but does not block.
 |---|---|---|
 | check:card-shape | A card has type, tier, status, purpose, notFor, params, variants (purpose, params, parts, verbs, states), and is under 5 KB | error |
 | check:examples-draw | Every card example validates and draws with zero render errors | error |
-| check:domain-fits | Every domain card draws any in-bounds values inside its slot (`check/fit-test.mjs`: ask, stage, row and scene model slots, 988 and phone) | error |
+| check:domain-fits | Every domain card draws any in-bounds values inside its slot (`check/fit-test.mjs`: stack/one with header, e1 and footer; stack/one; across v1; beside v1; 988 and phone) | error |
 | check:widget-holes | Every widget reference board's holes expand to a spec that passes A and B | error |
 | check:alias-unique | No alias names two things | error |
