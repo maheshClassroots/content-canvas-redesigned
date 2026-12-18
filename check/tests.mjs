@@ -527,6 +527,14 @@ async function hardeningTests() {
   out.push(t('hop with an unknown arg is refused and the fix lists the args', moveErr({ to: '3/8', steps: 2 }).some((e) => /"steps" is not an arg/.test(e.message) && /to \(required\)/.test(e.fix))));
   out.push(t('hop needs to', moveErr({ from: '5/8' }).some((e) => e.path.endsWith('.args.to'))));
   out.push(t('a hop label with a hyphen minus is a notation error', moveErr({ to: '3/8', by: '1/8', label: '-1/8' }).some((e) => e.check === 'check:notation')));
+  // interaction hints (base/hints.json): move:point's from/to must be drawn; its forms are act, sweep, reveal
+  const hintEx = readJSON(path.join(REPO_ROOT, 'check', 'examples', 'hint-drag.json'));
+  out.push(t('hint: a drag hint from a drawn pill passes', !errs(hintEx).length, JSON.stringify(errs(hintEx).slice(0, 2))));
+  const hintBad = structuredClone(hintEx); hintBad.steps[0].do[0].args.from = { id: 'nope' };
+  out.push(t('hint: from must name a drawn component', errs(hintBad).some((e) => e.check === 'check:id-defined' && e.path.endsWith('.args.from.id'))));
+  const hintForm = structuredClone(hintEx); hintForm.steps[0].do[0].args.form = 'press';
+  out.push(t('hint: the old press form is gone (act, sweep, reveal)', errs(hintForm).some((e) => e.check === 'check:move-args' && /act, sweep, reveal/.test(e.fix))));
+  out.push(t('hint: base/hints.json is a base file the library reads', !!(lib.base && lib.base.hints && lib.base.hints.system && lib.base.hints.system.hand.path)));
   out.push(t('hop labels keep the line\'s parts (2 eighths is 2/8)', /\$\{sign\}\$\{n\}\/\$\{d\}/.test(src('components/number-line/draw.js'))));
   const chart = { ccr: 1, key: 'lay', band: 'upper', frame: 'stack', flow: 'one', moment: 'model', claim: 'Lay one row on another.',
     components: [{ id: 'c', slot: 'v1', type: 'fraction-chart', variant: 'rows', values: { rows: [{ parts: 3, shaded: 1 }, { parts: 6, shaded: 2 }] } }],

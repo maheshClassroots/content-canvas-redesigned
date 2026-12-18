@@ -1,0 +1,90 @@
+{
+ "about": "Interaction hints: how a board shows the learner the act it wants. The hint plays the whole act as a ghost: a grey hand presses where to start, moves along the real path, and the same object, in ghost grey, ends on the result. The system owns the hand, the tap ripple, the ghost look, the timeline and the rules. The component owns only what its ghost is and what it does on the way. Played by move:point (runtime/hint.js). Reference: the interaction-hints sample (15 acts, 18 Dec 2026).",
+ "version": "1.0.0",
+ "system": {
+  "hand": {
+   "says": "a finger acting here",
+   "glyph": "pointer hand (lucide 'pointer', ISC), white fill, one grey outline; fingertip on the target point",
+   "viewBox": "0 0 24 24",
+   "tip": [8, 2],
+   "fill": "paint:hint-hand",
+   "edge": "paint:hint-edge",
+   "shadow": "paint:hand-shadow",
+   "size": "token hint.learn (56) on Learn boards, hint.practice (47.6) on Practice",
+   "path": "M6 14V4a2 2 0 0 1 4 0v4.6a2 2 0 0 1 4 .4a2 2 0 0 1 4 1a2 2 0 0 1 4 1v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82z",
+   "lines": [
+    "M22 14a8 8 0 0 1-8 8",
+    "M18 11v-1a2 2 0 0 0-4 0",
+    "M14 10V9a2 2 0 0 0-4 0v1",
+    "M10 9.5V4a2 2 0 0 0-4 0v10",
+    "M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
+   ]
+  },
+  "ripple": {
+   "says": "the press landed here",
+   "shape": "one grey ring round the fingertip, no fill",
+   "stroke": "paint:ghost-edge",
+   "width": 2,
+   "radius": "token hint.ripple.r (0.44 x hand size)",
+   "grows": "scale 0.3 to 1.6, opacity 0.8 to 0, ease-out, token hint-ripple",
+   "press": "the hand scales to 0.84 and back over token hint-press"
+  },
+  "ghost": {
+   "says": "this is the act, not the answer",
+   "looks": {
+    "outline": { "class": "ccr-ghost", "fill": "paint:ghost-fill", "edge": "paint:ghost-edge", "width": 2, "dash": "token dash.hint (5 4)", "for": "the object moved, a place it lands, a chosen mark" },
+    "solid": { "class": "ccr-ghost-solid", "fill": "paint:ghost-solid", "edge": "paint:ghost-edge", "width": 2, "for": "a part shaded, a point placed, a pin" },
+    "line": { "class": "ccr-ghost-line", "edge": "paint:ghost-edge", "width": 3.5, "cap": "round", "for": "a line drawn, an arm turned" }
+   },
+   "rule": "never the real colour, tint or state, so a hint is never read as an answer"
+  },
+  "timeline": {
+   "loop": "token hint-loop (4400)",
+   "phases": [
+    { "id": "in", "token": "hint-in", "ms": 900, "does": "the hand comes in from below right and fades up", "easing": "ease-out" },
+    { "id": "press", "token": "hint-press", "ms": 120, "does": "the first press: hand to 0.84 and back; the ripple spreads (hint-ripple, not waited on)" },
+    { "id": "move", "token": "hint-move", "ms": 1750, "does": "the hand travels the path, pressing at each step that presses; the ghost follows (at(p) runs 0 to 1)", "easing": "ease-move" },
+    { "id": "hold", "token": "hint-hold", "ms": 800, "does": "the result holds; the move ends here and the end frame rests" },
+    { "id": "fade", "token": "hint-fade", "ms": 600, "does": "hand and ghost fade at the learner's first touch, or before the hint plays again" }
+   ],
+   "rests": "after one play the end frame stays (hand at the end of the path, ghost on the result) until the first touch; the idle ladder plays it again"
+  },
+  "rules": [
+   "it plays once on the ask, then only on the idle ladder; never over the learner's own move",
+   "it fades at the first touch anywhere on the board",
+   "one hint, one target: only the focal component gets a hint; it is the board's one attention target while it shows",
+   "a two-step act (tap, then tap) shows both steps, in order, in one play",
+   "never on the answer, except the show-it rung (form reveal); on a choice the ghost demos on the option the author names, which is not the answer",
+   "reduced motion: the end frame at once (the ghost result and the hand at the end of the path), with the same end state as full motion"
+  ],
+  "gestures": {
+   "tap": "one press",
+   "tap-tap": "press, move, press (two-step acts)",
+   "drag": "press, the ghost rides with the hand, release on the target",
+   "slide": "press a thumb, move along its track",
+   "turn": "press a handle, move along an arc",
+   "stretch": "press an end, move to the length"
+  }
+ },
+ "component": {
+  "says": "a component that can be acted on returns hint(args, g) from draw(); the system calls it when move:point targets that component",
+  "returns": {
+   "path": "[{ at: Element, fx?, fy?, dx?, dy?, press? }]: where the hand goes, in order. fx, fy: the point within the element's box (0.5, 0.5 by default); dx, dy: a shift in board units. The first step is pressed; later steps press only if press is true. One step = a tap.",
+   "at": "optional (p, g) => void: put the ghost where it is at move progress p (0 to 1). Must be pure: at(1) is the end frame."
+  },
+  "helpers": {
+   "g.copy(el, { ride })": "a ghost copy of one of the component's own drawn parts (outline look), on the board's motion layer over the part; ride: true makes it travel with the hand",
+   "g.outline(el, { when })": "a ghost outline round a part (a chosen mark, a place it lands)",
+   "g.own(node, { look, when })": "adopt a node the component drew itself (in its own svg), giving it the ghost look; the system fades and removes it",
+   "when": "'start' (default: from the press), 'move' (only while moving), 'end' (comes in with the result)",
+   "g.board(el)": "the element's box in board units, for computing a path point"
+  },
+  "owns": "what the ghost is (a copy of its own shape) and how it changes on the way (at). Never a hand, a ripple, a colour or a timing.",
+  "default": "a component with no hint: the hand presses the target, with the ripple only"
+ },
+ "forms": {
+  "act": "default: the component's hint (or a plain press), played once, resting on the end frame",
+  "sweep": "one press on each target in turn, no ghost; ends with nothing left (never rests on one)",
+  "reveal": "show-it rung: the act played on the answer itself"
+ }
+}

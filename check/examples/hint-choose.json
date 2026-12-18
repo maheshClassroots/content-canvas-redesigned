@@ -1,0 +1,18 @@
+{
+  "ccr": 1,
+  "key": "hint-choose",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "One of three equal parts is one third.",
+  "header": { "title": "Name the part" },
+  "components": [
+    { "id": "statement", "slot": "v1", "type": "text", "variant": "line", "values": { "role": "statement", "text": "A ribbon is cut into three equal parts. One part is shaded." }, "role": "explanation", "focus": true },
+    { "id": "answers", "slot": "footer", "type": "option", "variant": "set", "values": { "options": ["1/2", "1/3", "1/4"] }, "role": "instruction" }
+  ],
+  "steps": [
+    { "id": "show", "by": "app", "line": "Tap the part you think it is.", "do": [{ "move": "point", "target": { "id": "answers", "part": "choice", "index": 0 } }] },
+    { "id": "pick", "by": "learner", "line": "Which part is shaded?", "expect": { "verb": "choose", "on": "answers", "answer": { "index": 1 } }, "ladder": { "reply": "Count the equal parts.", "show": "auto" }, "right": { "line": "Yes, one third." } }
+  ]
+}

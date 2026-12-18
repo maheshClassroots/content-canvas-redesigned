@@ -635,6 +635,12 @@ export class Board {
     try { this.opts.soundPlay(name, { reducedMotion: this.reducedMotion }); } catch { /* sound is never required */ }
   }
 
+  /** move:point or one of its aliases (tapHint, firstCue, hint). */
+  isPoint(id) {
+    const m = ((this.base.moves || {}).moves || []).find((x) => x.id === 'move:point');
+    return id === 'point' || !!(m && (m.aliases || []).some((x) => bare(x) === id));
+  }
+
   async runAct(a) {
     if (!isObj(a)) return;
     if (a.together) { await Promise.all(a.together.map((x) => this.runAct(x))); return; }
@@ -655,6 +661,16 @@ export class Board {
       if (id === 'enter' && ref && ref.part === undefined && this.recOf(ref.id)) await this.relayout([ref.id]);
       if (id === 'enter') for (const n of nodes) delete n.dataset.ccrOut;
       const rec = ref && this.comps.get(ref.id);
+      // an interaction hint (base/hints.json): args.from names where a dragged thing comes from; the targeted
+      // component's hint(args, g) supplies its ghost, and the system plays it (runtime/hint.js)
+      if (this.isPoint(id)) {
+        if (isObj(args.from) && typeof args.from.id === 'string') {
+          const from = this.targets(args.from);
+          if (!from.length) { this.fail('check:part-exists', `move "${id}": nothing to come from at ${JSON.stringify(args.from)}`, 'Name a part that is drawn.'); return; }
+          args.from = from[0];
+        }
+        if (rec && typeof rec.api.hint === 'function') { const ha = { ...args, ref }; args.hint = (g) => rec.api.hint(ha, g); }
+      }
       const own = rec && rec.api.moves && rec.api.moves[id];
       if (own) await own({ ...args, stressed: a.stressed, ref });
       else if (this.opts.run) await this.opts.run(id, nodes, { ...args, stressed: a.stressed, ref }, this.moveCtx());

@@ -112,6 +112,7 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   for (const t of textNodes(root)) {
     const el = t.parentElement;
     if (el.closest('.ccr-mark')) continue;
+    if (el.closest('[data-ccr-motion^="hint-"]')) continue; // an interaction hint's ghost is grey on purpose (base/hints.json)
     const cs = getComputedStyle(el);
     let size = px(cs.fontSize);
     if (el instanceof SVGElement && el.getScreenCTM) size *= el.getScreenCTM().a / scale;
@@ -234,7 +235,7 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   // --- check:contrast-graphic: sample pairs read from the screenshot
   const dec = new Set(decorative.map((c) => c.toLowerCase()));
   for (const el of root.querySelectorAll('[data-cc-kind="control"],[data-cc-kind="surface"],.ccr-mark,.ccr-ring')) {
-    if (isOut(el) || el.closest('[data-state="disabled"]') || el.matches('[data-look="bare"]')) continue;
+    if (isOut(el) || el.closest('[data-state="disabled"]') || el.matches('[data-look="bare"]') || el.closest('[data-ccr-motion^="hint-"]')) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) continue;
     const cs = getComputedStyle(el);

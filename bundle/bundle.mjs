@@ -22,7 +22,7 @@ import { fromLayout } from '../runtime/resolve.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints'];
 // loaded on first use by runtime/index.js and never by a mounted board: specs are expanded here
 const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);

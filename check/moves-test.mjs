@@ -62,7 +62,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   if (unmapped.length) fail('aliases', `old moves with no alias: ${unmapped.join(', ')}`);
   const unmappedS = Object.entries(ref.sounds.oldSoundMap).filter(([old]) => !snd.resolve(old)).map(([o]) => o);
   if (unmappedS.length) fail('aliases', `old sounds with no alias: ${unmappedS.join(', ')}`);
+  const RULED = { 'hint-loop': 'M7' }; // tokens a ruling changed on purpose (spec/rulings.md)
   for (const [tok, v] of Object.entries(ref.tokens.duration)) {
+    if (RULED[tok]) continue;
     const want = v.value.endsWith('ms') ? parseFloat(v.value) : parseFloat(v.value) * 1000;
     if (mj.tokens.duration[tok].ms !== want) fail('tokens', `${tok} ${mj.tokens.duration[tok].ms} != ${want}`);
   }
@@ -166,7 +168,7 @@ for (const p of pages) await p.context().close();
 // ---- screenshots, mid-motion and at rest
 if (!ONLY.length && !argv.includes('--no-shots')) {
   fs.mkdirSync(OUT, { recursive: true });
-  const SHOTS = [['ring-object', 560], ['ring-svg-part-object', 560], ['ring-control', 560], ['ring-stressed', 3100], ['highlight-html', 200], ['highlight-svg', 200], ['flash', 180], ['flash-html', 180], ['carry-fill', 300], ['point-press', 260], ['point-first-cue', 1200], ['frame-answer', 400], ['count', 1400], ['shade-auto', 200], ['annotate-brace', 400], ['drag-drop', 500]];
+  const SHOTS = [['ring-object', 560], ['ring-svg-part-object', 560], ['ring-control', 560], ['ring-stressed', 3100], ['highlight-html', 200], ['highlight-svg', 200], ['flash', 180], ['flash-html', 180], ['carry-fill', 300], ['point-press', 1050], ['point-first-cue', 1200], ['point-choose', 1400], ['point-drag', 2300], ['point-place', 2400], ['point-tap-tap', 2700], ['frame-answer', 400], ['count', 1400], ['shade-auto', 200], ['annotate-brace', 400], ['drag-drop', 500]];
   const page = await pageAt();
   for (const theme of ['light', 'dark']) {
     for (const [name, mid] of SHOTS) {

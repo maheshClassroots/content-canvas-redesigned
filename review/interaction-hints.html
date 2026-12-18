@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Interaction hints: a new design-system category</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1240px; padding: 0 16px; color: #222; background: #fafafa; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 6px; }
+  p.lede { color: #555; margin: 0 0 18px; max-width: 900px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 8px; }
+  figure img { width: 100%; display: block; } figcaption { font-size: 13px; color: #555; margin-top: 6px; }
+  table { border-collapse: collapse; background: #fff; font-size: 14px; margin: 6px 0; }
+  th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: left; vertical-align: top; }
+  code { font-size: 13px; background: #f0eef6; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; font-size: 13px; overflow-x: auto; }
+  .ok { color: #1a7f37; font-weight: 600; }
+</style>
+<h1>Interaction hints: a new design-system category</h1>
+<p class="lede">The hint shows the whole act, not just the spot. A grey hand comes in, presses (a grey ripple spreads) and travels the real path, while a ghost-grey copy of the component's own shape ends on the result. The system owns the hand, the ripple, the ghost look, the timing and the rules. A component owns only its ghost. Recorded below on real ccr components at normal speed, from mount to rest.</p>
+
+<h2>1 · Tap to choose (option)</h2>
+<div class="pair">
+  <figure><img src="img/hints/choose-light.gif" alt="A grey hand taps the first option; a grey ripple spreads and a dashed grey outline marks it chosen"><figcaption>Light. The ghost demos on the option the author names (here 1/2), never the answer (1/3).</figcaption></figure>
+  <figure><img src="img/hints/choose-dark.gif" alt="The same hint on the dark theme"><figcaption>Dark</figcaption></figure>
+</div>
+
+<h2>2 · Drag into a blank (pill → blank)</h2>
+<div class="pair">
+  <figure><img src="img/hints/drag-light.gif" alt="The hand presses the pill; a grey copy rides with it into the blank"><figcaption>Light. The ghost is a copy of the pill itself, in grey, riding with the hand.</figcaption></figure>
+  <figure><img src="img/hints/drag-dark.gif" alt="The same hint on the dark theme"><figcaption>Dark</figcaption></figure>
+</div>
+
+<h2>3 · Place a point on a line (number line)</h2>
+<div class="pair">
+  <figure><img src="img/hints/place-light.gif" alt="The hand taps just off a mark; a grey point appears and slides onto the mark"><figcaption>Light. The tap lands just off the mark and the grey point slides onto it, so the child sees they need not be exact.</figcaption></figure>
+  <figure><img src="img/hints/place-dark.gif" alt="The same hint on the dark theme"><figcaption>Dark</figcaption></figure>
+</div>
+
+<h2>What the system defines (base/hints.json)</h2>
+<table>
+  <tr><th>Piece</th><th>Defined as</th></tr>
+  <tr><td>Hand</td><td>One pointer glyph: white fill, grey outline <code>#6C737B</code>, with the fingertip on the target point. Learn 56, Practice 47.6 board units.</td></tr>
+  <tr><td>Tap ripple</td><td>A grey ring (<code>#8F979F</code>, 2 px) that grows from 0.3 to 1.6 while fading from 0.8 to 0, over 650 ms. On each press the hand scales to 0.84 and back.</td></tr>
+  <tr><td>Ghost look</td><td>Three looks: outline (grey 30%, dashed 5 4), solid (grey 42%) and line (3.5 px, round caps). A ghost never uses the real colour.</td></tr>
+  <tr><td>Timeline</td><td>The hand comes in (900 ms), presses (240 ms), moves (1750 ms, move ease) and holds (800 ms). The hint then <b>rests on its end frame</b> until the first touch, and fades out over 600 ms. One loop is 4.4 s.</td></tr>
+  <tr><td>Rules</td><td>The hint plays once on the ask, then only on the idle ladder. It fades at the first touch. There is one hint per step, and it is the step's one attention target (checked by <code>check:gold-one</code>). It never lands on the answer, except in show-it. With reduced motion, the end frame shows at once and is the same as with full motion (checked).</td></tr>
+  <tr><td>Gestures</td><td>tap, tap-tap, drag, slide, turn, stretch</td></tr>
+</table>
+
+<h2>What a component writes</h2>
+<pre>// draw() returns, next to verbs and moves:
+hint(args, g) {
+  g.copy(el, { ride: true });          // or g.outline(el), or g.own(node, { look: 'solid' })
+  return {
+    path: [{ at: from }, { at: to }],  // where the hand goes; the first step presses
+    at: (p) => { /* the ghost at progress p, 0..1 (optional) */ },
+  };
+}</pre>
+<p>A board writes <code>{ "move": "point", "target": { "id": "gap" }, "args": { "from": { "id": "card", "part": "face" } } }</code>. Components with no <code>hint</code> get the hand press with the ripple only.</p>
+
+<h2>Checks</h2>
+<ul>
+  <li><span class="ok">Unit tests: 500 passed.</span> Four of them are new: <code>from</code> must name a drawn component, the old <code>press</code> form is refused, a valid drag hint passes, and <code>hints.json</code> is read as a base file.</li>
+  <li><span class="ok">Move checks: all passed.</span> Seven point scenarios (act, sweep, first cue, choose, drag, tap-tap, place) end the same with reduced motion on and off, in light and dark.</li>
+  <li><span class="ok">Fit, relayout, UI and MCP: all passed.</span> The bundle stays under its 256 KB budget.</li>
+  <li>The three example boards render with no errors except <code>check:fill</code>. They are small test boards, and the existing examples they are based on fail the same check.</li>
+</ul>

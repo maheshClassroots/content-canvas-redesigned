@@ -2,11 +2,13 @@
 // drag, recentre, point, carry).
 // Loaded by moves.js the first time one of them plays; it shares moves.js's helpers through install().
 let J, D, an, wait, at, snd, pt, col, memo, fm, tr, gT, gR, op, isS, show, hide, full, add, cen, isRel, org, mk, lay, ink, bx, loc, toward, tied, tiedAll, rad, place, arc, K, spec, flash, flashT, stag, hopMs, strike, dashIn, shakeOf;
+import { pointMove } from './hint.js';
 const M = {};
 const uni = (bs) => { const x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y)); return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x, h: Math.max(...bs.map((b) => b.y + b.h)) - y }; };
 const list = (x) => [].concat(x || []).filter((n) => n instanceof Element);
 export function install(core, h) {
   ({ J, D, an, wait, at, snd, pt, col, memo, fm, tr, gT, gR, op, isS, show, hide, full, add, cen, isRel, org, mk, lay, ink, bx, loc, toward, tied, tiedAll, rad, place, arc, K, spec, flash, flashT, stag, hopMs, strike, dashIn, shakeOf } = h);
+  M.point = pointMove({ J, D, an, wait, snd, pt, fm, mk, lay, bx, cen, place, rad, isS });
   Object.assign(core, M);
   M.rest = core.rest;
 }
@@ -391,69 +393,7 @@ M.drag = {
     });
   },
 };
-// Point: a white hand pressing on what to act on; sweep visits each option; first cue dims the board round it
-const HAND = '<svg viewBox="0 0 40 48" width="100%" height="100%" style="overflow:visible"><path d="M14 2.5c2.2 0 4 1.8 4 4v13.2l1.2-.4c2-.6 4 .5 4.6 2.4l.3 1 .9-.3c2-.6 4.1.5 4.6 2.5l.3 1 .5-.1c2-.4 4 .9 4.4 2.9.8 4 .6 8.1-.8 12l-1.3 3.3c-.6 1.6-2.2 2.7-3.9 2.7H17.4c-1.6 0-3.1-.9-3.8-2.3L5.4 30.1c-1-1.9-.3-4.2 1.6-5.2 1.7-.9 3.8-.4 4.9 1.2l-1.9 0V6.5c0-2.2 1.8-4 4-4Z" fill="var(--hf)" stroke="var(--hi)" stroke-width="2" stroke-linejoin="round"/></svg>';
-const pform = (a) => (a.stressed ? 'first-cue' : a.form || 'press');
-const loop = () => D('hint-loop');
-function hand(a, r, el) {
-  const { o } = lay(r), s = a.size || J.T.hint[a.profile === 'practice' ? 'practice' : 'learn'], w = (s * 40) / 48, c = cen(bx(r, el));
-  let h = o.querySelector('[data-ccr-motion=hint-hand]');
-  if (!h) { h = o.appendChild(mk('div', '', { 'data-ccr-motion': 'hint-hand' })); h.innerHTML = HAND; }
-  h.style.cssText = place({ x: c.x - (w * 14) / 40, y: c.y - s / 24, w, h: s }, `--hf:${pt(r, 'hint-hand')};--hi:${pt(r, 'ink')};filter:drop-shadow(0 2px 3px ${pt(r, 'hand-shadow')})`);
-  return h;
-}
-async function press(r, h, el, ms = loop()) {
-  const c = cen(bx(r, el)), p = J.T.hint.press;
-  const ring = lay(r).o.appendChild(mk('div', place({ x: c.x - 18, y: c.y - 18, w: 36, h: 36 }, `border-radius:50%;box-sizing:border-box;border:2.5px solid ${pt(r, 'ink')};opacity:0`), { 'data-ccr-motion': 'hint-press' }));
-  await Promise.all([
-    an(r, h, [{ translate: '0 0' }, { translate: `0 ${p}px`, offset: 0.18 }, { translate: `0 ${p}px`, offset: 0.3 }, { translate: '0 0', offset: 0.5 }, { translate: '0 0' }], ms, 'ease-in-out'),
-    an(r, ring, [{ opacity: 0, scale: '.4' }, { opacity: 0, scale: '.4', offset: 0.18 }, { opacity: 0.7, scale: '.6', offset: 0.22, easing: J.E['ease-out'] }, { opacity: 0, scale: '1.2', offset: 0.7 }, { opacity: 0, scale: '1.2' }], ms),
-  ]);
-  ring.remove();
-}
-const scrim = (t, r) => memo(r, 'scrim', () => { const b = bx(r, t[0]), n = mk('div', place({ x: b.x - 12, y: b.y - 12, w: b.w + 24, h: b.h + 24 }, `border-radius:16px;box-shadow:0 0 0 4000px ${pt(r, 'scrim')};opacity:0`), { 'data-ccr-motion': 'hint-scrim' }); lay(r).o.prepend(n); return n; });
-const unhint = (r) => lay(r).o.querySelectorAll('[data-ccr-motion^=hint-]').forEach((n) => n.remove());
-M.point = {
-  ms: (a, n) => ({ 'first-cue': 2 * D('enter') + D('cue'), sweep: n * loop() + D('enter'), reveal: loop() })[pform(a)] ?? J.T.hint.presses * loop(),
-  s: (t, a) => (a.silent ? null : 'sound:hint'),
-  hold: (a) => (pform(a) === 'first-cue' ? D('cue') : 0),
-  after: (t, a, r) => pform(a) === 'first-cue' && unhint(r),
-  async p(t, a, r) {
-    const f = pform(a), out = (n) => an(r, n, [{ opacity: 1 }, { opacity: 0 }], D('enter'), 'ease-in');
-    snd(r, M.point.s(t, a));
-    const h = hand(a, r, t[0]);
-    if (f === 'first-cue') {
-      const s = scrim(t, r);
-      await an(r, s, [{ opacity: 0 }, { opacity: 1 }], D('enter'), 'ease-out');
-      let tap = false;
-      const tapped = new Promise((res) => t.forEach((el) => el.addEventListener('pointerdown', () => { tap = true; res(); }, { once: true })));
-      (async () => { for (let k = 0; k < Math.round(D('cue') / loop()) && !tap; k++) await press(r, h, t[0]); })();
-      await Promise.race([wait(r, D('cue')), tapped]);
-      return Promise.all([out(s), out(h)]);
-    }
-    if (f === 'sweep') {
-      for (let k = 0; k < t.length; k++) {
-        if (!k) { await press(r, h, t[0]); continue; }
-        const x0 = parseFloat(h.style.left), y0 = parseFloat(h.style.top);
-        hand(a, r, t[k]);
-        await an(r, h, [{ translate: `${fm(x0 - parseFloat(h.style.left))}px ${fm(y0 - parseFloat(h.style.top))}px` }, { translate: '0 0' }], loop() / 4, 'ease-move');
-        await press(r, h, t[k], (loop() * 3) / 4);
-      }
-      return out(h);
-    }
-    await an(r, h, [{ opacity: 0 }, { opacity: 1 }], D('fast'), 'ease-out');
-    await press(r, h, t[0], loop() - D('fast'));
-    for (let k = 1; k < (f === 'reveal' ? 1 : J.T.hint.presses); k++) await press(r, h, t[0]);
-  },
-  e(t, a, r) {
-    const f = pform(a);
-    lay(r).o.querySelectorAll('[data-ccr-motion=hint-press]').forEach((n) => n.remove());
-    if (f === 'sweep' || (f === 'first-cue' && !r.reduced)) return unhint(r);
-    if (f === 'first-cue') { scrim(t, r).style.opacity = '1'; return hand(a, r, t[0]); }
-    const h = hand(a, r, t[0]), off = () => h.remove(); // removed on the learner's tap there
-    t.forEach((el) => el.addEventListener('pointerdown', off, { once: true }));
-  },
-};
+// Point: the interaction hint (runtime/hint.js, base/hints.json): a grey hand plays the act as a ghost
 // Carry: a copy of the value travels on an arc from its source into its target; the source stays marked
 M.carry = {
   ms: (a) => D('morph') + (a.stressed ? flashT({}).total : 0),

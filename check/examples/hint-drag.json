@@ -1,0 +1,18 @@
+{
+  "ccr": 1,
+  "key": "hint-drag",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "across",
+  "moment": "try",
+  "claim": "Three and four make seven.",
+  "header": { "title": "Fill the blank" },
+  "components": [
+    { "id": "gap", "slot": "v1", "type": "blank", "variant": "slot", "values": { "lead": "3 +", "trail": "= 7", "size": "figure" }, "role": "instruction", "focus": true },
+    { "id": "card", "slot": "v2", "type": "pill", "variant": "tap", "values": { "label": "a number" }, "role": "instruction" }
+  ],
+  "steps": [
+    { "id": "show", "by": "app", "line": "A number goes into the blank.", "do": [{ "move": "point", "target": { "id": "gap" }, "args": { "from": { "id": "card", "part": "face" } } }] },
+    { "id": "fill", "by": "learner", "line": "What goes in the blank?", "expect": { "verb": "key", "on": "gap", "answer": 4 }, "ladder": { "reply": "Count on from 3 to 7.", "show": "auto" }, "right": { "line": "Yes, four." } }
+  ]
+}

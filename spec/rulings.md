@@ -44,6 +44,7 @@ Show-it comes **at the 4th wrong try at the latest**, and sooner when there are 
 | M4 | **Idle prompts belong to the host,** not Canvas. |
 | M5 | **A sound named but not in the palette** maps to the nearest palette sound. Missing sounds are never invented. |
 | M6 | **The Practice profile** shows a Check button under the answer area. A Learn board never shows Check after an act. |
+| M7 | **Interaction hints are a design-system category** (the human, 18 Dec 2026; `base/hints.json`, from the interaction-hints sample of 15 acts). The hint plays the whole act as a ghost: a grey hand (white fill, one grey outline) comes in, presses with a grey ripple, and travels the real path while a ghost-grey copy of the component's own shape ends on the result. The system owns the hand, the ripple, the ghost look, the timeline (one loop 4.4 s: in 900, press 240, move 1750, hold 800, fade 600) and the rules; the component owns only its ghost, through `hint(args, g)`. It plays once and rests on its end frame until the first touch; reduced motion shows that end frame. It replaces the white tap hand (3 presses) and the first-cue scrim; `hint-loop` is 4400 (was 1600). On a choice the ghost demos on an option the author names, never the answer. |
 
 ## Layout (2026-12-18, the human's review of chapter 03; contract in `spec/layout.md`)
 

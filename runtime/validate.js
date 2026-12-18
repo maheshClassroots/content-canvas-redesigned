@@ -263,6 +263,11 @@ export function validate(spec, lib = {}) {
   // --- steps
   const learnerSteps = [];
   const stepIds = new Set();
+  // move:point or one of its aliases (tapHint, firstCue, hint)
+  const isPointMove = (id) => {
+    const m = bare(id), pm = lib.moves && lib.moves.point;
+    return m === 'point' || !!(isObj(pm) && (pm.aliases || []).some((x) => bare(x) === m));
+  };
   const gold = (act) => {
     if (act.state === 'attention') return true;
     if (!act.move) return false;
@@ -400,6 +405,8 @@ export function validate(spec, lib = {}) {
         else if (isObj(a.args)) { // shown words a base move carries (carry value, a note's text, a label): notation too
           for (const [k, maths] of [['value', true], ['text', false], ['label', false]]) if (typeof a.args[k] === 'string') notation(a.args[k], `${ap}.args.${k}`, maths);
         }
+        // an interaction hint (move:point, base/hints.json): where a drag comes from or goes to must be drawn
+        if (isPointMove(a.move) && isObj(a.args)) for (const k of ['from', 'to']) if (isObj(a.args[k]) || typeof a.args[k] === 'string') target(a.args[k], `${ap}.args.${k}`);
         if (own) { /* checked above */ } else if (lib.moves && isObj(lib.moves[bare(a.move)]) && isObj(a.args) && a.args.form !== undefined) {
           const forms = Object.keys(lib.moves[bare(a.move)].forms || {});
           if (forms.length && !forms.includes(a.args.form)) add('move-args', `${ap}.args.form`, `move "${bare(a.move)}" has no form "${a.args.form}"`, `Use one of: ${forms.join(', ')}.`);

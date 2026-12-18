@@ -63,5 +63,14 @@ export function draw(ctx) {
       choices().forEach((c, j) => { if (c.dataset.state === 'default') ctx.state({ part: 'choice', index: j }, 'disabled'); });
     },
     reveal: (answer) => [{ part: 'choice', index: typeof answer === 'object' ? answer.index : answer }],
+    // Interaction hint (base/hints.json): the hand taps the option named (never the answer) and a grey
+    // outline marks it chosen. On the whole group, use move:point form sweep instead.
+    hint: (args, g) => {
+      const i = [args.ref && args.ref.index, args.index].find(Number.isInteger) ?? 0;
+      const c = choices()[i];
+      if (!c) return null;
+      g.outline(c, { pad: 4 });
+      return { path: [{ at: c, fx: 0.62, fy: 0.62 }] };
+    },
   };
 }

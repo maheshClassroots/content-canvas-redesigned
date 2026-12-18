@@ -30,5 +30,12 @@ export function draw(ctx) {
   face.append(words);
   ctx.el.append(face);
   const hit = () => ({ value: { value: true, label, tapped: true }, target: { part: 'face', index: 0 } });
-  return tap ? { verbs: { tap: hit, choose: hit } } : {};
+  // Interaction hint (base/hints.json): with args.to, the hand drags a ghost copy of this pill there
+  // (drag into a blank or an area); with none, the hand taps it.
+  const hint = (args, g) => {
+    if (!(args.to instanceof Element)) return { path: [{ at: face, fx: 0.6, fy: 0.62 }] };
+    g.copy(face, { ride: true });
+    return { path: [{ at: face }, { at: args.to }] };
+  };
+  return tap ? { verbs: { tap: hit, choose: hit }, hint } : { hint };
 }

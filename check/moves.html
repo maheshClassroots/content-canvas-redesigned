@@ -173,6 +173,15 @@
     { name: 'point-press', move: 'point', t: () => [$('c1')] },
     { name: 'point-sweep', move: 'point', t: () => $$('c0', 'c1', 'c2'), args: { form: 'sweep' }, n: 3 },
     { name: 'point-first-cue', move: 'move:firstCue', t: () => [$('btn')] },
+    // interaction hints (base/hints.json): a component's hint(args, g) as the board hands it over
+    { name: 'point-choose', move: 'point', t: () => [$('c1')], args: { hint: () => (g) => { g.outline($('c1')); return { path: [{ at: $('c1'), fx: 0.62, fy: 0.62 }] }; } } },
+    { name: 'point-drag', move: 'point', t: () => [$('ask')], args: { hint: () => (g) => { g.copy($('c1'), { ride: true }); return { path: [{ at: $('c1') }, { at: $('ask') }] }; } } },
+    { name: 'point-tap-tap', move: 'point', t: () => [$('c0')], args: { hint: () => (g) => ({ path: [{ at: $('c0') }, { at: $('c2'), press: true }] }) } },
+    { name: 'point-place', move: 'point', t: () => [$('svg')], args: { hint: () => (g) => {
+      const d = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      d.setAttribute('cx', 330); d.setAttribute('cy', 300); d.setAttribute('r', 10); $('svg').append(d); g.own(d, { look: 'solid' });
+      return { path: [{ at: d }], at: (p) => d.setAttribute('cx', 330 - 30 * p) };
+    } } },
     { name: 'carry-fill', move: 'carry', t: () => $$('lab', 'ask'), args: { value: '3/4' } },
     { name: 'carry-extract', move: 'carry', t: () => $$('n3', 'ask'), args: { form: 'extract' } },
     { name: 'carry-stressed', move: 'carry', t: () => $$('n4', 'ask'), args: { stressed: true } },

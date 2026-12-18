@@ -48,6 +48,13 @@ export function draw(ctx) {
     verbs: { key: take, place: take },
     // field(): the part that carries a verdict when another component (the pad) fills this blank.
     field: () => ({ part: 'blank', index: 0 }),
+    // Interaction hint (base/hints.json): drag into the blank. With args.from (the thing to drag), a ghost copy
+    // of it rides with the hand from there into the blank; with none, the hand taps the blank.
+    hint: (args, g) => {
+      if (!(args.from instanceof Element)) return { path: [{ at: slot }] };
+      g.copy(args.from, { ride: true });
+      return { path: [{ at: args.from }, { at: slot }] };
+    },
     reveal: (ans) => { take({ value: ans && typeof ans === 'object' ? ans.value ?? ans.label : ans }); return [{ part: 'blank', index: 0 }]; },
     // Test entries: the right value first, then two near misses.
     candidates: (verb, ans) => {

@@ -89,9 +89,9 @@
     "use": "one attention ring pulse; one listen or loading loop"
    },
    "hint-loop": {
-    "ms": 1600,
+    "ms": 4400,
     "css": "--ccr-dur-hint-loop",
-    "use": "one press of the tap hint"
+    "use": "one whole interaction hint: in, press, move, hold, fade (base/hints.json)"
    },
    "hold": {
     "ms": 1800,
@@ -102,6 +102,36 @@
     "ms": 3800,
     "css": "--ccr-dur-cue",
     "use": "the first cue's hand on screen"
+   },
+   "hint-in": {
+    "ms": 900,
+    "css": "--ccr-dur-hint-in",
+    "use": "the hint hand comes in"
+   },
+   "hint-press": {
+    "ms": 120,
+    "css": "--ccr-dur-hint-press",
+    "use": "the hint hand presses down (and as long back up)"
+   },
+   "hint-ripple": {
+    "ms": 650,
+    "css": "--ccr-dur-hint-ripple",
+    "use": "the tap ripple spreads and fades"
+   },
+   "hint-move": {
+    "ms": 1750,
+    "css": "--ccr-dur-hint-move",
+    "use": "the hint hand and its ghost travel the act"
+   },
+   "hint-hold": {
+    "ms": 800,
+    "css": "--ccr-dur-hint-hold",
+    "use": "the hint's result holds"
+   },
+   "hint-fade": {
+    "ms": 600,
+    "css": "--ccr-dur-hint-fade",
+    "use": "the hint fades at the first touch"
    }
   },
   "easing": {
@@ -215,12 +245,6 @@
     "unit": "bu",
     "css": "--ccr-dist-part-gap",
     "use": "the gap parts open along a cut"
-   },
-   "hint-press": {
-    "value": 4,
-    "unit": "bu",
-    "css": "--ccr-dist-hint-press",
-    "use": "the tap hint's finger travel on each press"
    }
   },
   "level": {
@@ -285,8 +309,20 @@
   "hint": {
    "learn": 56,
    "practice": 47.6,
-   "press": 4,
-   "presses": 3
+   "inFrom": [
+    44,
+    50
+   ],
+   "pressScale": 0.84,
+   "ripple": {
+    "r": 0.44,
+    "from": 0.3,
+    "to": 1.6,
+    "peak": 0.8
+   },
+   "dash": "5 4",
+   "lineWidth": 3.5,
+   "about": "interaction hint geometry: hand size (board units), where it comes in from (per 36), press scale, ripple radius (x hand size) and growth, ghost dash and line width (base/hints.json)"
   },
   "badge": {
    "size": 26,
@@ -395,9 +431,38 @@
    "css": "--ccr-hint-hand",
    "light": "#FFFFFF",
    "dark": "#FFFFFF",
-   "from": "tap hint: white hand with one outline (ink)"
+   "from": "interaction hint: the hand's fill"
   },
-  "hand-shadow": { "css": "--ccr-hand-shadow", "light": "rgb(0 0 0 / 0.18)", "dark": "rgb(0 0 0 / 0.18)", "from": "the hint hand's drop shadow" }
+  "hand-shadow": {
+   "css": "--ccr-hand-shadow",
+   "light": "rgb(0 0 0 / 0.18)",
+   "dark": "rgb(0 0 0 / 0.18)",
+   "from": "the hint hand's drop shadow"
+  },
+  "hint-edge": {
+   "css": "--ccr-hint-edge",
+   "light": "#6C737B",
+   "dark": "#6C737B",
+   "from": "interaction hint: the hand's one grey outline"
+  },
+  "ghost-fill": {
+   "css": "--ccr-ghost-fill",
+   "light": "rgb(173 181 189 / 0.30)",
+   "dark": "rgb(173 181 189 / 0.22)",
+   "from": "interaction hint: a ghost's fill (outline look)"
+  },
+  "ghost-solid": {
+   "css": "--ccr-ghost-solid",
+   "light": "rgb(173 181 189 / 0.42)",
+   "dark": "rgb(173 181 189 / 0.34)",
+   "from": "interaction hint: a ghost's fill (solid look)"
+  },
+  "ghost-edge": {
+   "css": "--ccr-ghost-edge",
+   "light": "#8F979F",
+   "dark": "#8F979F",
+   "from": "interaction hint: a ghost's edge and the tap ripple"
+  }
  },
  "rules": [
   "A move changes only translate, rotate, opacity, stroke draw, fill (and its clip) and colour role; scale only in Flash's pop.",
@@ -2625,89 +2690,82 @@
    "id": "move:point",
    "name": "Point",
    "kind": "system",
-   "says": "act here (the learner's own finger)",
-   "meaning": "A simple hand (white with one outline) pressing on what to act on. Not a text or spoken hint and never the tutor's pointer. On a choice group it visits each option once, one press each, and never rests on one. The first-cue form dims the board round where to start the first time a learner meets an act.",
+   "category": "interaction-hints",
+   "says": "do this here (the act, shown as a ghost)",
+   "meaning": "An interaction hint (base/hints.json). A grey hand comes in, presses where to start (a grey ripple spreads), and plays the whole act along its real path; the same object, in ghost grey, moves with it and ends on the result. The component targeted supplies its ghost through hint(args, g); with none, the hand presses with the ripple only. Not a text or spoken hint and never the tutor's pointer.",
    "channels": [
-    "translate (the finger press 4px)",
-    "opacity (the press ring; the cue scrim)"
+    "translate and opacity (hand, ghost copies)",
+    "scale (the press; the ripple)",
+    "the component's own ghost geometry (its at(p))"
    ],
    "duration": {
     "token": "hint-loop",
-    "ms": 1600,
-    "text": "hint-loop 1.6s per press, 3 presses (4.8s), then rests; first cue: scrim in over enter 340ms, hand on screen cue 3.8s, scrim out over enter 340ms"
+    "ms": 4400,
+    "text": "in 900, press 240, move 1750, hold 800; then rests on the end frame; fade 600 at the first touch"
    },
    "easing": {
-    "token": "ease-in-out",
-    "value": "cubic-bezier(.42,0,.58,1)",
-    "text": "ease-in-out (press ring: ease-out; scrim in ease-out, out ease-in)"
+    "token": "ease-move",
+    "value": "cubic-bezier(.65,0,.35,1)",
+    "text": "move: ease-move; in: ease-out; press: ease-in-out; ripple: ease-out; fade: ease-in"
    },
    "forms": {
-    "press": {
-     "does": "3 presses then rests, or stops at the first tap there",
+    "act": {
+     "does": "the component's act as a ghost (or a plain press), once, then the end frame rests until the first touch",
      "duration": "hint-loop",
-     "presses": 3,
-     "total": "3 x hint-loop = 4800",
-     "easing": "ease-in-out",
+     "total": "hint-in + 2 x hint-press + hint-move + hint-hold = 3690",
      "default": true,
-     "ms": 1600,
-     "curve": "cubic-bezier(.42,0,.58,1)"
+     "ms": 3690
     },
     "sweep": {
-     "does": "one press on each option in turn, then leaves",
-     "duration": "hint-loop",
-     "total": "options x hint-loop + enter",
-     "ms": 1600
+     "does": "one press on each target in turn, no ghost, then fades: never rests on one",
+     "duration": "hint-press",
+     "total": "hint-in + n x 2 x hint-press + (n-1) x morph + hint-fade",
+     "ms": 240
     },
     "reveal": {
-     "does": "rests on the answer: show-it rung only",
+     "does": "show-it rung only: the act played on the answer itself",
      "duration": "hint-loop",
-     "presses": 1,
-     "ms": 1600
-    },
-    "first-cue": {
-     "does": "learn: scrim with a clear hole round the start, hand presses there for 3.8s, scrim lifts; a tap there ends it sooner",
-     "duration": "cue",
-     "in": "enter",
-     "out": "enter",
-     "total": "enter + cue + enter = 4480",
-     "reducedMotion": "scrim and hand stand still for cue 3800ms",
-     "ms": 3800
+     "ms": 3690
     }
    },
-   "standard": "press (or sweep on a group)",
+   "standard": "act (sweep on a choice group)",
    "stressed": {
-    "text": "first-cue",
-    "does": "first-cue",
-    "ms": 4480
+    "text": "act (the first cue is the same hint, played once on the ask)",
+    "does": "act",
+    "ms": 3690
    },
    "sound": "sound:hint",
    "soundText": "hint (sine 1047 Hz with a faint 1568 Hz above); practice cue is silent",
-   "endState": "removed on the tap, after the last option, or when the cue ends",
+   "endState": "the end frame: hand at the end of the path, ghost on the result; fades at the first touch on the board (sweep: nothing left)",
    "end": {
-    "paint": "press and reveal: the hand rests on the target until a tap there; sweep and first-cue: removed"
+    "paint": "act and reveal: hand and ghost rest until the first touch; sweep: removed"
    },
-   "reducedMotion": "the hand stands still on the target; the cue's scrim and hand stand still for 3.8s",
+   "reducedMotion": "the end frame at once, the same as full motion's end",
    "gold": false,
    "attention": true,
    "args": {
-    "form": "press | sweep | reveal | first-cue",
+    "form": "act | sweep | reveal",
+    "from": "a target ref: where a dragged thing comes from (the component's hint reads it)",
     "size": "hand size (learn 56, practice 47.6)",
     "profile": "learn | practice",
-    "silent": "true for the practice cue"
+    "silent": "true for a practice cue"
    },
    "rules": [
     "one per board; while it shows it is the board's one attention target",
     "never points at the answer except in the show-it rung",
     "never while the tutor's pointer shows",
-    "shown again only as the idle ladder's first, silent rung or in show-it"
+    "shown again only as the idle ladder's first, silent rung or in show-it",
+    "the ghost is never the real colour; the component's ghost is a copy of its own shape",
+    "one point act per step"
    ],
    "aliases": [
     "move:tapHint",
-    "move:firstCue"
+    "move:firstCue",
+    "move:hint"
    ],
    "aliasArgs": {
     "move:firstCue": {
-     "form": "first-cue"
+     "form": "act"
     }
    }
   },

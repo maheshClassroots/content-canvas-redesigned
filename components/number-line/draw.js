@@ -266,6 +266,21 @@ export function draw(ctx) {
       const i = answer && typeof answer === 'object' ? (answer.index !== undefined ? answer.index : nearest(num(answer.value))) : nearest(num(answer));
       return [{ part: 'tick', index: i }];
     },
+    // Interaction hint (base/hints.json), place: the hand taps just off a mark; a grey point appears where it
+    // tapped and slides onto the mark, so the learner sees they need not be exact. args.index or args.value names
+    // the mark (never the answer); pick: the hand taps the mark.
+    hint(args, g) {
+      if (v.tap !== 'place' && v.tap !== 'pick') return null;
+      const i = Number.isInteger(args.index) ? args.index : args.value !== undefined ? nearest(num(args.value)) : Math.min(1, ticks.length - 1);
+      if (!ticks[i]) return null;
+      const x1 = X(ticks[i].at), gap = ticks.length > 1 ? Math.abs(X(ticks[1].at) - X(ticks[0].at)) : 40;
+      const x0 = x1 + (i === ticks.length - 1 ? -1 : 1) * Math.min(18, gap * 0.35);
+      const dot = ctx.s('circle', { cx: x0, cy: Y, r: 10 });
+      svg.append(dot);
+      g.own(dot, { look: 'solid' });
+      if (v.tap === 'pick') { dot.setAttribute('cx', x1); return { path: [{ at: dot }] }; }
+      return { path: [{ at: dot }], at: (p) => dot.setAttribute('cx', x0 + (x1 - x0) * p) };
+    },
     moves: {
       // hop: the point travels from `from` to `to` in arcs, one per `by` (or one leap), leaving each trail drawn.
       async hop(args = {}) {

@@ -4,7 +4,7 @@
 // and checks that need it are skipped.
 
 const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints'];
 
 import { bare } from './resolve.js';
 
