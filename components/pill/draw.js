@@ -1,5 +1,5 @@
 // pill - a word, term or value named on the board. Text pill: read-only tint. Tap pill: a control the learner taps or
-// chooses, drawn as a light-tint button (ruling P1): fill2 border, 5 edge in fill2, the button radius. Chips match it.
+// chooses, drawn as a light-tint button (ruling P1): fill2 border, 5 edge in fill2, its chip radius. Chips match it.
 // Parts: face (text pill: kind surface, look plain; tap pill: kind control, look pill), label (kind text).
 // Fractions in the label stack (V12). The eyebrow form is a small uppercase tag.
 
@@ -11,7 +11,7 @@ export const css = `
   font-size:var(--ccr-type-c-chip);font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);margin-bottom:var(--p-edge-h)}
 .ccr-pill[data-eyebrow]{padding:var(--ccr-pad-eyebrow-y) var(--ccr-pad-eyebrow-x);font-size:var(--ccr-type-c-eyebrow);
   font-weight:var(--ccr-weight-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
-.ccr-pill[data-tap]{--p-radius:var(--ccr-radius-control);appearance:none;-webkit-appearance:none;border:0;font:inherit;font-size:var(--ccr-type-c-chip);
+.ccr-pill[data-tap]{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-size:var(--ccr-type-c-chip);
   font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
   min-width:var(--ccr-hit);min-height:var(--ccr-hit)}
 .ccr-pill-label{color:inherit;overflow-wrap:break-word;min-width:0}

@@ -318,7 +318,7 @@
     "tap-pill": {
       "kind": "control", "means": "a term, choice or draggable option", "looks": ["control.pill"],
       "functional": ["default", "emphasis", "selected", "disabled"], "learning": ["attention", "complete", "correct", "wrong"], "conditions": ["hover", "pressed", "dragged: lifted, shadow", "dropped: rests, edge back"], "judged": "self",
-      "draw": { "default": "P1: a light-tint button: optionSelectedFace, 2 border + 5 edge in fill2, button radius (chapter 06: white, line2 border)", "emphasis": "fill2 face, base border and edge", "selected": "3 border in select, edge spent", "disabled": "surface2 face, faint ink, same edge depth", "attention": "gold ring", "complete": "base border + tick, no edge", "correct": "correct tint, 2 border in correct.mark + tick, no edge", "wrong": "wrong tint, 2 border in wrong.mark + cross, no edge" }
+      "draw": { "default": "P1: a light-tint button: optionSelectedFace, 2 border + 5 edge in fill2, chip radius (chapter 06: white, line2 border)", "emphasis": "fill2 face, base border and edge", "selected": "3 border in select, edge spent", "disabled": "surface2 face, faint ink, same edge depth", "attention": "gold ring", "complete": "base border + tick, no edge", "correct": "correct tint, 2 border in correct.mark + tick, no edge", "wrong": "wrong tint, 2 border in wrong.mark + cross, no edge" }
     },
     "option": {
       "kind": "control", "means": "one choice in a multiple-choice set", "looks": ["control.option", "control.option-raised", "control.box"],
