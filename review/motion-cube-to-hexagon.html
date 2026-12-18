@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cube to hexagon: motion, old and new</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1240px; padding: 0 16px; color: #222; background: #fafafa; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 6px; }
+  p.lede { color: #555; margin: 0 0 18px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 8px; }
+  .pair img { width: 100%; display: block; }
+  figcaption { font-size: 13px; color: #555; margin-top: 6px; }
+  table { border-collapse: collapse; background: #fff; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td.bad { color: #a00; font-weight: 600; }
+  .step img { width: 100%; border: 1px solid #ddd; background: #fff; border-radius: 6px; }
+  ul { margin: 6px 0; }
+</style>
+<h1>Cube to hexagon: motion, old and new</h1>
+<p class="lede">The old Content Canvas board (Chapter Kits preset "A cube from its corner") and the ccr board after the pilot, each played through all eight steps. Captured with <code>check/filmstrip.mjs</code>, 18 Dec 2026.</p>
+
+<h2>Both boards playing</h2>
+<div class="pair">
+  <figure><img src="img/motion-c2h/old.gif" alt="The old board playing its eight steps"><figcaption>Old (status quo)</figcaption></figure>
+  <figure><img src="img/motion-c2h/new.gif" alt="The ccr board playing its eight steps"><figcaption>New (ccr, with the figure's own moves)</figcaption></figure>
+</div>
+
+<h2>Each step in numbers</h2>
+<table>
+  <tr><th>Step</th><th>Old: ms</th><th>Old: animations</th><th>ccr before the pilot: ms</th><th>before: animations</th><th>ccr now: ms</th><th>now: animations</th></tr>
+  <tr><td>cube</td><td>1199</td><td>6</td><td>528</td><td>1</td><td>432</td><td>1</td></tr>
+  <tr><td>corner</td><td>2219</td><td>96</td><td>219</td><td class="bad">0 (jump)</td><td>2217</td><td>49</td></tr>
+  <tr><td>edges</td><td>2249</td><td>44</td><td>219</td><td class="bad">0 (jump)</td><td>2353</td><td>50</td></tr>
+  <tr><td>faces</td><td>2249</td><td>59</td><td>218</td><td class="bad">0 (jump)</td><td>2328</td><td>50</td></tr>
+  <tr><td>sum</td><td>2212</td><td>5</td><td>538</td><td>1</td><td>1935</td><td>2</td></tr>
+  <tr><td>travel</td><td>7201</td><td>117</td><td>224</td><td class="bad">0 (jump)</td><td>7246</td><td>83</td></tr>
+  <tr><td>peel</td><td>1619</td><td>2</td><td>677</td><td>1</td><td>1730</td><td>2</td></tr>
+  <tr><td>close</td><td>9202</td><td>36</td><td>853</td><td>3</td><td>2880</td><td>12</td></tr>
+</table>
+
+<h2>Step by step (old above, new below)</h2>
+<div class="step"><h3>corner: the corner cube lights, the rest steps back, 1 is written and bounces</h3><img src="img/motion-c2h/step-1-corner.png" alt="corner step frames"></div>
+<div class="step"><h3>edges</h3><img src="img/motion-c2h/step-2-edges.png" alt="edges step frames"></div>
+<div class="step"><h3>faces</h3><img src="img/motion-c2h/step-3-faces.png" alt="faces step frames"></div>
+<div class="step"><h3>sum: = 37 is written and lands stressed</h3><img src="img/motion-c2h/step-4-sum.png" alt="sum step frames"></div>
+<div class="step"><h3>travel: each shell cube's dot flies on an arc to the hexagon, corner, then edges, then faces</h3><img src="img/motion-c2h/step-5-travel.png" alt="travel step frames"></div>
+<div class="step"><h3>peel: the big cube fades, the 3 cube is left</h3><img src="img/motion-c2h/step-6-peel.png" alt="peel step frames"></div>
+<div class="step"><h3>close: the sum line goes, 64 = 27 + 37 is typed, 64 flies into the strip's last box</h3><img src="img/motion-c2h/step-7-close.png" alt="close step frames"></div>
+<div class="step"><h3>cube: the board comes in</h3><img src="img/motion-c2h/step-0-cube.png" alt="cube step frames"></div>
+
+<h2>Still different from the old board</h2>
+<ul>
+  <li><b>close:</b> the old board draws the strip's steps +7, +19, +37 one after another, each box lighting gold in turn (9.2 s). Here +7 and +19 are already drawn at rest, and only +37 comes in (2.9 s).</li>
+  <li><b>cube:</b> the old board's cube rises in with its strip and caption (1.2 s). Here it is the shared enter move (0.4 s).</li>
+  <li><b>captions:</b> the old caption changes at every step ("the corner cube: 1"). The ccr board keeps "64 cubes" and "37 dots", and the tutor's line carries the words.</li>
+  <li><b>corner:</b> the old corner lights gold first, then rests blue. Here it lights blue at once.</li>
+</ul>

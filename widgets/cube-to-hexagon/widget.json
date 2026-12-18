@@ -108,13 +108,12 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "lit": [
-                  "corner"
-                ]
-              }
+            "move": "light",
+            "target": {
+              "id": "fig"
+            },
+            "args": {
+              "part": "corner"
             }
           }
         ]
@@ -127,14 +126,12 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "lit": [
-                  "corner",
-                  "edge"
-                ]
-              }
+            "move": "light",
+            "target": {
+              "id": "fig"
+            },
+            "args": {
+              "part": "edge"
             }
           }
         ]
@@ -147,15 +144,12 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "lit": [
-                  "corner",
-                  "edge",
-                  "face"
-                ]
-              }
+            "move": "light",
+            "target": {
+              "id": "fig"
+            },
+            "args": {
+              "part": "face"
             }
           }
         ]
@@ -168,20 +162,9 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "sum": {
-                  "$hole": "sum"
-                }
-              }
-            }
-          },
-          {
-            "move": "enter",
+            "move": "sum",
             "target": {
-              "id": "fig",
-              "part": "sum"
+              "id": "fig"
             }
           }
         ]
@@ -194,16 +177,9 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "filled": [
-                  "corner",
-                  "edge",
-                  "face"
-                ],
-                "outline": true
-              }
+            "move": "travel",
+            "target": {
+              "id": "fig"
             }
           }
         ]
@@ -216,14 +192,13 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "peeled": true,
-                "lit": [],
-                "captions": {
-                  "$hole": "peeled"
-                }
+            "move": "peel",
+            "target": {
+              "id": "fig"
+            },
+            "args": {
+              "captions": {
+                "$hole": "peeled"
               }
             }
           }
@@ -237,13 +212,9 @@
         },
         "do": [
           {
-            "set": {
-              "id": "fig",
-              "values": {
-                "sum": {
-                  "$hole": "close"
-                }
-              }
+            "move": "close",
+            "target": {
+              "id": "fig"
             }
           },
           {

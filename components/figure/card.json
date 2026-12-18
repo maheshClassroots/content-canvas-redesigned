@@ -12,11 +12,18 @@
     "outline": { "type": "boolean", "default": false, "means": "the hexagon's outline drawn round its dots" },
     "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board" },
     "board": { "type": "boolean", "default": false, "means": "corner: the whole board, the pictures over a sum line and the strip of cubes 1, 8, 27, ... (its last box blank until entered)" },
-    "sum": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 9, "means": "board: the sum line under the pictures, numbers in hued chips (corner, edges, faces, the hexagon), empty = none" }
+    "sum": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 9, "means": "board: the sum line under the pictures, numbers in hued chips, empty = none" }
+  },
+  "moves": {
+    "light": { "means": "a shell part lights, its count written on the sum line", "args": { "part": { "type": "enum", "values": ["corner", "edge", "face"], "required": true, "means": "the part" } } },
+    "sum": { "means": "= and the shell's number are written", "args": {} },
+    "travel": { "means": "each shell cube's dot arcs to the hexagon, part by part", "args": {} },
+    "peel": { "means": "the shell goes: the cube before is left", "args": { "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "captions after" } } },
+    "close": { "means": "n^3 = (n - 1)^3 + hex is written; n^3 travels to the strip", "args": {} }
   },
   "variants": {
     "cubes": {
-      "purpose": "side x side x side unit cubes in the corner view; facelet data { face, region }",
+      "purpose": "side^3 unit cubes in the corner view; facelet data { face, region }",
       "params": ["side", "lit", "peeled", "captions"],
       "parts": ["facelet", "caption"],
       "verbs": [],
@@ -37,6 +44,7 @@
       "parts": ["facelet", "dot", "outline", "caption", "sum", "sum-term", "term", "blank", "arc"],
       "counts": { "caption": "2", "term": "side", "arc": "side" },
       "verbs": [],
+      "moves": ["light", "sum", "travel", "peel", "close"],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
       "aliases": ["variant:figure.cube-to-hexagon"]
     }

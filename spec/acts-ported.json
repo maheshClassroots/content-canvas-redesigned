@@ -1,0 +1,11 @@
+{
+  "about": "Where each status-quo act lives in ccr (ruling M1). status: ported (a component's own move), shared (one of the 22 moves does it), dropped (on purpose, with why), not yet. Keyed <old variant>.<old act>.",
+  "acts": {
+    "cubes.cornerView": { "status": "shared", "home": "move enter on figure.corner (the board comes in)" },
+    "cubes.lightShell": { "status": "ported", "home": "figure.corner move light { part }" },
+    "cubes.sumShell": { "status": "ported", "home": "figure.corner move sum" },
+    "cubes.toHexagon": { "status": "ported", "home": "figure.corner move travel" },
+    "cubes.peelShell": { "status": "ported", "home": "figure.corner move peel" },
+    "cubes.closeShell": { "status": "ported", "home": "figure.corner move close, then enter (term, arc) and highlight", "gap": "the strip's steps no longer draw one after another with each box lit gold in turn: only +37 enters" }
+  }
+}

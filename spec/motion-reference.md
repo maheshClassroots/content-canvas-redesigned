@@ -15,6 +15,7 @@ Drawn from the intent of the status quo (Content Canvas 2.5.0 at c16b8849): `12-
 | Feedback | one ladder, 3 rungs, 7 recipes | about 10 fields |
 | Strengths | 2 (standard, stressed) | 3 |
 | Look-here signals | 3 (Highlight, Ring, Flash) + the learner's Point | 5 |
+| Component acts | a component's own moves, built from the 22 with `packs/motion/kit.js` (ruling M1); `spec/acts-inventory.json` tracks each old act | 203 scripted acts in `canvas.js` |
 
 **Why 22 is 14 + 8.** The study proposed 16 primitives + 6 system moves. D13 folds Sheen into Ring and Pulse into Flash, leaving 14 primitives. The two freed places go to two system moves the study had no home for: point (the learner's tap hint and first cue) and carry (a value travelling from its source to where it is used or asked). Total stays 22. See unresolved U1.
 

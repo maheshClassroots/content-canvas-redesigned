@@ -409,6 +409,7 @@ export class Board {
       get reducedMotion() { return board.reducedMotion; },
       get pacing() { return board.pacing; },
       set: (values) => board.setValues(rec.spec.id, values),
+      sound: (id) => board.sound(id),
       // the verbs the board's learner steps ask of this component (a model nobody taps needs no hit room)
       asked: (this.spec.steps || []).filter((st) => st.by === 'learner' && st.expect && bare(typeof st.expect.on === 'string' ? st.expect.on : (st.expect.on || {}).id) === rec.spec.id).map((st) => bare(st.expect.verb || '')),
       // the band hit size in board units at the current scale
