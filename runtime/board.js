@@ -235,8 +235,8 @@ export class Board {
 
   drawIn(rec, box) { rec.drawBox = box; this.draw(rec); }
 
-  /** Redraw at a new box, keeping each part's state, overlay, flag and whether it is in view. */
-  redraw(rec, box) {
+  /** Redraw at a new box, keeping each part's state, overlay, flag and (keepOut) whether it is in view. */
+  redraw(rec, box, keepOut = true) {
     const id = rec.spec.id;
     const keep = this.parts.all(id).map((p) => [p.name, p.index, p.node.dataset.state, p.node.dataset.overlay, p.node.dataset.flag, p.node.hasAttribute('data-ccr-out')]);
     if (box) rec.drawBox = box;
@@ -247,7 +247,7 @@ export class Board {
       if (st && st !== 'default') this.parts.paint(p, st);
       for (const o of (ov || '').split(' ').filter(Boolean)) this.parts.paint(p, o);
       for (const f of (fl || '').split(' ').filter(Boolean)) this.parts.paint(p, f);
-      if (out) p.node.dataset.ccrOut = ''; else delete p.node.dataset.ccrOut;
+      if (keepOut) { if (out) p.node.dataset.ccrOut = ''; else delete p.node.dataset.ccrOut; }
     }
   }
 
@@ -484,7 +484,7 @@ export class Board {
     if (!rec) return;
     rec.values = { ...rec.values, ...values };
     if (rec.api.update) { rec.ver = (rec.ver || 0) + 1; rec.api.update(rec.values); this.fitComp(rec); }
-    else this.redraw(rec);
+    else this.redraw(rec, null, false); // new values draw in view (as before the layout rebuild)
     // a visual that now draws more (or less) takes that height: the board glides at the next relayout
     if (rec.hug) { const hg = this.drawnHeight(rec); if (hg && Math.abs(hg.h - rec.hug.h) > 1) { rec.hug = hg; this.full = this.solveNow(true); } }
   }

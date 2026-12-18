@@ -162,3 +162,6 @@ the contract workable.
 - **Static estimates** (`validate.js`): `zone-share` and `reading-load` are warns (estimated heights); `fit` is an error
   past half a unit. The drawn `zone-share` (check/measure.js) is an error.
 - **Schema budget.** The MCP board schema grew with frame/flow/kind and the relayout act; its budget moved from 5 KB to 6 KB.
+- **Drawn zone-share** errors at the 988 frame and warns at 776 and phone: there controls grow to the screen hit size
+  (L10), so a footer of keys can push the visualisation a unit or two under 55% at phone.
+- **`set` draws its new values in view** (as before the rebuild): parts a `set` brings are not held back for an enter.

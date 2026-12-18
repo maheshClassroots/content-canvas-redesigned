@@ -127,7 +127,8 @@ export async function render(spec, opts = {}) {
       for (let i = 0; i < s.a.length; i++) for (const dx of [-1, 0, 1]) best = Math.max(best, ratio(img.at(s.a[i][0] + dx, s.a[i][1]), img.at(...s.b[i])));
       if (best < 3 - 0.01) record({ check: 'check:contrast-graphic', severity: 'error', path: s.path, message: `${s.what} is ${best.toFixed(2)}:1 against its neighbour; needs 3:1`, fix: 'The paint comes from the state matrix and tokens: check the state and theme.' }, `${frame}/${theme}/${label}`);
     }
-    for (const f of m.findings) record(f, `${frame}/${theme}/${label}`);
+    // zone-share is a board-unit rule: at smaller frames controls grow to the screen hit size (L10), so it warns there
+    for (const f of m.findings) record(f.check === 'check:zone-share' && frame !== '988' ? { ...f, severity: 'warn' } : f, `${frame}/${theme}/${label}`);
     const fk = `${frame}/${theme}`;
     if (!label.startsWith('ladder')) { (fills[fk] ||= []).push(m.fill); kinds[fk] = m.kind; }
     report.measures.domNodes = Math.max(report.measures.domNodes, m.nodes);
