@@ -10,6 +10,7 @@
   #line{align-self:center}
   #err{align-self:center;max-width:760px;color:var(--ccr-wrong-ink);font:500 14px/1.4 var(--ccr-font);white-space:pre-wrap}
   #dev{align-self:center;display:flex;gap:8px;align-items:center;font:500 13px/1.3 var(--ccr-font);color:var(--ccr-muted)}
+  #dev select{font:inherit;padding:4px 6px;border-radius:var(--ccr-radius-chip);border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);max-width:340px}
   #dev button{font:inherit;padding:4px 10px;border-radius:var(--ccr-radius-chip);border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
 </style>
 </head>
@@ -26,7 +27,7 @@
     <button id="end" type="button">Play to the end</button>
     <button id="next" type="button" data-primary>Next</button>
   </nav>
-  <div id="dev"><button id="theme" type="button">Theme</button><span id="at"></span></div>
+  <div id="dev"><select id="pick" aria-label="Board"></select><select id="size" aria-label="Frame"><option value="988">988</option><option value="776">776</option><option value="phone">phone</option></select><button id="prev" type="button">&lsaquo;</button><button id="nextb" type="button">&rsaquo;</button><button id="theme" type="button">Theme</button><span id="at"></span></div>
   <div id="err"></div>
 </div>
 <script type="module">
@@ -99,6 +100,21 @@
     $('back').onclick = () => goTo(board.stepIndex - 1);
     $('again').onclick = () => show();
     $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; board.setTheme(theme); };
+    const go = (over) => { const u = new URLSearchParams(location.search); for (const [k, v] of Object.entries(over)) u.set(k, v); u.delete('step'); u.delete('play'); u.set('theme', theme); location.search = u.toString(); };
+    $('size').value = q.get('frame') || '988';
+    $('size').onchange = () => go({ frame: $('size').value });
+    try {
+      const { groups } = await (await fetch('/api/boards')).json();
+      const cur = q.get('spec') || 'check/examples/ask-pick.json', all = [];
+      for (const g of groups) {
+        const og = document.createElement('optgroup'); og.label = g.name;
+        for (const b of g.boards) { const o = new Option(b.split('/').pop().replace(/\.json$/, ''), b, false, b === cur); og.append(o); all.push(b); }
+        $('pick').append(og);
+      }
+      $('pick').onchange = () => go({ spec: $('pick').value });
+      const step = (d) => { const i = all.indexOf($('pick').value); go({ spec: all[(i + d + all.length) % all.length] }); };
+      $('prev').onclick = () => step(-1); $('nextb').onclick = () => step(1);
+    } catch { $('pick').hidden = true; }
     if (q.get('step')) track(board.playTo(q.get('step')));
     else if (q.has('play')) track(board.play());
   } catch (e) {

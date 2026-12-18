@@ -36,6 +36,19 @@ export function createServer() {
     let p = decodeURIComponent(url.pathname);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'GET only');
     if (p === '/api/components') return send(res, 200, JSON.stringify({ components: listing('components', 'card.json') }), MIME['.json']);
+    if (p === '/') { res.writeHead(302, { location: '/player.html?spec=bench/rebuild/claim-and-judge-fraction-chart.json' }); return res.end(); }
+    if (p === '/api/boards') {
+      const groups = [['Bench rebuilds', 'bench/rebuild'], ['Examples', 'check/examples']].map(([name, dir]) => {
+        let files = [];
+        try { files = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }
+        return { name, boards: files.map((f) => `${dir}/${f}`) };
+      });
+      const wb = listing('widgets', 'widget.json').flatMap((w) => {
+        try { return fs.readdirSync(path.join(ROOT, 'widgets', w, 'boards')).filter((f) => f.endsWith('.json')).sort().map((f) => `widgets/${w}/boards/${f}`); } catch { return []; }
+      });
+      groups.splice(1, 0, { name: 'Widget boards', boards: wb });
+      return send(res, 200, JSON.stringify({ groups }), MIME['.json']);
+    }
     if (p === '/api/widgets') return send(res, 200, JSON.stringify({ widgets: listing('widgets', 'widget.json') }), MIME['.json']);
     const file = path.normalize(path.join(ROOT, p));
     if (!file.startsWith(ROOT)) return send(res, 403, 'forbidden');

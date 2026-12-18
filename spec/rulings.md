@@ -44,3 +44,18 @@ Show-it comes **at the 4th wrong try at the latest**, and sooner when there are 
 | M4 | **Idle prompts belong to the host,** not Canvas. |
 | M5 | **A sound named but not in the palette** maps to the nearest palette sound. Missing sounds are never invented. |
 | M6 | **The Practice profile** shows a Check button under the answer area. A Learn board never shows Check after an act. |
+
+## Layout (2026-12-18, the human's review of chapter 03; contract in `spec/layout.md`)
+
+| # | Ruling |
+|---|---|
+| L1 | **A board is frame + zones + flow,** not one of 12 slot maps. Frames `stack` and `beside`; zones header, visualisation, footer; flows `one`, `across`, `down`. The 12 old layouts survive only as presets and aliases. |
+| L2 | **Header and footer exist only when something fits their definition.** No empty zone, no reserved space; the visualisation takes the room. |
+| L3 | **The footer context holds supporting items** (the human, overriding the chapter's "never the question"): a cue, a question, choices for interaction, entry, recall cards, dialogues, Check. It still never echoes Max's line. |
+| L4 | **Movement is free across zones.** Any element may move from any zone to any other as the teaching needs (`relayout`); the board glides, nothing is cut. |
+| L5 | **Recentre comes back** (replaces D7's "no authored recentre"): when what is in view changes the zones, the board glides into its new boxes before the step's acts, never after. |
+| L6 | **One text home per job.** Layouts lose their own title, label, sub, nudge, callout and stem slots; context goes to the header, support to the footer, explanation to `eK`. |
+| L7 | **Boxes are solved, not stored.** A pure solver lays zones and items out as flex rows and columns with one block gap (20); DOM slots sit at the solved boxes so moves can glide. This meets chapter 03 Structure in effect. |
+| L8 | **Board kind sets fill:** content at least 55% (one explanatory visual), intro and section at most 60%, divider at most 40%, feedback at most 50%. |
+| L9 | **Reading load by band** follows chapter 03's table (words, elements, visible steps, 30-word passage cap) and supersedes `check:density`'s old ceilings. |
+| L10 | **Fit never shrinks type.** Order: compact padding, scroll list, then `check:fit` errors "cut repetition or split the board". |

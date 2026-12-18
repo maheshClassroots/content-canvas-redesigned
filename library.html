@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ccr library</title>
+<style>
+  body{margin:0;padding:28px 36px 60px;font:500 15px/1.5 var(--ccr-font, Arial, sans-serif);color:var(--ccr-ink)}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  h1{font-size:28px;margin:0}
+  nav a{margin-right:14px;color:var(--ccr-ink);font-weight:600}
+  .sub{color:var(--ccr-muted);margin:4px 0 0}
+  section{margin:36px 0 0;padding-top:18px;border-top:1px solid var(--ccr-line2)}
+  h2{font-size:23px;margin:0 0 4px}
+  h3{font-size:16px;margin:0}
+  .lead{color:var(--ccr-body);max-width:900px;margin:4px 0 14px}
+  ul.rules{margin:6px 0 0;padding-left:20px;max-width:950px}
+  ul.rules li{margin:3px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{border:1px solid var(--ccr-line2);border-radius:12px;padding:12px 14px;background:var(--ccr-surface)}
+  .card p{margin:4px 0;font-size:14px}
+  .muted{color:var(--ccr-muted);font-size:13px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--ccr-line2);margin:2px 4px 0 0}
+  svg.lay{width:100%;height:auto;display:block;margin:8px 0;border-radius:6px;background:var(--ccr-bg, transparent);outline:1px solid var(--ccr-line)}
+  svg.lay rect{fill:var(--ccr-surface);stroke:var(--ccr-muted);stroke-width:2}
+  svg.lay rect.fixed{stroke-dasharray:8 5}
+  svg.lay text{font:600 34px var(--ccr-font);fill:var(--ccr-body)}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--ccr-line)}
+  th{font-size:13px;color:var(--ccr-muted)}
+  td b{white-space:nowrap}
+  .var{margin:6px 0 0;font-size:13px}
+  .var b{font-weight:700}
+  a.open{font-size:13px;font-weight:600;color:var(--ccr-ink)}
+  #theme{font:inherit;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--ccr-line2);background:var(--ccr-surface);color:var(--ccr-ink);cursor:pointer}
+</style>
+</head>
+<body class="ccr-page">
+<header>
+  <h1>Content Canvas redesigned - library</h1>
+  <nav><a href="#how">How it fits</a><a href="#layouts">Layouts</a><a href="#components">Components</a><a href="#moves">Moves</a><a href="#states">States</a></nav>
+  <button id="theme" type="button">Theme</button>
+</header>
+<p class="sub" id="sub">Read live from base/ and components/. Nothing on this page is typed by hand except the "How it fits" notes.</p>
+
+<section id="how">
+  <h2>How it fits</h2>
+  <ul class="rules">
+    <li><b>Board.</b> One fixed board, 924 x 520 units, scaled to the frame (988, 776, phone). Positions never change with screen size; only tap size does (56 / 44 px by band).</li>
+    <li><b>Layout</b> picks where things go: a board names one layout and puts each component in a named slot. Layouts are chosen by teaching intent, not by look.</li>
+    <li><b>Component</b> is what is drawn: a folder with a card (what it takes, its variants, its rules) and a draw file. It marks parts with a kind and a look; it never paints its own states.</li>
+    <li><b>States</b> are painted by the runtime from one matrix, so right, wrong, selected and "look here" mean the same on every component.</li>
+    <li><b>Moves</b> are how things change over time: 22 named moves with fixed timings. A step plays moves (a "do" step) or asks (an "expect" step with the hint ladder).</li>
+    <li><b>Widgets</b> are whole boards with holes; a builder fills the holes. <b>Packs</b> hold chapter-only pieces so the core stays small.</li>
+    <li><b>One checker</b> runs before drawing; every problem comes back as {check, path, message, fix}.</li>
+  </ul>
+</section>
+
+<section id="layouts"><h2>Layouts</h2><p class="lead" id="lay-about"></p><div class="grid" id="lay"></div></section>
+<section id="components"><h2>Components</h2><p class="lead">Basic components are locked and shared by every subject; domain components draw maths models. Each lists what it is for, what it is not for, its variants and its own checks.</p>
+  <h3 style="margin-top:14px">Basic</h3><div class="grid" id="comp-basic" style="margin-top:8px"></div>
+  <h3 style="margin-top:22px">Domain</h3><div class="grid" id="comp-domain" style="margin-top:8px"></div>
+</section>
+<section id="moves"><h2>Moves</h2><p class="lead" id="mv-about"></p><h3>Rules every move keeps</h3><ul class="rules" id="mv-rules"></ul>
+  <table style="margin-top:16px"><thead><tr><th>Move</th><th>Kind</th><th>Says</th><th>Meaning</th><th>Timing</th></tr></thead><tbody id="mv"></tbody></table></section>
+<section id="states"><h2>States</h2><p class="lead" id="st-about"></p>
+  <table><thead><tr><th>Name</th><th>Kind</th><th>Means</th></tr></thead><tbody id="st"></tbody></table>
+  <h3 style="margin-top:16px">Which element kinds take which states</h3>
+  <table><thead><tr><th>Kind</th><th>States</th></tr></thead><tbody id="st-allowed"></tbody></table></section>
+
+<script type="module">
+  import { loadBase } from './runtime/index.js';
+  import { ensureStyle } from './runtime/style.js';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const j = async (u) => (await fetch(u)).json();
+  let theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+  document.body.dataset.theme = theme;
+  $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = theme; };
+  ensureStyle(await loadBase());
+
+  // Example boards to open in the player, by name prefix.
+  let boards = [];
+  try { boards = (await j('/api/boards')).groups.flatMap((g) => g.boards); } catch { /* static */ }
+  const open = (path, text = 'open in player') => `<a class="open" href="player.html?spec=${encodeURIComponent(path)}">${esc(text)}</a>`;
+
+  // Layouts: slot boxes drawn to scale on the 924 x 520 board.
+  const L = await j('base/layouts.json');
+  $('lay-about').textContent = `${Object.keys(L.layouts).length} layouts, each chosen by what the board teaches. Solid boxes share the leftover height; dashed boxes are fixed height. Not every slot is used on every board.`;
+  for (const [id, l] of Object.entries(L.layouts)) {
+    const rects = Object.entries(l.slots).map(([s, v]) => {
+      const [x, y, w, h] = v.box;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${v.fixed ? 'fixed' : ''}"/><text x="${x + 10}" y="${y + 38}">${esc(s)}</text>`;
+    }).join('');
+    const ex = boards.filter((b) => b.includes(`/layout-${id}`));
+    $('lay').insertAdjacentHTML('beforeend', `<div class="card"><h3>${esc(id)} <span class="tag">${esc(l.skeleton)}</span></h3>
+      <svg class="lay" viewBox="0 0 ${L.board.width} ${L.board.height}">${rects}</svg>
+      <p>${esc(l.intent)}</p>
+      <p class="muted">Slots: ${Object.keys(l.slots).map(esc).join(', ')}</p>
+      ${ex.length ? `<p>${ex.map((b) => open(b, b.split('/').pop().replace('.json', ''))).join(' · ')}</p>` : ''}</div>`);
+  }
+
+  // Components from their cards.
+  let types = [];
+  try { types = (await j('/api/components')).components; } catch { types = []; }
+  for (const t of types) {
+    const c = await j(`components/${t}/card.json`);
+    const vars = Object.entries(c.variants || {}).map(([k, v]) => `<div class="var"><b>${esc(k)}</b>: ${esc(v.purpose)}${v.verbs?.length ? ` <span class="muted">(learner: ${v.verbs.map(esc).join(', ')})</span>` : ''}</div>`).join('');
+    const rules = (c.rules || []).map((r) => esc(r.message)).join('; ');
+    const ex = boards.filter((b) => b.split('/').pop().startsWith(t));
+    $(c.tier === 'domain' ? 'comp-domain' : 'comp-basic').insertAdjacentHTML('beforeend', `<div class="card">
+      <h3>${esc(t)}</h3>
+      <p>${esc(c.purpose)}</p>
+      ${c.notFor?.length ? `<p class="muted">Not for: ${c.notFor.map(esc).join('; ')}</p>` : ''}
+      ${vars}
+      <p class="muted">${Object.keys(c.params || {}).length} settings${rules ? ` · checks: ${rules}` : ''}</p>
+      <p>${ex.slice(0, 3).map((b) => open(b, b.split('/').pop().replace('.json', ''))).join(' · ')} ${ex.length ? '· ' : ''}<a class="open" href="catalogue.html#${esc(t)}">catalogue</a></p></div>`);
+  }
+
+  // Moves.
+  const M = await j('base/moves.json');
+  $('mv-about').textContent = `${M.moves.length} moves: ${M.moves.filter((m) => m.kind === 'primitive').length} primitives that any component can play, and ${M.moves.filter((m) => m.kind !== 'primitive').length} system moves that carry teaching meaning (judge, count, point, carry ...). Timings are at normal pacing.`;
+  $('mv-rules').innerHTML = M.rules.map((r) => `<li>${esc(r)}</li>`).join('');
+  $('mv').innerHTML = M.moves.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.kind)}</td><td>${esc(m.says)}</td><td>${esc(m.meaning)}</td><td class="muted">${esc(m.duration?.text || '')}</td></tr>`).join('');
+
+  // States.
+  const S = await j('base/states.json');
+  $('st-about').textContent = 'Components only mark parts; the runtime paints these states from one matrix. Gold means "look here now" and nothing else.';
+  const row = (kind) => ([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${kind}</td><td>${esc(v.means)}${v.on ? ` <span class="muted">(on ${v.on.map(esc).join(', ')})</span>` : ''}</td></tr>`;
+  $('st').innerHTML = [...Object.entries(S.states).map(row('state')), ...Object.entries(S.overlays).map(row('overlay')), ...Object.entries(S.flags).map(row('flag'))].join('');
+  $('st-allowed').innerHTML = Object.entries(S.allowed).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.map(esc).join(', ')}</td></tr>`).join('');
+  $('sub').textContent += ` ${Object.keys(L.layouts).length} layouts · ${types.length} components · ${M.moves.length} moves.`;
+</script>
+</body>
+</html>
