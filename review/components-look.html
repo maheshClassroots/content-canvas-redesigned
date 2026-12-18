@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Basic components - current vs proposed look</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --page:#FBFAF7; --ink:#212529; --body:#495057; --muted:#626975; --line:#E9ECEF;
+    font-family:Roboto,'Helvetica Neue',Arial,sans-serif; color:var(--ink); background:var(--page);
+  }
+  body{margin:0;padding:28px 36px 80px;max-width:1320px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:20px;margin:0}
+  p{color:var(--body);line-height:1.5;margin:6px 0}
+  .lede{max-width:900px}
+  .bar{display:flex;gap:10px;align-items:center;margin:14px 0 22px;flex-wrap:wrap}
+  .bar button{font:600 14px Roboto,Arial;padding:7px 14px;border-radius:10px;border:2px solid #B9B2D5;background:#fff;box-shadow:0 3px 0 #B9B2D5;cursor:pointer}
+  .bar button[aria-pressed=true]{border-color:#5E33B2;box-shadow:0 3px 0 #472885;background:#5E33B2;color:#fff}
+
+  /* intent tags */
+  .tag{display:inline-block;font:700 11px/1 Roboto,Arial;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;margin:0 4px 4px 0;color:#fff}
+  .i-say{background:#5E33B2}.i-name{background:#8A4FC4}.i-point{background:#137F7A}.i-ask{background:#A58A07}
+  .i-answer{background:#1374C3}.i-act{background:#C2541A}.i-check{background:#212529}.i-recall{background:#B4236A}
+
+  /* grammar legend */
+  .grammar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:10px 0 30px}
+  .g{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .g h3{margin:0 0 4px;font-size:15px}
+  .g p{font-size:13px;margin:4px 0 0}
+  .g .demo{height:74px;display:flex;align-items:center;justify-content:center;background:var(--room);border-radius:10px;margin-bottom:10px}
+
+  /* rows */
+  .row{display:grid;grid-template-columns:200px 1fr 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+  .row .meta p{font-size:13px}
+  .col h4{margin:0 0 8px;font:700 12px Roboto,Arial;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .stage{background:var(--room);border-radius:14px;padding:18px;min-height:110px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+  .crop{background-image:var(--src);background-repeat:no-repeat;border-radius:8px;
+        width:calc(var(--w) * var(--s) * 1px);height:calc(var(--h) * var(--s) * 1px);
+        background-size:calc(988px * var(--s)) auto;
+        background-position:calc(var(--x) * var(--s) * -1px) calc(var(--y) * var(--s) * -1px)}
+  .stage.prop > *{zoom:var(--s,1)}
+  .changes{grid-column:2 / 4;margin:4px 0 0;padding-left:18px;color:var(--body);font-size:13.5px;line-height:1.55}
+  .changes b{color:var(--ink)}
+  .cap{width:100%;text-align:center;font-size:12px;color:var(--muted);margin-top:-6px}
+
+  /* ---------- proposed look: tokens ---------- */
+  .prop{
+    --room:#F8F5FE; --face:#FFFFFF; --tl:#B9B2D5; --te:#B9B2D5; --pink:#212529; --pbody:#495057; --faint:#ADB5BD; --face2:#F1F3F5;
+    --hover:#5E33B2; --sel:#1374C3; --selFace:#ECF5FF;
+    --ok:#00721B; --okFace:#D3F7D3; --okInk:#044B11; --no:#B00A1D; --noFace:#FFE4E1; --noInk:#831A1D;
+    --prim:#5E33B2; --primEdge:#472885; --onPrim:#FFFFFF;
+    --flat:#F0E3FE; --flatInk:#472885; --fact:#D5F7F4; --factInk:#004A47; --ring:#A58A07;
+    background:var(--room)!important; color:var(--pink);
+  }
+  body.dark .prop{
+    --room:#1A1526; --face:#262038; --tl:#4D4666; --te:#4D4666; --pink:#CDC7DE; --pbody:#B8B1CA; --faint:#6B6485; --face2:#2E2745;
+    --hover:#B296FD; --sel:#5AA3EC; --selFace:#023762;
+    --ok:#68C36D; --okFace:#193C1B; --okInk:#CDF0CD; --no:#FF8A80; --noFace:#4A1E22; --noInk:#FFDAD6;
+    --prim:#B296FD; --primEdge:#8D72D2; --onPrim:#1A1526;
+    --flat:#433A5E; --flatInk:#F4F2FE; --fact:#033633; --factInk:#BFF0EC; --ring:#DCBC33;
+  }
+  :root{--room:#F8F5FE}
+
+  /* the one tappable look */
+  .t{font:600 22px/1.15 Roboto,Arial;color:var(--pink);background:var(--face);border:2px solid var(--tl);
+     box-shadow:0 4px 0 var(--te);border-radius:14px;padding:12px 24px;min-height:52px;box-sizing:border-box;
+     display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;cursor:pointer;position:relative}
+  .t.wide{min-width:180px}
+  .t.hover{border-color:var(--hover);box-shadow:0 4px 0 var(--hover)}
+  .t.press{transform:translateY(3px);box-shadow:0 1px 0 var(--te)}
+  .t.sel{border-color:var(--sel);box-shadow:0 4px 0 var(--sel);background:var(--selFace)}
+  .t.ok{border-color:var(--ok);box-shadow:0 4px 0 var(--ok);background:var(--okFace);color:var(--okInk)}
+  .t.no{border-color:var(--no);box-shadow:0 4px 0 var(--no);background:var(--noFace);color:var(--noInk)}
+  .t.off{background:var(--face2);border-color:transparent;box-shadow:none;color:var(--faint);transform:translateY(4px);cursor:default}
+  .glyph{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff}
+  .ok .glyph{background:var(--ok)} .no .glyph{background:var(--no)}
+  body.dark .ok .glyph, body.dark .no .glyph{color:#1A1526}
+  .ring{outline:3px solid var(--ring);outline-offset:6px;border-radius:16px}
+  /* primary action */
+  .p{font:700 20px Roboto,Arial;color:var(--onPrim);background:var(--prim);border:2px solid var(--prim);box-shadow:0 4px 0 var(--primEdge);
+     border-radius:14px;padding:14px 34px;margin-bottom:4px;display:inline-flex;gap:8px;align-items:center}
+  /* secondary action = tappable with an icon, violet label */
+  .t.act{color:var(--hover);font-size:19px}
+  /* content: flat, never bordered */
+  .flat{background:var(--flat);color:var(--flatInk);border-radius:8px;padding:6px 12px;font:700 18px Roboto,Arial}
+  .eyebrow{font:800 13px Roboto,Arial;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px}
+  .block{background:var(--flat);color:var(--flatInk);border-radius:16px;padding:26px 34px;font:500 24px Roboto,Arial}
+  /* place: dashed, empty */
+  .place{border:2px dashed var(--tl);border-radius:14px;min-width:72px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;
+         color:var(--faint);font:700 28px Roboto,Arial;box-sizing:border-box;padding:6px 14px;background:transparent}
+  .place.filled{border-style:solid;border-color:var(--tl);color:var(--pink);background:var(--face)}
+  .place.ok{border:2px solid var(--ok);background:var(--okFace);color:var(--okInk)}
+  .slot{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:var(--ok)}
+  body.dark .slot{color:#1A1526}
+  .ptxt{font:500 30px Roboto,Arial;color:var(--pink);display:inline-flex;align-items:center;gap:10px}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-weight:700}
+  .fr i{font-style:normal}.fr i:first-child{border-bottom:2px solid currentColor;padding:0 3px 2px}.fr i:last-child{padding-top:2px}
+  .fr.s{font-size:20px}
+  .muted{color:var(--pbody);font:500 17px Roboto,Arial}
+  .vstack{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .hstack{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+  /* keys */
+  .k{min-width:56px;min-height:52px;padding:0 12px;font-size:24px}
+  .pad{display:grid;grid-template-columns:repeat(6,auto);gap:10px 10px;background:var(--face);border-radius:16px;padding:14px;border:1px solid var(--tl)}
+  /* toggle */
+  .sw{width:46px;height:26px;border-radius:999px;background:var(--tl);position:relative;display:inline-block}
+  .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+  .sw.on{background:var(--prim)} .sw.on::after{left:23px}
+  /* slider */
+  .track{position:relative;width:420px;height:12px;border-radius:999px;background:var(--flat)}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;width:75%;border-radius:999px;background:var(--prim)}
+  .thumb{position:absolute;left:75%;top:50%;width:34px;height:34px;margin:-19px 0 0 -17px;border-radius:50%;background:var(--face);border:2px solid var(--tl);box-shadow:0 4px 0 var(--te)}
+  .ticks{display:flex;justify-content:space-between;width:420px;font:700 15px Roboto,Arial;color:var(--pbody);margin-top:12px}
+  /* target zones */
+  .strip{display:flex;border:2px solid var(--pink)}
+  .z{width:125px;height:125px;background:var(--flat);outline:2px dashed var(--hover);outline-offset:-6px;position:relative}
+  .z + .z{border-left:1.5px solid var(--pink)}
+  .z.sel{outline:3px solid var(--sel);outline-offset:-4px;background:var(--selFace)}
+  .z.ok{outline:3px solid var(--ok);outline-offset:-4px;background:var(--okFace)}
+  /* cards */
+  .card{width:235px;height:280px;flex-direction:column;font-size:20px;padding:20px;text-align:center}
+  .q{font:800 60px Roboto,Arial;color:var(--hover)}
+  /* callouts */
+  .fact{background:var(--fact);color:var(--factInk);border-radius:10px;padding:10px 16px;font:600 18px Roboto,Arial}
+  .pointer{background:var(--prim);color:var(--onPrim);border-radius:8px;padding:7px 12px;font:700 17px Roboto,Arial;position:relative}
+  .pointer::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--prim)}
+  .claim{background:var(--face);border-radius:16px;padding:14px 22px;font:500 24px Roboto,Arial;color:var(--pink);display:flex;flex-direction:column;gap:6px;position:relative}
+  .claim small{font:700 15px Roboto,Arial;color:var(--pbody)}
+  .claim .who{display:flex;align-items:center;gap:10px}
+  .drop{border:2px dashed var(--tl);border-radius:14px;width:180px;height:130px;display:flex;flex-direction:column;align-items:center;padding-top:10px;box-sizing:border-box;gap:8px;color:var(--pbody);font:700 17px Roboto,Arial}
+  .grip{display:inline-block;width:8px;height:16px;background:radial-gradient(circle,var(--faint) 1.5px,transparent 2px) 0 0/4px 5.5px;margin-right:-2px}
+</style>
+</head>
+<body>
+<h1>Basic components: current look vs proposed look</h1>
+<p class="lede">The proposal follows your idea. Each basic component gets <b>one locked look</b> and is <b>tagged with the job it does in the teaching flow</b>. Everything the learner can tap shares one surface: white, bordered, with a bottom edge. Anything that only says something stays flat. The left column shows the current renders, cropped from the real boards. The right column shows the proposed look, drawn with the system's own colour tokens. Use the toggle to see the proposed side in dark.</p>
+<div class="bar"><button id="dk" aria-pressed="false">Dark theme (proposed side)</button></div>
+
+<h2>The rule: four looks, one per job</h2>
+<div class="grammar">
+  <div class="g prop"><div class="demo"><span class="flat">denominator</span></div><h3>Content: flat</h3><p>Says, names or groups. A tint or nothing. <b>Never a border, never an edge.</b> Text pill, surface, callout, label.</p></div>
+  <div class="g prop"><div class="demo"><span class="t">Tap me</span></div><h3>Tappable: white + border + bottom edge</h3><p>Anything the learner taps or drags. Same face, border and 4-unit edge everywhere. When pressed, the edge sinks.</p></div>
+  <div class="g prop"><div class="demo"><span class="p">Check</span></div><h3>Primary action: solid violet</h3><p>The one move forward on the board, such as Check, Next or Fold it. At most one per board.</p></div>
+  <div class="g prop"><div class="demo"><span class="place">?</span></div><h3>Place: dashed, empty</h3><p>Where something will go: a blank, a drop zone, a tap zone on a drawing. Once filled, it turns solid.</p></div>
+  <div class="g prop"><div class="demo"><span class="t ring">½</span></div><h3>Ask ring: gold (unchanged)</h3><p>Shows where to act at this step, one per step. Selection is always blue. Judgement is always green ✓ or red ✕.</p></div>
+</div>
+
+<h2>The states of every tappable (one set, all components)</h2>
+<div class="stage prop" style="margin:12px 0 8px;justify-content:flex-start;padding:26px">
+  <div class="vstack"><span class="t wide">rest</span><span class="cap">rest</span></div>
+  <div class="vstack"><span class="t wide hover">hover</span><span class="cap">hover: violet border</span></div>
+  <div class="vstack"><span class="t wide press">pressed</span><span class="cap">pressed: edge sinks</span></div>
+  <div class="vstack"><span class="t wide sel">selected</span><span class="cap">selected: blue</span></div>
+  <div class="vstack"><span class="t wide ok"><span class="glyph">✓</span>correct</span><span class="cap">correct: green, glyph inside</span></div>
+  <div class="vstack"><span class="t wide no"><span class="glyph">✕</span>not yet</span><span class="cap">wrong: red, glyph inside</span></div>
+  <div class="vstack"><span class="t wide off">receded</span><span class="cap">receded / disabled: no edge</span></div>
+</div>
+<p style="font-size:13.5px">A tappable that loses its edge can no longer be tapped. The edge itself is the affordance, so a flat thing never looks tappable and a tappable never looks flat.</p>
+
+<!-- ===================== ROWS ===================== -->
+
+<div class="row">
+  <div class="meta"><h2>option</h2><span class="tag i-answer">answer</span><p>2 to 4 answers; the learner picks one.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/ask-pick-988-light-2-offer.png);--x:80;--y:440;--w:836;--h:100;--s:.55"></div>
+    <div class="crop" style="--src:url(img/ask-pick-988-light-3-pick.png);--x:80;--y:440;--w:836;--h:100;--s:.55"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.55">
+    <div class="hstack ring" style="padding:4px"><span class="t wide"><span class="fr"><i>1</i><i>2</i></span></span><span class="t wide"><span class="fr"><i>1</i><i>3</i></span></span><span class="t wide"><span class="fr"><i>1</i><i>4</i></span></span></div>
+    <div class="hstack"><span class="t wide off"><span class="fr"><i>1</i><i>2</i></span></span><span class="t wide ok"><span class="glyph">✓</span><span class="fr"><i>1</i><i>3</i></span></span><span class="t wide off"><span class="fr"><i>1</i><i>4</i></span></span></div>
+  </div></div>
+  <ul class="changes">
+    <li><b>Options become tap pills.</b> They are sized to their content instead of the fixed 358-unit box, so a row of options fits the footer.</li>
+    <li>The thin grey 1-unit outline becomes the standard 2-unit border with a 4-unit edge. The <b>✓ moves inside the pill</b> instead of a corner badge sitting over the edge.</li>
+    <li>Locked: <code>surface: box | raised</code> is removed. A picture option is the same look in a card shape.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>pill</h2><span class="tag i-name">name</span><span class="tag i-answer">answer</span><p>A word or value on the board, or one to tap.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/pill-name-and-tap-988-light-1-look.png);--x:300;--y:30;--w:400;--h:45;--s:.6"></div>
+    <div class="crop" style="--src:url(img/pill-name-and-tap-988-light-1-look.png);--x:185;--y:270;--w:590;--h:80;--s:.6"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.6">
+    <span class="flat eyebrow">Fractions</span>
+    <span class="flat">is</span>
+    <span class="t">denominator</span>
+    <span class="t"><span class="fr s"><i>3</i><i>4</i></span></span>
+  </div></div>
+  <ul class="changes">
+    <li>Today the tap pill comes in <b>three different looks</b>: dark violet border, lilac with an edge, and lilac with no edge. Each now resolves to exactly one look. <b>Text pill = flat tint</b> and <b>tap pill = white tappable</b>.</li>
+    <li>The tap pill and the option are now the same object, so <code>option</code> becomes "a set of tap pills" and keeps the judging.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>button</h2><span class="tag i-check">check</span><span class="tag i-act">act</span><p>Check, show, flip, replay, retry.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/button-tap-988-light-1-ready.png);--x:420;--y:415;--w:150;--h:95;--s:.75"></div>
+    <div class="crop" style="--src:url(img/ask-pick-988-light-2-offer.png);--x:385;--y:240;--w:220;--h:90;--s:.75"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.75">
+    <span class="p">Fold it</span>
+    <span class="t act">↻ Show me again</span>
+  </div></div>
+  <ul class="changes">
+    <li><b>Primary</b> stays solid violet. It is the only solid thing that can be tapped, and only one is allowed per board.</li>
+    <li><b>Secondary</b> moves from a lilac block to the white tappable, with a <b>leading icon and a violet label</b>. That tells "do something" apart from an answer pill, which has ink text and no icon.</li>
+    <li>Locked: <code>shape: rect | square</code> is removed. A square button is just an icon-only button.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>blank</h2><span class="tag i-ask">ask</span><p>The answer slot in a line.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/blank-keyed-988-light-1-look.png);--x:350;--y:230;--w:290;--h:105;--s:.7"></div>
+    <div class="crop" style="--src:url(img/pad-into-blank-988-light-2-enter.png);--x:350;--y:285;--w:300;--h:95;--s:.7"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.7">
+    <span class="ptxt">6 × 7 = <span class="place ring">?</span></span>
+    <span class="ptxt">3 × 8 = <span class="place ok">24</span><span class="slot">✓</span></span>
+  </div></div>
+  <ul class="changes">
+    <li>The double border (a white box with a dashed box inside it) becomes <b>one dashed place</b>. It is solid once filled and green when judged right.</li>
+    <li>The judgement goes in the <b>outcome slot beside</b> the blank, not a badge on its corner (study question 1).</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>pad</h2><span class="tag i-answer">answer</span><p>Keys that fill a blank.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/pad-into-blank-988-light-2-enter.png);--x:295;--y:130;--w:400;--h:150;--s:.8"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.8">
+    <div class="pad">
+      <span class="t k">1</span><span class="t k">2</span><span class="t k">3</span><span class="t k">4</span><span class="t k">5</span><span class="t k">6</span>
+      <span class="t k">7</span><span class="t k">8</span><span class="t k">9</span><span class="t k">0</span><span class="t k act">⌫</span><span class="p" style="padding:0 14px;justify-content:center;font-size:22px">✓</span>
+    </div>
+  </div></div>
+  <ul class="changes">
+    <li>The grey keycaps with faded digits become <b>white tappables with ink digits</b>, so every key reads as tappable even at rest.</li>
+    <li>Enter becomes the primary action, so it is the one solid key, and delete is a secondary action with a violet icon.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>counter</h2><span class="tag i-answer">answer</span><p>Step a whole number up or down.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/counter-step-988-light-2-how-many.png);--x:350;--y:385;--w:290;--h:100;--s:.8"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.8">
+    <div class="hstack"><span class="t k act" style="min-width:66px;min-height:66px;font-size:34px">−</span><span class="place filled" style="min-width:96px;min-height:70px;font-size:40px">4</span><span class="t k act" style="min-width:66px;min-height:66px;font-size:34px">+</span><span class="slot">✓</span></div>
+  </div></div>
+  <ul class="changes">
+    <li>The − and + keys become the standard tappable instead of grey.</li>
+    <li>The value sits in a <b>place</b> (it shows what the learner has built) rather than in a lilac tile that looks like another button. The ✓ moves to the outcome slot.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>slider</h2><span class="tag i-act">act</span><span class="tag i-answer">answer</span><p>Drag a value along a track.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/slider-track-988-light-2-set-three.png);--x:240;--y:430;--w:510;--h:85;--s:.75"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.75">
+    <div class="hstack"><div><div class="track"><div class="fill"></div><div class="thumb"></div></div><div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div></div><span class="slot">✓</span></div>
+  </div></div>
+  <ul class="changes">
+    <li>The thumb is the tappable part, so it gets the <b>white face, border and edge</b>. It no longer turns into a green blob when judged, because the verdict goes in the outcome slot.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>toggle</h2><span class="tag i-act">act</span><p>Turn something on or off.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/toggle-switch-988-light-1-ready.png);--x:375;--y:445;--w:240;--h:65;--s:.85"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.85">
+    <span class="t"><span class="sw"></span>Show the parts</span>
+    <span class="t"><span class="sw on"></span>Show the parts</span>
+  </div></div>
+  <ul class="changes">
+    <li>The whole row (switch plus label) is one tappable. Its lilac fill becomes white, so it matches everything else that can be tapped.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>arrange</h2><span class="tag i-answer">answer</span><p>Place, sort, order or match.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/arrange-sort-988-light-1-look.png);--x:305;--y:195;--w:380;--h:235;--s:.75"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.75">
+    <div class="vstack">
+      <div class="hstack"><div class="drop">Same as <span class="fr s"><i>1</i><i>2</i></span></div><div class="drop">Not <span class="fr s"><i>1</i><i>2</i></span></div></div>
+      <div class="hstack ring" style="padding:4px"><span class="t"><span class="grip"></span><span class="fr s"><i>1</i><i>2</i></span></span><span class="t"><span class="grip"></span><span class="fr s"><i>2</i><i>4</i></span></span><span class="t"><span class="grip"></span><span class="fr s"><i>1</i><i>3</i></span></span><span class="t"><span class="grip"></span><span class="fr s"><i>3</i><i>6</i></span></span></div>
+    </div>
+  </div></div>
+  <ul class="changes">
+    <li>The chips are tap pills, the same object as everywhere else, with a small <b>grip</b> that marks them as draggable. The drop zones are <b>places</b> (dashed) with a transparent face rather than white boxes.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>target</h2><span class="tag i-answer">answer</span><p>Tap a part of a drawing.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/target-zones-988-light-2-tap-third.png);--x:235;--y:200;--w:520;--h:155;--s:.75"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.75">
+    <div class="strip"><div class="z"></div><div class="z sel"></div><div class="z ok"></div><div class="z"></div></div>
+  </div></div>
+  <ul class="changes">
+    <li><b>The one exception: no edge.</b> A target is part of a maths drawing, and a raised edge would change the shape the child is reasoning about. At rest it is a place (dashed inset). Selected is blue and judged is green, as on every tappable.</li>
+    <li>The green shading no longer replaces the model's own fill. It becomes an inset frame plus a tint, so the part still reads as a part.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>card-turn</h2><span class="tag i-recall">recall</span><p>Flip two faces of one idea, or reveal an answer.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/card-turn-988-light-2-turn.png);--x:160;--y:165;--w:670;--h:295;--s:.55"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.55">
+    <span class="t card">3 of 4 equal parts<small class="muted" style="font-size:14px">↻ tap to turn</small></span>
+    <span class="t card"><span class="q">?</span><small class="muted" style="font-size:14px">tap to see</small></span>
+  </div></div>
+  <ul class="changes">
+    <li>Both faces are tappable cards. The solid violet cover is <b>removed</b>, because solid violet means the primary action and a hidden answer is not one. The cover shows a violet "?".</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>callout</h2><span class="tag i-point">point</span><span class="tag i-recall">recall</span><p>A fact, a pointer label, or a story claim.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/callout-claim-fact-pointer-988-light-3-judge.png);--x:110;--y:205;--w:770;--h:155;--s:.55"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.55">
+    <div class="vstack"><span class="pointer">numerator</span><span class="fact">More parts means smaller parts.</span></div>
+    <div class="hstack"><div class="claim"><small>Meena says</small><span><span class="fr s"><i>1</i><i>3</i></span> is bigger than <span class="fr s"><i>1</i><i>2</i></span>.</span></div><span class="slot" style="background:var(--no)">✕</span></div>
+  </div></div>
+  <ul class="changes">
+    <li>Callouts are content, so they are <b>flat</b>. The dotted teal border on the fact and the bordered claim card are both removed, since a border would say "tap me".</li>
+    <li>The claim's verdict goes in the outcome slot instead of a red border, which kept the whole card shouting.</li>
+  </ul>
+</div>
+
+<div class="row">
+  <div class="meta"><h2>surface</h2><span class="tag i-say">say</span><p>A tint behind things for grouping or focus.</p></div>
+  <div class="col"><h4>Current</h4><div class="stage">
+    <div class="crop" style="--src:url(img/button-tap-988-light-1-ready.png);--x:88;--y:120;--w:812;--h:285;--s:.5"></div>
+  </div></div>
+  <div class="col"><h4>Proposed</h4><div class="stage prop" style="--s:0.5">
+    <div class="block" style="width:812px;height:285px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:30px">A paper strip, one whole.</div>
+  </div></div>
+  <ul class="changes">
+    <li>No change to the look: it is already flat. Locked: the kinds <code>light</code>, <code>none</code> and <code>tappable</code> are removed. A tappable surface is a tappable card, and <code>size</code> follows the type ladder.</li>
+  </ul>
+</div>
+
+<h2 style="margin-top:34px">Intent tags (the teaching flow)</h2>
+<p>Each basic component is locked to one look and carries the intents it serves. The checker can then flag a component used outside its intent, for example a callout doing an answer's job.</p>
+<div class="stage" style="justify-content:flex-start;background:#fff;border:1px solid var(--line)">
+  <div style="display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:14px;color:var(--body)">
+    <span class="tag i-say">say</span><span>present the idea: <b>text</b>, <b>surface</b>, <b>list</b>, <b>table</b>, <b>maths-text</b>, <b>media</b></span>
+    <span class="tag i-name">name</span><span>label a term or value: <b>pill</b> (text)</span>
+    <span class="tag i-point">point</span><span>direct the eye: <b>callout</b> pointer, focus frame (inside surface)</span>
+    <span class="tag i-ask">ask</span><span>pose it and show where the answer goes: <b>text</b> cue, <b>blank</b>, the gold ring</span>
+    <span class="tag i-answer">answer</span><span>the learner commits: <b>option</b>, <b>pill</b> (tap), <b>pad</b>, <b>counter</b>, <b>arrange</b>, <b>target</b>, <b>slider</b></span>
+    <span class="tag i-act">act</span><span>the learner changes the model or the view: <b>slider</b>, <b>toggle</b>, secondary <b>button</b></span>
+    <span class="tag i-check">check</span><span>commit and judge: primary <b>button</b>, outcome slot</span>
+    <span class="tag i-recall">recall</span><span>bring it back: <b>card-turn</b>, <b>callout</b> fact or key idea</span>
+  </div>
+</div>
+
+<script>
+  const b=document.getElementById('dk');
+  b.onclick=()=>{const on=document.body.classList.toggle('dark');b.setAttribute('aria-pressed',on)};
+</script>
+</body>
+</html>
