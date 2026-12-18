@@ -5,32 +5,25 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "beside",
-  "layoutSettings": {
-    "arrangement": "major"
-  },
+  "frame": "beside",
+  "flow": "one",
+  "frameSettings": { "split": "major" },
   "components": [
     {
       "id": "a",
-      "slot": "diagram",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 3,
-        "denominator": 4
-      },
+      "values": { "numerator": 3, "denominator": 4 },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "b",
-      "slot": "list",
+      "slot": "e1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Three of four parts."
-      },
+      "values": { "kind": "card", "label": "Three of four parts." },
       "role": "explanation"
     }
   ],
@@ -39,20 +32,7 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "b"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "b" }] }]
     }
   ]
 }

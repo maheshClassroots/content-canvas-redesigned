@@ -5,30 +5,24 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "cases",
-  "title": "Two cases",
+  "frame": "stack",
+  "flow": "down",
   "components": [
     {
       "id": "a",
-      "slot": "case-1",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Case one."
-      },
+      "values": { "kind": "card", "label": "Case one." },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "b",
-      "slot": "case-2",
+      "slot": "v2",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Case two."
-      },
+      "values": { "kind": "card", "label": "Case two." },
       "role": "explanation"
     }
   ],
@@ -37,20 +31,8 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "b"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "b" }] }]
     }
-  ]
+  ],
+  "header": { "title": "Two cases" }
 }

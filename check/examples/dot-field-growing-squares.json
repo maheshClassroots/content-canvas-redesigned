@@ -2,47 +2,27 @@
   "ccr": 1,
   "key": "dot-field-growing-squares",
   "band": "middle",
-  "layout": "page",
-  "layoutSettings": {
-    "arrangement": "definition"
-  },
+  "kind": "intro",
+  "frame": "stack",
+  "flow": "down",
   "moment": "try",
   "claim": "Each square is the last square plus an L, and the L's are the odd numbers.",
   "components": [
     {
       "id": "pics",
-      "slot": "body-1",
+      "slot": "v1",
       "type": "dot-field",
       "preset": "squares-as-dots",
-      "values": {
-        "labels": [
-          "side 1",
-          "side 2",
-          "side 3",
-          "side 4",
-          "side 5"
-        ]
-      },
+      "values": { "labels": ["side 1", "side 2", "side 3", "side 4", "side 5"] },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "strip",
-      "slot": "body-2",
+      "slot": "v2",
       "type": "sequence",
       "variant": "strip",
-      "values": {
-        "terms": [
-          1,
-          4,
-          9,
-          16,
-          25
-        ],
-        "shown": 5,
-        "blanks": 0,
-        "arcs": 4
-      },
+      "values": { "terms": [1, 4, 9, 16, 25], "shown": 5, "blanks": 0, "arcs": 4 },
       "role": "explanation"
     }
   ],
@@ -54,29 +34,11 @@
       "do": [
         {
           "state": "muted",
-          "target": {
-            "id": "pics",
-            "part": "dot",
-            "index": {
-              "where": {
-                "stage": 3,
-                "new": false
-              }
-            }
-          }
+          "target": { "id": "pics", "part": "dot", "index": { "where": { "stage": 3, "new": false } } }
         },
         {
           "state": "emphasis",
-          "target": {
-            "id": "pics",
-            "part": "dot",
-            "index": {
-              "where": {
-                "stage": 3,
-                "new": true
-              }
-            }
-          }
+          "target": { "id": "pics", "part": "dot", "index": { "where": { "stage": 3, "new": true } } }
         }
       ]
     },
@@ -84,38 +46,15 @@
       "id": "total",
       "by": "app",
       "line": "9 + 7 = 16.",
-      "do": [
-        {
-          "move": "highlight",
-          "target": {
-            "id": "strip",
-            "part": "term",
-            "index": 3
-          }
-        }
-      ]
+      "do": [{ "move": "highlight", "target": { "id": "strip", "part": "term", "index": 3 } }]
     },
     {
       "id": "which",
       "by": "learner",
       "line": "Which picture has 9 dots?",
-      "expect": {
-        "verb": "pick",
-        "on": {
-          "id": "pics",
-          "part": "stage"
-        },
-        "answer": {
-          "index": 2
-        }
-      },
-      "ladder": {
-        "reply": "Count the dots: 3 rows of 3.",
-        "show": "auto"
-      },
-      "right": {
-        "line": "Yes, 3 times 3 is 9."
-      }
+      "expect": { "verb": "pick", "on": { "id": "pics", "part": "stage" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "Count the dots: 3 rows of 3.", "show": "auto" },
+      "right": { "line": "Yes, 3 times 3 is 9." }
     }
   ]
 }

@@ -4,40 +4,25 @@
   "band": "middle",
   "profile": "learn",
   "moment": "model",
-  "claim": "A layout check.",
-  "layout": "ask",
-  "layoutSettings": {
-    "arrangement": "options"
-  },
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "model",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 3,
-        "denominator": 4
-      },
+      "values": { "numerator": 3, "denominator": 4 },
       "role": "explanation",
       "focus": true
+    },
+    {
+      "id": "claim",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "A layout check." }
     }
   ],
-  "steps": [
-    {
-      "id": "look",
-      "by": "app",
-      "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }]
 }

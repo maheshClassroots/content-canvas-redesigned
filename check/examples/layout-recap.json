@@ -5,30 +5,26 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "recap",
-  "title": "Recap",
-  "badge": "Well done",
+  "kind": "intro",
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "list",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Quarters are four equal parts."
-      },
+      "values": { "kind": "card", "label": "Quarters are four equal parts." },
       "role": "explanation",
       "focus": true
     },
+    { "id": "x", "slot": "footer", "type": "button", "variant": "action", "values": { "label": "Next" } },
     {
-      "id": "x",
-      "slot": "action",
-      "type": "button",
-      "variant": "action",
-      "values": {
-        "label": "Next"
-      }
+      "id": "badge",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "caption", "text": "Well done" }
     }
   ],
   "steps": [
@@ -36,20 +32,8 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "x"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "x" }] }]
     }
-  ]
+  ],
+  "header": { "title": "Recap" }
 }

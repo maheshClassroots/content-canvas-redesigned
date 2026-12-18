@@ -18,10 +18,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expand } from '../runtime/expand.js';
+import { fromLayout } from '../runtime/resolve.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs'];
 // loaded on first use by runtime/index.js and never by a mounted board: specs are expanded here
 const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -196,11 +197,6 @@ function walk(o, fn) {
   for (const v of Object.values(o)) walk(v, fn);
 }
 
-function layoutOf(all, id) {
-  if (all[id]) return [id, all[id]];
-  return Object.entries(all).find(([, l]) => (l.aliases || []).some((a) => a === id || bare(a) === id)) || [null, null];
-}
-
 // Prose keys never read by the runtime (checked against runtime/*.js and the draw modules).
 const PROSE = new Set(['about', 'says', 'meaning', 'does', 'why', 'when', 'voice', 'soundText', 'channels', 'intent', 'purpose', 'notFor', 'note', 'notes', 'lightOklch', 'darkOklch']);
 function unprose(o, skipUnder = new Set(['args', 'aliasArgs', 'play', 'keys', 'values', 'slots', 'arrangements', 'zones'])) {
@@ -268,8 +264,12 @@ function boardsOf(specs, root) {
  * or true for out with .js. Without out, the page is returned as `html`.
  */
 export async function bundle(specs, { out, minify = true, js, root = REPO } = {}) {
-  const boards = boardsOf(specs, root);
+  // old "layout" boards are written out in the new form (frame, flow, slots), so the applet ships no presets
+  const layoutJson = exists(root, 'base/layout.json') ? readJSON(root, 'base/layout.json') : null;
+  const boards = boardsOf(specs, root).map((b) => fromLayout(b, layoutJson));
   if (!boards.length) return { ok: false, error: 'no specs given' };
+  const oldForm = boards.find((b) => b.layout !== undefined);
+  if (oldForm) return { ok: false, error: `layout "${oldForm.layout}" is not defined` };
   const specText = JSON.stringify(boards);
 
   // --- component types (text always: the board renders its text slots with it)
@@ -342,28 +342,21 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   // --- trim the base
   const tokens = unprose(base.tokens || {});
   const allHues = Object.keys(tokens.hues || {});
-  const kept = { hues: new Set(['violet']), layouts: new Set(), moves: new Set(specMoves), sounds: new Set() };
+  const kept = { hues: new Set(['violet']), frames: new Set(), moves: new Set(specMoves), sounds: new Set() };
   // moves the move code itself reads (J.by.enter, spec('bounce', ...))
   for (const m of code.matchAll(/J\.by\.([\w$]+)|J\.by\[['"]([\w-]+)['"]\]|\bspec\(\s*['"]([\w-]+)['"]/g)) kept.moves.add(m[1] || m[2] || m[3]);
   const moves = unprose({ ...movesJson, moves: (movesJson.moves || []).filter((m) => kept.moves.has(bare(m.id))) });
   delete moves.rules;
-  // layouts
-  const layoutsAll = (base.layouts || {}).layouts || {};
-  const usedLayouts = {};
-  for (const b of boards) {
-    const [id, l] = layoutOf(layoutsAll, b.layout);
-    if (!l) return { ok: false, error: `layout "${b.layout}" is not defined` };
-    usedLayouts[id] = l;
-    kept.layouts.add(id);
-  }
-  const layouts = unprose({ ...base.layouts, layouts: usedLayouts });
+  // layout: the grammar's numbers the solver reads (frames, flows, kinds and presets stay behind: the specs are new form)
+  const { frames: _fr, flows: _fl, zones: _zo, kinds: _ki, words: _wo, context: _co, heights: _he, presets: _pr, ...layout } = unprose(base.layout || {});
+  for (const b of boards) kept.frames.add(`${b.frame || 'stack'}/${b.flow || 'one'}`);
   // hues: each component's hue (its own, its role's, or its info's), plus hue words the kept code and data name
   const roles = tokens.roles || {};
   for (const b of boards) {
-    const l = usedLayouts[layoutOf(layoutsAll, b.layout)[0]];
     for (const c of b.components || []) {
       if (c.hue) { const r = roles[bare(c.hue)]; kept.hues.add(bare(r ? r.hue : c.hue)); continue; }
-      const info = c.role || ((l.slots || {})[c.slot] || {}).info;
+      const m = /^([vec]|header|footer|relation)/.exec(c.slot || '');
+      const info = c.role || ((layout.slots || {})[m ? m[1] : ''] || 'explanation');
       const h = (tokens.infoHues || {})[info];
       if (h) kept.hues.add(h);
     }
@@ -412,7 +405,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const slim = (e) => Object.fromEntries(['answer', 'bare'].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
   const verbs = base.verbs ? { verbs: Object.fromEntries(Object.entries(base.verbs.verbs || {}).filter(([k]) => asked.has(k))
     .map(([k, e]) => [k, { ...slim(e), ...(e.by ? { by: Object.fromEntries(Object.entries(e.by).map(([t, o]) => [t, slim(o)])) } : {}) }])) } : undefined;
-  const baseOut = { tokens: tokensOut, type, bands, states, layouts, moves, sounds, verbs };
+  const baseOut = { tokens: tokensOut, type, bands, states, layout, moves, sounds, verbs };
   for (const f of BASE_FILES) if (base[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
   const cardBytes = {};
   for (const t of types) {
@@ -483,7 +476,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
     boards: boards.map((b) => b.key),
     bytes,
     kept: {
-      types: [...types], modules: order, hues: [...kept.hues], layouts: [...kept.layouts],
+      types: [...types], modules: order, hues: [...kept.hues], layouts: [...kept.frames],
       moves: (moves.moves || []).map((m) => bare(m.id)), sounds: [...kept.sounds].map(bare), profiles: Object.keys(profiles),
       movesMore: needMore,
     },

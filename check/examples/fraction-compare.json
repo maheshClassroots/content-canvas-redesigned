@@ -1,18 +1,55 @@
 {
-  "ccr": 1, "key": "fraction-compare", "band": "upper", "profile": "learn", "layout": "pair", "moment": "model",
+  "ccr": 1,
+  "key": "fraction-compare",
+  "band": "upper",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "across",
+  "moment": "model",
   "claim": "Two quarters fill the same length as one half.",
-  "label": "Two quarters reach as far as one half.",
   "components": [
-    { "id": "half", "slot": "model-1", "type": "fraction", "variant": "bar",
-      "values": { "numerator": 1, "denominator": 2, "unit": 200, "label": "1/2" }, "compare": "len", "role": "explanation", "focus": true },
-    { "id": "quarters", "slot": "model-2", "type": "fraction", "preset": "three-quarters",
-      "values": { "numerator": 2, "unit": 200, "label": "2/4" }, "compare": "len", "role": "explanation" }
+    {
+      "id": "half",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 1, "denominator": 2, "unit": 200, "label": "1/2" },
+      "compare": "len",
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "quarters",
+      "slot": "v2",
+      "type": "fraction",
+      "preset": "three-quarters",
+      "values": { "numerator": 2, "unit": 200, "label": "2/4" },
+      "compare": "len",
+      "role": "explanation"
+    },
+    {
+      "id": "label",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "caption", "text": "Two quarters reach as far as one half." }
+    }
   ],
   "steps": [
-    { "id": "show", "by": "app", "line": "Lay the bars side by side.",
-      "do": [ { "together": [ { "move": "enter", "target": "half" }, { "move": "enter", "target": "quarters" } ] } ] },
-    { "id": "same", "by": "app", "line": "The shaded parts reach the same length.",
-      "do": [ { "state": "emphasis", "target": { "id": "half", "part": "piece", "index": 0 } },
-              { "state": "emphasis", "target": { "id": "quarters", "part": "piece", "index": [0, 1] } } ] }
+    {
+      "id": "show",
+      "by": "app",
+      "line": "Lay the bars side by side.",
+      "do": [{ "together": [{ "move": "enter", "target": "half" }, { "move": "enter", "target": "quarters" }] }]
+    },
+    {
+      "id": "same",
+      "by": "app",
+      "line": "The shaded parts reach the same length.",
+      "do": [
+        { "state": "emphasis", "target": { "id": "half", "part": "piece", "index": 0 } },
+        { "state": "emphasis", "target": { "id": "quarters", "part": "piece", "index": [0, 1] } }
+      ]
+    }
   ]
 }

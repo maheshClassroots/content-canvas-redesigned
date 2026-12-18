@@ -3,58 +3,32 @@
   "key": "roti-in-quarters",
   "band": "middle",
   "profile": "learn",
-  "layout": "pair",
+  "frame": "stack",
+  "flow": "across",
   "moment": "try",
   "claim": "Four equal parts of one roti are quarters.",
-  "header": {
-    "title": "Quarters of a roti"
-  },
-  "footer": {
-    "cue": "Shade three quarters."
-  },
+  "header": { "title": "Quarters of a roti" },
+  "footer": { "cue": "Tap the parts to shade." },
   "components": [
     {
       "id": "a",
-      "slot": "left",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "unit": 200
-      },
+      "values": { "unit": 200 },
       "compare": "g",
       "focus": true
     },
-    {
-      "id": "b",
-      "slot": "right",
-      "type": "fraction",
-      "variant": "bar",
-      "values": {
-        "unit": 120
-      },
-      "compare": "g"
-    }
+    { "id": "b", "slot": "v2", "type": "fraction", "variant": "bar", "values": { "unit": 120 }, "compare": "g" }
   ],
   "steps": [
-    {
-      "id": "show",
-      "by": "app",
-      "line": "Look."
-    },
+    { "id": "show", "by": "app", "line": "Look." },
     {
       "id": "tap",
       "by": "learner",
       "line": "Tap the bigger one.",
-      "expect": {
-        "verb": "tap",
-        "on": "a",
-        "answer": {
-          "id": "a"
-        }
-      },
-      "ladder": {
-        "reply": "Look again."
-      }
+      "expect": { "verb": "tap", "on": "a", "answer": { "id": "a" } },
+      "ladder": { "reply": "Look again." }
     }
   ]
 }

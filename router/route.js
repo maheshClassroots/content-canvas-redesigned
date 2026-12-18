@@ -159,17 +159,21 @@ function valueProblems(card, variantId, defs, values, lib) {
   return null;
 }
 
-function pickLayout(need, rules, lib) {
+// The layout by intent: a preset (base/layout.json) -> its frame, flow, settings and kind.
+function pickPreset(need, rules, lib) {
   const scope = scopeOf(need, undefined);
-  for (const r of rules.layouts || []) {
-    if (!holds(r.when, scope)) continue;
-    let layout = r.layout;
-    if (lib.layouts && !lib.layouts[layout]) {
-      layout = Object.keys(lib.layouts).find((id) => (lib.layouts[id].slots || {}).model) || layout;
-    }
-    return { layout, rule: r.id };
-  }
-  return { layout: 'stage', rule: null };
+  const r = (rules.presets || []).find((x) => holds(x.when, scope));
+  const preset = r && (!lib.presets || lib.presets[r.preset]) ? r.preset : 'stage';
+  return { preset, rule: r ? r.id : null };
+}
+
+/** The board fields a preset stands for: frame, flow, settings, kind (spec/layout.md §9). */
+export function presetFields(lib, preset) {
+  const p = (lib.presets || {})[preset] || {};
+  const out = { frame: p.frame || 'stack', flow: p.flow || 'one' };
+  if (p.frameSettings) out.frameSettings = { ...p.frameSettings };
+  if (p.kind) out.kind = p.kind;
+  return out;
 }
 
 // The answer a learner step starts with: its verb's typed shape (base/verbs.json), filled where the need says it.
@@ -229,17 +233,17 @@ function boardSkeleton(need, band, choice, card, lib) {
   const steps = [{ id: 'look', by: 'app', line: '', do: [{ move: 'enter', target: { id } }] }];
   const fill = ['$.claim', '$.steps[0].line'];
   let shape;
-  const spec = { ccr: 1, key: need.key || `${id}-${choice.variant}`, band: band || 'middle', profile: 'learn', layout: choice.layout };
+  const spec = { ccr: 1, key: need.key || `${id}-${choice.variant}`, band: band || 'middle', profile: 'learn', ...presetFields(lib, choice.preset) };
   if (need.moment) spec.moment = need.moment;
   spec.claim = '';
   if (verb) {
-    // a learner step: the question shown in the header (a stage board does not draw the claim), the verb,
+    // a learner step: the question as the footer cue (L3; it never repeats the step's line), the verb,
     // its typed answer, and the ladder (reply, hints) and right line to write
-    spec.header = { caption: '' };
+    spec.footer = { cue: '' };
     const on = entry && entry.part ? { id, part: entry.part } : id;
     steps.push({ id: verb, by: 'learner', line: '', expect: { verb, on, answer: answerSkeleton(entry, verb, { ...choice, values }, need, card, entry && entry.part) },
       ladder: { reply: '', hints: [''], show: 'auto' }, right: { line: '' } });
-    fill.push('$.header.caption', '$.steps[1].line', '$.steps[1].expect.answer', '$.steps[1].ladder.reply', '$.steps[1].ladder.hints', '$.steps[1].right.line');
+    fill.push('$.footer.cue', '$.steps[1].line', '$.steps[1].expect.answer', '$.steps[1].ladder.reply', '$.steps[1].ladder.hints', '$.steps[1].right.line');
     if (entry) {
       shape = answerShape(entry, verb, `${choice.type}.${choice.variant}`);
       const says = (entry.reach || []).filter((r) => r.needs).map((r) => r.says);
@@ -278,7 +282,8 @@ function routeWidget(need, lib, band) {
   const compHole = Object.keys(holes).find((k) => holes[k].kind === 'component');
   const why = ['rule:widget-first'];
   const filled = {};
-  let choice = { widget: wid, layout: (w.template || {}).layout };
+  const tpl = w.template || {};
+  let choice = { widget: wid, frame: tpl.frame || 'stack', flow: tpl.flow || 'one' };
   if (compHole) {
     const def = holes[compHole];
     const fits = def.fits || [];
@@ -397,8 +402,8 @@ export function route(need, lib) {
   alive.sort((a, b) => a.rank - b.rank || a.order - b.order);
   const top = alive[0];
 
-  const { layout, rule: layoutRule } = pickLayout(need, rules, lib);
-  const choice = { type: top.type, variant: top.variant, values: top.values, layout, slot: 'model' };
+  const { preset, rule: layoutRule } = pickPreset(need, rules, lib);
+  const choice = { type: top.type, variant: top.variant, values: top.values, preset, ...presetFields(lib, preset), slot: 'v1' };
   const why = [`rule:serves-${facets.map(([k]) => k).join('-')}`];
   if (top.rank !== Infinity) why.push(rules.defaults[top.rank].id);
   else why.push('rule:card-order');

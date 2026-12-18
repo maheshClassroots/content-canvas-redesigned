@@ -5,35 +5,39 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "working",
-  "layoutSettings": {
-    "arrangement": "multiStep"
-  },
-  "nudge": "Find the missing part.",
-  "givens": "Total 12, one part 5.",
+  "frame": "beside",
+  "flow": "one",
   "components": [
     {
+      "id": "givens",
+      "slot": "header",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "Total 12, one part 5." }
+    },
+    {
       "id": "a",
-      "slot": "model",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Working."
-      },
+      "values": { "kind": "card", "label": "Working." },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "b",
-      "slot": "knowns",
+      "slot": "e1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Known: 12."
-      },
+      "values": { "kind": "card", "label": "Known: 12." },
       "role": "explanation"
+    },
+    {
+      "id": "nudge",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "cue", "text": "Find the missing part." }
     }
   ],
   "steps": [
@@ -41,20 +45,7 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "b"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "b" }] }]
     }
   ]
 }

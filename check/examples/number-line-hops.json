@@ -1,21 +1,63 @@
 {
-  "ccr": 1, "key": "number-line-hops", "band": "middle", "profile": "learn", "layout": "ask", "moment": "try",
-  "claim": "Six sevenths take away four sevenths is two sevenths.",
+  "ccr": 1,
+  "key": "number-line-hops",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
   "components": [
-    { "id": "line", "slot": "model", "type": "number-line", "variant": "wide", "hue": "teal",
-      "values": { "min": 0, "max": 1, "denominator": 7, "points": ["6/7"] }, "role": "explanation", "focus": true },
-    { "id": "work", "slot": "stem", "type": "maths-text", "variant": "expression",
-      "values": { "items": ["6/7", "−", "4/7", "=", "?"] }, "role": "instruction" },
-    { "id": "answers", "slot": "list", "type": "option", "variant": "set",
-      "values": { "options": ["10/7", "2/7", "2/0"] }, "role": "instruction" }
+    {
+      "id": "line",
+      "slot": "v1",
+      "type": "number-line",
+      "variant": "wide",
+      "hue": "teal",
+      "values": { "min": 0, "max": 1, "denominator": 7, "points": ["6/7"] },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "work",
+      "slot": "footer",
+      "type": "maths-text",
+      "variant": "expression",
+      "values": { "items": ["6/7", "−", "4/7", "=", "?"] },
+      "role": "instruction"
+    },
+    {
+      "id": "answers",
+      "slot": "footer",
+      "type": "option",
+      "variant": "set",
+      "values": { "options": ["10/7", "2/7", "2/0"] },
+      "role": "instruction"
+    },
+    {
+      "id": "claim",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "Six sevenths take away four sevenths is two sevenths." }
+    }
   ],
   "steps": [
-    { "id": "start", "by": "app", "line": "The point stands on six sevenths.",
-      "do": [ { "state": "emphasis", "target": { "id": "line", "part": "tick-label", "index": 6 } } ] },
-    { "id": "pick", "by": "learner", "line": "Take away four sevenths: four hops of one seventh back. Where will the point land?",
+    {
+      "id": "start",
+      "by": "app",
+      "line": "The point stands on six sevenths.",
+      "do": [{ "state": "emphasis", "target": { "id": "line", "part": "tick-label", "index": 6 } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Take away four sevenths: four hops of one seventh back. Where will the point land?",
       "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": 1 } },
       "ladder": { "reply": "Count four ticks back from the point.", "show": "auto" },
-      "right": { "line": "Two sevenths are left: watch the four hops back.",
-        "do": [ { "move": "hop", "target": { "id": "line" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } } ] } }
+      "right": {
+        "line": "Two sevenths are left: watch the four hops back.",
+        "do": [{ "move": "hop", "target": { "id": "line" }, "args": { "from": "6/7", "to": "2/7", "by": "1/7" } }]
+      }
+    }
   ]
 }

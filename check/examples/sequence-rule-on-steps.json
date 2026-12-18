@@ -2,25 +2,55 @@
   "ccr": 1,
   "key": "sequence-rule-on-steps",
   "band": "middle",
-  "layout": "stage",
+  "frame": "stack",
+  "flow": "one",
   "moment": "model",
   "claim": "The rule holds on every step, so it makes the next term 10 + 5 = 15.",
   "components": [
-    { "id": "seq", "slot": "model", "type": "sequence", "preset": "rule-on-the-steps",
-      "values": { "terms": [1, 3, 6, 10, 15], "ruleFilled": true }, "role": "explanation", "focus": true }
+    {
+      "id": "seq",
+      "slot": "v1",
+      "type": "sequence",
+      "preset": "rule-on-the-steps",
+      "values": { "terms": [1, 3, 6, 10, 15], "ruleFilled": true },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "step-1", "by": "app", "line": "The 1st step is + 2; the rule gives 2: the same.",
-      "do": [ { "state": "correct", "target": { "id": "seq", "part": "step", "index": 1 } } ] },
-    { "id": "step-2", "by": "app", "line": "The 2nd step is + 3; the rule gives 3: the same.",
-      "do": [ { "state": "correct", "target": { "id": "seq", "part": "step", "index": 2 } } ] },
-    { "id": "step-3", "by": "app", "line": "The 3rd step is + 4; the rule gives 4: the same.",
-      "do": [ { "state": "correct", "target": { "id": "seq", "part": "step", "index": 3 } } ] },
-    { "id": "next", "by": "app", "line": "The rule makes the next step, 5, and the next term: 10 + 5 = 15.",
-      "do": [ { "together": [ { "move": "enter", "target": { "id": "seq", "part": "step", "index": 4 } },
-                              { "move": "enter", "target": { "id": "seq", "part": "rise", "index": 4 } },
-                              { "move": "enter", "target": { "id": "seq", "part": "arc", "index": 4 } },
-                              { "move": "enter", "target": { "id": "seq", "part": "term", "index": 4 } } ] },
-              { "move": "highlight", "target": { "id": "seq", "part": "term", "index": 4 } } ] }
+    {
+      "id": "step-1",
+      "by": "app",
+      "line": "The 1st step is + 2; the rule gives 2: the same.",
+      "do": [{ "state": "correct", "target": { "id": "seq", "part": "step", "index": 1 } }]
+    },
+    {
+      "id": "step-2",
+      "by": "app",
+      "line": "The 2nd step is + 3; the rule gives 3: the same.",
+      "do": [{ "state": "correct", "target": { "id": "seq", "part": "step", "index": 2 } }]
+    },
+    {
+      "id": "step-3",
+      "by": "app",
+      "line": "The 3rd step is + 4; the rule gives 4: the same.",
+      "do": [{ "state": "correct", "target": { "id": "seq", "part": "step", "index": 3 } }]
+    },
+    {
+      "id": "next",
+      "by": "app",
+      "line": "The rule makes the next step, 5, and the next term: 10 + 5 = 15.",
+      "do": [
+        {
+          "together": [
+            { "move": "enter", "target": { "id": "seq", "part": "step", "index": 4 } },
+            { "move": "enter", "target": { "id": "seq", "part": "rise", "index": 4 } },
+            { "move": "enter", "target": { "id": "seq", "part": "arc", "index": 4 } },
+            { "move": "enter", "target": { "id": "seq", "part": "term", "index": 4 } }
+          ]
+        },
+        { "move": "highlight", "target": { "id": "seq", "part": "term", "index": 4 } }
+      ]
+    }
   ]
 }

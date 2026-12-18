@@ -5,39 +5,18 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "working",
-  "layoutSettings": {
-    "arrangement": "lines"
-  },
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "model",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Working goes here."
-      },
+      "values": { "kind": "card", "label": "Working goes here." },
       "role": "explanation",
       "focus": true
     }
   ],
-  "steps": [
-    {
-      "id": "look",
-      "by": "app",
-      "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }]
 }

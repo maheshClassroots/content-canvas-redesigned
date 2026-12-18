@@ -1,25 +1,112 @@
 {
-  "ccr": 1, "key": "target-option-states", "band": "middle", "profile": "practice", "layout": "row", "layoutSettings": { "arrangement": "3-options" },
+  "ccr": 1,
+  "key": "target-option-states",
+  "band": "middle",
+  "profile": "practice",
+  "frame": "stack",
+  "flow": "across",
   "moment": "try",
   "claim": "One of three equal parts is one third.",
   "components": [
-    { "id": "pic-a", "slot": "model-1", "type": "fraction", "variant": "bar", "values": { "numerator": 1, "denominator": 2, "unit": 220 }, "role": "explanation", "focus": true },
-    { "id": "pic-b", "slot": "model-2", "type": "fraction", "variant": "bar", "values": { "numerator": 1, "denominator": 3, "unit": 220 }, "role": "explanation" },
-    { "id": "pic-c", "slot": "model-3", "type": "fraction", "variant": "bar", "values": { "numerator": 1, "denominator": 4, "unit": 220 }, "role": "explanation" },
-    { "id": "opts", "slot": "list", "type": "option", "variant": "set", "values": { "options": ["Picture A", "Picture B", "Picture C"], "badge": "letter" }, "role": "instruction" }
+    {
+      "id": "pic-a",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 1, "denominator": 2, "unit": 220 },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "pic-b",
+      "slot": "v2",
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 1, "denominator": 3, "unit": 220 },
+      "role": "explanation"
+    },
+    {
+      "id": "pic-c",
+      "slot": "v3",
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 1, "denominator": 4, "unit": 220 },
+      "role": "explanation"
+    },
+    {
+      "id": "opts",
+      "slot": "footer",
+      "type": "option",
+      "variant": "set",
+      "values": { "options": ["Picture A", "Picture B", "Picture C"], "badge": "letter" },
+      "role": "instruction"
+    }
   ],
   "steps": [
-    { "id": "selected", "by": "app", "line": "The first option is picked: selected.", "do": [ { "state": "selected", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
-    { "id": "correct", "by": "app", "line": "The first option is marked right: correct.", "do": [ { "state": "correct", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
-    { "id": "wrong", "by": "app", "line": "The third option is wrong: wrong.", "do": [ { "state": "wrong", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },
-    { "id": "revealed", "by": "app", "line": "The first option is shown as the answer: revealed.", "do": [ { "state": "correct", "flag": "revealed", "target": { "id": "opts", "part": "choice", "index": 0 } } ] },
-    { "id": "muted", "by": "app", "line": "Picture A steps back: muted.", "do": [ { "state": "muted", "target": { "id": "pic-a" } } ] },
-    { "id": "muted-option", "by": "app", "line": "The second option steps back: muted, and it still presses.", "do": [ { "state": "default", "target": { "id": "pic-a" } }, { "state": "muted", "target": { "id": "opts", "part": "choice", "index": 1 } } ] },
-    { "id": "disabled", "by": "app", "line": "The third option is out of play: disabled.", "do": [ { "state": "disabled", "target": { "id": "opts", "part": "choice", "index": 2 } } ] },
-    { "id": "reset", "by": "app", "line": "Every option goes back to its default state.", "do": [ { "state": "default", "target": { "id": "opts", "part": "choice" } }, { "state": "default", "target": { "id": "pic-a" } } ] },
-    { "id": "pick", "by": "learner", "line": "Which picture has one third of its bar shaded?",
+    {
+      "id": "selected",
+      "by": "app",
+      "line": "The first option is picked: selected.",
+      "do": [{ "state": "selected", "target": { "id": "opts", "part": "choice", "index": 0 } }]
+    },
+    {
+      "id": "correct",
+      "by": "app",
+      "line": "The first option is marked right: correct.",
+      "do": [{ "state": "correct", "target": { "id": "opts", "part": "choice", "index": 0 } }]
+    },
+    {
+      "id": "wrong",
+      "by": "app",
+      "line": "The third option is wrong: wrong.",
+      "do": [{ "state": "wrong", "target": { "id": "opts", "part": "choice", "index": 2 } }]
+    },
+    {
+      "id": "revealed",
+      "by": "app",
+      "line": "The first option is shown as the answer: revealed.",
+      "do": [{ "state": "correct", "flag": "revealed", "target": { "id": "opts", "part": "choice", "index": 0 } }]
+    },
+    {
+      "id": "muted",
+      "by": "app",
+      "line": "Picture A steps back: muted.",
+      "do": [{ "state": "muted", "target": { "id": "pic-a" } }]
+    },
+    {
+      "id": "muted-option",
+      "by": "app",
+      "line": "The second option steps back: muted, and it still presses.",
+      "do": [
+        { "state": "default", "target": { "id": "pic-a" } },
+        { "state": "muted", "target": { "id": "opts", "part": "choice", "index": 1 } }
+      ]
+    },
+    {
+      "id": "disabled",
+      "by": "app",
+      "line": "The third option is out of play: disabled.",
+      "do": [{ "state": "disabled", "target": { "id": "opts", "part": "choice", "index": 2 } }]
+    },
+    {
+      "id": "reset",
+      "by": "app",
+      "line": "Every option goes back to its default state.",
+      "do": [
+        { "state": "default", "target": { "id": "opts", "part": "choice" } },
+        { "state": "default", "target": { "id": "pic-a" } }
+      ]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Which picture has one third of its bar shaded?",
       "expect": { "verb": "choose", "on": { "id": "opts", "part": "choice" }, "answer": { "index": 1 } },
       "ladder": { "reply": "Find the bar cut into three equal parts.", "show": "auto" },
-      "right": { "line": "Picture B: one of three equal parts, one third.", "do": [ { "text": { "slot": "label", "caption": "one third" } } ] } }
+      "right": {
+        "line": "Picture B: one of three equal parts, one third.",
+        "do": [{ "text": { "slot": "footer", "caption": "one third" } }]
+      }
+    }
   ]
 }

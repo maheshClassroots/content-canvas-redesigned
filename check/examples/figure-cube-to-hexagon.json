@@ -2,23 +2,52 @@
   "ccr": 1,
   "key": "figure-cube-to-hexagon",
   "band": "upper",
-  "layout": "stage",
+  "frame": "stack",
+  "flow": "one",
   "moment": "model",
   "claim": "A 4 by 4 by 4 cube seen from its corner shows 1 + 9 + 27 = 37 cubes, a hexagonal number.",
   "footer": { "cue": "64 = 27 + 37" },
   "components": [
-    { "id": "fig", "slot": "model", "type": "figure", "preset": "cube-to-hexagon", "hue": "grape", "role": "explanation", "focus": true }
+    {
+      "id": "fig",
+      "slot": "v1",
+      "type": "figure",
+      "preset": "cube-to-hexagon",
+      "hue": "grape",
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "corner", "by": "app", "line": "The corner cube lights: 1.",
-      "do": [ { "set": { "id": "fig", "values": { "lit": ["corner"] } } } ] },
-    { "id": "edges", "by": "app", "line": "The three edges light: 3 edges of 3 is 9.",
-      "do": [ { "set": { "id": "fig", "values": { "lit": ["corner", "edge"] } } } ] },
-    { "id": "faces", "by": "app", "line": "The three faces light: 3 faces of 9 is 27.",
-      "do": [ { "set": { "id": "fig", "values": { "lit": ["corner", "edge", "face"] } } } ] },
-    { "id": "travel", "by": "app", "line": "The colours travel to a hexagon of 37 dots.",
-      "do": [ { "set": { "id": "fig", "values": { "filled": ["corner", "edge", "face"], "outline": true } } } ] },
-    { "id": "peel", "by": "app", "line": "Take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes.",
-      "do": [ { "set": { "id": "fig", "values": { "peeled": true, "lit": [], "captions": ["27 cubes left", "37 dots"] } } } ] }
+    {
+      "id": "corner",
+      "by": "app",
+      "line": "The corner cube lights: 1.",
+      "do": [{ "set": { "id": "fig", "values": { "lit": ["corner"] } } }]
+    },
+    {
+      "id": "edges",
+      "by": "app",
+      "line": "The three edges light: 3 edges of 3 is 9.",
+      "do": [{ "set": { "id": "fig", "values": { "lit": ["corner", "edge"] } } }]
+    },
+    {
+      "id": "faces",
+      "by": "app",
+      "line": "The three faces light: 3 faces of 9 is 27.",
+      "do": [{ "set": { "id": "fig", "values": { "lit": ["corner", "edge", "face"] } } }]
+    },
+    {
+      "id": "travel",
+      "by": "app",
+      "line": "The colours travel to a hexagon of 37 dots.",
+      "do": [{ "set": { "id": "fig", "values": { "filled": ["corner", "edge", "face"], "outline": true } } }]
+    },
+    {
+      "id": "peel",
+      "by": "app",
+      "line": "Take the 37 away: a 3 by 3 by 3 cube is left, 27 cubes.",
+      "do": [{ "set": { "id": "fig", "values": { "peeled": true, "lit": [], "captions": ["27 cubes left", "37 dots"] } } }]
+    }
   ]
 }

@@ -2,22 +2,44 @@
   "ccr": 1,
   "key": "stage-statement",
   "band": "middle",
-  "layout": "stage",
+  "frame": "stack",
+  "flow": "one",
   "moment": "model",
   "claim": "Four equal parts of one whole are quarters.",
   "header": { "title": "Equal parts", "eyebrow": "Fractions" },
   "footer": { "cue": "Four equal parts make quarters." },
   "components": [
-    { "id": "idea", "slot": "model", "type": "surface", "variant": "block",
-      "values": { "kind": "card", "label": "One whole, cut into equal parts.", "size": "statement" }, "role": "explanation", "focus": true }
+    {
+      "id": "idea",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": { "kind": "card", "label": "One whole, cut into equal parts.", "size": "statement" },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "Here is one whole, cut into four equal parts.",
-      "do": [ { "move": "enter", "target": { "id": "idea" } } ] },
-    { "id": "name", "by": "app", "line": "Each part is one quarter.",
-      "do": [ { "state": "emphasis", "target": { "id": "idea", "part": "face" } },
-              { "text": { "slot": "footer", "cue": "Each part is one quarter." } } ] },
-    { "id": "done", "by": "app", "line": "So four quarters make one whole.",
-      "do": [ { "state": "complete", "target": { "id": "idea", "part": "face" } } ] }
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Here is one whole, cut into four equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "idea" } }]
+    },
+    {
+      "id": "name",
+      "by": "app",
+      "line": "Each part is one quarter.",
+      "do": [
+        { "state": "emphasis", "target": { "id": "idea", "part": "face" } },
+        { "text": { "slot": "footer", "cue": "Each part is one quarter." } }
+      ]
+    },
+    {
+      "id": "done",
+      "by": "app",
+      "line": "So four quarters make one whole.",
+      "do": [{ "state": "complete", "target": { "id": "idea", "part": "face" } }]
+    }
   ]
 }

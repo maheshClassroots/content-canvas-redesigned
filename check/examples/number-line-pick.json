@@ -1,16 +1,37 @@
 {
-  "ccr": 1, "key": "number-line-pick", "band": "middle", "profile": "learn", "layout": "stage", "moment": "try",
+  "ccr": 1,
+  "key": "number-line-pick",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
   "claim": "Three hops of 2 from 1 land on 7.",
   "components": [
-    { "id": "line", "slot": "model", "type": "number-line", "variant": "point",
-      "values": { "min": 0, "max": 10, "points": [1], "tap": "pick" }, "role": "explanation", "focus": true }
+    {
+      "id": "line",
+      "slot": "v1",
+      "type": "number-line",
+      "variant": "point",
+      "values": { "min": 0, "max": 10, "points": [1], "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "hops", "by": "app", "line": "Hop 2 at a time from 1, three times.",
-      "do": [ { "move": "hop", "target": { "id": "line" }, "args": { "from": 1, "to": 7, "by": 2 } } ] },
-    { "id": "pick", "by": "learner", "line": "Tap where the point landed.",
+    {
+      "id": "hops",
+      "by": "app",
+      "line": "Hop 2 at a time from 1, three times.",
+      "do": [{ "move": "hop", "target": { "id": "line" }, "args": { "from": 1, "to": 7, "by": 2 } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap where the point landed.",
       "expect": { "verb": "pick", "on": "line", "answer": { "index": 7 } },
       "ladder": { "reply": "Look under the point.", "show": "auto" },
-      "right": { "line": "Yes, on 7." } }
+      "right": { "line": "Yes, on 7." }
+    }
   ]
 }

@@ -2,22 +2,54 @@
   "ccr": 1,
   "key": "slider-track",
   "band": "middle",
-  "layout": "ask",
+  "frame": "stack",
+  "flow": "one",
   "moment": "try",
-  "claim": "Three quarters is three of four equal parts.",
   "header": { "title": "Set three quarters" },
   "components": [
-    { "id": "idea", "slot": "model", "type": "surface", "variant": "block",
-      "values": { "kind": "plain", "label": "A strip cut into four equal parts.", "fill": true }, "role": "explanation", "focus": true },
-    { "id": "amount", "slot": "stem", "type": "slider", "variant": "track",
-      "values": { "min": 0, "max": 4, "value": 0, "readout": "labels", "notches": true, "label": "Quarters shaded" }, "role": "instruction" }
+    {
+      "id": "idea",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": { "kind": "plain", "label": "A strip cut into four equal parts.", "fill": true },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "amount",
+      "slot": "footer",
+      "type": "slider",
+      "variant": "track",
+      "values": { "min": 0, "max": 4, "value": 0, "readout": "labels", "notches": true, "label": "Quarters shaded" },
+      "role": "instruction"
+    },
+    {
+      "id": "claim",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "Three quarters is three of four equal parts." }
+    }
   ],
   "steps": [
-    { "id": "ready", "by": "app", "line": "Here is a strip in four equal parts.",
-      "do": [ { "state": "attention", "target": { "id": "amount", "part": "thumb" } } ] },
-    { "id": "set-three", "by": "learner", "line": "Slide to three quarters.",
+    {
+      "id": "ready",
+      "by": "app",
+      "line": "Here is a strip in four equal parts.",
+      "do": [{ "state": "attention", "target": { "id": "amount", "part": "thumb" } }]
+    },
+    {
+      "id": "set-three",
+      "by": "learner",
+      "line": "Slide to three quarters.",
       "expect": { "verb": "slide", "on": { "id": "amount" }, "answer": 3 },
-      "ladder": { "reply": "Count three equal parts from the left.", "hints": ["Three quarters is three of the four parts."], "show": "auto" },
-      "right": { "line": "Yes. Three of four equal parts." } }
+      "ladder": {
+        "reply": "Count three equal parts from the left.",
+        "hints": ["Three quarters is three of the four parts."],
+        "show": "auto"
+      },
+      "right": { "line": "Yes. Three of four equal parts." }
+    }
   ]
 }

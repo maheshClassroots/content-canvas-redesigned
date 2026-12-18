@@ -2,22 +2,52 @@
   "ccr": 1,
   "key": "button-tap",
   "band": "upper",
-  "layout": "readout",
+  "frame": "stack",
+  "flow": "one",
   "moment": "try",
   "claim": "Folding a strip in half makes two equal parts.",
   "header": { "title": "Fold the strip" },
   "components": [
-    { "id": "strip", "slot": "diagram", "type": "surface", "variant": "block",
-      "values": { "kind": "plain", "label": "A paper strip, one whole.", "fill": true }, "role": "explanation", "focus": true },
-    { "id": "fold", "slot": "control", "type": "button", "variant": "action", "values": { "label": "Fold it" }, "role": "instruction" },
-    { "id": "result", "slot": "body", "type": "text", "variant": "line", "values": { "role": "body", "text": "Two equal parts: each is one half." }, "role": "explanation" }
+    {
+      "id": "strip",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": { "kind": "plain", "label": "A paper strip, one whole.", "fill": true },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "fold",
+      "slot": "c1",
+      "type": "button",
+      "variant": "action",
+      "values": { "label": "Fold it" },
+      "role": "instruction"
+    },
+    {
+      "id": "result",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "Two equal parts: each is one half." },
+      "role": "explanation"
+    }
   ],
   "steps": [
-    { "id": "ready", "by": "app", "line": "Here is a paper strip.",
-      "do": [ { "state": "attention", "target": { "id": "fold", "part": "face" } } ] },
-    { "id": "press", "by": "learner", "line": "Press Fold it.",
+    {
+      "id": "ready",
+      "by": "app",
+      "line": "Here is a paper strip.",
+      "do": [{ "state": "attention", "target": { "id": "fold", "part": "face" } }]
+    },
+    {
+      "id": "press",
+      "by": "learner",
+      "line": "Press Fold it.",
       "expect": { "verb": "tap", "on": { "id": "fold" }, "answer": true },
       "ladder": { "reply": "Press the button under the strip.", "show": "auto" },
-      "right": { "line": "Now there are two equal parts.", "do": [ { "move": "enter", "target": { "id": "result" } } ] } }
+      "right": { "line": "Now there are two equal parts.", "do": [{ "move": "enter", "target": { "id": "result" } }] }
+    }
   ]
 }

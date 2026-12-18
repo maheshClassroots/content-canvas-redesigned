@@ -1,86 +1,47 @@
 {
- "ccr": 1,
- "key": "blank-keyed",
- "band": "upper",
- "layout": "stage",
- "moment": "try",
- "claim": "Six times seven is forty-two.",
- "header": {
-  "title": "Fill the blank"
- },
- "footer": {
-  "cue": "Type the product."
- },
- "components": [
-  {
-   "id": "gap",
-   "slot": "model",
-   "type": "blank",
-   "variant": "slot",
-   "values": {
-    "lead": "6 × 7 =",
-    "trail": "",
-    "size": "figure"
-   },
-   "role": "instruction",
-   "focus": true
-  }
- ],
- "steps": [
-  {
-   "id": "look",
-   "by": "app",
-   "line": "Six groups of seven.",
-   "do": [
+  "ccr": 1,
+  "key": "blank-keyed",
+  "band": "upper",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Six times seven is forty-two.",
+  "header": { "title": "Fill the blank" },
+  "footer": { "cue": "Type the product." },
+  "components": [
     {
-     "state": "attention",
-     "target": {
       "id": "gap",
-      "part": "blank"
-     }
+      "slot": "v1",
+      "type": "blank",
+      "variant": "slot",
+      "values": { "lead": "6 × 7 =", "trail": "", "size": "figure" },
+      "role": "instruction",
+      "focus": true
     }
-   ]
-  },
-  {
-   "id": "fill",
-   "by": "learner",
-   "line": "What goes in the blank?",
-   "expect": {
-    "verb": "key",
-    "on": "gap",
-    "answer": 42
-   },
-   "ladder": {
-    "reply": "Count on in sevens.",
-    "show": "auto"
-   },
-   "right": {
-    "line": "Yes, forty-two."
-   }
-  },
-  {
-   "id": "half",
-   "by": "app",
-   "line": "Now a fraction blank.",
-   "do": [
+  ],
+  "steps": [
     {
-     "state": "default",
-     "target": {
-      "id": "gap",
-      "part": "blank"
-     }
+      "id": "look",
+      "by": "app",
+      "line": "Six groups of seven.",
+      "do": [{ "state": "attention", "target": { "id": "gap", "part": "blank" } }]
     },
     {
-     "set": {
-      "id": "gap",
-      "values": {
-       "lead": "1/4 + 2/4 =",
-       "form": "fraction",
-       "value": "3/"
-      }
-     }
+      "id": "fill",
+      "by": "learner",
+      "line": "What goes in the blank?",
+      "expect": { "verb": "key", "on": "gap", "answer": 42 },
+      "ladder": { "reply": "Count on in sevens.", "show": "auto" },
+      "right": { "line": "Yes, forty-two." }
+    },
+    {
+      "id": "half",
+      "by": "app",
+      "line": "Now a fraction blank.",
+      "do": [
+        { "state": "default", "target": { "id": "gap", "part": "blank" } },
+        { "set": { "id": "gap", "values": { "lead": "1/4 + 2/4 =", "form": "fraction", "value": "3/" } } }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

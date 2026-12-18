@@ -50,7 +50,7 @@ function baseFiles() {
 
 async function listResources() {
   const L = await T.lib();
-  const r = [{ uri: 'canvas://pointer', name: 'pointer', description: 'The short list: widgets, components, layouts. Read this first.', mimeType: 'application/json' }];
+  const r = [{ uri: 'canvas://pointer', name: 'pointer', description: 'The short list: widgets, components, the layout grammar (frames, flows, presets). Read this first.', mimeType: 'application/json' }];
   for (const f of baseFiles()) r.push({ uri: `canvas://base/${f}`, name: `base/${f}`, mimeType: 'application/json' });
   for (const [id, c] of Object.entries(L.cards)) r.push({ uri: `canvas://card/${id}`, name: `card/${id}`, description: c.purpose, mimeType: 'application/json' });
   for (const [id, w] of Object.entries(L.widgets)) r.push({ uri: `canvas://widget/${id}`, name: `widget/${id}`, description: w.purpose, mimeType: 'application/json' });
@@ -60,7 +60,7 @@ async function listResources() {
 const TEMPLATES = [
   { uriTemplate: 'canvas://card/{type}', name: 'card', description: 'One component card (under 5 KB).', mimeType: 'application/json' },
   { uriTemplate: 'canvas://widget/{id}', name: 'widget', description: 'One widget: holes, template, rules.', mimeType: 'application/json' },
-  { uriTemplate: 'canvas://base/{file}', name: 'base', description: 'One base data file: tokens, type, bands, states, layouts, moves, sounds.', mimeType: 'application/json' },
+  { uriTemplate: 'canvas://base/{file}', name: 'base', description: 'One base data file: tokens, type, bands, states, layout (frames, zones, flows, presets), moves, sounds, verbs.', mimeType: 'application/json' },
   { uriTemplate: 'canvas://check/{id}', name: 'check', description: 'One acceptance check: its rule and severity.', mimeType: 'application/json' },
 ];
 

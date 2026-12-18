@@ -74,13 +74,13 @@ function expandTests() {
       m: { kind: 'component', fits: ['a.b'] }, items: { kind: 'list', of: 'string', min: 1, max: 3 },
       note: { kind: 'string', optional: true }, lines: { kind: 'object', keys: ['x'] },
     },
-    template: { layout: 'stage', components: [{ $hole: 'm', id: 'm', slot: 'model' }],
+    template: { frame: 'stack', flow: 'one', components: [{ $hole: 'm', id: 'm', slot: 'v1' }],
       steps: [{ id: 'note', $if: 'note', line: { $hole: 'note' } }, { id: 'none', $if: '!note', line: { $hole: 'lines.x' } },
         { $each: 'items', id: 's', line: { $item: '.' }, n: { $index: true } }] },
   };
   const inst = { ccr: 1, widget: 'w', band: 'middle', holes: { m: { type: 'a', variant: 'b', slot: 'elsewhere' }, items: ['p', 'q'], lines: { x: 'hi' } } };
   const s = expand(w, inst);
-  out.push(t('expand $hole merges, template keys win', s.components[0].slot === 'model' && s.components[0].type === 'a'));
+  out.push(t('expand $hole merges, template keys win', s.components[0].slot === 'v1' && s.components[0].type === 'a'));
   out.push(t('expand $if drops, !$if keeps', s.steps[0].id === 'none' && s.steps[0].line === 'hi'));
   out.push(t('expand $each, $item, $index', s.steps.length === 3 && s.steps[2].line === 'q' && s.steps[2].n === 1));
   out.push(t('expand stamps ccr, key, band', s.ccr === 1 && s.key === 'w' && s.band === 'middle'));
@@ -131,7 +131,7 @@ function routerTests(lib) {
   const rules = readJSON(path.join(REPO, 'router', 'rules.json'));
   lib = { ...lib, rules };
   // Every rule expression compiles; ids are unique.
-  const all = [...rules.refuse, ...rules.gates, ...rules.defaults, ...rules.layouts];
+  const all = [...rules.refuse, ...rules.gates, ...rules.defaults, ...rules.presets];
   const ids = all.map((r) => r.id);
   out.push(t('rules ids unique', new Set(ids).size === ids.length));
   let compiles = true;
@@ -216,9 +216,7 @@ async function libraryTests() {
   const out = [];
   const REPO = process.env.CCR_ROOT ? path.resolve(process.env.CCR_ROOT) : REPO_ROOT;
   const lib = await loadLib(REPO);
-  const layoutIds = lib.layouts ? Object.keys(lib.layouts) : [];
-  const host = layoutIds.find((id) => Object.keys(lib.layouts[id].slots || {}).length) || 'stage';
-  const slot = lib.layouts && lib.layouts[host] ? (lib.layouts[host].slots.model ? 'model' : Object.keys(lib.layouts[host].slots)[0]) : 'model';
+  const slot = 'v1';
   let dirs = [];
   try { dirs = fs.readdirSync(path.join(REPO, 'components')).filter((d) => fs.existsSync(path.join(REPO, 'components', d, 'card.json'))).sort(); } catch { /* none */ }
   for (const d of dirs) {
@@ -230,7 +228,8 @@ async function libraryTests() {
     out.push(t(`card-shape ${d}`, !miss.length && size < 5120 && bare(c.type) === d, `${miss.length ? 'missing ' + miss.join(', ') : ''} ${size} bytes`));
     (c.examples || []).forEach((ex, i) => {
       const comp = { id: 'x', slot, type: c.type, ...(ex.variant ? { variant: ex.variant } : {}), ...(ex.preset ? { preset: ex.preset } : {}), values: ex.values || {} };
-      const spec = { ccr: 1, key: `${d}-example-${i}`, band: ex.band || 'middle', layout: host, components: [comp], steps: [] };
+      const words = ((lib.layout || {}).words || []).includes(bare(c.type));
+      const spec = { ccr: 1, key: `${d}-example-${i}`, band: ex.band || 'middle', ...(words ? { kind: 'intro' } : {}), frame: 'stack', flow: 'one', components: [comp], steps: [] };
       const errs = validate(spec, lib).filter((e) => e.severity !== 'warn' && e.check !== 'check:slot-exists');
       out.push(t(`example ${d} #${i} ${ex.title || ''}`.trim(), !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
     });
@@ -331,7 +330,7 @@ async function seatTests() {
     const left = errs(r.skeleton);
     out.push(t(`route ${name} skeleton only lacks its fill paths`, left.every((e) => ['check:claim', 'check:ladder-ends', 'check:expect-present'].includes(e.check)), left.map((e) => `${e.check} ${e.path}`).join('; ')));
     const s = structuredClone(r.skeleton);
-    s.claim = 'One sentence.'; s.header.caption = 'Where does it go?'; s.steps[0].line = 'Look.'; const l = learner({ skeleton: s });
+    s.claim = 'One sentence.'; s.footer.cue = 'Tap where it goes.'; s.steps[0].line = 'Look.'; const l = learner({ skeleton: s });
     l.line = 'Tap it.'; l.ladder.reply = 'Count again.'; l.ladder.hints = ['Start at the left.']; l.right.line = 'Yes.';
     out.push(t(`route ${name} skeleton, once filled, checks ok`, !errs(s).length, errs(s).map((e) => `${e.check} ${e.path}`).join('; ')));
     out.push(t(`route ${name} deterministic`, JSON.stringify(route(name === 'T2' ? n2 : n3, lib)) === JSON.stringify(route(shuffleKeys(name === 'T2' ? n2 : n3, true), lib))));
@@ -424,8 +423,8 @@ async function hardeningTests() {
   const pe = validate(probe, lib);
   out.push(t('U2 round 1: a hop parked on the answer before the ask is check:answer-hidden', pe.some((e) => e.check === 'check:answer-hidden' && e.path === '$.holes.acts[0].do[0].args.to' && e.severity === 'error')));
   out.push(t('U2 round 1: one leap over two parts warns (give by)', pe.some((e) => e.check === 'check:move-args' && e.severity === 'warn')));
-  const hop = (args, model = { min: 0, max: 1, denominator: 8, points: ['5/8'] }) => ({ ccr: 1, key: 'hop', band: 'upper', layout: 'stage', moment: 'model', claim: 'Hops on a line.',
-    components: [{ id: 'line', slot: 'model', type: 'number-line', variant: 'wide', values: model }], steps: [{ id: 'a', by: 'app', line: 'Hop.', do: [{ move: 'hop', target: { id: 'line' }, args }] }] });
+  const hop = (args, model = { min: 0, max: 1, denominator: 8, points: ['5/8'] }) => ({ ccr: 1, key: 'hop', band: 'upper', frame: 'stack', flow: 'one', moment: 'model', claim: 'Hops on a line.',
+    components: [{ id: 'line', slot: 'v1', type: 'number-line', variant: 'wide', values: model }], steps: [{ id: 'a', by: 'app', line: 'Hop.', do: [{ move: 'hop', target: { id: 'line' }, args }] }] });
   const moveErr = (args) => errs(hop(args)).filter((e) => e.check === 'check:move-args' || e.check === 'check:notation');
   out.push(t('hop by 1/8 from 5/8 to 3/8 passes', !moveErr({ from: '5/8', to: '3/8', by: '1/8' }).length && !warns(hop({ from: '5/8', to: '3/8', by: '1/8' })).length));
   out.push(t('hop to a point that is not a tick is refused', moveErr({ to: '1/3' }).some((e) => e.path.endsWith('.args.to'))));
@@ -435,8 +434,8 @@ async function hardeningTests() {
   out.push(t('hop needs to', moveErr({ from: '5/8' }).some((e) => e.path.endsWith('.args.to'))));
   out.push(t('a hop label with a hyphen minus is a notation error', moveErr({ to: '3/8', by: '1/8', label: '-1/8' }).some((e) => e.check === 'check:notation')));
   out.push(t('hop labels keep the line\'s parts (2 eighths is 2/8)', /\$\{sign\}\$\{n\}\/\$\{d\}/.test(src('components/number-line/draw.js'))));
-  const chart = { ccr: 1, key: 'lay', band: 'upper', layout: 'stage', moment: 'model', claim: 'Lay one row on another.',
-    components: [{ id: 'c', slot: 'model', type: 'fraction-chart', variant: 'rows', values: { rows: [{ parts: 3, shaded: 1 }, { parts: 6, shaded: 2 }] } }],
+  const chart = { ccr: 1, key: 'lay', band: 'upper', frame: 'stack', flow: 'one', moment: 'model', claim: 'Lay one row on another.',
+    components: [{ id: 'c', slot: 'v1', type: 'fraction-chart', variant: 'rows', values: { rows: [{ parts: 3, shaded: 1 }, { parts: 6, shaded: 2 }] } }],
     steps: [{ id: 'a', by: 'app', line: 'Lay.', do: [{ move: 'lay', target: { id: 'c' }, args: { from: 1, onto: 1 } }] }] };
   out.push(t('fraction-chart lay onto itself is refused', errs(chart).some((e) => e.check === 'check:move-args')));
   const sch = (await tools.schema('number-line.parts')).schema;
@@ -486,7 +485,7 @@ async function hardeningTests() {
   const T1 = tr('Grade 5: A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.');
   out.push(t('text: hundred grid 0.45 -> fraction.grid 45/100', T1.choice && T1.choice.variant === 'grid' && T1.choice.values.numerator === 45 && T1.choice.values.denominator === 100 && T1.fromText.read.grade === 5, JSON.stringify(T1.choice || T1.refused)));
   const T2 = tr('Grade 6: Subtract 5/8 - 2/8 on a number line in eighths with hops; learner picks the answer from options.');
-  out.push(t('text: 5/8 - 2/8 on a number line -> number-line in eighths, try', T2.choice && T2.choice.type === 'number-line' && T2.choice.values.denominator === 8 && T2.choice.layout === 'ask'));
+  out.push(t('text: 5/8 - 2/8 on a number line -> number-line in eighths, try', T2.choice && T2.choice.type === 'number-line' && T2.choice.values.denominator === 8 && T2.choice.preset === 'ask' && T2.choice.frame === 'stack'));
   const T3 = tr('Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.');
   const l3 = T3.skeleton && T3.skeleton.steps.find((x) => x.by === 'learner');
   out.push(t('text: fifteen into 5 groups, count one group -> counting.groups pick {count: 3}', T3.choice && T3.choice.variant === 'groups' && l3 && l3.expect.verb === 'pick' && same(l3.expect.answer, { count: 3 })));

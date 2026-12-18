@@ -1,16 +1,37 @@
 {
-  "ccr": 1, "key": "fraction-set-pick", "band": "middle", "profile": "learn", "layout": "stage", "moment": "try",
+  "ccr": 1,
+  "key": "fraction-set-pick",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
   "claim": "Two of six counters are shaded: two sixths of the set.",
   "components": [
-    { "id": "set", "slot": "model", "type": "fraction", "variant": "set",
-      "values": { "numerator": 2, "denominator": 6, "pickParts": true }, "role": "explanation", "focus": true }
+    {
+      "id": "set",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "set",
+      "values": { "numerator": 2, "denominator": 6, "pickParts": true },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "Six counters, two of them shaded.",
-      "do": [ { "move": "enter", "target": { "id": "set" } } ] },
-    { "id": "pick", "by": "learner", "line": "Tap the last counter.",
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Six counters, two of them shaded.",
+      "do": [{ "move": "enter", "target": { "id": "set" } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap the last counter.",
       "expect": { "verb": "pick", "on": { "id": "set", "part": "piece" }, "answer": { "index": 5 } },
       "ladder": { "reply": "Count along to the sixth counter.", "show": "auto" },
-      "right": { "line": "Yes, that is the sixth counter." } }
+      "right": { "line": "Yes, that is the sixth counter." }
+    }
   ]
 }

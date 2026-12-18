@@ -2,20 +2,42 @@
   "ccr": 1,
   "key": "story-tank",
   "band": "middle",
-  "layout": "scene",
+  "frame": "beside",
+  "flow": "one",
   "moment": "model",
   "claim": "Three quarters of a 20 L tank is 15 L.",
   "header": { "title": "How much water?" },
   "components": [
-    { "id": "tank", "slot": "model", "type": "story", "preset": "tank-quarters",
-      "values": { "name": "Water tank", "labels": ["5 L", "5 L", "5 L", "5 L"] }, "role": "context" },
-    { "id": "say", "slot": "body", "type": "text", "variant": "line",
-      "values": { "role": "statement", "text": "Each quarter holds 5 L, so 3 quarters hold 15 L." }, "role": "explanation", "focus": true }
+    {
+      "id": "tank",
+      "slot": "v1",
+      "type": "story",
+      "preset": "tank-quarters",
+      "values": { "name": "Water tank", "labels": ["5 L", "5 L", "5 L", "5 L"] },
+      "role": "context"
+    },
+    {
+      "id": "say",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "statement", "text": "Each quarter holds 5 L, so 3 quarters hold 15 L." },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "A tank of 20 L in four equal parts.",
-      "do": [ { "move": "enter", "target": { "id": "tank" } } ] },
-    { "id": "water", "by": "app", "line": "The water fills three of them: 15 L.",
-      "do": [ { "move": "enter", "target": { "id": "say" } } ] }
+    {
+      "id": "look",
+      "by": "app",
+      "line": "A tank of 20 L in four equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "tank" } }]
+    },
+    {
+      "id": "water",
+      "by": "app",
+      "line": "The water fills three of them: 15 L.",
+      "do": [{ "move": "enter", "target": { "id": "say" } }]
+    }
   ]
 }

@@ -5,31 +5,32 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "pair",
-  "label": "Same length.",
+  "frame": "stack",
+  "flow": "across",
   "components": [
     {
       "id": "a",
-      "slot": "model-1",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 1,
-        "denominator": 2
-      },
+      "values": { "numerator": 1, "denominator": 2 },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "b",
-      "slot": "model-2",
+      "slot": "v2",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 2,
-        "denominator": 4
-      },
+      "values": { "numerator": 2, "denominator": 4 },
       "role": "explanation"
+    },
+    {
+      "id": "label",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "caption", "text": "Same length." }
     }
   ],
   "steps": [
@@ -37,20 +38,7 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "b"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "b" }] }]
     }
   ]
 }

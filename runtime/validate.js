@@ -5,26 +5,28 @@
 import { compile, refs } from './expr.js';
 import { notationErrors } from './text.js';
 import { tryExpand, holePath } from './expand.js';
-import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer, numOf } from './resolve.js';
+import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer, numOf, fromLayout, presetOf } from './resolve.js';
+import { plan, solve, slotsFor, slotPart, estimate, shorthandValues, textHeight } from './layout.js';
 
 export { paramDefs, resolveComponent };
 
-const TOP = ['ccr', 'key', 'band', 'profile', 'layout', 'layoutSettings', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
-const REQUIRED = ['ccr', 'key', 'band', 'layout', 'components', 'steps'];
-const COMP = ['id', 'slot', 'type', 'variant', 'values', 'preset', 'role', 'focus', 'hue', 'compare'];
+const TOP = ['ccr', 'key', 'band', 'profile', 'kind', 'frame', 'flow', 'frameSettings', 'flowSettings', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
+const REQUIRED = ['ccr', 'key', 'band', 'components', 'steps'];
+const COMP = ['id', 'slot', 'type', 'variant', 'values', 'preset', 'role', 'focus', 'hue', 'compare', 'anchor'];
 const STEP = ['id', 'by', 'line', 'do', 'expect', 'ladder', 'right'];
 const LADDER = ['reply', 'hints', 'show'];
-const SETTINGS = ['mirror', 'zones', 'arrangement'];
-const ACTS = { move: ['target', 'args', 'stressed'], state: ['target', 'flag'], set: [], text: [], sound: [], together: [] };
+const FRAMES = { stack: { mirror: [true, false], header: ['top', 'column'] }, beside: { mirror: [true, false], header: ['side', 'top'], split: ['half', 'major'] } };
+const FLOWS = { one: { explain: ['under', 'beside'] }, across: { explain: ['under', 'beside'] }, down: {} };
+const KINDS = ['content', 'intro', 'section', 'divider', 'feedback'];
+const ACTS = { move: ['target', 'args', 'stressed'], state: ['target', 'flag'], set: [], text: [], sound: [], relayout: [], together: [] };
 const MOMENTS = ['introduce', 'model', 'try', 'check'];
 const BY = ['app', 'learner', 'tutor'];
 const INFO = ['context', 'explanation', 'instruction'];
 const D4_STATES = ['default', 'selected', 'correct', 'wrong', 'muted', 'disabled', 'emphasis', 'attention', 'revealed', 'complete'];
 const FLAGS = ['revealed', 'complete'];
 const GOLD_MOVES = ['highlight', 'ring', 'flash']; // D13, used when moves.json flags none
-// Band reading ceilings (words per text slot / items / steps; steps unused here), used when bands.json has none.
-const CEILINGS = { early: [8, 5, 1], middle: [20, 8, 3], upper: [28, 12, 5], senior: [38, 16, 7] };
-const HEADER_WORDS = 12;
+// Reading load by band (spec/layout.md §6): re-read words, elements, visible steps, passage cap; used when bands.json has none.
+const CEILINGS = { early: [8, 5, 1, 0], middle: [20, 8, 3, 30], upper: [28, 12, 5, 30], senior: [38, 16, 7, 30] };
 const TABLE_ROWS = 5; // D15
 
 const list = (x) => (Array.isArray(x) ? x.map((e) => (typeof e === 'string' ? bare(e) : bare(e.id || e.name))) : Object.keys(x || {}));
@@ -70,12 +72,6 @@ export function checkValue(def, v, lib) {
   }
 }
 
-function layoutOf(lib, id) {
-  if (!lib.layouts) return undefined;
-  if (lib.layouts[id]) return lib.layouts[id];
-  return Object.values(lib.layouts).find((l) => (l.aliases || []).some((a) => bare(a) === id || a === id)) || null;
-}
-
 /** validate(spec, lib) -> errors. A widget instance ({ widget, holes }) is expanded first. */
 export function validate(spec, lib = {}) {
   lib = { cards: {}, widgets: {}, ...lib };
@@ -97,19 +93,45 @@ export function validate(spec, lib = {}) {
 
   // --- check:spec-shape
   if (!isObj(spec)) { add('spec-shape', '$', 'A board spec is a JSON object', 'Start from route or schema("board").'); return E; }
-  const layout = layoutOf(lib, spec.layout);
-  const slots = layout ? layout.slots || {} : {};
+  // check:alias: an old "layout" (a preset or an old id) is read as its frame, flow and slots, with a warn
+  const G = lib.layout;
+  if (spec.layout !== undefined) {
+    const hit = G ? presetOf(G, spec.layout) : null;
+    if (G && !hit) { add('id-defined', '$.layout', `layout "${spec.layout}" is not defined`, `Write frame and flow (spec/layout.md), or a preset: ${Object.keys(G.presets || {}).join(', ')}.`); return E; }
+    if (hit) {
+      const now = fromLayout(spec, G);
+      add('alias', '$.layout', `"layout": "${spec.layout}" is the old form; it reads as preset ${hit[0]}: frame "${now.frame}", flow "${now.flow}"`, `Write "frame": "${now.frame}", "flow": "${now.flow}"${now.kind ? `, "kind": "${now.kind}"` : ''} and the new slot names (node tools/migrate-layout.mjs does it).`, 'warn');
+      return [...E, ...validate(now, lib)];
+    }
+  }
+  const flow = spec.flow || 'one', frame = spec.frame || 'stack';
+  const slots = Object.fromEntries(slotsFor(flow, spec.flowSettings || {}).map((k) => [k, {}]));
+  const layout = G || null;
   for (const k of REQUIRED) if (spec[k] === undefined) add('spec-shape', `$.${k}`, `"${k}" is missing`, `Add "${k}".`);
   for (const k of Object.keys(spec)) {
-    if (!TOP.includes(k) && !(k in slots)) add('spec-shape', `$.${k}`, `"${k}" is not a board field`, `Remove it. Fields: ${TOP.join(', ')}.`);
+    if (!TOP.includes(k)) add('spec-shape', `$.${k}`, `"${k}" is not a board field`, `Remove it. Fields: ${TOP.join(', ')}.`);
+  }
+  if (!FRAMES[frame]) add('id-defined', '$.frame', `frame "${frame}" is not defined`, 'Use stack or beside.');
+  if (!FLOWS[flow]) add('id-defined', '$.flow', `flow "${flow}" is not defined`, 'Use one, across or down.');
+  if (spec.kind !== undefined && !KINDS.includes(spec.kind)) add('id-defined', '$.kind', `kind "${spec.kind}" is not defined`, `Use one of: ${KINDS.join(', ')}.`);
+  for (const [k, menu] of [['frameSettings', FRAMES[frame]], ['flowSettings', FLOWS[flow]]]) {
+    if (spec[k] === undefined || !menu) continue;
+    if (!isObj(spec[k])) { add('spec-shape', `$.${k}`, `${k} must be an object`, `Give { ${Object.keys(menu).join(', ')} }.`); continue; }
+    for (const [n, v] of Object.entries(spec[k])) {
+      if (!(n in menu)) add('spec-shape', `$.${k}.${n}`, `"${n}" is not a setting of ${k === 'frameSettings' ? `frame ${frame}` : `flow ${flow}`}`, `Use: ${Object.keys(menu).join(', ') || '(none)'}.`);
+      else if (!menu[n].includes(v)) add('spec-shape', `$.${k}.${n}`, `${n}: ${JSON.stringify(v)} is not on the menu`, `Use one of: ${menu[n].join(', ')}.`);
+    }
+  }
+  for (const z of ['header', 'footer']) {
+    const v = spec[z];
+    if (v === undefined) continue;
+    const ok = z === 'header' ? ['title', 'statement', 'eyebrow', 'caption'] : ['cue', 'caption'];
+    if (typeof v !== 'string' && !isObj(v)) add('spec-shape', `$.${z}`, `${z} is text: { ${ok.join(', ')} }`, `Give { "${ok[0]}": "..." }.`);
+    else if (isObj(v)) for (const k of Object.keys(v)) if (!ok.includes(k) && !k.startsWith('$')) add('spec-shape', `$.${z}.${k}`, `"${k}" is not a ${z} text`, `Use: ${ok.join(', ')}; anything else is a component with "slot": "${z}".`);
   }
   if (spec.ccr !== undefined && spec.ccr !== 1) add('spec-shape', '$.ccr', 'ccr must be 1', 'Set "ccr": 1.');
   if (spec.key !== undefined && (typeof spec.key !== 'string' || !spec.key)) add('spec-shape', '$.key', 'key must be a non-empty string', 'Give a short kebab-case key.');
   if (spec.moment !== undefined && !MOMENTS.includes(spec.moment)) add('id-defined', '$.moment', `moment "${spec.moment}" is not defined`, `Use one of: ${MOMENTS.join(', ')}.`);
-  if (spec.layoutSettings !== undefined) {
-    if (!isObj(spec.layoutSettings)) add('spec-shape', '$.layoutSettings', 'layoutSettings must be an object', 'Give { mirror, zones, arrangement }.');
-    else for (const k of Object.keys(spec.layoutSettings)) if (!SETTINGS.includes(k)) add('spec-shape', `$.layoutSettings.${k}`, `"${k}" is not a layout setting`, `Use: ${SETTINGS.join(', ')}.`);
-  }
   const comps = Array.isArray(spec.components) ? spec.components : [];
   const steps = Array.isArray(spec.steps) ? spec.steps : [];
   if (spec.components !== undefined && !Array.isArray(spec.components)) add('spec-shape', '$.components', 'components must be a list', 'Give a list.');
@@ -121,11 +143,6 @@ export function validate(spec, lib = {}) {
     const known = lib.profiles ? Object.keys(lib.profiles) : ['learn', 'practice'];
     if (!known.includes(spec.profile)) add('id-defined', '$.profile', `profile "${spec.profile}" is not defined`, `Use one of: ${known.join(', ')}.`);
   }
-  if (layout && lib.layouts && !lib.layouts[spec.layout]) {
-    const now = Object.keys(lib.layouts).find((k) => lib.layouts[k] === layout);
-    add('alias', '$.layout', `layout "${spec.layout}" is an old id; it is now "${now}"`, `Write "layout": "${now}".`, 'warn');
-  }
-  if (spec.layout !== undefined && layout === null) add('id-defined', '$.layout', `layout "${spec.layout}" is not defined`, `Use one of: ${Object.keys(lib.layouts).join(', ')}.`);
 
   // --- components
   const byId = {};
@@ -160,13 +177,13 @@ export function validate(spec, lib = {}) {
     if (c.focus !== undefined && typeof c.focus !== 'boolean') add('spec-shape', `${p}.focus`, 'focus must be true or false', 'Set focus: true on one component.');
     if (c.hue === 'gold' || (isObj(c.values) && c.values.hue === 'gold')) add('gold-one', `${p}.hue`, 'gold is the "look now" signal, never a thing\'s hue', 'Pick another hue; use the attention state to point at it.');
     // slot
-    if (c.slot && layout) {
+    if (c.anchor !== undefined && typeof c.anchor !== 'boolean') add('spec-shape', `${p}.anchor`, 'anchor must be true or false', 'Set anchor: true on a header component that stays.');
+    if (c.slot) {
       const s = slots[c.slot];
-      if (!s) add('slot-exists', `${p}.slot`, `layout "${spec.layout}" has no slot "${c.slot}"`, `Use one of: ${Object.keys(slots).join(', ')}.`);
-      else {
+      if (!s) add('slot-exists', `${p}.slot`, `flow "${flow}"${spec.flowSettings && spec.flowSettings.explain ? ` (explain ${spec.flowSettings.explain})` : ''} has no slot "${c.slot}"`, `Use one of: ${Object.keys(slots).join(', ')}.`);
+      else if (c.slot !== 'header' && c.slot !== 'footer') {
         slotUse[c.slot] = (slotUse[c.slot] || 0) + 1;
-        const cap = s.layer === true ? Infinity : s.layers || 1;
-        if (slotUse[c.slot] > cap) add('slot-exists', `${p}.slot`, `slot "${c.slot}" already holds a component`, 'Put it in another slot, or use a layout with more slots.');
+        if (slotUse[c.slot] > 1) add('slot-exists', `${p}.slot`, `slot "${c.slot}" already holds a component`, 'Each vK, eK, cK and relation holds one; header and footer hold several.');
       }
     }
     if (c.type) c = unalias(c, p);
@@ -232,7 +249,6 @@ export function validate(spec, lib = {}) {
   };
   textOf(spec.header, '$.header');
   textOf(spec.footer, '$.footer');
-  for (const k of Object.keys(spec)) if (!TOP.includes(k) && k in slots) textOf(spec[k], `$.${k}`);
   for (const [s, path] of texts) notation(s, path);
 
   if (spec.claim !== undefined) notation(spec.claim, '$.claim');
@@ -347,8 +363,24 @@ export function validate(spec, lib = {}) {
       }
       if (kind === 'text') {
         if (!isObj(a.text)) { add('spec-shape', `${ap}.text`, 'text is { slot, ...lines }', 'Give { "slot": "footer", "cue": "..." }.'); return; }
-        if (layout && a.text.slot && !slots[a.text.slot] && !['header', 'footer'].includes(a.text.slot)) add('slot-exists', `${ap}.text.slot`, `layout has no text slot "${a.text.slot}"`, `Use one of: header, footer, ${Object.keys(slots).join(', ')}.`);
+        const tslots = Object.keys(slots).filter((k) => k === 'header' || k === 'footer' || /^e\d$/.test(k));
+        if (!tslots.includes(a.text.slot)) add('slot-exists', `${ap}.text.slot`, `"${a.text.slot}" is not a text slot of flow "${flow}"`, `Use one of: ${tslots.join(', ')}.`);
+        else if (/^e\d$/.test(a.text.slot) && slotUse[a.text.slot]) add('slot-exists', `${ap}.text.slot`, `slot "${a.text.slot}" already holds a component`, 'Write the words into that component with a set act, or use the footer.');
         for (const [k, v] of Object.entries(a.text)) if (k !== 'slot' && typeof v === 'string') notation(v, `${ap}.text.${k}`);
+        return;
+      }
+      if (kind === 'relayout') {
+        const r = a.relayout;
+        if (!isObj(r)) { add('spec-shape', `${ap}.relayout`, 'relayout is { id, to } or { frame, flow, frameSettings, flowSettings }', 'Give { "id": "x", "to": "footer" }.'); return; }
+        if (r.id !== undefined || r.to !== undefined) {
+          if (!byId[r.id]) add('id-defined', `${ap}.relayout.id`, `no component has id "${r.id}"`, `Use one of: ${Object.keys(byId).join(', ')}.`);
+          if (typeof r.to !== 'string' || !/^(header|footer|relation|[vec][1-4])$/.test(r.to)) add('slot-exists', `${ap}.relayout.to`, `"${r.to}" is not a slot`, 'Use header, footer, v1-v4, e1-e4, c1-c4 or relation.');
+          for (const k of Object.keys(r)) if (!['id', 'to'].includes(k)) add('spec-shape', `${ap}.relayout.${k}`, `"${k}" does not go with a move of one component`, 'Give { id, to }, or a separate { frame, flow } relayout.');
+          return;
+        }
+        for (const k of Object.keys(r)) if (!['frame', 'flow', 'frameSettings', 'flowSettings'].includes(k)) add('spec-shape', `${ap}.relayout.${k}`, `"${k}" is not a relayout field`, 'Use frame, flow, frameSettings, flowSettings.');
+        if (r.frame !== undefined && !FRAMES[r.frame]) add('id-defined', `${ap}.relayout.frame`, `frame "${r.frame}" is not defined`, 'Use stack or beside.');
+        if (r.flow !== undefined && !FLOWS[r.flow]) add('id-defined', `${ap}.relayout.flow`, `flow "${r.flow}" is not defined`, 'Use one, across or down.');
         return;
       }
       if (kind === 'set') {
@@ -501,7 +533,6 @@ export function validate(spec, lib = {}) {
       else if (isObj(v)) for (const [k, y] of Object.entries(v)) walkText(y, `${path}.${k}`);
     };
     walkText(spec.header, '$.header'); walkText(spec.footer, '$.footer');
-    for (const k of Object.keys(spec)) if (!TOP.includes(k) && k in slots) walkText(spec[k], `$.${k}`);
     for (const c of Object.values(byId)) if (c.c.id !== onId && c.c.values) walkText(c.c.values, `${c.p}.values`);
     const actTexts = (list_, path) => (Array.isArray(list_) ? list_ : []).forEach((act, j) => {
       if (!isObj(act)) return;
@@ -563,23 +594,118 @@ export function validate(spec, lib = {}) {
     for (const e of withUnit.slice(1)) if (JSON.stringify(e.values.unit) !== u0) add('one-scale', `${e.p}.values.unit`, `"${e.c.id}" is compared in group "${g}" but its unit differs from "${withUnit[0].c.id}"`, `Give every component in "${g}" the same unit (${u0}).`);
   }
 
-  // --- check:density (warn)
+  // ---------- layout checks (spec/layout.md, rulings L1-L10) ----------
+  const kind = spec.kind || 'content';
+  const words_ = (t) => words(String(t).replace(/\[\[|\]\]/g, ''));
+  const slotOf = (e) => e.c.slot || '';
+  const zoneOf = (e) => slotPart(slotOf(e)).part;
+  const DOMAIN = (e) => e.card && e.card.tier === 'domain';
+  const WORDS_ONLY = (G && G.words) || ['text', 'list'];
+  const CONTEXT = (G && G.context) || [];
+
+  // --- check:zone-role: the header holds context only; a domain model there is an anchor
+  for (const e of Object.values(byId)) {
+    if (!e.card) continue;
+    const t = bare(e.c.type);
+    if (zoneOf(e) === 'header') {
+      if (DOMAIN(e) && e.c.anchor !== true) add('zone-role', `${e.p}.anchor`, `"${e.c.id}" is a model in the header; the header holds context`, 'Set "anchor": true if it is the model the visual works on, or move it to v1.');
+      else if (!DOMAIN(e) && CONTEXT.length && !CONTEXT.includes(t)) add('zone-role', `${e.p}.slot`, `"${e.c.id}" (${t}) is not context; the header holds a title, statement, step or anchor`, 'Put choices, entry and Check in the footer; the explanation in vK or eK.');
+    } else if (e.c.anchor === true) add('zone-role', `${e.p}.anchor`, `"${e.c.id}" is an anchor outside the header`, 'An anchor lives in the header; remove anchor, or put it in the header.');
+  }
+  steps.forEach((s, i) => {
+    if (!isObj(s)) return;
+    const on = isObj(s.expect) ? (typeof s.expect.on === 'string' ? s.expect.on : isObj(s.expect.on) ? s.expect.on.id : null) : null;
+    if (on && byId[on] && zoneOf(byId[on]) === 'header') add('zone-role', `$.steps[${i}].expect.on`, `the learner acts on "${on}" in the header`, 'The header is context; put what the learner acts on in vis or the footer.');
+    const exits = (list_, path) => (Array.isArray(list_) ? list_ : []).forEach((a, j) => {
+      if (!isObj(a)) return;
+      if (a.together) return exits(a.together, `${path}[${j}].together`);
+      const t = typeof a.target === 'string' ? { id: a.target } : a.target;
+      if (a.move && bare(a.move) === 'exit' && isObj(t) && t.part === undefined && byId[t.id] && byId[t.id].c.anchor === true) add('zone-role', `${path}[${j}]`, `anchor "${t.id}" leaves; an anchor keeps its place until a relayout moves it`, 'Use { "relayout": { "id": ..., "to": ... } }, or drop anchor.');
+    });
+    exits(s.do, `$.steps[${i}].do`);
+    if (isObj(s.right)) exits(s.right.do, `$.steps[${i}].right.do`);
+  });
+
+  // --- check:one-visual: a content board explains with one visual (or formula) in vis
+  if (kind === 'content' && comps.length) {
+    const vis = Object.values(byId).filter((e) => /^v\d$/.test(slotOf(e)));
+    const drawn = vis.filter((e) => e.card && !WORDS_ONLY.includes(bare(e.c.type)));
+    if (!vis.length) add('one-visual', '$.components', 'a content board has nothing in its visualisation (v1)', 'Put the model or formula the board explains in v1, or set kind to intro, section, divider or feedback.');
+    else if (!drawn.length && vis.every((e) => e.card)) add('one-visual', `${vis[0].p}.type`, 'a content board explains with a visual; v1 holds words only', 'Draw the idea (a model or formula) in v1, or set kind to intro or section for a words-only board.');
+  }
+
+  // --- static geometry: the solver over estimated heights (the drawn check measures the real ones)
+  if (G && G.board) {
+    const est = (key, w) => {
+      if (key === '$header' || key === '$footer') { const v = shorthandValues(key.slice(1), spec[key.slice(1)]); return v ? textHeight(v.text, v.role, w, lib.base && lib.base.type) : 0; }
+      const e = byId[key];
+      return e ? estimate({ type: bare(e.c.type), values: e.values || e.c.values }, w, { G, type: lib.base && lib.base.type, card: e.card }) : 0;
+    };
+    const members = [];
+    if (spec.header !== undefined) members.push({ key: '$header', slot: 'header' });
+    if (spec.footer !== undefined) members.push({ key: '$footer', slot: 'footer' });
+    for (const e of Object.values(byId)) if (e.c.slot && slots[e.c.slot]) members.push({ key: e.c.id, slot: e.c.slot });
+    const res = solve(plan({ frame, flow, frameSettings: spec.frameSettings, flowSettings: spec.flowSettings }, members), G, est);
+    const IH = G.board.height - 2 * G.pad;
+    if (res.zones.header && res.zones.header[3] > G.headerMax + 0.5 && !(isObj(spec.frameSettings) && spec.frameSettings.header === 'column'))
+      add('zone-share', '$.header', `the header takes about ${Math.round(res.zones.header[3])} units; at most ${G.headerMax} (a fifth of the board)`, 'Keep the header to its title, statement or anchor; move the rest to the footer or vis.', 'warn');
+    if (kind === 'content' && frame === 'stack' && res.zones.vis && res.zones.vis[3] < G.visMin * IH - 0.5)
+      add('zone-share', '$.components', `the visualisation keeps about ${Math.round((100 * res.zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.', 'warn');
+    if (res.over > 0.5) add('fit', '$.components', `the board runs about ${Math.round(res.over)} units past its usable height`, 'Cut repetition or split the board (type never shrinks).');
+  }
+
+  // --- check:footer-echo: the footer cue never repeats Max's line
+  const same = (a, b) => typeof a === 'string' && typeof b === 'string' && !!a.trim() && norm(a).replace(/[^\p{L}\p{N} ]/gu, '').trim() === norm(b).replace(/[^\p{L}\p{N} ]/gu, '').trim();
+  const cueOf = (v) => (typeof v === 'string' ? v : isObj(v) ? v.cue : undefined);
+  const lines = steps.filter(isObj).map((s) => s.line);
+  if (lines.some((l) => same(cueOf(spec.footer), l))) add('footer-echo', '$.footer.cue', 'the footer cue repeats Max\'s line word for word', 'Make the cue the action (what to tap or look at), not the line.');
+  steps.forEach((s, i) => {
+    if (!isObj(s)) return;
+    const walk = (list_, path, line) => (Array.isArray(list_) ? list_ : []).forEach((a, j) => {
+      if (!isObj(a)) return;
+      if (a.together) return walk(a.together, `${path}[${j}].together`, line);
+      if (isObj(a.text) && a.text.slot === 'footer' && same(a.text.cue, line)) add('footer-echo', `${path}[${j}].text.cue`, 'the footer cue repeats Max\'s line word for word', 'Make the cue the action (what to tap or look at), not the line.');
+    });
+    walk(s.do, `$.steps[${i}].do`, s.line);
+    if (isObj(s.right)) walk(s.right.do, `$.steps[${i}].right.do`, s.right.line);
+  });
+
+  // --- check:reading-load (warn): re-read words, elements, visible steps and one passage by band (L9)
   const band = lib.bands && lib.bands[spec.band];
   const dens = (band && (band.density || band.ceilings)) || {};
   const fb = CEILINGS[spec.band] || CEILINGS.middle;
-  const maxWords = dens.words ?? dens.wordsPerSlot ?? fb[0];
-  const maxItems = dens.items ?? dens.elements ?? fb[1];
-  for (const [s, path] of texts) {
-    const cap = /^\$\.(header|footer)/.test(path) ? Math.min(maxWords, HEADER_WORDS) : maxWords;
-    if (words(s) > cap) add('density', path, `${words(s)} words; the ceiling here is ${cap}`, 'Say less; move detail to the tutor line.', 'warn');
-  }
+  const cap = { words: dens.words ?? fb[0], items: dens.items ?? fb[1], steps: dens.steps ?? fb[2], passage: dens.passage ?? fb[3] };
+  let reread = 0, elements = 0, worked = 0;
+  const passages = [];
+  const read = (t, path, passage) => {
+    if (typeof t !== 'string' || !t.trim()) return;
+    if (passage && words_(t) > 8) { passages.push([t, path]); elements++; } else reread += words_(t);
+  };
+  if (isObj(spec.header)) { read(spec.header.title, '$.header.title'); read(spec.header.eyebrow, '$.header.eyebrow'); read(spec.header.statement, '$.header.statement', true); elements++; }
+  else if (typeof spec.header === 'string') { read(spec.header, '$.header'); elements++; }
+  if (spec.footer !== undefined) { read(cueOf(spec.footer) ?? (isObj(spec.footer) ? spec.footer.caption : undefined), '$.footer'); elements++; }
   for (const e of Object.values(byId)) {
     if (!e.values) continue;
-    for (const [n, v] of Object.entries(e.values)) {
-      if (!Array.isArray(v)) continue;
-      const cap = bare(e.c.type) === 'table' && n === 'rows' ? TABLE_ROWS : maxItems;
-      if (v.length > cap) add('density', `${e.p}.values.${n}`, `${v.length} items; the ceiling is ${cap}`, 'Show fewer, or split the board.', 'warn');
+    const t = bare(e.c.type), v = e.values;
+    if (t === 'text') { read(v.text, `${e.p}.values.text`, ['body', 'statement', 'aside'].includes(v.role)); if (!['body', 'statement', 'aside'].includes(v.role) || words_(v.text || '') <= 8) elements++; continue; }
+    elements++;
+    for (const [n, x] of Object.entries(v)) {
+      if (Array.isArray(x)) {
+        const tableRows = t === 'table' && n === 'rows';
+        if (tableRows && x.length > TABLE_ROWS) add('reading-load', `${e.p}.values.${n}`, `${x.length} rows; a table shows at most ${TABLE_ROWS}`, 'Show fewer rows, or split the board.', 'warn');
+        if (['items', 'lines', 'working'].includes(n) && ['maths-text', 'story'].includes(t)) worked = Math.max(worked, x.length);
+        if (['options', 'items', 'labels', 'legend'].includes(n)) for (const y of x) if (typeof y === 'string') reread += words_(y);
+      } else if (typeof x === 'string' && ['label', 'caption', 'lead', 'legend', 'title'].includes(n)) reread += words_(x);
+      else if (typeof x === 'string' && n === 'text') read(x, `${e.p}.values.text`, t === 'callout');
     }
+  }
+  if (reread > cap.words) add('reading-load', '$.components', `${reread} words to re-read (labels, options, legends, controls, header and footer); band ${spec.band || 'middle'} reads at most ${cap.words}`, 'Say less on the board; move detail to the tutor line.', 'warn');
+  if (elements > cap.items) add('reading-load', '$.components', `${elements} elements; band ${spec.band || 'middle'} takes at most ${cap.items}`, 'Show fewer things, or split the board.', 'warn');
+  if (worked > cap.steps) add('reading-load', '$.components', `${worked} visible steps of working; band ${spec.band || 'middle'} shows at most ${cap.steps}`, 'Show fewer lines at once, or split the board.', 'warn');
+  if (passages.length > 1) add('reading-load', passages[1][1], `${passages.length} passages; a board reads one passage at most`, 'Keep one passage; make the rest labels or tutor lines.', 'warn');
+  for (const [t, path] of passages) {
+    if (!cap.passage) add('reading-load', path, `band ${spec.band} reads no passage (${words_(t)} words)`, 'Use a short label; say the rest in the tutor line.', 'warn');
+    else if (words_(t) > cap.passage) add('reading-load', path, `a passage of ${words_(t)} words; at most ${cap.passage}`, 'Cut the passage, or split the board.', 'warn');
   }
   return E;
 }

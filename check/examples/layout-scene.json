@@ -5,31 +5,32 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "scene",
-  "callout": "A tank holds 12 litres.",
+  "frame": "beside",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "model",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 3,
-        "denominator": 4
-      },
+      "values": { "numerator": 3, "denominator": 4 },
       "role": "explanation",
       "focus": true
     },
     {
       "id": "b",
-      "slot": "body",
+      "slot": "e1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "The story goes here."
-      },
+      "values": { "kind": "card", "label": "The story goes here." },
       "role": "explanation"
+    },
+    {
+      "id": "callout",
+      "slot": "c1",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "A tank holds 12 litres." }
     }
   ],
   "steps": [
@@ -37,20 +38,7 @@
       "id": "look",
       "by": "app",
       "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "b"
-            }
-          ]
-        }
-      ]
+      "do": [{ "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "b" }] }]
     }
   ]
 }

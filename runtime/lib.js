@@ -4,7 +4,7 @@
 // and checks that need it are skipped.
 
 const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layouts', 'moves', 'sounds', 'verbs'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs'];
 
 import { bare } from './resolve.js';
 
@@ -46,14 +46,6 @@ function shapeStates(raw) {
   return out;
 }
 
-function shapeLayouts(raw) {
-  const m = byId(raw, 'layouts');
-  if (!m) return undefined;
-  for (const [id, lay] of Object.entries(m)) {
-    m[id] = { ...lay, slots: byId(lay.slots || {}) };
-  }
-  return m;
-}
 
 // Hue names from tokens.json, wherever it keeps them.
 function shapeHues(tokens) {
@@ -81,7 +73,8 @@ export function shapeLib(raw = {}) {
     widgets,
     profiles: raw.profiles,
     bands: byId(base.bands, 'bands'),
-    layouts: shapeLayouts(base.layouts),
+    layout: base.layout,
+    presets: base.layout ? byId(base.layout.presets) : undefined,
     states: shapeStates(base.states),
     moves: byId(base.moves, 'moves'),
     sounds: byId(base.sounds, 'sounds'),
@@ -140,6 +133,6 @@ export function pointer(lib) {
     version: lib.version,
     how: 'Widget first: route { widget, object }. Else route a need. Then schema, fill, check.',
     widgets, components,
-    layouts: lib.layouts ? Object.keys(lib.layouts) : [],
+    layout: lib.layout ? { frames: Object.keys(lib.layout.frames || {}), flows: Object.keys(lib.layout.flows || {}), slots: 'header, footer, v1-v4, e1-e4, c1-c4, relation', kinds: Object.keys(lib.layout.kinds || {}), presets: Object.keys(lib.presets || {}), read: 'canvas://base/layout' } : undefined,
   };
 }

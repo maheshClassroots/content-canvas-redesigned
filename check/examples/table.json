@@ -1,17 +1,54 @@
 {
-  "ccr": 1, "key": "table-missing", "band": "middle", "layout": "page", "layoutSettings": { "arrangement": "centred" },
-  "moment": "model", "claim": "Each bag holds six apples.",
+  "ccr": 1,
+  "key": "table-missing",
+  "band": "middle",
+  "kind": "intro",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": "Each bag holds six apples.",
   "header": { "title": "Bags of apples" },
   "components": [
-    { "id": "grid", "slot": "body", "type": "table", "variant": "grid",
-      "values": { "columns": ["Bags", "Apples"], "rows": [["1", "6"], ["2", "12"], ["3", "?"]] }, "role": "explanation", "focus": true }
+    {
+      "id": "grid",
+      "slot": "v1",
+      "type": "table",
+      "variant": "grid",
+      "values": { "columns": ["Bags", "Apples"], "rows": [["1", "6"], ["2", "12"], ["3", "?"]] },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "Each bag holds six apples.",
-      "do": [ { "state": "emphasis", "target": { "id": "grid", "part": "cell", "index": 1 } } ] },
-    { "id": "sorted", "by": "app", "line": "Sorted by apples.",
-      "do": [ { "set": { "id": "grid", "values": { "rows": [["3", "18"], ["2", "12"], ["1", "6"]], "sortedBy": 1 } } } ] },
-    { "id": "pairs", "by": "app", "line": "As pairs.",
-      "do": [ { "set": { "id": "grid", "values": { "kind": "key-value", "columns": [], "rows": [["Parts", "4"], ["Shaded", "3"], ["Fraction", "3/4"]], "sortedBy": -1 } } } ] }
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Each bag holds six apples.",
+      "do": [{ "state": "emphasis", "target": { "id": "grid", "part": "cell", "index": 1 } }]
+    },
+    {
+      "id": "sorted",
+      "by": "app",
+      "line": "Sorted by apples.",
+      "do": [{ "set": { "id": "grid", "values": { "rows": [["3", "18"], ["2", "12"], ["1", "6"]], "sortedBy": 1 } } }]
+    },
+    {
+      "id": "pairs",
+      "by": "app",
+      "line": "As pairs.",
+      "do": [
+        {
+          "set": {
+            "id": "grid",
+            "values": {
+              "kind": "key-value",
+              "columns": [],
+              "rows": [["Parts", "4"], ["Shaded", "3"], ["Fraction", "3/4"]],
+              "sortedBy": -1
+            }
+          }
+        }
+      ]
+    }
   ]
 }

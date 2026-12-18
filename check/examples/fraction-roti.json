@@ -1,17 +1,40 @@
 {
-  "ccr": 1, "key": "fraction-roti", "band": "middle", "profile": "learn", "layout": "stage", "moment": "try",
+  "ccr": 1,
+  "key": "fraction-roti",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
   "claim": "One of four equal parts is one quarter.",
   "components": [
-    { "id": "roti", "slot": "model", "type": "fraction", "variant": "circle",
-      "values": { "numerator": 0, "denominator": 4, "cut": false, "material": "roti", "shadeable": true }, "role": "explanation", "focus": true }
+    {
+      "id": "roti",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": { "numerator": 0, "denominator": 4, "cut": false, "material": "roti", "shadeable": true },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "cut", "by": "app", "line": "Watch: we cut the roti into four equal parts.",
-      "do": [ { "move": "split", "target": { "id": "roti" } } ] },
-    { "id": "take", "by": "learner", "line": "Shade one part.",
+    {
+      "id": "cut",
+      "by": "app",
+      "line": "Watch: we cut the roti into four equal parts.",
+      "do": [{ "move": "split", "target": { "id": "roti" } }]
+    },
+    {
+      "id": "take",
+      "by": "learner",
+      "line": "Shade one part.",
       "expect": { "verb": "shade", "on": "roti", "answer": { "count": 1 } },
       "ladder": { "reply": "Tap one of the four parts.", "show": "auto" },
-      "right": { "line": "One of four equal parts: one quarter.",
-        "do": [ { "text": { "slot": "label", "caption": "1 of 4 equal parts" } } ] } }
+      "right": {
+        "line": "One of four equal parts: one quarter.",
+        "do": [{ "text": { "slot": "e1", "caption": "1 of 4 equal parts" } }]
+      }
+    }
   ]
 }

@@ -5,41 +5,27 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "page",
-  "layoutSettings": {
-    "arrangement": "title"
-  },
-  "title": "A title page",
-  "sub": "A sub line",
+  "kind": "intro",
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "mascot",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Mascot here."
-      },
+      "values": { "kind": "card", "label": "Mascot here." },
       "role": "explanation",
       "focus": true
+    },
+    {
+      "id": "sub",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "A sub line" }
     }
   ],
-  "steps": [
-    {
-      "id": "look",
-      "by": "app",
-      "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }],
+  "header": { "title": "A title page" }
 }

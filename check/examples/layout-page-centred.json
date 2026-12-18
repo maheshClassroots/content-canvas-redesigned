@@ -5,40 +5,20 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "page",
-  "layoutSettings": {
-    "arrangement": "centred"
-  },
-  "title": "A page",
+  "kind": "intro",
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "body",
+      "slot": "v1",
       "type": "surface",
       "variant": "block",
-      "values": {
-        "kind": "card",
-        "label": "Body words."
-      },
+      "values": { "kind": "card", "label": "Body words." },
       "role": "explanation",
       "focus": true
     }
   ],
-  "steps": [
-    {
-      "id": "look",
-      "by": "app",
-      "line": "Look.",
-      "do": [
-        {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "steps": [{ "id": "look", "by": "app", "line": "Look.", "do": [{ "together": [{ "move": "enter", "target": "a" }] }] }],
+  "header": { "title": "A page" }
 }

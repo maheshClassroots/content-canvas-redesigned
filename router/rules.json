@@ -1,5 +1,5 @@
 {
-  "about": "Ordered refusals, gates, defaults and layouts for route(need) (D2: no scores). First match wins in each list. Expressions use runtime/expr.js over the need: model, visual, idea, asks, form, whole, given, grade, band, moment, every key of need.numbers, and largest (the biggest number given). numbers may be a list ([\"3/4\"], [12, 3]): then fractions, wholes (how many of each), num and den (the first fraction), first and second (the first two whole numbers) are named too, and reads turn them into a candidate's values.",
+  "about": "Ordered refusals, gates, defaults and layout presets for route(need) (D2: no scores). First match wins in each list. Expressions use runtime/expr.js over the need: model, visual, idea, asks, form, whole, given, grade, band, moment, every key of need.numbers, and largest (the biggest number given). numbers may be a list ([\"3/4\"], [12, 3]): then fractions, wholes (how many of each), num and den (the first fraction), first and second (the first two whole numbers) are named too, and reads turn them into a candidate's values.",
   "gradeBands": {
     "early": [
       1,
@@ -122,15 +122,15 @@
       ]
     }
   ],
-  "layouts": [
+  "presets": [
     {
       "id": "rule:layout-ask-when-learner-acts",
       "when": "moment == 'try' || moment == 'check'",
-      "layout": "ask"
+      "preset": "ask"
     },
     {
       "id": "rule:layout-stage",
-      "layout": "stage"
+      "preset": "stage"
     }
   ],
   "reads": [

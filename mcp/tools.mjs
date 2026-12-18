@@ -238,23 +238,30 @@ function boardSchema(L) {
   const str = { type: 'string' };
   const ref = { anyOf: [str, { type: 'object', properties: { id: str, part: str, index: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'array', items: { type: 'integer', minimum: 0 } }, { type: 'object', properties: { where: { type: 'object' } }, required: ['where'] }] }, where: { type: 'object' } }, required: ['id'], additionalProperties: false }] };
   const ids = (m) => (m ? { enum: Object.keys(m) } : str);
+  const slot = { $ref: '#/$defs/slot' }, fset = { $ref: '#/$defs/fs' }, wset = { $ref: '#/$defs/ws' };
+  const defs = { slot: { type: 'string', pattern: '^(header|footer|relation|[vec][1-4])$' },
+    fs: { type: 'object', properties: { mirror: { type: 'boolean' }, header: { enum: ['top', 'column', 'side'] }, split: { enum: ['half', 'major'] } }, additionalProperties: false },
+    ws: { type: 'object', properties: { explain: { enum: ['under', 'beside'] } }, additionalProperties: false } };
   const act = { oneOf: [
     { type: 'object', properties: { move: ids(L.moves), target: ref, args: { type: 'object' }, stressed: { type: 'boolean' } }, required: ['move'], additionalProperties: false },
     { type: 'object', properties: { state: ids(L.states), target: ref, flag: { enum: ['revealed', 'complete'] } }, required: ['state', 'target'], additionalProperties: false },
     { type: 'object', properties: { set: { type: 'object', properties: { id: str, values: { type: 'object' } }, required: ['id', 'values'] } }, required: ['set'], additionalProperties: false },
     { type: 'object', properties: { text: { type: 'object', properties: { slot: str }, required: ['slot'] } }, required: ['text'], additionalProperties: false },
     { type: 'object', properties: { sound: ids(L.sounds) }, required: ['sound'], additionalProperties: false },
+    { type: 'object', properties: { relayout: { type: 'object', properties: { id: str, to: slot, frame: str, flow: str, frameSettings: fset, flowSettings: wset } } }, required: ['relayout'], additionalProperties: false },
     { type: 'object', properties: { together: { type: 'array', items: { $ref: '#/$defs/act' } } }, required: ['together'], additionalProperties: false },
   ] };
   return {
     $schema: S, $id: 'canvas://schema/board', title: 'board spec', type: 'object',
-    $defs: { act, acts: { type: 'array', items: { $ref: '#/$defs/act' } }, ref },
+    $defs: { act, acts: { type: 'array', items: { $ref: '#/$defs/act' } }, ref, ...defs },
     properties: {
       ccr: { const: 1 }, key: str, band: ids(L.bands), profile: L.profiles ? { enum: Object.keys(L.profiles) } : str,
-      layout: ids(L.layouts), layoutSettings: { type: 'object', properties: { mirror: { type: 'boolean' }, zones: {}, arrangement: str }, additionalProperties: false },
+      kind: { enum: Object.keys((L.layout || {}).kinds || { content: 1 }) }, frame: { enum: ['stack', 'beside'] }, flow: { enum: ['one', 'across', 'down'] },
+      frameSettings: fset, flowSettings: wset,
       moment: { enum: MOMENTS }, claim: { type: 'string', description: 'one sentence' },
-      header: { type: 'object', additionalProperties: str }, footer: { type: 'object', additionalProperties: str },
-      components: { type: 'array', items: { type: 'object', properties: { id: str, slot: str, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
+      header: { type: 'object', properties: { title: str, statement: str, eyebrow: str, caption: str }, additionalProperties: false },
+      footer: { type: 'object', properties: { cue: str, caption: str }, additionalProperties: false },
+      components: { type: 'array', items: { type: 'object', properties: { id: str, slot, anchor: { type: 'boolean' }, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
       steps: { type: 'array', items: { type: 'object', properties: {
         id: str, by: { enum: ['app', 'learner', 'tutor'] }, line: str, do: { $ref: '#/$defs/acts' },
         expect: { type: 'object', properties: { verb: str, on: ref, answer: {} }, required: ['verb', 'on', 'answer'] },
@@ -262,8 +269,8 @@ function boardSchema(L) {
         right: { type: 'object', properties: { line: str, do: { $ref: '#/$defs/acts' } }, additionalProperties: false },
       }, required: ['id', 'by'], additionalProperties: false } },
     },
-    required: ['ccr', 'key', 'band', 'layout', 'components', 'steps'],
-    description: 'Text slots of the layout may also appear as top-level fields.',
+    required: ['ccr', 'key', 'band', 'components', 'steps'],
+    description: 'canvas://base/layout: header, footer hold several; v1-v4, e1-e4, c1-c4, relation one.',
   };
 }
 

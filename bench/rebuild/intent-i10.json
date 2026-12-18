@@ -1,12 +1,29 @@
 {
-  "ccr": 1, "key": "intent-i10", "band": "upper", "profile": "learn", "layout": "stage", "moment": "introduce",
+  "ccr": 1,
+  "key": "intent-i10",
+  "band": "upper",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "introduce",
   "claim": "Each term is the one before plus 2.",
   "components": [
-    { "id": "pattern", "slot": "model", "type": "dot-field", "variant": "growing",
-      "values": { "shape": "odd", "terms": 4, "blank": 1, "notes": ["1", "2", "3", "4"] }, "role": "explanation", "focus": true }
+    {
+      "id": "pattern",
+      "slot": "v1",
+      "type": "dot-field",
+      "variant": "growing",
+      "values": { "shape": "odd", "terms": 4, "blank": 1, "notes": ["1", "2", "3", "4"] },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "1 dot, then 3, then 5: each picture is the one before and 2 more dots. The 4th box is yours to fill.",
-      "do": [ { "move": "enter", "target": { "id": "pattern" } } ] }
+    {
+      "id": "look",
+      "by": "app",
+      "line": "1 dot, then 3, then 5: each picture is the one before and 2 more dots. The 4th box is yours to fill.",
+      "do": [{ "move": "enter", "target": { "id": "pattern" } }]
+    }
   ]
 }

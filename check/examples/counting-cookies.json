@@ -3,22 +3,48 @@
   "key": "counting-cookies",
   "band": "middle",
   "profile": "practice",
-  "layout": "stage",
+  "frame": "stack",
+  "flow": "one",
   "moment": "try",
   "claim": "One of 3 equal groups is one third of the cookies.",
   "components": [
-    { "id": "set", "slot": "model", "type": "counting", "variant": "groups",
-      "values": { "groups": 3, "perGroup": 4, "thing": "cookie", "dealt": false }, "role": "explanation", "focus": true }
+    {
+      "id": "set",
+      "slot": "v1",
+      "type": "counting",
+      "variant": "groups",
+      "values": { "groups": 3, "perGroup": 4, "thing": "cookie", "dealt": false },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "deal", "by": "app", "line": "Deal the 12 cookies into 3 equal groups.",
-      "do": [ { "move": "deal", "target": { "id": "set" } } ] },
-    { "id": "count", "by": "app", "line": "Each group has 4 cookies.",
-      "do": [ { "move": "enter", "target": { "id": "set", "part": "count", "index": 0 } } ] },
-    { "id": "take", "by": "learner", "line": "Shade the cookies of one group.",
+    {
+      "id": "deal",
+      "by": "app",
+      "line": "Deal the 12 cookies into 3 equal groups.",
+      "do": [{ "move": "deal", "target": { "id": "set" } }]
+    },
+    {
+      "id": "count",
+      "by": "app",
+      "line": "Each group has 4 cookies.",
+      "do": [{ "move": "enter", "target": { "id": "set", "part": "count", "index": 0 } }]
+    },
+    {
+      "id": "take",
+      "by": "learner",
+      "line": "Shade the cookies of one group.",
       "expect": { "verb": "pick", "on": { "id": "set", "part": "thing" }, "answer": { "whole": true } },
-      "ladder": { "reply": "Keep to one group: the cookies dealt together.", "hints": ["Tap the cookies of one group."], "show": "auto" },
-      "right": { "line": "One whole group: one third of the cookies.",
-        "do": [ { "text": { "slot": "label", "caption": "4 of 12 is one third" } } ] } }
+      "ladder": {
+        "reply": "Keep to one group: the cookies dealt together.",
+        "hints": ["Tap the cookies of one group."],
+        "show": "auto"
+      },
+      "right": {
+        "line": "One whole group: one third of the cookies.",
+        "do": [{ "text": { "slot": "e1", "caption": "4 of 12 is one third" } }]
+      }
+    }
   ]
 }

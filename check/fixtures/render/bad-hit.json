@@ -1,13 +1,31 @@
 {
-  "ccr": 1, "key": "bad-hit", "band": "middle", "profile": "learn", "layout": "row", "moment": "try",
+  "ccr": 1,
+  "key": "bad-hit",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "across",
+  "moment": "try",
   "claim": "Twenty counters in a small slot are too small to tap.",
   "components": [
-    { "id": "dots", "slot": "model-1", "type": "counting", "variant": "counters", "values": { "count": 20, "perRow": 10, "want": 3 }, "role": "explanation", "focus": true }
+    {
+      "id": "dots",
+      "slot": "v1",
+      "type": "counting",
+      "variant": "counters",
+      "values": { "count": 20, "perRow": 10, "want": 3 },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "pick", "by": "learner", "line": "Pick three counters.",
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Pick three counters.",
       "expect": { "verb": "pick", "on": { "id": "dots", "part": "thing" }, "answer": { "count": 3 } },
       "ladder": { "reply": "Tap three of them.", "show": "auto" },
-      "right": { "line": "Yes." } }
+      "right": { "line": "Yes." }
+    }
   ]
 }

@@ -167,3 +167,80 @@ export function matchAnswer(entry, answer, value) {
     return want === got;
   });
 }
+
+// ---------- old layouts (spec/layout.md §9): "layout": "<preset or alias>" -> frame, flow, slots ----------
+
+const BOARD_FIELDS = ['ccr', 'key', 'band', 'profile', 'kind', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
+const OLD_ROLE = { label: 'caption', callout: 'body', title: 'heading', sub: 'body', nudge: 'cue', stem: 'statement', givens: 'body', badge: 'caption' };
+
+/** presetOf(G, id) -> [name, preset] for a preset name or an old alias ("P05", "layout:P05"); null when none. */
+export function presetOf(G, id) {
+  const all = (G && G.presets) || {};
+  const b = bare(id);
+  if (all[b]) return [b, all[b]];
+  for (const [n, p] of Object.entries(all)) if ((p.aliases || []).some((a) => a === id || bare(a) === b)) return [n, p];
+  return null;
+}
+
+/**
+ * fromLayout(spec, G) -> the spec in the new form (frame, flow, kind, new slot names), or the spec itself when it
+ * names no old layout. Old top-level text slots become text components (a title in the header shorthand); text acts
+ * move with their slot. A second component for a one-component slot falls to the next home (v -> e -> footer).
+ */
+export function fromLayout(spec, G) {
+  if (!isObj(spec) || spec.layout === undefined) return spec;
+  const hit = presetOf(G, spec.layout);
+  if (!hit) return spec;
+  const [, p] = hit;
+  const ls = isObj(spec.layoutSettings) ? spec.layoutSettings : {};
+  const arr = (p.arrangements || {})[ls.arrangement] || {};
+  const out = {};
+  const fset = { ...(p.frameSettings || {}), ...(arr.frameSettings || {}) };
+  if (ls.mirror) fset.mirror = true;
+  for (const [k, v] of Object.entries(spec)) {
+    if (k === 'layout') {
+      if (spec.kind || p.kind) out.kind = spec.kind || p.kind;
+      out.frame = arr.frame || p.frame;
+      out.flow = arr.flow || p.flow;
+      if (Object.keys(fset).length) out.frameSettings = fset;
+    } else if (k !== 'layoutSettings' && (BOARD_FIELDS.includes(k) || !(k in p.slots))) out[k] = v;
+  }
+  const map = p.slots;
+  const taken = new Set();
+  const home = (slot) => {
+    let s = map[slot] || slot;
+    while (/^[vec][1-4]$|^relation$/.test(s) && taken.has(s)) s = s[0] === 'v' ? `e${s.slice(1)}` : 'footer';
+    if (s !== 'header' && s !== 'footer') taken.add(s);
+    return s;
+  };
+  const comps = (Array.isArray(spec.components) ? spec.components : []).map((c) => (isObj(c) ? { ...c, slot: home(c.slot) } : c));
+  for (const k of Object.keys(p.slots)) {
+    const v = spec[k];
+    if (v === undefined || BOARD_FIELDS.includes(k)) continue;
+    const to = home(k);
+    if (to === 'header' && k === 'title' && out.header === undefined && typeof v === 'string') { out.header = { title: v }; continue; }
+    const text = typeof v === 'string' ? v : isObj(v) ? (v.title ?? v.caption ?? v.cue ?? v.statement ?? v.text ?? v.line ?? v.body) : undefined;
+    if (text === undefined) continue;
+    const role = isObj(v) && v.title !== undefined ? 'heading' : isObj(v) && v.cue !== undefined ? 'cue' : isObj(v) && v.statement !== undefined ? 'statement' : OLD_ROLE[k.split('-')[0]] || 'body';
+    const c = { id: k, slot: to, type: 'text', variant: 'line', values: { role, text } };
+    if (to === 'header') comps.unshift(c); else comps.push(c);
+  }
+  out.components = comps;
+  const acts = (list) => (Array.isArray(list) ? list.map((a) => {
+    if (!isObj(a)) return a;
+    if (Array.isArray(a.together)) return { ...a, together: acts(a.together) };
+    if (isObj(a.text) && map[a.text.slot]) return { ...a, text: { ...a.text, slot: map[a.text.slot] } };
+    return a;
+  }) : list);
+  if (Array.isArray(spec.steps)) {
+    out.steps = spec.steps.map((st) => {
+      if (!isObj(st)) return st;
+      const s = { ...st };
+      if (s.do) s.do = acts(s.do);
+      if (isObj(s.right) && s.right.do) s.right = { ...s.right, do: acts(s.right.do) };
+      if (isObj(s.ladder) && Array.isArray(s.ladder.show)) s.ladder = { ...s.ladder, show: acts(s.ladder.show) };
+      return s;
+    });
+  }
+  return out;
+}

@@ -5,41 +5,20 @@
   "profile": "learn",
   "moment": "model",
   "claim": "A layout check.",
-  "layout": "readout",
-  "layoutSettings": {
-    "arrangement": "twoControls"
-  },
+  "frame": "stack",
+  "flow": "one",
   "components": [
     {
       "id": "a",
-      "slot": "diagram",
+      "slot": "v1",
       "type": "fraction",
       "variant": "bar",
-      "values": {
-        "numerator": 3,
-        "denominator": 4
-      },
+      "values": { "numerator": 3, "denominator": 4 },
       "role": "explanation",
       "focus": true
     },
-    {
-      "id": "x",
-      "slot": "control-1",
-      "type": "button",
-      "variant": "action",
-      "values": {
-        "label": "Less"
-      }
-    },
-    {
-      "id": "y",
-      "slot": "control-2",
-      "type": "button",
-      "variant": "action",
-      "values": {
-        "label": "More"
-      }
-    }
+    { "id": "x", "slot": "footer", "type": "button", "variant": "action", "values": { "label": "Less" } },
+    { "id": "y", "slot": "footer", "type": "button", "variant": "action", "values": { "label": "More" } }
   ],
   "steps": [
     {
@@ -48,20 +27,7 @@
       "line": "Look.",
       "do": [
         {
-          "together": [
-            {
-              "move": "enter",
-              "target": "a"
-            },
-            {
-              "move": "enter",
-              "target": "x"
-            },
-            {
-              "move": "enter",
-              "target": "y"
-            }
-          ]
+          "together": [{ "move": "enter", "target": "a" }, { "move": "enter", "target": "x" }, { "move": "enter", "target": "y" }]
         }
       ]
     }

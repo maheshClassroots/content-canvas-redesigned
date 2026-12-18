@@ -2,21 +2,48 @@
   "ccr": 1,
   "key": "story-road",
   "band": "middle",
-  "layout": "scene",
+  "frame": "beside",
+  "flow": "one",
   "moment": "model",
   "claim": "One third of the road is 4 km, so the whole road is 4 × 3 = 12 km.",
   "header": { "title": "The way to school" },
   "components": [
-    { "id": "road", "slot": "model", "type": "story", "preset": "road-thirds", "values": { "labels": ["4 km", "", ""] }, "role": "context" },
-    { "id": "say", "slot": "body", "type": "text", "variant": "line",
-      "values": { "role": "statement", "text": "The bus has gone one third of the way: 4 km." }, "role": "explanation", "focus": true }
+    {
+      "id": "road",
+      "slot": "v1",
+      "type": "story",
+      "preset": "road-thirds",
+      "values": { "labels": ["4 km", "", ""] },
+      "role": "context"
+    },
+    {
+      "id": "say",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "statement", "text": "The bus has gone one third of the way: 4 km." },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "A road from home to school in three equal parts.",
-      "do": [ { "move": "enter", "target": { "id": "road" } } ] },
-    { "id": "same", "by": "app", "line": "Every part is the same: 4 km.",
-      "do": [ { "set": { "id": "road", "values": { "labels": ["4 km", "4 km", "4 km"] } } } ] },
-    { "id": "whole", "by": "app", "line": "So the whole road is 12 km.",
-      "do": [ { "set": { "id": "road", "values": { "total": "Total = 12 km", "done": 3, "at": 3 } } } ] }
+    {
+      "id": "look",
+      "by": "app",
+      "line": "A road from home to school in three equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "road" } }]
+    },
+    {
+      "id": "same",
+      "by": "app",
+      "line": "Every part is the same: 4 km.",
+      "do": [{ "set": { "id": "road", "values": { "labels": ["4 km", "4 km", "4 km"] } } }]
+    },
+    {
+      "id": "whole",
+      "by": "app",
+      "line": "So the whole road is 12 km.",
+      "do": [{ "set": { "id": "road", "values": { "total": "Total = 12 km", "done": 3, "at": 3 } } }]
+    }
   ]
 }

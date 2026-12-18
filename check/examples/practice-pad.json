@@ -2,38 +2,33 @@
   "ccr": 1,
   "key": "practice-pad",
   "band": "middle",
-  "layout": "ask",
-  "layoutSettings": {
-    "arrangement": "entry"
-  },
+  "frame": "stack",
+  "flow": "one",
   "moment": "try",
-  "claim": "Three groups of eight make twenty-four.",
   "components": [
     {
       "id": "keys",
-      "slot": "stem",
+      "slot": "footer",
       "type": "pad",
       "variant": "keys",
-      "values": {
-        "mode": "whole",
-        "digits": 2,
-        "answer": "24",
-        "blank": "answer",
-        "point": "down"
-      },
+      "values": { "mode": "whole", "digits": 2, "answer": "24", "blank": "answer", "point": "down" },
       "role": "instruction",
       "focus": true
     },
     {
       "id": "answer",
-      "slot": "control",
+      "slot": "footer",
       "type": "blank",
       "variant": "slot",
-      "values": {
-        "lead": "3 × 8 =",
-        "size": "figure"
-      },
+      "values": { "lead": "3 × 8 =", "size": "figure" },
       "role": "instruction"
+    },
+    {
+      "id": "claim",
+      "slot": "footer",
+      "type": "text",
+      "variant": "line",
+      "values": { "role": "body", "text": "Three groups of eight make twenty-four." }
     }
   ],
   "steps": [
@@ -41,33 +36,15 @@
       "id": "look",
       "by": "app",
       "line": "Three groups of eight. How many in all?",
-      "do": [
-        {
-          "state": "emphasis",
-          "target": {
-            "id": "answer",
-            "part": "blank"
-          }
-        }
-      ]
+      "do": [{ "state": "emphasis", "target": { "id": "answer", "part": "blank" } }]
     },
     {
       "id": "enter",
       "by": "learner",
       "line": "Key in the answer.",
-      "expect": {
-        "verb": "key",
-        "on": "keys",
-        "answer": 24
-      },
-      "ladder": {
-        "reply": "Count on in eights: 8, 16, ...",
-        "hints": ["8 + 8 + 8"],
-        "show": "auto"
-      },
-      "right": {
-        "line": "Yes, three eights make twenty-four."
-      }
+      "expect": { "verb": "key", "on": "keys", "answer": 24 },
+      "ladder": { "reply": "Count on in eights: 8, 16, ...", "hints": ["8 + 8 + 8"], "show": "auto" },
+      "right": { "line": "Yes, three eights make twenty-four." }
     }
   ],
   "profile": "practice"

@@ -1,18 +1,41 @@
 {
-  "ccr": 1, "key": "fraction-bar-shade", "band": "middle", "profile": "learn", "layout": "stage", "moment": "try",
+  "ccr": 1,
+  "key": "fraction-bar-shade",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
   "claim": "Three of four equal parts is three quarters.",
   "header": { "title": "Three quarters" },
   "components": [
-    { "id": "bar", "slot": "model", "type": "fraction", "variant": "bar",
-      "values": { "numerator": 0, "denominator": 4, "shadeable": true }, "role": "explanation", "focus": true }
+    {
+      "id": "bar",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": { "numerator": 0, "denominator": 4, "shadeable": true },
+      "role": "explanation",
+      "focus": true
+    }
   ],
   "steps": [
-    { "id": "look", "by": "app", "line": "The bar is cut into four equal parts.",
-      "do": [ { "move": "enter", "target": { "id": "bar" } }, { "state": "emphasis", "target": { "id": "bar" } } ] },
-    { "id": "shade", "by": "learner", "line": "Shade three quarters of the bar.",
+    {
+      "id": "look",
+      "by": "app",
+      "line": "The bar is cut into four equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "bar" } }, { "state": "emphasis", "target": { "id": "bar" } }]
+    },
+    {
+      "id": "shade",
+      "by": "learner",
+      "line": "Shade three quarters of the bar.",
       "expect": { "verb": "shade", "on": "bar", "answer": { "count": 3 } },
       "ladder": { "reply": "Count the parts you shaded.", "hints": ["Each part is one quarter."], "show": "auto" },
-      "right": { "line": "Yes. Three of four equal parts: three quarters.",
-        "do": [ { "set": { "id": "bar", "values": { "label": "3/4" } } } ] } }
+      "right": {
+        "line": "Yes. Three of four equal parts: three quarters.",
+        "do": [{ "set": { "id": "bar", "values": { "label": "3/4" } } }]
+      }
+    }
   ]
 }

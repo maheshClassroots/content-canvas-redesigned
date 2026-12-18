@@ -11,8 +11,8 @@
     "hint": { "means": "one optional hint", "kind": "string", "optional": true }
   },
   "template": {
-    "ccr": 1, "layout": "stage", "moment": "try", "claim": { "$hole": "claim" },
-    "components": [ { "$hole": "model", "id": "model", "slot": "model", "role": "explanation", "focus": true } ],
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try", "claim": { "$hole": "claim" },
+    "components": [ { "$hole": "model", "id": "model", "slot": "v1", "role": "explanation", "focus": true } ],
     "steps": [
       { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": [ { "move": "enter", "target": { "id": "model" } } ] },
       { "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
