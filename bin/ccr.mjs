@@ -2,6 +2,7 @@
 // ccr: the Content Canvas CLI. Every command prints JSON (except test).
 //   pointer | find <json> | route <need.json|json> | schema <id> [variant] | check <spec.json> [--render]
 //   expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp
+//   guide [--all]: draw the guide's missing or stale pictures (Playwright via NODE_PATH), then rebuild guide/index.html
 
 import fs from 'node:fs';
 import * as T from '../mcp/tools.mjs';
@@ -15,10 +16,18 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp';
+const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
+    case 'guide': { // pictures first (only what changed), then the page
+      const { spawnSync } = await import('node:child_process');
+      const root = (await import('node:url')).fileURLToPath(new URL('..', import.meta.url));
+      const env = { ...process.env, ...(flags.includes('--all') ? { ALL: '1' } : {}) };
+      const a = spawnSync(process.execPath, [root + 'guide/shots.mjs'], { stdio: 'inherit', env });
+      const b = spawnSync('python3', [root + 'guide/build.py'], { stdio: 'inherit' });
+      return process.exit(a.status || b.status || 0);
+    }
     case 'pointer': return print(await T.pointer());
     case 'find': return print(await T.find(arg(pos[0])));
     case 'route': return print(await T.route(arg(pos[0])));

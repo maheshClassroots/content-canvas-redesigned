@@ -159,40 +159,167 @@ def hint_rows():
     return "\n".join(out)
 
 
-def component_cards():
+cat = load("guide/catalogue.json")
+STRANDS = cat["strands"]
+TAG2STRAND = {t: st["id"] for st in STRANDS for t in st["tags"]}
+BASIC_OF = {c: g["id"] for g in cat["basicGroups"] for c in g["components"]}
+
+
+def bare(t):
+    return str(t).split(":")[-1]
+
+
+def strand_of(c):
+    """The strand of a maths model: its first maths-model tag that a strand lists (catalogue.json)."""
+    for tag in (c.get("serves") or {}).get("maths-model") or []:
+        if tag in TAG2STRAND:
+            return TAG2STRAND[tag]
+    return "other"
+
+
+def pic(name, alt):
+    img = "img/%s-light.png" % name
+    if os.path.exists(os.path.join(ROOT, "guide", img)):
+        return '<img loading="lazy" src="%s" alt="%s">' % (img, e(alt))
+    return '<div class="nopic">no picture yet: run node bin/ccr.mjs guide</div>'
+
+
+def verbs_of(c):
+    vs = set()
+    for v in c.get("variants", {}).values():
+        vs.update(v.get("verbs", []) or [])
+    return sorted(vs)
+
+
+def moves_of(c):
+    m = c.get("moves") or []
+    return list(m.keys()) if isinstance(m, dict) else [bare(x.get("id", x)) if isinstance(x, dict) else bare(x) for x in m]
+
+
+def card_html(c, group_name):
+    t = bare(c["type"])
+    variants = c.get("variants", {})
+    vs, ms = verbs_of(c), moves_of(c)
+    rows = []
+    for vid, v in variants.items():
+        vimg = "img/c-%s--%s-light.png" % (t, vid)
+        thumb = ('<img loading="lazy" src="%s" alt="%s %s">' % (vimg, e(t), e(vid))) if os.path.exists(os.path.join(ROOT, "guide", vimg)) else ""
+        rows.append('<li>%s<div><b>%s</b><span>%s</span></div></li>' % (thumb, e(vid), e(v.get("purpose", ""))))
+    olds = sorted({bare(a) for v in variants.values() for a in v.get("aliases", []) if not bare(a).startswith(t + ".")}
+                  | {bare(a) for a in c.get("aliases", []) if a.startswith("variant:")})
+    nf = c.get("notFor") or []
+    ideas = (c.get("serves") or {}).get("maths-model") or []
+    detail = (
+        '<details><summary>Use cases, variants and details</summary>'
+        '<ul class="vars">%s</ul>%s%s%s%s</details>'
+        % ("".join(rows),
+           ('<p class="meta"><b>Learner can</b> %s</p>' % e(", ".join(vs))) if vs else "",
+           ('<p class="meta"><b>Moves</b> %s</p>' % e(", ".join(ms))) if ms else "",
+           ('<p class="meta"><b>Not for</b> %s</p>' % e("; ".join(nf))) if nf else "",
+           ('<p class="meta"><b>Replaces</b> %s</p>' % e(", ".join(olds))) if olds else "")
+    )
+    search = " ".join([t, c.get("purpose", ""), group_name, " ".join(variants), " ".join(ideas), " ".join(vs), " ".join(olds)]).lower()
+    return (
+        '<article class="comp" data-tier="%s" data-name="%s"><div class="pic">%s</div><div class="body">'
+        '<div class="tagrow"><span class="nametag">%s</span><span class="tier t-%s">%s</span>%s<span class="chip">%s</span></div>'
+        '<p>%s</p><p class="meta"><b>%d variant%s</b> %s%s</p>%s</div></article>'
+        % (e(c["tier"]), e(search), pic("c-" + t, t + " example"), e(t), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
+           ('<span class="chip st-%s">%s</span>' % (e(c.get("status")), e(c.get("status")))) if c.get("status") and c.get("status") != "core" else "",
+           e(group_name), e(c.get("purpose", "")), len(variants), "" if len(variants) == 1 else "s", e(", ".join(variants)),
+           (" &middot; " + e(", ".join(ideas))) if ideas else "", detail)
+    )
+
+
+def section_html(gid, name, about, items):
+    return ('<div class="group" id="g-%s"><h3>%s <small>%d</small></h3><p class="gabout">%s</p><div class="comps">%s</div></div>'
+            % (e(gid), e(name), len(items), e(about), "\n".join(items)))
+
+
+def models_by_strand():
+    out, toc = [], []
+    names = {s["id"]: s for s in STRANDS}
+    order = [s["id"] for s in STRANDS] + ["other"]
+    by = {}
+    for c in cards:
+        if c["tier"] == "domain":
+            by.setdefault(strand_of(c), []).append(c)
+    for sid in order:
+        if sid not in by:
+            continue
+        s = names.get(sid, {"name": "Other maths models", "about": "Models whose tags no strand lists yet (guide/catalogue.json)."})
+        items = [card_html(c, s["name"]) for c in sorted(by[sid], key=lambda c: c["type"])]
+        out.append(section_html("s-" + sid, s["name"], s["about"], items))
+        toc.append('<a href="#g-s-%s">%s <small>%d</small></a>' % (e(sid), e(s["name"]), len(items)))
+    return "\n".join(out), "".join(toc)
+
+
+def blocks_by_group():
     out = []
-    for c in sorted(cards, key=lambda c: (TIER_ORDER.get(c["tier"], 9), c["type"])):
-        t = c["type"]
-        variants = ", ".join(c.get("variants", {}).keys())
-        vs = set()
-        for v in c.get("variants", {}).values():
-            vs.update(v.get("verbs", []) or [])
-        img = "img/c-%s-light.png" % t
-        pic = ('<img loading="lazy" src="%s" alt="%s example">' % (img, e(t))) if os.path.exists(os.path.join(ROOT, "guide", img)) else ""
-        notfor = c.get("notFor") or []
-        nf = ('<p class="nf"><b>Not for</b> %s</p>' % e("; ".join(notfor))) if notfor else ""
-        out.append(
-            '<article class="comp" data-tier="%s" data-name="%s"><div class="pic">%s</div>'
-            '<div class="body"><h4>%s <span class="tier t-%s">%s</span></h4><p>%s</p>%s'
-            '<p class="meta"><b>Variants</b> %s%s</p></div></article>'
-            % (e(c["tier"]), e(t + " " + c.get("purpose", "")).lower(), pic, e(t), e(c["tier"]),
-               e(TIER_NAME.get(c["tier"], c["tier"])), e(c.get("purpose", "")), nf, e(variants),
-               (" &middot; <b>Learner can</b> " + e(", ".join(sorted(vs)))) if vs else "")
-        )
+    by = {}
+    for c in cards:
+        if c["tier"] == "basic":
+            by.setdefault(BASIC_OF.get(bare(c["type"]), "other"), []).append(c)
+        elif c["tier"] != "domain":
+            by.setdefault("open", []).append(c)
+    groups = cat["basicGroups"] + [{"id": "open", "name": "Open slot", "about": "Compose your own model from shapes, checked like the rest."},
+                                   {"id": "other", "name": "Other building blocks", "about": "Basic components no group lists yet (guide/catalogue.json)."}]
+    for g in groups:
+        if g["id"] in by:
+            items = [card_html(c, g["name"]) for c in sorted(by[g["id"]], key=lambda c: c["type"])]
+            out.append(section_html("b-" + g["id"], g["name"], g["about"], items))
     return "\n".join(out)
 
 
-def widget_cards():
+def widget_types(w):
+    found = set()
+    def walk(x):
+        if isinstance(x, dict):
+            if isinstance(x.get("type"), str):
+                found.add(bare(x["type"]))
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(w.get("template"))
+    return found
+
+
+TYPE_STRAND = {bare(c["type"]): strand_of(c) for c in cards if c["tier"] == "domain"}
+
+
+def widget_html(w, ctx):
+    types = sorted(widget_types(w))
+    holes = ", ".join(list((w.get("holes") or {}).keys()))
+    search = " ".join([w["_id"], w.get("purpose", ""), " ".join(types), holes, ctx]).lower()
+    nf = w.get("notFor") or []
+    return (
+        '<article class="comp wid" data-tier="widget" data-name="%s"><div class="pic">%s</div><div class="body">'
+        '<div class="tagrow"><span class="nametag">%s</span><span class="tier t-widget">Widget</span></div><p>%s</p>'
+        '<p class="meta"><b>Uses</b> %s</p><details><summary>Use cases and holes</summary>'
+        '<p class="meta"><b>You fill</b> %s</p>%s</details></div></article>'
+        % (e(search), pic("w-" + w["_id"], w["_id"]), e(w["_id"]), e(w.get("purpose", "")), e(", ".join(types)), e(holes),
+           ('<p class="meta"><b>Not for</b> %s</p>' % e("; ".join(nf))) if nf else "")
+    )
+
+
+def widgets_by_chapter():
     out = []
-    for w in widgets:
-        img = "img/w-%s-light.png" % w["_id"]
-        pic = ('<img loading="lazy" src="%s" alt="%s">' % (img, e(w["_id"]))) if os.path.exists(os.path.join(ROOT, "guide", img)) else '<div class="nopic">kit sequence</div>'
-        holes = ", ".join(list((w.get("holes") or {}).keys()))
-        out.append(
-            '<article class="comp wid"><div class="pic">%s</div><div class="body"><h4>%s</h4><p>%s</p>'
-            '<p class="meta"><b>You fill</b> %s</p></div></article>'
-            % (pic, e(w["_id"]), e(w.get("purpose", "")), e(holes))
-        )
+    placed = set()
+    for ch in sorted(cat["chapters"], key=lambda c: (c["grade"], c["code"])):
+        items = []
+        for w in widgets:
+            pack = str(w.get("pack") or "")
+            strands = {TYPE_STRAND.get(t) for t in widget_types(w)} - {None}
+            if (pack and ch["code"] in pack) or (not pack and strands & set(ch["strands"])):
+                items.append(widget_html(w, ch["title"]))
+                placed.add(w["_id"])
+        if items:
+            name = "Grade %d: %s" % (ch["grade"], ch["title"])
+            out.append(section_html("c-" + ch["code"], name, ch["code"] + " · " + ", ".join(ch["strands"]), items))
+    rest = [widget_html(w, "any chapter") for w in widgets if w["_id"] not in placed]
+    if rest:
+        out.append(section_html("c-any", "Any chapter", "Widgets that fit any lesson: they hold no maths model of their own.", rest))
     return "\n".join(out)
 
 
@@ -216,6 +343,7 @@ def boards():
 
 
 prim, sysm = move_rows()
+MODELS, STRAND_TOC = models_by_strand()
 n_basic = sum(1 for c in cards if c["tier"] == "basic")
 n_domain = sum(1 for c in cards if c["tier"] == "domain")
 v = tokens["hues"]["violet"]["light"]
@@ -224,7 +352,7 @@ PAGE = open(os.path.join(ROOT, "guide", "template.html")).read()
 for k, val in {
     "HUES": hue_rows(), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
     "MOVES_PRIM": prim, "MOVES_SYS": sysm, "VERBS": verb_rows(), "HINTS": hint_rows(),
-    "COMPONENTS": component_cards(), "WIDGETS": widget_cards(), "BOARDS": boards(),
+    "MODELS": MODELS, "STRAND_TOC": STRAND_TOC, "BLOCKS": blocks_by_group(), "WIDGETS": widgets_by_chapter(), "BOARDS": boards(),
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
     "N_WIDGETS": str(len(widgets)), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),

@@ -111,6 +111,15 @@ ul.chips code{flex:none}
 .comp .nf{color:var(--muted);font-size:14px}
 .comp .meta{font-size:13px;color:var(--muted);margin-top:10px}
 .comp .meta b{color:var(--body)}
+.group{margin:34px 0 8px}.group h3{font-size:22px;margin:0}.group h3 small{color:var(--muted);font-weight:600;font-size:15px;margin-left:6px}
+.gabout{color:var(--muted);margin:4px 0 14px}
+.strandtoc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.strandtoc a{font:700 14px Roboto,sans-serif;padding:7px 14px;border-radius:999px;border:2px solid var(--line2);color:var(--body);text-decoration:none}.strandtoc a small{color:var(--muted);margin-left:4px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nametag{font:800 17px Roboto,sans-serif;color:var(--ink);margin-right:4px}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--room);color:var(--body)}
+.t-widget{background:var(--room);color:var(--body)}
+.comp details{margin-top:10px}.comp summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--v-base)}
+.vars{list-style:none;padding:0;margin:10px 0}.vars li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.vars img{width:96px;height:60px;object-fit:contain;background:var(--room);border-radius:8px;flex:none}.vars b{display:block}.vars span{color:var(--muted)}
 .tier{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:3px;margin-left:4px}
 .t-basic{background:var(--v-tint);color:var(--v-edge)}
 .t-domain{background:var(--t-tint);color:var(--t-base)}
@@ -148,8 +157,9 @@ figure{margin:0}
   <a href="#motion">Motion</a>
   <a href="#hints">Interaction hints</a>
   <div class="grp">Library</div>
-  <a href="#components">Components</a>
-  <a href="#widgets">Widgets</a>
+  <a href="#components">Maths models</a>
+  <a href="#blocks">Building blocks</a>
+  <a href="#widgets">Widgets by chapter</a>
   <a href="#compose">Compose your own</a>
   <a href="#boards">Example boards</a>
   <div class="grp">Reference</div>
@@ -322,20 +332,27 @@ figure{margin:0}
 
 <section id="components">
   <span class="eyebrow">Library</span>
-  <h2>Components</h2>
-  <p class="lede">Every piece you can put on a board. Basic pieces are locked; maths models are tuned from a fixed menu; the open slot is yours, checked.</p>
-  <div class="filters" role="group" aria-label="Filter components">
-    <button class="on" data-f="all">All</button><button data-f="basic">Basic</button><button data-f="domain">Maths models</button><button data-f="open">Open slot</button>
-    <input id="q" type="search" placeholder="Search: fraction, drag, table..." aria-label="Search components">
+  <h2>Maths models by strand</h2>
+  <p class="lede">Every model the library holds, grouped by the strand it teaches. Each card shows the model drawn by the runtime, its name tag, what it is for and, opened, each variant with its own picture, what the learner can do, its moves and what it replaces from the old catalogue. This list is built from the library itself: a new model appears here on the next build.</p>
+  <div class="filters" role="group" aria-label="Find a component or widget">
+    <input id="q" type="search" placeholder="Search everything: fraction, protractor, drag, G5..." aria-label="Search the library">
   </div>
-  <div class="comps" id="comps">{{COMPONENTS}}</div>
+  <div class="strandtoc">{{STRAND_TOC}}</div>
+  <div id="comps">{{MODELS}}</div>
+</section>
+
+<section id="blocks">
+  <span class="eyebrow">Library</span>
+  <h2>Building blocks</h2>
+  <p class="lede">The basic components every board is made from: text, answers and surfaces. They are locked; you choose them and fill them in.</p>
+  <div id="blocks-list">{{BLOCKS}}</div>
 </section>
 
 <section id="widgets">
   <span class="eyebrow">Library</span>
-  <h2>Widgets</h2>
-  <p class="lede">Whole teaching patterns. The steps are fixed and tested; you fill the holes. Reach for these first.</p>
-  <div class="comps">{{WIDGETS}}</div>
+  <h2>Widgets by chapter</h2>
+  <p class="lede">Whole teaching patterns: the steps are fixed and tested, you fill the holes. Each chapter lists the widgets that fit its strands, and a chapter's own kit widgets. Reach for these first.</p>
+  <div id="widgets-list">{{WIDGETS}}</div>
 </section>
 
 <section id="compose">
@@ -450,10 +467,8 @@ node bin/ccr.mjs mcp</pre>
     document.querySelectorAll('img[src*="-light."],img[src*="-dark."]').forEach((i) => { if (i.closest('.board')) return; const s = i.getAttribute('src'); const alt = t === 'dark' ? s.replace('-light.', '-dark.') : s.replace('-dark.', '-light.'); if (alt !== s) { const probe = new Image(); probe.onload = () => i.setAttribute('src', alt); probe.src = alt; } }); };
   tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
   if (matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
-  let f = 'all';
   const q = document.getElementById('q');
-  const apply = () => { const s = q.value.trim().toLowerCase(); document.querySelectorAll('#comps .comp').forEach((c) => { c.hidden = !((f === 'all' || c.dataset.tier === f) && (!s || c.dataset.name.includes(s))); }); };
-  document.querySelectorAll('.filters button').forEach((b) => b.onclick = () => { document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b)); f = b.dataset.f; apply(); });
+  const apply = () => { const t = q.value.trim().toLowerCase(); document.querySelectorAll('.comp').forEach((c) => { c.hidden = !!t && !c.dataset.name.includes(t); }); document.querySelectorAll('.group').forEach((g) => { g.hidden = !!t && ![...g.querySelectorAll('.comp')].some((c) => !c.hidden); }); };
   q.oninput = apply;
   const links = [...document.querySelectorAll('nav.side a')];
   const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });

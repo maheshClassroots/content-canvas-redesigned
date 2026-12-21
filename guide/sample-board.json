@@ -1,0 +1,23 @@
+{
+  "ccr": 1, "key": "name-the-part",
+  "band": "middle", "frame": "stack", "flow": "one", "moment": "try",
+  "header": { "title": "Name the part" },
+  "claim": "One of three equal parts is one third.",
+  "components": [
+    { "id": "ribbon", "slot": "v1", "type": "fraction", "variant": "bar",
+      "values": { "numerator": 1, "denominator": 3 }, "focus": true },
+    { "id": "answers", "slot": "footer", "type": "option", "variant": "set",
+      "values": { "options": ["1/2", "1/3", "1/4"] } }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "A ribbon cut into three equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "ribbon" } }] },
+    { "id": "offer", "by": "app", "line": "Here are three answers.",
+      "do": [{ "move": "enter", "target": { "id": "answers" } }] },
+    { "id": "pick", "by": "learner", "line": "Which fraction is shaded?",
+      "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" },
+        "answer": { "index": 1 } },
+      "ladder": { "reply": "Count all the equal parts first.",
+        "hints": ["There are three equal parts."] } }
+  ]
+}

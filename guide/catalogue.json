@@ -1,0 +1,48 @@
+{
+  "about": "How the guide groups the library. A maths model joins the strand of its first maths-model tag (card.serves.maths-model) that a strand lists; a model whose tags match none lands in Other, and the guide test names it. A basic component joins its group; one not listed lands in Other building blocks. A widget is listed under the chapter of its pack, and under every chapter whose strands meet the strands of the components it uses. Nothing here names a component one by one except the basic groups, so a new maths model or widget appears on the page by itself when guide/build.py runs.",
+  "strands": [
+    { "id": "number", "name": "Number and operations", "about": "Counting, place value, large numbers, the four operations, factors and powers.",
+      "tags": ["place-value", "large-numbers", "regrouping", "counting", "count", "subitising", "tally", "addition", "subtraction", "multiplication", "division", "equal-groups", "column", "working", "long-division", "partial-products", "distributive", "factors", "multiples", "powers"] },
+    { "id": "fractions", "name": "Fractions, decimals and per cent", "about": "Parts of a whole, equivalence, comparing, decimals and per cents.",
+      "tags": ["part-whole", "fraction-compare", "fraction-of-quantity", "decimals", "decimal-multiplication", "percent"] },
+    { "id": "line", "name": "Number line and comparison", "about": "Where a number sits, how far apart two numbers are, and which is more.",
+      "tags": ["number-line", "comparison", "inequality"] },
+    { "id": "algebra", "name": "Patterns and algebra", "about": "Sequences, growing patterns, expressions and equations.",
+      "tags": ["sequence", "pattern", "square-numbers", "triangular-numbers", "hexagonal-numbers", "cubes", "expression", "equation"] },
+    { "id": "measure", "name": "Measurement", "about": "Reading instruments: length, capacity, weight and time.",
+      "tags": ["instrument", "capacity", "measure", "area"] },
+    { "id": "geometry", "name": "Geometry", "about": "Points, lines, angles, shapes, solids, the coordinate plane, transformations and constructions.",
+      "tags": ["geometry", "shape", "angle", "circle", "solid", "coordinate-plane", "transformation", "grid", "geometry tool", "paper-fold", "squared-paper", "cylinder-net"] },
+    { "id": "data", "name": "Data and chance", "about": "Charts of data and the outcomes of chance.",
+      "tags": ["data-handling", "outcomes"] },
+    { "id": "logic", "name": "Sets and logic", "about": "Sorting into sets, relations and yes-or-no decisions.",
+      "tags": ["sets", "sort", "classify", "relations"] }
+  ],
+  "basicGroups": [
+    { "id": "text", "name": "Text and notation", "about": "Words, maths notation, facts and tables on the board.",
+      "components": ["text", "callout", "list", "maths-text", "pill", "table", "media"] },
+    { "id": "answer", "name": "Answers and input", "about": "How the learner answers: choose, key, drag, slide, turn.",
+      "components": ["option", "pad", "blank", "arrange", "toggle", "slider", "button", "card-turn", "target", "counter"] },
+    { "id": "board", "name": "Board and focus", "about": "Surfaces that hold a model and frames that point at it.",
+      "components": ["surface", "focus-frame"] }
+  ],
+  "chapters": [
+    { "code": "CBG04P1C03", "grade": 4, "title": "Pattern Around Us", "strands": ["algebra", "number"] },
+    { "code": "CBG04P1C04", "grade": 4, "title": "Thousands Around Us", "strands": ["number", "line"] },
+    { "code": "CBG04P1C05", "grade": 4, "title": "Sharing and Measuring", "strands": ["fractions", "measure"] },
+    { "code": "CBG05P1C01", "grade": 5, "title": "We the Travellers I", "strands": ["number", "measure", "line"] },
+    { "code": "CBG05P1C02", "grade": 5, "title": "Fractions", "strands": ["fractions", "line"] },
+    { "code": "CBG06P1C01", "grade": 6, "title": "Patterns in Mathematics", "strands": ["algebra"] },
+    { "code": "CBG06P1C03", "grade": 6, "title": "Number Play", "strands": ["number", "logic"] },
+    { "code": "CBG06P1C07", "grade": 6, "title": "Fractions", "strands": ["fractions", "line"] },
+    { "code": "CBG07P1C01", "grade": 7, "title": "Large Numbers Around Us", "strands": ["number", "line"] },
+    { "code": "CBG07P1C03", "grade": 7, "title": "A Peek Beyond the Point", "strands": ["fractions", "line", "number"] },
+    { "code": "CBG07P1C04", "grade": 7, "title": "Expressions using Letter-Numbers", "strands": ["algebra"] },
+    { "code": "CBG07P1C08", "grade": 7, "title": "Working with Fractions", "strands": ["fractions"] },
+    { "code": "CBG07P2C04", "grade": 7, "title": "Another Peek Beyond the Point", "strands": ["fractions", "number", "measure"] },
+    { "code": "CBG08P1C01", "grade": 8, "title": "A Square and A Cube", "strands": ["number", "algebra", "geometry"] },
+    { "code": "CBG08P1C02", "grade": 8, "title": "Power Play", "strands": ["number"] },
+    { "code": "CBG08P1C03", "grade": 8, "title": "A Story of Numbers", "strands": ["number"] },
+    { "code": "CBG08P2C01", "grade": 8, "title": "Fractions in Disguise", "strands": ["fractions"] }
+  ]
+}

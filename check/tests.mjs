@@ -358,6 +358,21 @@ async function libraryTests() {
   for (const w of Object.values(lib.widgets)) for (const a of w.aliases || []) note(a, w.widget);
   out.push(t('alias-unique', !dup.length, dup.join('; ')));
   out.push(t('pointer under 10 KB (repo)', JSON.stringify(pointer(lib)).length < 10240));
+  // the creator's guide lists the whole library, grouped (guide/catalogue.json); rebuild with `ccr guide`
+  {
+    const gcat = JSON.parse(fs.readFileSync(path.join(REPO, 'guide/catalogue.json'), 'utf8'));
+    const page = fs.existsSync(path.join(REPO, 'guide/index.html')) ? fs.readFileSync(path.join(REPO, 'guide/index.html'), 'utf8') : '';
+    const tags = new Set(gcat.strands.flatMap((s) => s.tags));
+    const grouped = new Set(gcat.basicGroups.flatMap((g) => g.components));
+    const cardsAll = Object.values(lib.cards);
+    const noStrand = cardsAll.filter((c) => c.tier === 'domain' && !((c.serves || {})['maths-model'] || []).some((x) => tags.has(x))).map((c) => bare(c.type));
+    const noGroup = cardsAll.filter((c) => c.tier === 'basic' && !grouped.has(bare(c.type))).map((c) => bare(c.type));
+    const ids = [...cardsAll.map((c) => bare(c.type)), ...Object.values(lib.widgets).map((w) => bare(w.widget))];
+    const missing = ids.filter((id) => !page.includes(`<span class="nametag">${id}</span>`));
+    out.push(t('guide: every maths model has a strand', !noStrand.length, `no strand tag (guide/catalogue.json): ${noStrand.join(', ')}`));
+    out.push(t('guide: every basic component has a group', !noGroup.length, `no group (guide/catalogue.json): ${noGroup.join(', ')}`));
+    out.push(t('guide: lists every component and widget', !missing.length, `not on guide/index.html, run node bin/ccr.mjs guide: ${missing.join(', ')}`));
+  }
   return out;
 }
 
