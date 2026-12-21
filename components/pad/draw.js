@@ -31,7 +31,7 @@ export const css = `
 .ccr-pad-key[data-key="remove"]:not([data-state="disabled"]):not([data-state="muted"]) svg{stroke:var(--h-base)} /* remove is a number key with its x in the base hue (CC #906) */
 .ccr-pad-box{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;
   min-width:max(1.35em, var(--ccr-hit));min-height:max(1.35em, var(--ccr-hit));padding:0 0.22em;--p-radius:var(--ccr-radius-row);
-  border-radius:var(--p-radius);font-size:var(--ccr-type-input);font-weight:var(--ccr-weight-input);line-height:var(--ccr-line-input);
+  border-radius:var(--p-radius);font-size:var(--ccr-type-c-input);font-weight:var(--ccr-weight-c-input);line-height:var(--ccr-line-c-input);
   font-variant-numeric:tabular-nums}
 `;
 
