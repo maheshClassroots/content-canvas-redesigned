@@ -1,0 +1,37 @@
+{
+  "ccr": 1,
+  "key": "tape-double-scale",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "100% of the bar is 80, so each quarter, 25%, is 20 and 75% is 60.",
+  "header": { "title": "Per cent on a double scale" },
+  "components": [
+    {
+      "id": "tape",
+      "slot": "v1",
+      "type": "tape",
+      "variant": "double-scale",
+      "values": { "whole": 80, "percent": 75, "split": 4, "ask": "amount", "pickable": true },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "The whole bar is 100%, and it is 80.",
+      "do": [{ "move": "enter", "target": { "id": "tape" } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the mark for 25%.",
+      "expect": { "verb": "pick", "on": { "id": "tape", "part": "tick" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Read the per cent along the top.", "show": "auto" },
+      "right": { "line": "Yes. 25% of 80 is 20, so 75% is 60." }
+    }
+  ]
+}

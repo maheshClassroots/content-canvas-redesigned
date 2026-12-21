@@ -1,0 +1,77 @@
+{
+  "ccr": 1,
+  "key": "slider-markers",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Each marker is 2 more, so 6 is three markers from 0.",
+  "header": {
+    "title": "Slide to a marker"
+  },
+  "components": [
+    {
+      "id": "idea",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "plain",
+        "label": "A jug fills 2 litres at a time.",
+        "fill": true
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "amount",
+      "slot": "footer",
+      "type": "slider",
+      "variant": "markers",
+      "values": {
+        "min": 0,
+        "max": 10,
+        "step": 2,
+        "value": 0,
+        "label": "Litres",
+        "unit": "L"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ready",
+      "by": "app",
+      "line": "Each marker is 2 litres more.",
+      "do": [
+        {
+          "state": "attention",
+          "target": {
+            "id": "amount",
+            "part": "thumb"
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-six",
+      "by": "learner",
+      "line": "Slide to 6 litres.",
+      "expect": {
+        "verb": "slide",
+        "on": {
+          "id": "amount"
+        },
+        "answer": 6
+      },
+      "ladder": {
+        "reply": "Count the markers: 2, 4, 6.",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. Three markers make 6 litres."
+      }
+    }
+  ]
+}

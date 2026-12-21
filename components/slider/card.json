@@ -11,6 +11,7 @@
     "value": { "type": "number", "min": -100, "max": 100, "default": 3, "means": "where the thumb starts" },
     "readout": { "type": "enum", "values": ["bubble", "labels", "counter", "object"], "default": "bubble", "means": "bubble over the thumb, labels under each stop, a counter box, or none (the model shows it)" },
     "notches": { "type": "boolean", "default": false, "means": "a notch at each step (12 intervals at most)" },
+    "counter": { "type": "boolean", "default": true, "means": "markers: a counter box shows the value" },
     "label": { "type": "string", "maxLength": 160, "default": "Value", "means": "what the value is (screen reader)" },
     "unit": { "type": "string", "maxLength": 12, "means": "a unit after the value, e.g. cm" }
   },
@@ -21,12 +22,20 @@
       "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
       "verbs": ["slide"],
       "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
-      "aliases": ["variant:slider.bubble", "variant:slider.labels", "variant:slider.counter", "variant:slider.object"]
+      "aliases": ["variant:slider.plain", "variant:slider.bubble", "variant:slider.labels", "variant:slider.counter", "variant:slider.object"]
+    },
+    "markers": {
+      "purpose": "a marker at each equal stop with its value under it; a counter can show the value",
+      "params": ["min", "max", "step", "value", "counter", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.markers", "variant:slider.markers-counter"]
     }
   },
   "rules": [
     { "id": "rule:slider-range", "test": "min < max && value >= min && value <= max", "message": "the value sits between min and max, and min is below max", "fix": "Put min below max and the value between them." },
-    { "id": "rule:slider-marks", "test": "(!notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Turn notches off and use the bubble or counter readout." }
+    { "id": "rule:slider-marks", "test": "(variant == 'track' && !notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Turn notches off and use the bubble or counter readout." }
   ],
   "serves": { "maths-model": ["measure"], "visual-model": ["scale"], "idea": [] },
   "presets": {
@@ -35,6 +44,7 @@
   "examples": [
     { "title": "a bubble readout", "variant": "track", "values": { "value": 3 } },
     { "title": "labelled stops with notches", "variant": "track", "values": { "min": 0, "max": 8, "value": 2, "readout": "labels", "notches": true } },
-    { "title": "a counter readout", "variant": "track", "values": { "min": 0, "max": 20, "value": 12, "readout": "counter", "unit": "cm" } }
+    { "title": "a counter readout", "variant": "track", "values": { "min": 0, "max": 20, "value": 12, "readout": "counter", "unit": "cm" } },
+    { "title": "markers and a counter", "variant": "markers", "values": { "min": 0, "max": 10, "step": 2, "value": 4 } }
   ]
 }

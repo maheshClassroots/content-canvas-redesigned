@@ -1,19 +1,24 @@
 {
   "type": "tape", "tier": "domain", "status": "core",
-  "purpose": "A bar model: a whole split into parts with one unknown, or two tapes compared on one scale.",
+  "purpose": "A bar model: parts of a whole with one unknown, two tapes compared, or a double scale of per cent and amount.",
   "notFor": ["equal parts of one whole shaded (use fraction)", "a story's own object (use story)"],
   "info": ["explanation"],
   "aliases": ["type:tape", "type:bar-model"],
   "params": {
-    "parts": { "type": "list", "of": { "type": "number", "min": 0.01, "max": 100000 }, "minItems": 1, "maxItems": 6, "default": [3, 3, 3, 3], "means": "part-whole: the parts, left to right" },
-    "unknownIndex": { "type": "integer", "min": -1, "max": 5, "default": 3, "means": "the part that shows ? (-1: none)" },
-    "totalUnknown": { "type": "boolean", "default": false, "means": "the total reads ? in total" },
+    "parts": { "type": "list", "of": { "type": "number", "min": 0.01, "max": 100000 }, "minItems": 1, "maxItems": 6, "default": [3, 3, 3, 3], "means": "part-whole: the parts" },
+    "unknownIndex": { "type": "integer", "min": -1, "max": 5, "default": 3, "means": "the part reading ? (-1: none)" },
+    "totalUnknown": { "type": "boolean", "default": false, "means": "the total reads ?" },
     "a": { "type": "number", "min": 0.01, "max": 100000, "default": 12, "means": "comparison: the first tape" },
     "b": { "type": "number", "min": 0.01, "max": 100000, "default": 7, "means": "comparison: the second tape" },
-    "diffUnknown": { "type": "boolean", "default": false, "means": "comparison: the difference reads ?" },
-    "names": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 2, "means": "comparison: a short name before each tape" },
-    "unit": { "type": "string", "maxLength": 10, "default": "", "means": "a word after the total, like cm" },
-    "pickable": { "type": "boolean", "default": false, "means": "the parts are tap targets" }
+    "diffUnknown": { "type": "boolean", "default": false, "means": "comparison: difference reads ?" },
+    "names": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 2, "means": "comparison: a name per tape" },
+    "unit": { "type": "string", "maxLength": 10, "default": "", "means": "a word after the total" },
+    "whole": { "type": "number", "min": 0.01, "max": 100000, "default": 80, "means": "double-scale: the amount at 100%" },
+    "percent": { "type": "number", "min": 0, "max": 400, "default": 75, "means": "double-scale: per cent shaded (past 100 adds wholes)" },
+    "split": { "type": "integer", "min": 1, "max": 10, "default": 4, "means": "double-scale: parts a whole" },
+    "hundredths": { "type": "boolean", "default": false, "means": "double-scale: 100 marks a whole" },
+    "ask": { "type": "enum", "values": ["none", "percent", "amount"], "default": "none", "means": "double-scale: the end reading ?" },
+    "pickable": { "type": "boolean", "default": false, "means": "parts are tap targets" }
   },
   "variants": {
     "part-whole": {
@@ -33,20 +38,31 @@
       "verbs": ["tap", "pick"],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:tape.comparison"]
+    },
+    "double-scale": {
+      "purpose": "one whole, per cent above and amount below on the same marks, shaded to percent",
+      "params": ["whole", "percent", "split", "hundredths", "ask", "unit", "pickable"],
+      "parts": ["bar", "tick", "top-label", "bottom-label", "end"],
+      "verbs": ["tap", "pick"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:tape.double-scale"]
     }
   },
   "rules": [
     { "id": "rule:tape-parts", "test": "unknownIndex < len(parts)", "variants": ["part-whole"], "message": "the unknown part is past the last part", "fix": "Use -1 or a part's index." },
-    { "id": "rule:tape-compare-unit", "test": "a != b", "variants": ["comparison"], "message": "equal tapes have no difference to show", "fix": "Give two different amounts." }
+    { "id": "rule:tape-compare-unit", "test": "a != b", "variants": ["comparison"], "message": "equal tapes have no difference to show", "fix": "Give two different amounts." },
+    { "id": "rule:tape-double", "test": "!hundredths || percent <= 200", "variants": ["double-scale"], "message": "hundredths fit two wholes at most", "fix": "Turn it off." }
   ],
-  "serves": { "maths-model": ["part-whole", "comparison"], "visual-model": ["bar-model"], "idea": ["missing-part", "difference"] },
+  "serves": { "maths-model": ["part-whole", "comparison"], "visual-model": ["bar-model"], "idea": ["missing-part", "difference", "percent"] },
   "presets": {
     "missing-part": { "variant": "part-whole", "values": { "parts": [5, 3, 4], "unknownIndex": 2 } },
-    "how-many-more": { "variant": "comparison", "values": { "a": 12, "b": 7, "diffUnknown": true } }
+    "how-many-more": { "variant": "comparison", "values": { "a": 12, "b": 7, "diffUnknown": true } },
+    "percent-bar": { "variant": "double-scale", "values": { "whole": 80, "percent": 75, "split": 4 } }
   },
   "examples": [
     { "title": "a whole of 12 in 4 parts, one unknown", "variant": "part-whole", "values": { "parts": [3, 3, 3, 3], "unknownIndex": 3 } },
     { "title": "an unknown total", "variant": "part-whole", "values": { "parts": [25, 40], "unknownIndex": -1, "totalUnknown": true, "unit": "cm" } },
-    { "title": "how many more", "preset": "how-many-more", "values": { "names": ["Asha", "Ravi"] } }
+    { "title": "how many more", "preset": "how-many-more", "values": { "names": ["Asha", "Ravi"] } },
+    { "title": "35% of 200", "variant": "double-scale", "values": { "whole": 200, "percent": 35, "split": 10, "hundredths": true, "ask": "amount" } }
   ]
 }

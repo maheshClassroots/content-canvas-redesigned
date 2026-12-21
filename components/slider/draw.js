@@ -42,14 +42,18 @@ const fix = (n) => Math.round(n * 1e6) / 1e6;
 
 export function draw(ctx) {
   const v = ctx.values;
-  const { min = 0, max = 6, step = 1, readout = 'bubble', notches = false, label = 'Value', unit } = v;
+  const mk = ctx.variant === 'markers';
+  const { min = 0, max = 6, step = 1, label = 'Value', unit } = v;
+  // markers: a notch and a stop label at every stop, the counter box or nothing as the readout
+  const readout = mk ? (v.counter === false ? 'object' : 'counter') : (v.readout || 'bubble');
+  const notches = mk || !!v.notches, labels = mk || readout === 'labels';
   const snap = (x) => fix(Math.min(max, Math.max(min, min + Math.round((x - min) / step) * step)));
   let value = snap(v.value ?? 3);
   const show = (n) => ctx.text(`${n}${unit ? ' ' + unit : ''}`);
   const PAD = 20, R = 20, BOX = readout === 'counter' ? 110 : 0;
   const W = Math.min(480, ctx.box.w);
-  const railY = readout === 'bubble' ? 76 : 28;
-  const H = railY + R + 6 + (readout === 'labels' ? 36 : 8);
+  const railY = readout === 'bubble' ? 76 : mk && readout === 'counter' ? 36 : 28;
+  const H = railY + R + 6 + (labels ? 36 : 8);
   const railW = W - 2 * PAD - BOX;
   const x = (n) => PAD + ((n - min) / (max - min)) * railW;
 
@@ -61,7 +65,7 @@ export function draw(ctx) {
   root.append(rail, fill);
   const n = Math.round((max - min) / step);
   const marks = [];
-  if (n <= 12 && (notches || readout === 'labels')) {
+  if (n <= 12 && (notches || labels)) {
     for (let k = 0; k <= n; k++) {
       const at = fix(min + k * step);
       if (notches && k > 0 && k < n) {
@@ -70,7 +74,7 @@ export function draw(ctx) {
         marks.push([nt, at]);
         root.append(nt);
       }
-      if (readout === 'labels') {
+      if (labels) {
         const sl = ctx.h('span', { class: 'ccr-slider-stop', style: { left: `${x(at)}px`, top: `${railY + R + 6}px` } }, show(at));
         ctx.part(sl, { name: 'stop-label', index: k, kind: 'text', data: { value: at } });
         root.append(sl);
