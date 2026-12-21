@@ -103,10 +103,10 @@ for (let i = 0; i < steps.length; i++) {
   // keep at most --max frames, evenly spread, and always the rest
   const keep = frames.length <= o.max ? frames : Array.from({ length: o.max }, (_, k) => frames[Math.round((k * (frames.length - 1)) / (o.max - 1))]);
   for (const fr of frames) if (!keep.includes(fr)) fs.rmSync(path.join(o.out, fr.f));
-  rows.push({ id: steps[i].id, line: steps[i].line || '', ms: Date.now() - t0, peak, frames: [...keep, { f: last, ms: Date.now() - t0, rest: true }] });
+  rows.push({ id: steps[i].id, by: steps[i].by || 'app', line: steps[i].line || '', ms: Date.now() - t0, peak, frames: [...keep, { f: last, ms: Date.now() - t0, rest: true }] });
 }
 
-const snaps = o.old ? [] : rows.filter((r) => r.peak === 0).map((r) => r.id);
+const snaps = o.old ? [] : rows.filter((r) => r.peak === 0 && r.by !== 'learner').map((r) => r.id);
 fs.writeFileSync(path.join(o.out, 'filmstrip.json'), JSON.stringify({ source: o.old ? `old:${o.old}` : o.spec, theme: o.theme, steps: rows, snaps, errors }, null, 2));
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 fs.writeFileSync(path.join(o.out, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Filmstrip ${esc(o.old || o.spec)}</title>
