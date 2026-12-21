@@ -7,6 +7,7 @@
   "params": {
     "rows": { "type": "list", "minItems": 1, "maxItems": 8, "required": true, "means": "one row each, top down: { parts, shaded, hue, label, cut, more, moreHue }" },
     "shown": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "rows drawn at rest; the rest wait hidden until a step enters them" },
+    "dots": { "type": "list", "maxItems": 8, "means": "dots to pick: { row, at, label }; at counts pieces from the left (0 to parts, halves too: 1.5 is half way along the second piece); label is named under it" },
     "labels": { "type": "enum", "values": ["right", "none"], "default": "right", "means": "each row's fraction stacked at its right end" }
   },
   "moves": {
@@ -18,10 +19,10 @@
   "variants": {
     "rows": {
       "purpose": "rows aligned to one whole width, labels stacked down the right",
-      "params": ["rows", "shown", "labels"],
-      "parts": ["row", "piece", "label"],
-      "counts": { "row": "len(rows)", "label": "len(rows)" },
-      "verbs": [],
+      "params": ["rows", "shown", "labels", "dots"],
+      "parts": ["row", "piece", "label", "dot", "dot-label"],
+      "counts": { "row": "len(rows)", "label": "len(rows)", "dot": "len(dots)" },
+      "verbs": ["pick"],
       "moves": ["split", "lay"],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:fraction.strip-stack", "variant:fraction-chart.rows"]
@@ -29,6 +30,7 @@
   },
   "rules": [
     { "id": "rule:chart-rows", "test": "len(rows) >= 1 && len(rows) <= 8", "message": "a chart holds 1 to 8 rows", "fix": "Give 1 to 8 rows." },
+    { "id": "rule:chart-dots", "test": "len(dots) == 0 || (min(each(dots, 'row')) >= 0 && max(each(dots, 'row')) < len(rows) && min(each(dots, 'at')) >= 0)", "message": "a dot stands on a row of the chart, at 0 or more", "fix": "Give row inside the chart; at counts pieces (halves too) and snaps to the nearest half, up to the row's parts." },
     { "id": "rule:chart-shown", "test": "shown <= 8", "message": "more rows shown than a chart holds", "fix": "Lower shown." }
   ],
   "serves": { "maths-model": ["part-whole", "fraction-compare"], "visual-model": ["length", "wall"], "idea": ["equivalent-fractions", "add-fractions", "compare-fractions"] },

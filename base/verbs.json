@@ -17,6 +17,8 @@
     "pick": { "means": "tap one part", "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 },
       "by": {
         "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
+        "fraction-chart": { "part": "dot", "answer": { "index": "index:dot" },
+          "reach": [ { "test": "dots", "says": "the chart takes a pick only on its dots" } ] },
         "fraction": { "part": "piece", "answer": { "index": "index:@", "value": "num" },
           "reach": [ { "test": "pickParts", "says": "the parts take taps only with pickParts: true" } ] },
         "number-line": { "part": "tick", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },

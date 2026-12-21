@@ -9,31 +9,31 @@
  "params":{
   "numerator":{"type":"integer","min":0,"max":400,"default":3,"means":"parts shaded"},
   "denominator":{"type":"integer","min":1,"max":100,"default":4,"means":"parts per whole"},
-  "wholes":{"type":"integer","min":1,"max":6,"default":1,"means":"wholes"},
-  "shaded":{"type":"list","of":"integer","maxItems":400,"means":"shaded parts by place"},
+  "wholes":{"type":"integer","min":1,"max":16,"default":1,"means":"wholes"},
+  "shaded":{"type":"list","of":"integer","maxItems":400,"means":"shaded, by place"},
   "lay":{"type":"enum","values":["stack","row"],"default":"stack","means":"stack or row"},
-  "cut":{"type":"boolean","default":true,"means":"false: uncut until split"},
+  "cut":{"type":"boolean","default":true,"means":"false: uncut"},
   "parted":{"type":"boolean","default":false,"means":"parts apart"},
-  "shadeable":{"type":"boolean","default":false,"means":"tap shades a part"},
-  "pickParts":{"type":"boolean","default":false,"means":"tap picks a part"},
-  "label":{"type":"string","maxLength":12,"means":"stacked under, e.g. 3/4"},
+  "shadeable":{"type":"boolean","default":false,"means":"tap shades"},
+  "pickParts":{"type":"boolean","default":false,"means":"tap picks"},
+  "label":{"type":"string","maxLength":12,"means":"under it, 3/4"},
   "labels":{"type":"boolean","default":false,"means":"parts named 1/d"},
-  "material":{"type":"enum","values":["plain","roti","paper"],"default":"plain","means":"picture face"},
-  "unit":{"type":"integer","min":60,"max":400,"default":400,"means":"one whole's length"},
-  "ruled":{"type":"enum","values":["hundredths","tenths","none"],"default":"hundredths","means":"grid lines"},
+  "material":{"type":"enum","values":["plain","roti","paper"],"default":"plain","means":"face"},
+  "unit":{"type":"integer","min":60,"max":400,"default":400,"means":"whole length"},
+  "ruled":{"type":"enum","values":["hundredths","tenths","none"],"default":"hundredths","means":"lines"},
   "shares":{"type":"list","maxItems":4,"means":"grid runs {n, hue}"},
   "readout":{"type":"string","maxLength":16,"means":"beside the grid"},
-  "paths":{"type":"list","of":"string","maxItems":48,"means":"a path per part"},
+  "paths":{"type":"list","of":"string","maxItems":48,"means":"path per part"},
   "hue":{"type":"hue","means":"referent hue"}
  },
- 
  "states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
  "moves":{
-  "split":{"means":"cut each whole into its parts (or into new ones)","args":{"into":{"type":"integer","min":1,"max":12,"means":"new parts per whole"},"parted":{"type":"boolean","means":"move the parts apart"}}},
-  "merge":{"means":"the parts close into one uncut whole","args":{}}
+  "split":{"means":"cut the wholes","args":{"into":{"type":"integer","min":1,"max":12,"means":"parts"},"parted":{"type":"boolean","means":"apart"}}},
+  "merge":{"means":"close up","args":{}},
+  "group":{"means":"join parts by; keep: old bar stays","args":{"by":{"type":"integer","min":2,"max":12,"required":true},"keep":{"type":"boolean"}}}
  },
  "variants":{
-  "bar":{"purpose":"a strip","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue","lay","unit"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"aliases":["variant:fraction.bar"]},
+  "bar":{"purpose":"a strip","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue","lay","unit"],"parts":["whole","piece","label","score","before"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge","group"],"aliases":["variant:fraction.bar"]},
   "circle":{"purpose":"a round whole","params":["numerator","denominator","wholes","shaded","cut","parted","shadeable","pickParts","label","labels","material","hue"],"parts":["whole","piece","label","score"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["split","merge"],"aliases":["variant:fraction.circle"]},
   "set":{"purpose":"1 to 12 things","params":["numerator","denominator","shaded","shadeable","pickParts","label","hue"],"parts":["whole","piece","label"],"counts":{"piece":"denominator"},"verbs":["shade","pick"]},
   "grid":{"purpose":"cells; 100 is the hundred grid","params":["numerator","denominator","shaded","shadeable","pickParts","ruled","shares","readout","hue"],"parts":["whole","piece","rule","share","readout"],"counts":{"piece":"denominator"},"verbs":["shade","pick"]},
@@ -42,7 +42,7 @@
  "rules":[
   {"id":"rule:fraction-parts","test":"numerator <= denominator * wholes","message":"more shaded than parts","fix":"Lower numerator."},
   {"id":"rule:part-pick-alone","test":"!(shadeable && pickParts)","message":"one kind of tap","fix":"Use one."},
-  {"id":"rule:fraction-wholes","variants":["bar"],"test":"lay == 'row' || wholes <= 4","message":"4 stacked at most","fix":"Lay a row."},
+  {"id":"rule:fraction-wholes","variants":["bar"],"test":"wholes <= 6 && (lay == 'row' || wholes <= 4)","message":"4 stacked, 6 in a row","fix":"Lay a row."},
   {"id":"rule:circle-parts","variants":["circle"],"test":"denominator <= 12 && denominator != 7 && denominator != 9 && denominator != 11","message":"not a circle cut","fix":"Use a bar."},
   {"id":"rule:set-12","variants":["set"],"test":"denominator <= 12","message":"12 things at most","fix":"Use 12 or fewer."},
   {"id":"rule:grid-30","variants":["grid"],"test":"denominator <= 30 || denominator == 100","message":"30 cells or 100","fix":"Use 30 or 100."}

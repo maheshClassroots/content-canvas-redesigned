@@ -1,13 +1,14 @@
 // The tiny rule language (architecture §6). Safe: no eval, no Function.
 // Grammar: numbers, strings, names (a.b allowed), true/false/null,
 // + - * / %, < <= > >= == !=, && || !, parentheses,
-// and the calls len(x), sum(x), min(a, b), max(a, b), int(x).
+// and the calls len(x), sum(x), min(a, b), max(a, b), int(x), each(list, 'field') (min and max also take a list).
 
 const FUNCS = {
   len: (x) => (x == null ? 0 : x.length ?? 0),
   sum: (x) => (Array.isArray(x) ? x.reduce((a, b) => a + Number(b), 0) : Number(x)),
-  min: (...a) => Math.min(...a),
-  max: (...a) => Math.max(...a),
+  min: (...a) => Math.min(...a.flat()),
+  max: (...a) => Math.max(...a.flat()),
+  each: (x, k) => (Array.isArray(x) ? x.map((o) => (o && typeof o === 'object' ? Number(o[k]) : NaN)) : []),
   int: (x) => Math.trunc(Number(x)),
 };
 const OPS = ['<=', '>=', '==', '!=', '&&', '||', '<', '>', '+', '-', '*', '/', '%', '!', '(', ')', ','];

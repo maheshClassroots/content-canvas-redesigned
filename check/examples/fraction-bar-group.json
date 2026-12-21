@@ -1,0 +1,7 @@
+{ "ccr": 1, "key": "fraction-bar-group", "band": "middle", "frame": "stack", "flow": "one", "moment": "model",
+  "header": { "title": "Two names for one strip" }, "claim": "2/6 and 1/3 shade the same strip.",
+  "components": [ { "id": "m", "slot": "v1", "type": "fraction", "variant": "bar", "focus": true,
+    "values": { "numerator": 2, "denominator": 6 } } ],
+  "steps": [
+    { "id": "see", "by": "app", "line": "Two of six parts are shaded.", "do": [ { "move": "enter", "target": { "id": "m" } } ] },
+    { "id": "pair", "by": "app", "line": "Join the parts in twos.", "do": [ { "move": "group", "target": { "id": "m" }, "args": { "by": 2, "keep": true } } ] } ] }

@@ -16,6 +16,7 @@ const W = 440, H = 280;
 export const css = `
 .ccr-frac{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
 .ccr-frac .ccr-fw,.ccr-frac .ccr-fs,.ccr-frac .ccr-fr{fill:none;pointer-events:none}
+.ccr-frac .ccr-fbw{fill:none;pointer-events:none;stroke:var(--h-base);stroke-width:2.5}
 .ccr-frac[data-v="circle"] .ccr-fw{--p-radius:50%}
 /* a ruled grid draws each cell line once (two cells' own edges on one line read heavier); a cell in a state keeps its edge */
 .ccr-board .ccr-frac[data-lines] .ccr-fp[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-width:0}
@@ -88,11 +89,16 @@ function layout(variant, v, fs) {
     const gap = n > 1 ? Math.min(12, 40 / (n - 1)) : 0;
     const ww = row ? (len - 12 * (nw - 1)) / nw : len;
     const hh = row ? 80 : nw === 1 ? Math.max(40, len / 5) : ({ 2: 80, 3: 58, 4: 41 }[nw] || 41); // one whole keeps a 5:1 strip
-    const total = row ? hh : nw * hh + (nw - 1) * 8;
+    // before: up to 2 bars as they were, kept over one whole by group { keep } (an end value, not a menu entry; CC fraction.bar before)
+    const kept = nw === 1 && Array.isArray(v.before) ? v.before.slice(-2) : [];
+    const pitch = hh + 20;
+    const total = (row ? hh : nw * hh + (nw - 1) * 8) + kept.length * pitch;
     const y0 = 135 - total / 2; // one whole: 400 x 80 at (20, 95); the label below
+    out.before = kept.map((b, j) => ({ x: 220 - len / 2, y: y0 + j * pitch, w: len, h: hh, n: b.denominator || 1, on: new Set(Array.isArray(b.shaded) ? b.shaded : [...Array(b.numerator || 0).keys()]) }));
+    out.pitch = pitch;
     for (let q = 0; q < nw; q++) {
       const x = 220 - (row ? len : ww) / 2 + (row ? q * (ww + 12) : 0);
-      const y = row ? y0 : y0 + q * (hh + 8);
+      const y = (row ? y0 : y0 + q * (hh + 8)) + kept.length * pitch;
       const pw = ww / n;
       out.wholes.push({ d: rectPath(x, y, ww, hh), shape: { kind: 'rect', x, y, w: ww, h: hh } });
       for (let i = 0; i < n; i++) {
@@ -103,10 +109,14 @@ function layout(variant, v, fs) {
     out.under = y0 + total + (v.parted ? 0 : 0);
     out.box = { x: 220 - len / 2, y: y0, w: len, h: total };
   } else if (variant === 'circle') {
-    const r = nw > 1 ? Math.min(92, (W - 20 - 12 * (nw - 1)) / (2 * nw)) : 96;
-    const cy = nw > 1 ? 108 : 116;
+    // up to 4 wholes in one row; past 4 they stand in rows of 4, every circle the same size (CC: 52 quarters, 13 wholes)
+    const per = Math.min(nw, 4), rows = Math.ceil(nw / per);
+    const r = nw > 1 ? Math.min(92, (W - 20 - 12 * (per - 1)) / (2 * per)) : 96;
+    const pitchY = 2 * r + 12 + (v.parted ? 16 : 0);
+    const cy0 = (nw > 1 ? 108 : 116) - ((rows - 1) * pitchY) / 2;
     for (let q = 0; q < nw; q++) {
-      const cx = 220 + (q - (nw - 1) / 2) * (2 * r + 12);
+      const row = Math.floor(q / per), inRow = row < rows - 1 ? per : nw - row * per, col = q - row * per;
+      const cx = 220 + (col - (inRow - 1) / 2) * (2 * r + 12), cy = cy0 + row * pitchY;
       out.wholes.push({ d: sector(cx, cy, r + (v.parted ? 8 : 0), 0, Math.PI * 2), shape: { kind: 'circle', cx, cy, r } });
       for (let i = 0; i < n; i++) {
         const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n, a1 = a0 + (2 * Math.PI) / n, am = (a0 + a1) / 2;
@@ -115,9 +125,10 @@ function layout(variant, v, fs) {
         if (n > 1) out.scores.push(`M${cx} ${cy}L${(cx + r * Math.cos(a0)).toFixed(2)} ${(cy + r * Math.sin(a0)).toFixed(2)}`);
       }
     }
-    out.under = cy + r + (v.parted ? 8 : 0);
-    const cw = nw * 2 * r + (nw - 1) * 12;
-    out.box = { x: 220 - cw / 2, y: cy - r, w: cw, h: 2 * r };
+    const cyN = cy0 + (rows - 1) * pitchY;
+    out.under = cyN + r + (v.parted ? 8 : 0);
+    const cw = per * 2 * r + (per - 1) * 12;
+    out.box = { x: 220 - cw / 2, y: cy0 - r, w: cw, h: cyN - cy0 + 2 * r };
   } else if (variant === 'set') {
     const per = n <= 6 ? n : Math.ceil(n / 2), rows = Math.ceil(n / per);
     const rr = 26, pitch = 70;
@@ -231,6 +242,18 @@ export function draw(ctx) {
   const defs = ctx.s('defs');
   if (mat) svg.append(defs);
   if (mat) L.wholes.forEach((w) => { const u = mat.draw(ctx.s, w.shape); u.classList.add('ccr-under'); svg.append(u); });
+  // the kept bars paint as the bar does: their parts are figure parts named before (index: bar * 100 + part)
+  (L.before || []).forEach((b, j) => {
+    const g = ctx.s('g', { class: 'ccr-fbefore' }), pw = b.w / b.n;
+    for (let i = 0; i < b.n; i++) {
+      const el = ctx.s('path', { class: 'ccr-fp', d: rectPath(b.x + i * pw, b.y, pw, b.h), 'data-shaded': b.on.has(i) ? '1' : '0' });
+      ctx.part(el, { name: 'before', index: j * 100 + i, kind: 'figure' });
+      g.append(el);
+    }
+    const edge = ctx.s('path', { class: 'ccr-fbw', d: rectPath(b.x, b.y, b.w, b.h) });
+    g.append(edge);
+    svg.append(g);
+  });
   L.pieces.forEach((p, i) => {
     const g = ctx.s('g', { class: 'ccr-fpg' });
     if (parted) g.style.transform = `translate(${p.off[0]}px, ${p.off[1]}px)`;
@@ -417,6 +440,27 @@ export function draw(ctx) {
           if (variant === 'circle') { svg.dataset.quiet = ''; reshapeWholes(true); }
           await part(true);
         }
+      },
+      // group: every few parts join into one, the shaded amount unmoved (2/6 in twos is 1/3); keep: the bar as it was
+      // rises to stand over it (CC fraction.bar group, Books G5 M02: two names for one strip).
+      async group(args = {}) {
+        const n = v.denominator, by = args.by | 0;
+        if (variant !== 'bar' || by < 2 || n % by) return;
+        const now = new Set(shaded), shadedNext = [...new Set([...now].map((i) => Math.floor((i % n) / by)))].filter((j) => [...Array(by).keys()].every((k) => now.has(j * by + k)));
+        const anim = [];
+        if (!ctx.reducedMotion && svg.animate) {
+          [...svg.querySelectorAll('.ccr-fs')].forEach((el, k) => { if (((k % (n - 1)) + 1) % by) anim.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur('morph'), easing: ease(), fill: 'forwards' }).finished.catch(() => {})); });
+          if (args.keep) {
+            const copy = ctx.s('g', { class: 'ccr-fbefore', 'aria-hidden': 'true' });
+            groups.forEach((g) => copy.append(g.cloneNode(true)));
+            svg.querySelectorAll('.ccr-fs, .ccr-fw').forEach((el) => copy.append(el.cloneNode(true)));
+            svg.insertBefore(copy, svg.firstChild);
+            anim.push(copy.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-L.pitch}px)` }], { duration: dur('morph'), easing: ease(), fill: 'forwards' }).finished.catch(() => {}));
+          }
+        }
+        await Promise.all(anim);
+        const before = args.keep ? [...(v.before || []), { denominator: n, shaded: [...now] }].slice(-2) : v.before;
+        ctx.set({ denominator: n / by, numerator: shadedNext.length, shaded: shadedNext, before });
       },
       // merge: the parts close up into one uncut whole.
       async merge() {

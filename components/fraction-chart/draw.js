@@ -12,6 +12,9 @@
 // Moves (own): split { row } cuts an uncut row along its piece lines (a knife per line), then its
 // shading fades in. lay { from, onto } copies the shaded pieces of row `from` onto row `onto`, after
 // its shaded pieces, where they stay (more / moreHue). Both write their end values into ctx.values.
+// Dots (CC fraction.dots, Books G5 M08): { row, at, label } stand on a row's middle line at `at` pieces from
+// the left, snapped to a half (1.5 is half way along the second piece); a label is named under the row, in a band
+// the row takes for it. Each dot is a part `dot`, picked by a tap (verb pick: { index }); its name is `dot-label`.
 
 const W = 608, ROW = 34, GAP = 8, PAD = 6, X0 = 12, BAR = 548;
 
@@ -27,6 +30,10 @@ export const css = `
 .ccr-board .ccr-fc .ccr-fcp[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:1.5}
 .ccr-board .ccr-fc .ccr-fcp[data-shaded="0"][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--ccr-surface)}
 .ccr-board .ccr-fc g[data-cut="0"] .ccr-fcp[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--ccr-surface);--p-edge:var(--ccr-surface);--p-width:.8}
+.ccr-fc .ccr-fcd{pointer-events:none}
+.ccr-fc .ccr-fch{fill:none;stroke:none;pointer-events:all;cursor:pointer}
+.ccr-fc .ccr-fch:focus-visible{outline:none;stroke:var(--ccr-ring);stroke-width:3}
+.ccr-board .ccr-fc .ccr-fcd[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--ccr-surface);--p-edge:var(--h-base);--p-width:2.5}
 .ccr-board .ccr-fc .ccr-fcr[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:2}
 `;
 
@@ -60,10 +67,22 @@ export function draw(ctx) {
   const rows = (Array.isArray(v.rows) ? v.rows : []).slice(0, 8).map(rowOf);
   const n = rows.length;
   const shown = Number.isInteger(v.shown) ? v.shown : n;
-  const H = Math.max(n * ROW + (n - 1) * GAP + 2 * PAD, 120);
-  const y0 = (H - (n * ROW + (n - 1) * GAP)) / 2;
-  const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.max(13, Math.ceil(12.5 / sc)); // never under 12 after the scale (the stacked labels fit a row's height)
+  const dots = (Array.isArray(v.dots) ? v.dots : []).slice(0, 8).map((d) => d && typeof d === 'object' ? d : {})
+    .filter((d) => Number.isInteger(d.row) && d.row >= 0 && d.row < n)
+    .map((d) => ({ row: d.row, at: Math.max(0, Math.min(rows[d.row].parts, Math.round(Number(d.at) * 2) / 2 || 0)), label: d.label == null ? '' : String(d.label) }));
+  const named = new Set(dots.filter((d) => d.label).map((d) => d.row));
+  // a row with a named dot takes a band under it for the name (two lines: a stacked fraction)
+  let fs = 13, sc = 1, band = 0, H = 0, ys = [];
+  for (let pass = 0; pass < 2; pass++) {
+    band = Math.ceil(fs * 2.3 + 8);
+    ys = []; let y = 0;
+    for (let i = 0; i < n; i++) { ys.push(y); y += ROW + (named.has(i) ? band : 0) + (i < n - 1 ? GAP : 0); }
+    const tall = y;
+    H = Math.max(tall + 2 * PAD, 120);
+    const off = (H - tall) / 2; ys = ys.map((q) => q + off);
+    sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
+    fs = Math.max(13, Math.ceil(12.5 / sc)); // never under 12 after the scale (the stacked labels fit a row's height)
+  }
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-fc');
   svg.setAttribute('role', 'img');
@@ -75,7 +94,7 @@ export function draw(ctx) {
   let k = 0;
 
   rows.forEach((r, i) => {
-    const y = y0 + i * (ROW + GAP), pw = BAR / r.parts;
+    const y = ys[i], pw = BAR / r.parts;
     const g = ctx.s('g', { class: 'ccr-fcr', 'data-cut': r.cut ? '1' : '0' });
     if (r.hue) g.dataset.hue = r.hue;
     if (i >= shown) g.dataset.ccrOut = '';
@@ -95,6 +114,25 @@ export function draw(ctx) {
       ctx.part(t, { name: 'label', index: i, kind: 'text', data: { row: i } });
       g.append(t);
     }
+    dots.forEach((d, j) => {
+      if (d.row !== i) return;
+      const cx = X0 + d.at * pw, cy = y + ROW / 2;
+      const dot = ctx.s('circle', { class: 'ccr-fcd', cx, cy, r: 8 });
+      ctx.part(dot, { name: 'dot', index: j, kind: 'figure', data: { index: j, row: i, at: d.at } });
+      g.append(dot);
+      // the tap lands on a clear disc the band's hit size across, centred on the dot
+      const hr = (ctx.hitUnits ? ctx.hitUnits() : 56) / (2 * sc);
+      const hit = ctx.s('circle', { class: 'ccr-fch', cx, cy, r: hr, 'data-ccr-hit': '', role: 'button', tabindex: '0', 'aria-label': `dot ${d.label || j + 1}` });
+      const go = () => { if (dot.dataset.state !== 'disabled' && !dot.hasAttribute('data-ccr-judged')) ctx.act('pick', { index: j }); };
+      hit.addEventListener('click', go);
+      hit.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      g.append(hit);
+      if (d.label) {
+        const t = stacked(ctx, Math.max(X0 + fs, Math.min(X0 + BAR - fs, cx)), y + ROW + 6 + fs * 1.0, d.label, fs);
+        ctx.part(t, { name: 'dot-label', index: j, kind: 'text', data: { index: j } });
+        g.append(t);
+      }
+    });
     ctx.part(g, { name: 'row', index: i, kind: 'figure', data: { row: i, parts: r.parts, shaded: r.shaded } });
     svg.append(g);
     groups.push(g);
@@ -105,6 +143,20 @@ export function draw(ctx) {
   const keep = () => { v.rows = rows.map((r) => ({ ...r })); };
 
   return {
+    verbs: {
+      pick({ index } = {}) {
+        const d = dots[index];
+        return d ? { value: { index, row: d.row, at: d.at, label: d.label }, target: { part: 'dot', index } } : null;
+      },
+    },
+    candidates(verb, ans) {
+      const right = ans && typeof ans === 'object' ? ans.index : ans;
+      return [{ index: right }, ...dots.map((_, i) => i).filter((i) => i !== right).slice(0, 3).map((index) => ({ index }))];
+    },
+    reveal(answer) {
+      const i = answer && typeof answer === 'object' ? answer.index : answer;
+      return Number.isInteger(i) ? [{ part: 'dot', index: i }] : [];
+    },
     moves: {
       // split: an uncut row is cut along its piece lines, one knife after another; its shading then fades in.
       async split(args = {}) {

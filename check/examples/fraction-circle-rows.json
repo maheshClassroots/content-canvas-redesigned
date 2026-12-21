@@ -1,0 +1,5 @@
+{ "ccr": 1, "key": "fraction-circle-rows", "band": "middle", "frame": "stack", "flow": "one", "moment": "model",
+  "header": { "title": "52 quarters" }, "claim": "52 quarters make 13 wholes.",
+  "components": [ { "id": "m", "slot": "v1", "type": "fraction", "variant": "circle", "focus": true,
+    "values": { "numerator": 52, "denominator": 4, "wholes": 13, "material": "roti" } } ],
+  "steps": [ { "id": "show", "by": "app", "line": "52 quarters make 13 rotis.", "do": [ { "move": "enter", "target": { "id": "m" } } ] } ] }
