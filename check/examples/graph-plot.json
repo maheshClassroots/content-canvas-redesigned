@@ -1,0 +1,79 @@
+{
+  "ccr": 1,
+  "key": "graph-plot",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "Put a point at (1, 4)."
+  },
+  "claim": "A point at (x, y) is x across from 0, then y up.",
+  "components": [
+    {
+      "id": "plane",
+      "slot": "v1",
+      "type": "graph",
+      "variant": "point",
+      "hue": "blue",
+      "values": {
+        "xmax": 6,
+        "ymax": 5,
+        "points": [
+          "A(4, 1)",
+          "C(5, 3)"
+        ],
+        "tap": "place"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "plot",
+      "by": "app",
+      "line": "P is at (3, 2): start at 0, go 3 across, then 2 up.",
+      "do": [
+        {
+          "move": "plot",
+          "target": {
+            "id": "plane"
+          },
+          "args": {
+            "x": 3,
+            "y": 2,
+            "name": "P"
+          }
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "by": "learner",
+      "line": "Now tap where (1, 4) is.",
+      "expect": {
+        "verb": "place",
+        "on": {
+          "id": "plane",
+          "part": "point"
+        },
+        "answer": {
+          "x": 1,
+          "y": 4
+        }
+      },
+      "ladder": {
+        "reply": "Across first, then up. 1 across, 4 up.",
+        "hints": [
+          "Go 1 along the x axis first."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. 1 across, then 4 up."
+      }
+    }
+  ]
+}

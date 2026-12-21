@@ -1,0 +1,40 @@
+{
+"type":"graph-solid",
+"tier":"domain",
+"status":"core",
+"purpose":"A simple solid drawn obliquely (cube, cuboid, prism, pyramid, cylinder): faces, edges and vertices to pick.",
+"notFor":["points on a grid (use graph)","a solid unfolded (use figure)"],
+"info":["explanation"],
+"aliases":["variant:graph.solid"],
+"params":{
+"length":{"type":"integer","min":1,"max":8,"default":3,"means":"across the front (cylinder: across)"},
+"height":{"type":"integer","min":1,"max":8,"default":3,"means":"up"},
+"depth":{"type":"integer","min":1,"max":8,"default":3,"means":"back"},
+"names":{"type":"boolean","default":false,"means":"vertices lettered A, B, C"},
+"dims":{"type":"boolean","default":false,"means":"edge lengths written"},
+"unit":{"type":"string","maxLength":6,"default":"","means":"length unit"},
+"lit":{"type":"string","maxLength":10,"default":"","means":"a part lit: \"face 5\""},
+"tap":{"type":"enum","values":["none","face","edge","vertex"],"default":"none","means":"what a pick takes"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"light":{"means":"one part takes the full hue","args":{"part":{"type":"enum","values":["face","edge","vertex"],"required":true,"means":"which kind"},"index":{"type":"integer","min":0,"max":11,"required":true,"means":"which one"}}}
+},
+"variants":{
+"cuboid":{"purpose":"cuboid, or a cube with equal sides (440 x 340)","params":["length","height","depth","names","dims","unit","lit","tap","hue"],"parts":["face","edge","vertex","vertex-label","dim-label"],"counts":{"face":"6","edge":"12","vertex":"8"},"verbs":["pick"],"moves":["light"],"aliases":["variant:graph-solid.cuboid"]},
+"prism":{"purpose":"triangular prism (440 x 340)","params":["length","height","depth","names","dims","unit","lit","tap","hue"],"parts":["face","edge","vertex","vertex-label","dim-label"],"counts":{"face":"5","edge":"9","vertex":"6"},"verbs":["pick"],"moves":["light"],"aliases":["variant:graph-solid.prism"]},
+"pyramid":{"purpose":"square-based pyramid (440 x 340)","params":["length","height","depth","names","dims","unit","lit","tap","hue"],"parts":["face","edge","vertex","vertex-label","dim-label"],"counts":{"face":"5","edge":"8","vertex":"5"},"verbs":["pick"],"moves":["light"],"aliases":["variant:graph-solid.pyramid"]},
+"cylinder":{"purpose":"cylinder: faces 0 top, 1 bottom, 2 curved (440 x 340)","params":["length","height","dims","unit","lit","tap","hue"],"parts":["face","edge","dim-label"],"counts":{"face":"3","edge":"2"},"verbs":["pick"],"moves":["light"],"aliases":["variant:graph-solid.cylinder"]}
+},
+"rules":[
+{"id":"rule:gs-tap","variants":["cylinder"],"test":"tap != 'vertex'","message":"a cylinder has no vertices","fix":"Pick a face or an edge."}
+],
+"serves":{"maths-model":["solid"],"visual-model":["solid","cube","cuboid","prism","pyramid","cylinder"],"idea":["faces","edges","vertices"]},
+"examples":[
+{"title":"cube ABCDEFGH","variant":"cuboid","values":{"names":true}},
+{"title":"cuboid 5 by 2 by 3 cm","variant":"cuboid","values":{"length":5,"height":2,"depth":3,"dims":true,"unit":"cm","hue":"blue"}},
+{"title":"square pyramid","variant":"pyramid","values":{"length":4,"height":4,"depth":4,"tap":"vertex"}},
+{"title":"cylinder","variant":"cylinder","values":{"length":3,"height":4,"hue":"orange"}}
+]
+}

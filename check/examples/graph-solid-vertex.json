@@ -1,0 +1,68 @@
+{
+  "ccr": 1,
+  "key": "graph-solid-vertex",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "Where do three faces meet?"
+  },
+  "claim": "A vertex is a corner where edges meet; a cube has 8 of them.",
+  "components": [
+    {
+      "id": "cube",
+      "slot": "v1",
+      "type": "graph-solid",
+      "variant": "cuboid",
+      "hue": "blue",
+      "values": {
+        "tap": "vertex"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "This is the top face of the cube.",
+      "do": [
+        {
+          "move": "light",
+          "target": {
+            "id": "cube"
+          },
+          "args": {
+            "part": "face",
+            "index": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap the corner at the top front right.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "cube",
+          "part": "vertex"
+        },
+        "answer": {
+          "index": 2
+        }
+      },
+      "ladder": {
+        "reply": "Find the top face, then its front right corner.",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. That vertex is where three faces meet."
+      }
+    }
+  ]
+}

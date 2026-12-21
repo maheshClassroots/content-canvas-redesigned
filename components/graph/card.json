@@ -1,0 +1,51 @@
+{
+"type":"graph",
+"tier":"domain",
+"status":"core",
+"purpose":"The coordinate plane: points, segments, lines, polygons.",
+"notFor":["a number on one line (use number-line)","a solid in space (use graph-solid)"],
+"info":["explanation"],
+"aliases":["type:graph"],
+"params":{
+"xmin":{"type":"integer","min":-10,"max":0,"default":0,"means":"x from"},
+"xmax":{"type":"integer","min":1,"max":12,"default":6,"means":"x to"},
+"ymin":{"type":"integer","min":-10,"max":0,"default":0,"means":"y from"},
+"ymax":{"type":"integer","min":1,"max":10,"default":6,"means":"y to"},
+"every":{"type":"integer","min":1,"max":5,"default":1,"means":"number every n"},
+"xName":{"type":"string","maxLength":3,"default":"x","means":"x axis name"},
+"yName":{"type":"string","maxLength":3,"default":"y","means":"y axis name"},
+"points":{"type":"list","maxItems":10,"means":"\"A(2, 3)\" or {name, x, y}"},
+"coords":{"type":"boolean","default":false,"means":"names show (x, y)"},
+"guides":{"type":"string","maxLength":10,"default":"","means":"names led, or *"},
+"segments":{"type":"list","maxItems":8,"means":"segments: \"AB\""},
+"lines":{"type":"list","maxItems":4,"means":"lines through two points: \"AB\""},
+"polygon":{"type":"string","maxLength":16,"default":"","means":"vertices: \"ABCD\""},
+"sides":{"type":"boolean","default":false,"means":"side lengths"},
+"unit":{"type":"string","maxLength":6,"default":"","means":"unit"},
+"angles":{"type":"boolean","default":false,"means":"angle marks"},
+"tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"a tap's verb"},
+"hue":{"type":"hue","means":"marks' hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"plot":{"means":"leaders draw, the point drops in","args":{"x":{"type":"num","required":true,"means":"x"},"y":{"type":"num","required":true,"means":"y"},"name":{"type":"string","maxLength":2,"means":"name"}},
+"reach":[{"test":"args.x >= xmin && args.x <= xmax && args.y >= ymin && args.y <= ymax","says":"off the grid","needs":["x","y"]}]},
+"join":{"means":"a segment or line draws","args":{"from":{"type":"string","maxLength":2,"required":true,"means":"a name"},"to":{"type":"string","maxLength":2,"required":true,"means":"a name"},"line":{"type":"boolean","means":"whole line"}}}
+},
+"variants":{
+"plane":{"purpose":"the plane alone, tap to place","params":["xmin","xmax","ymin","ymax","every","xName","yName","tap","hue"],"parts":["grid","axis","tick-label","point"],"counts":{"axis":"2","point":"tap == 'place'"},"verbs":["place"],"moves":["plot"],"aliases":["variant:graph.plane"]},
+"point":{"purpose":"points from coordinates, guides","params":["xmin","xmax","ymin","ymax","every","xName","yName","points","coords","guides","tap","hue"],"parts":["grid","axis","tick-label","point","point-label","guide"],"counts":{"axis":"2","point":"len(points) + (tap == 'place')"},"verbs":["place","pick"],"moves":["plot"],"aliases":["variant:graph.point"]},
+"segment":{"purpose":"segments and lines through points","params":["xmin","xmax","ymin","ymax","every","points","coords","guides","segments","lines","tap","hue"],"parts":["grid","axis","tick-label","point","point-label","guide","segment","line"],"counts":{"axis":"2","point":"len(points) + (tap == 'place')","segment":"len(segments)","line":"len(lines)"},"verbs":["place","pick"],"moves":["plot","join"],"aliases":["variant:graph.segment","variant:graph.line"]},
+"shape":{"purpose":"a polygon","params":["xmin","xmax","ymin","ymax","every","points","coords","segments","polygon","sides","unit","angles","tap","hue"],"parts":["grid","axis","tick-label","point","point-label","segment","polygon","side-label","angle"],"counts":{"axis":"2","point":"len(points) + (tap == 'place')","polygon":"1"},"verbs":["place","pick"],"moves":["plot","join"],"aliases":["variant:graph.shape","variant:graph.scene"]}
+},
+"rules":[
+{"id":"rule:gr-size","test":"(xmax - xmin) <= 14 && (ymax - ymin) <= 12","message":"over 14 by 12","fix":"Narrow it."}
+],
+"serves":{"maths-model":["coordinate-plane"],"visual-model":["plane","grid"],"idea":["plot","position","shape"]},
+"examples":[
+{"title":"first quadrant, A(4, 3)","variant":"point","values":{"points":["A(4, 3)"],"guides":"A","coords":true}},
+{"title":"four quadrants","variant":"point","values":{"xmin":-5,"xmax":5,"ymin":-4,"ymax":4,"points":["P(3, 2)","Q(−4, 1)","R(−2, −3)"],"hue":"blue"}},
+{"title":"a line through A and B","variant":"segment","values":{"points":["A(1, 1)","B(4, 3)"],"lines":["AB"]}},
+{"title":"rectangle ABCD","variant":"shape","values":{"xmax":7,"ymax":5,"points":["A(1, 1)","B(6, 1)","C(6, 4)","D(1, 4)"],"polygon":"ABCD","sides":true,"angles":true,"hue":"orange"}}
+]
+}
