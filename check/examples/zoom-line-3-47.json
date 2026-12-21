@@ -1,0 +1,48 @@
+{
+  "ccr": 1,
+  "key": "zoom-line-3-47",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "3.47 lies between 3.4 and 3.5: open that tenth into ten hundredths and it is the seventh.",
+  "components": [
+    {
+      "id": "zoom",
+      "slot": "v1",
+      "type": "zoom-line",
+      "variant": "stack",
+      "values": { "min": 3, "max": 4, "plan": 2, "number": "3.47", "lit": -2, "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "From 3 to 4 in ten equal parts: each part is one tenth.",
+      "do": [{ "move": "enter", "target": { "id": "zoom" } }]
+    },
+    {
+      "id": "open",
+      "by": "learner",
+      "line": "Which tenth holds 3.47? Tap that part to open it.",
+      "expect": { "verb": "pick", "on": { "id": "zoom", "part": "piece" }, "answer": { "index": 4 } },
+      "ladder": { "reply": "3.47 is more than 3.4 and less than 3.5.", "hints": ["Find 3.4 on the line."], "show": "auto" },
+      "right": {
+        "line": "Yes, between 3.4 and 3.5. Watch it open into ten hundredths.",
+        "do": [{ "move": "zoom", "target": { "id": "zoom" }, "args": { "part": 4, "tap": "place" } }]
+      }
+    },
+    {
+      "id": "place",
+      "by": "learner",
+      "line": "Now put the point on 3.47.",
+      "expect": { "verb": "place", "on": "zoom", "answer": { "value": "3.47" } },
+      "ladder": { "reply": "Count seven hundredths from 3.4.", "hints": ["Each small part is one hundredth."], "show": "auto" },
+      "right": { "line": "Yes. 3.47 is seven hundredths past 3.4." }
+    }
+  ]
+}

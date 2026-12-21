@@ -1,0 +1,42 @@
+{
+"type":"zoom-line",
+"tier":"domain",
+"status":"core",
+"purpose":"A line in ten parts, one part opened onto a line below in ten again: up to four lines, decimals at 1 to 3 places.",
+"notFor":["one line with points and hops (use number-line)","places as columns (use place-value)"],
+"info":["explanation"],
+"aliases":["type:zoom-line","type:decimal-line"],
+"params":{
+"min":{"type":"number","min":-100,"max":100,"default":3,"means":"the first line's left end"},
+"max":{"type":"number","min":-100,"max":100,"default":4,"means":"its right end (max - min: 10, 1, 0.1 or 0.01)"},
+"opened":{"type":"list","of":{"type":"integer","min":0,"max":9},"maxItems":3,"means":"parts opened, each a part of the line above"},
+"plan":{"type":"integer","min":0,"max":4,"default":0,"means":"lines it will reach, so nothing shrinks (0: drawn lines)"},
+"point":{"type":"number","min":-100,"max":100,"means":"a value marked on the last line"},
+"number":{"type":"string","maxLength":8,"means":"a number shown at the top, like 3.47"},
+"lit":{"type":"integer","min":-3,"max":3,"means":"the lit digit of number, by power (-2: hundredths)"},
+"tap":{"type":"enum","values":["none","pick","place"],"default":"none","means":"a tap on the last line: pick a part or place the point"},
+"hue":{"type":"hue","means":"marks' hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"zoom":{"means":"the part lights, a line opens below it with dashed joins, the line above fades","args":{
+"part":{"type":"integer","min":0,"max":9,"required":true,"means":"the part of the last line to open"},
+"tap":{"type":"enum","values":["none","pick","place"],"means":"the tap after the zoom"}}}
+},
+"variants":{
+"stack":{"purpose":"lines stacked down the slot (760 wide)","params":["min","max","opened","plan","point","number","lit","tap","hue"],"parts":["line","tick","tick-label","piece","join","glass","point","leader","mark","number","digit"],"counts":{"line":"len(opened) + 1","tick":"11 * (len(opened) + 1)","piece":"10 * (len(opened) + 1)"},"verbs":["pick","place"],"moves":["zoom"],"aliases":["variant:zoom-line.stack"]}
+},
+"rules":[
+{"id":"rule:zl-range","test":"min < max","message":"min must be below max","fix":"Swap them."},
+{"id":"rule:zl-span","test":"int((max - min) * 1000 + 0.5) == 10000 || int((max - min) * 1000 + 0.5) == 1000 || int((max - min) * 1000 + 0.5) == 100 || int((max - min) * 1000 + 0.5) == 10","message":"max - min must be 10, 1, 0.1 or 0.01","fix":"Like 3 to 4, or 3.4 to 3.5."},
+{"id":"rule:zl-depth","test":"int((max - min) * 1000 + 0.5) >= 10 * (1 + 9 * (len(opened) > 0) + 90 * (len(opened) > 1) + 900 * (len(opened) > 2))","message":"the last line's labels would pass 3 places","fix":"Open fewer parts or start wider."},
+{"id":"rule:zl-plan","test":"plan == 0 || plan >= len(opened) + 1","message":"plan is below the lines drawn","fix":"Raise plan or set 0."}
+],
+"serves":{"maths-model":["number-line","decimals"],"visual-model":["line"],"idea":["zoom","position"]},
+"presets":{"tenths":{"variant":"stack","values":{"min":3,"max":4,"plan":3}}},
+"examples":[
+{"title":"3 to 4, then 3.4 to 3.5","variant":"stack","values":{"opened":[4],"point":3.47,"number":"3.47","lit":-2}},
+{"title":"three lines to 2.356","variant":"stack","hue":"teal","values":{"min":2,"max":3,"opened":[3,5],"point":2.356,"number":"2.356","lit":-3}},
+{"title":"0 to 10, one line","variant":"stack","values":{"min":0,"max":10,"tap":"pick"}}
+]
+}
