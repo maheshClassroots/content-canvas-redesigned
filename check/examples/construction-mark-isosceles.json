@@ -1,0 +1,44 @@
+{
+  "ccr": 1,
+  "key": "construction-mark-isosceles",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Two equal sides" },
+  "components": [
+    {
+      "id": "fig",
+      "slot": "v1",
+      "type": "construction-mark",
+      "variant": "equal-arcs",
+      "values": {
+        "points": [[1, 0.5], [9, 0.5], [5, 6.5]],
+        "ticks": [[1, 1], [2, 1]],
+        "arcs": [[0, 1]],
+        "shown": 2,
+        "tap": "angle"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "The ticks say BC and CA are equal. In such a triangle the angles at the base are equal too.",
+      "do": [{ "move": "mark", "target": { "id": "fig" }, "args": { "count": 3 } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "One base angle has its arc. Tap the angle that is equal to it.",
+      "expect": { "verb": "pick", "on": { "id": "fig", "part": "angle" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "The equal angles sit at the ends of the side that is not ticked.", "show": "auto" },
+      "right": { "line": "Yes. The angles at A and B are equal." }
+    }
+  ],
+  "claim": "When two sides of a triangle are equal, the angles opposite them are equal."
+}

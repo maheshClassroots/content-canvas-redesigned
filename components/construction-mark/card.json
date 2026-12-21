@@ -1,0 +1,464 @@
+{
+"type": "construction-mark",
+"tier": "domain",
+"status": "core",
+"purpose": "A figure from points and sides with geometry marks: equal-side ticks, angle arcs, right-angle squares, parallel arrows, dimension lines.",
+"notFor": [
+"a shape and its image (use transform)",
+"a measuring tool (use instrument)"
+],
+"info": [
+"explanation"
+],
+"aliases": [
+"type:construction-mark"
+],
+"params": {
+"points": {
+"type": "list",
+"maxItems": 6,
+"means": "points [x, y], x 0-10, y 0-7, y up; named A, B.."
+},
+"sides": {
+"type": "list",
+"maxItems": 8,
+"means": "sides [i, j] (default: the closed polygon)"
+},
+"ticks": {
+"type": "list",
+"maxItems": 8,
+"means": "[side, 1-3 ticks]"
+},
+"arcs": {
+"type": "list",
+"maxItems": 6,
+"means": "[point, 1-3 arcs, label?]"
+},
+"rights": {
+"type": "list",
+"maxItems": 4,
+"means": "points with a right-angle square"
+},
+"arrows": {
+"type": "list",
+"maxItems": 8,
+"means": "[side, 1-3 chevrons]"
+},
+"dims": {
+"type": "list",
+"maxItems": 4,
+"means": "[side, length label]"
+},
+"names": {
+"type": "boolean",
+"default": true,
+"means": "A, B, C by the points"
+},
+"shown": {
+"type": "integer",
+"min": -1,
+"max": 30,
+"default": -1,
+"means": "marks drawn (-1 all); a move draws more"
+},
+"tap": {
+"type": "enum",
+"values": [
+"none",
+"side",
+"angle"
+],
+"default": "none",
+"means": "pick a side or an angle"
+},
+"hue": {
+"type": "hue",
+"means": "marks' hue"
+}
+},
+"states": [
+"default",
+"correct",
+"wrong",
+"muted",
+"disabled",
+"emphasis",
+"attention",
+"revealed",
+"complete"
+],
+"moves": {
+"mark": {
+"means": "the next marks rise in",
+"args": {
+"count": {
+"type": "integer",
+"min": 0,
+"max": 30,
+"means": "marks drawn after (default one more)"
+}
+}
+}
+},
+"variants": {
+"side-ticks": {
+"purpose": "equal sides by ticks",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.side-ticks"
+]
+},
+"equal-arcs": {
+"purpose": "equal angles by arcs",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.equal-arcs"
+]
+},
+"angle-arcs": {
+"purpose": "angles named by an arc and a size",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.angle-arcs"
+]
+},
+"right-angle": {
+"purpose": "the right-angle square",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.right-angle"
+]
+},
+"parallel": {
+"purpose": "parallel sides by chevrons",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.parallel"
+]
+},
+"dimension": {
+"purpose": "a length line with its label",
+"params": [
+"points",
+"sides",
+"ticks",
+"arcs",
+"rights",
+"arrows",
+"dims",
+"names",
+"shown",
+"tap",
+"hue"
+],
+"parts": [
+"side",
+"angle",
+"point",
+"label",
+"mark",
+"angle-label",
+"dim-label"
+],
+"verbs": [
+"pick"
+],
+"moves": [
+"mark"
+],
+"aliases": [
+"variant:construction-mark.dimension"
+]
+}
+},
+"serves": {
+"maths-model": [
+"geometry",
+"shape"
+],
+"visual-model": [
+"marks",
+"polygon"
+],
+"idea": [
+"equal",
+"parallel",
+"perpendicular",
+"length"
+]
+},
+"examples": [
+{
+"title": "isosceles, two equal sides",
+"variant": "side-ticks",
+"values": {
+"points": [
+[
+1,
+1
+],
+[
+9,
+1
+],
+[
+5,
+6.5
+]
+],
+"ticks": [
+[
+1,
+1
+],
+[
+2,
+1
+]
+]
+}
+},
+{
+"title": "equal base angles",
+"variant": "equal-arcs",
+"hue": "teal",
+"values": {
+"points": [
+[
+1,
+1
+],
+[
+9,
+1
+],
+[
+5,
+6.5
+]
+],
+"arcs": [
+[
+0,
+1
+],
+[
+1,
+1
+]
+]
+}
+},
+{
+"title": "parallelogram",
+"variant": "parallel",
+"values": {
+"points": [
+[
+1,
+1
+],
+[
+7,
+1
+],
+[
+9,
+6
+],
+[
+3,
+6
+]
+],
+"arrows": [
+[
+0,
+1
+],
+[
+2,
+1
+],
+[
+1,
+2
+],
+[
+3,
+2
+]
+]
+}
+},
+{
+"title": "rectangle 8 cm by 5 cm",
+"variant": "dimension",
+"values": {
+"points": [
+[
+1,
+1
+],
+[
+9,
+1
+],
+[
+9,
+6
+],
+[
+1,
+6
+]
+],
+"dims": [
+[
+0,
+"8 cm"
+],
+[
+1,
+"5 cm"
+]
+]
+}
+}
+]
+}

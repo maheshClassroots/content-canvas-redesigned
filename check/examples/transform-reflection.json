@@ -1,0 +1,45 @@
+{
+  "ccr": 1,
+  "key": "transform-reflection",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Which is the mirror image?" },
+  "components": [
+    {
+      "id": "grid",
+      "slot": "v1",
+      "type": "transform",
+      "variant": "reflection",
+      "values": {
+        "cols": 12, "rows": 8,
+        "shape": [[1, 1], [3, 1], [1, 4]],
+        "mirror": [4, 0, 4, 8],
+        "decoys": [[[9, 1], [11, 1], [9, 4]], [[9, 8], [11, 8], [9, 5]]],
+        "at": 0,
+        "tap": "pick"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "The dashed line is a mirror. Each point of the image is as far behind it as the point is in front.",
+      "do": [{ "move": "draw", "target": { "id": "grid", "part": "guide" } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the image of the triangle in the mirror.",
+      "expect": { "verb": "pick", "on": { "id": "grid", "part": "image" }, "answer": { "index": 0 } },
+      "ladder": { "reply": "A is 3 squares in front of the mirror. Its image is 3 squares behind it.", "show": "auto" },
+      "right": { "line": "Yes. The image is flipped: same size, same distance from the mirror." }
+    }
+  ],
+  "claim": "A reflection keeps each point's distance from the mirror line and flips the shape."
+}

@@ -1,0 +1,53 @@
+{
+"type":"transform",
+"tier":"domain",
+"status":"core",
+"purpose":"A shape on a grid and its image under a reflection, rotation, translation or dilation, or fitted onto a target.",
+"notFor":["marks of equal sides or angles (use construction-mark)","a free drawing (use compose)"],
+"info":["explanation"],
+"aliases":["type:transform"],
+"params":{
+"cols":{"type":"integer","min":4,"max":14,"default":10,"means":"grid squares across"},
+"rows":{"type":"integer","min":4,"max":10,"default":8,"means":"grid squares up"},
+"shape":{"type":"list","maxItems":6,"means":"vertices [x, y] on the grid, y up"},
+"mirror":{"type":"list","maxItems":4,"means":"mirror line [x1, y1, x2, y2]"},
+"centre":{"type":"list","maxItems":2,"means":"centre [x, y]"},
+"turn":{"type":"integer","min":-270,"max":270,"default":90,"means":"degrees, anticlockwise +"},
+"vector":{"type":"list","maxItems":2,"means":"[across, up]"},
+"factor":{"type":"number","min":0.25,"max":4,"default":2,"means":"scale factor"},
+"image":{"type":"list","maxItems":6,"means":"fit: the target's vertices"},
+"decoys":{"type":"list","maxItems":3,"means":"wrong images, each a vertex list"},
+"at":{"type":"integer","min":0,"max":3,"default":0,"means":"true image's place among the images"},
+"shown":{"type":"boolean","default":true,"means":"image drawn (a move draws it)"},
+"names":{"type":"boolean","default":true,"means":"A, B, C and A′, B′, C′"},
+"mark":{"type":"integer","min":-1,"max":164,"default":-1,"means":"a placed grid point"},
+"tap":{"type":"enum","values":["none","pick","place"],"default":"none","means":"pick an image or place a point"},
+"hue":{"type":"hue","means":"object hue"},
+"imageHue":{"type":"hue","means":"image hue (orange)"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"reflect":{"means":"image folds over the mirror","args":{"mirror":{"type":"list","means":"[x1, y1, x2, y2]"}}},
+"rotate":{"means":"image turns round the centre","args":{"centre":{"type":"list","means":"[x, y]"},"turn":{"type":"integer","means":"degrees"}}},
+"translate":{"means":"image slides along the vector","args":{"vector":{"type":"list","means":"[across, up]"}}},
+"scale":{"means":"image grows from the centre","args":{"centre":{"type":"list","means":"[x, y]"},"factor":{"type":"num","means":"factor"}}}
+},
+"variants":{
+"reflection":{"purpose":"mirror line dashed","params":["cols","rows","shape","mirror","decoys","at","shown","names","mark","tap","hue","imageHue"],"parts":["shape","image","guide","vertex","vertex-image","mark","node"],"counts":{"node":"(cols + 1) * (rows + 1)"},"verbs":["pick","place"],"moves":["reflect"],"aliases":["variant:transform.reflection"]},
+"rotation":{"purpose":"turn about a centre, an arc","params":["cols","rows","shape","centre","turn","decoys","at","shown","names","mark","tap","hue","imageHue"],"parts":["shape","image","guide","centre","vertex","vertex-image","mark","node"],"counts":{"node":"(cols + 1) * (rows + 1)"},"verbs":["pick","place"],"moves":["rotate"],"aliases":["variant:transform.rotation"]},
+"translation":{"purpose":"slide by a vector arrow","params":["cols","rows","shape","vector","decoys","at","shown","names","mark","tap","hue","imageHue"],"parts":["shape","image","guide","vertex","vertex-image","mark","node"],"counts":{"node":"(cols + 1) * (rows + 1)"},"verbs":["pick","place"],"moves":["translate"],"aliases":["variant:transform.translation"]},
+"dilation":{"purpose":"scale from a centre, rays","params":["cols","rows","shape","centre","factor","decoys","at","shown","names","mark","tap","hue","imageHue"],"parts":["shape","image","guide","centre","vertex","vertex-image","mark","node"],"counts":{"node":"(cols + 1) * (rows + 1)"},"verbs":["pick","place"],"moves":["scale"],"aliases":["variant:transform.dilation"]},
+"fit":{"purpose":"a shape carried onto a dashed target","params":["cols","rows","shape","image","shown","names","hue","imageHue"],"parts":["shape","target","image","vertex","vertex-image"],"verbs":[],"moves":["reflect","rotate","translate","scale"],"aliases":["variant:transform.fit"]}
+},
+"rules":[
+{"id":"rule:tf-turn","variants":["rotation"],"test":"turn % 90 == 0 && turn != 0","message":"turn is a non-zero multiple of 90","fix":"90, 180, -90."},
+{"id":"rule:tf-mark","test":"mark <= (cols + 1) * (rows + 1) - 1","message":"mark is off the grid","fix":"y * (cols + 1) + x."}
+],
+"serves":{"maths-model":["transformation","grid"],"visual-model":["reflection","rotation","translation","dilation"],"idea":["reflect","rotate","translate","enlarge","image"]},
+"examples":[
+{"title":"reflect in x = 5","variant":"reflection","values":{"shape":[[1,1],[4,1],[1,4]],"mirror":[5,0,5,8]}},
+{"title":"quarter turn about (5, 4)","variant":"rotation","hue":"teal","values":{"shape":[[6,4],[9,4],[6,6]],"centre":[5,4],"turn":90}},
+{"title":"slide 5 across, 2 up","variant":"translation","values":{"shape":[[1,1],[3,1],[1,3]],"vector":[5,2]}},
+{"title":"enlarge by 2 from (1, 1)","variant":"dilation","values":{"shape":[[2,2],[4,2],[2,4]],"centre":[1,1],"factor":2}}
+]
+}
