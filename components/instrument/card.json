@@ -1,0 +1,53 @@
+{
+"type":"instrument",
+"tier":"domain",
+"status":"core",
+"purpose":"A measuring instrument the learner reads: ruler, jug, dial scale, clock.",
+"notFor":["a number placed on a line (use number-line)","a value dragged on a track (use slider)"],
+"info":["explanation"],
+"aliases":["type:instrument"],
+"params":{
+"length":{"type":"integer","min":1,"max":15,"default":10,"means":"ruler cm"},
+"mm":{"type":"boolean","default":true,"means":"mm ticks"},
+"object":{"type":"list","maxItems":2,"means":"[from, to] cm of a thing laid on"},
+"mark":{"type":"number","min":-1,"max":15,"default":-1,"means":"a mark at cm (-1 none)"},
+"capacity":{"type":"integer","min":100,"max":2000,"default":1000,"means":"jug ml"},
+"step":{"type":"integer","min":10,"max":500,"default":100,"means":"ml per tick"},
+"every":{"type":"integer","min":1,"max":10,"default":2,"means":"a number each n ticks"},
+"level":{"type":"number","min":0,"max":2000,"default":0,"means":"liquid ml"},
+"litres":{"type":"boolean","default":false,"means":"name in l"},
+"max":{"type":"integer","min":1,"max":10,"default":5,"means":"dial top"},
+"parts":{"type":"integer","min":1,"max":10,"default":5,"means":"ticks per unit"},
+"unit":{"type":"enum","values":["kg","g"],"default":"kg","means":"dial unit"},
+"reading":{"type":"number","min":0,"max":10,"default":0,"means":"pointer at"},
+"hour":{"type":"integer","min":1,"max":12,"default":3,"means":"hour"},
+"minute":{"type":"integer","min":0,"max":59,"default":0,"means":"minute"},
+"tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"a tap's verb"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"fill":{"means":"liquid rises or falls to to","args":{"to":{"type":"num","required":true,"means":"ml"}}},
+"swing":{"means":"pointer swings to to","args":{"to":{"type":"num","required":true,"means":"reading"}}},
+"turn":{"means":"hands turn forward to a time","args":{"hour":{"type":"integer","min":1,"max":12,"required":true,"means":"hour"},"minute":{"type":"integer","min":0,"max":59,"means":"minute"}}}
+},
+"variants":{
+"ruler":{"purpose":"cm ruler, a thing on it (700 x 270)","params":["length","mm","object","mark","tap","hue"],"parts":["body","tick","tick-label","object","mark","unit"],"counts":{"tick":"length * (mm ? 10 : 1) + 1"},"verbs":["place","pick"],"aliases":["variant:instrument.ruler"]},
+"jug":{"purpose":"measuring jug, ml (440 x 340)","params":["capacity","step","every","level","litres","tap","hue"],"parts":["body","liquid","tick","tick-label","unit"],"counts":{"tick":"int(capacity / step) + 1"},"verbs":["pick"],"moves":["fill"],"aliases":["variant:instrument.jug"]},
+"scale":{"purpose":"dial scale with pointer (440 x 340)","params":["max","parts","unit","reading","tap","hue"],"parts":["body","tick","tick-label","pointer","unit"],"counts":{"tick":"max * parts + 1"},"verbs":["pick"],"moves":["swing"],"aliases":["variant:instrument.scale"]},
+"clock":{"purpose":"clock face, two hands (340 x 340)","params":["hour","minute","tap","hue"],"parts":["body","tick","tick-label","hand"],"counts":{"tick":"60","hand":"2"},"verbs":["pick"],"moves":["turn"],"aliases":["variant:instrument.clock"]}
+},
+"rules":[
+{"id":"rule:in-jug-ticks","variants":["jug"],"test":"capacity / step <= 20 && int(capacity / step * 1000 + 0.5) % 1000 == 0","message":"capacity is 1 to 20 whole steps","fix":"A larger step."},
+{"id":"rule:in-level","variants":["jug"],"test":"level <= capacity","message":"level over capacity","fix":"Lower it."},
+{"id":"rule:in-dial","variants":["scale"],"test":"max * parts <= 50 && reading <= max","message":"at most 50 ticks, reading to max","fix":"Fewer parts."},
+{"id":"rule:in-mark","variants":["ruler"],"test":"mark <= length","message":"mark past the end","fix":"Lower it."}
+],
+"serves":{"maths-model":["instrument"],"visual-model":["ruler","jug","scale","clock"],"idea":["measure","read"]},
+"examples":[
+{"title":"pencil from 2 cm","variant":"ruler","values":{"length":10,"object":[2,8.5]}},
+{"title":"jug at 600 ml","variant":"jug","values":{"level":600,"hue":"blue"}},
+{"title":"scale at 2.4 kg","variant":"scale","values":{"reading":2.4}},
+{"title":"half past 4","variant":"clock","values":{"hour":4,"minute":30}}
+]
+}

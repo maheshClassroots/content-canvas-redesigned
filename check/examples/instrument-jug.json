@@ -1,0 +1,74 @@
+{
+  "ccr": 1,
+  "key": "instrument-jug",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "Read the jug"
+  },
+  "components": [
+    {
+      "id": "jug",
+      "slot": "v1",
+      "type": "instrument",
+      "variant": "jug",
+      "hue": "blue",
+      "values": {
+        "capacity": 1000,
+        "step": 100,
+        "every": 2,
+        "level": 0,
+        "tap": "pick"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "pour",
+      "by": "app",
+      "line": "Water is poured into the jug.",
+      "do": [
+        {
+          "move": "fill",
+          "target": {
+            "id": "jug"
+          },
+          "args": {
+            "to": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "by": "learner",
+      "line": "Tap the mark the water reaches.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "jug",
+          "part": "tick"
+        },
+        "answer": {
+          "index": 7
+        }
+      },
+      "ladder": {
+        "reply": "Look across from the top of the water.",
+        "hints": [
+          "Each mark is 100 ml more."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. The water is at 700 ml."
+      }
+    }
+  ],
+  "claim": "The water's top meets the mark that gives its amount."
+}

@@ -1,0 +1,87 @@
+{
+  "ccr": 1,
+  "key": "instrument-ruler",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "How long is the pencil?"
+  },
+  "components": [
+    {
+      "id": "ruler",
+      "slot": "v1",
+      "type": "instrument",
+      "variant": "ruler",
+      "hue": "orange",
+      "values": {
+        "length": 12,
+        "object": [
+          3,
+          9
+        ]
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "answers",
+      "slot": "footer",
+      "type": "option",
+      "variant": "set",
+      "values": {
+        "options": [
+          "9 cm",
+          "6 cm",
+          "12 cm"
+        ]
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "The pencil does not start at 0. It starts at 3 cm.",
+      "do": [
+        {
+          "state": "emphasis",
+          "target": {
+            "id": "ruler",
+            "part": "tick-label",
+            "index": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "by": "learner",
+      "line": "Count the centimetres from its start to its end. How long is it?",
+      "expect": {
+        "verb": "choose",
+        "on": {
+          "id": "answers",
+          "part": "choice"
+        },
+        "answer": {
+          "index": 1
+        }
+      },
+      "ladder": {
+        "reply": "Count the gaps from 3 to its end, not the marks.",
+        "hints": [
+          "End take away start."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. From 3 cm to 9 cm is 6 cm."
+      }
+    }
+  ],
+  "claim": "A length is read from where the thing starts to where it ends."
+}
