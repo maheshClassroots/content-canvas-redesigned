@@ -1,0 +1,49 @@
+{
+  "ccr": 1,
+  "key": "area-model-split",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "7 × 13 is 7 × 10 and 7 × 3 put together.",
+  "header": { "title": "Split 7 × 13" },
+  "components": [
+    {
+      "id": "rect",
+      "slot": "v1",
+      "type": "area-model",
+      "variant": "split",
+      "values": { "rows": 7, "cols": 13, "pickCut": true },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "7 rows of 13 tiles. 13 is 10 and 3.",
+      "do": [{ "move": "highlight", "target": { "id": "rect", "part": "side", "index": 0 } }]
+    },
+    {
+      "id": "cut",
+      "by": "learner",
+      "line": "Tap the line that cuts off the first 10 columns.",
+      "expect": { "verb": "pick", "on": { "id": "rect", "part": "gap" }, "answer": { "index": 9 } },
+      "ladder": { "reply": "Count 10 columns from the left.", "hints": ["The line comes after the tenth column."], "show": "auto" },
+      "right": { "line": "Yes. 10 columns on one side, 3 on the other." }
+    },
+    {
+      "id": "apart",
+      "by": "app",
+      "line": "7 × 10 is 70 and 7 × 3 is 21.",
+      "do": [{ "move": "split", "target": { "id": "rect" }, "args": { "at": 10 } }]
+    },
+    {
+      "id": "sum",
+      "by": "app",
+      "line": "70 + 21 = 91, so 7 × 13 = 91.",
+      "do": [{ "move": "highlight", "target": { "id": "rect", "part": "product", "index": 1 } }]
+    }
+  ]
+}
