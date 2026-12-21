@@ -177,7 +177,11 @@ export class Parts {
       // a round part (--p-radius 50%) takes it on its outline at the top-right (45 degrees)
       const round = view(node).getComputedStyle(node).getPropertyValue('--p-radius').trim() === '50%';
       const k = round ? (1 - Math.SQRT1_2) / 2 : 0;
-      Object.assign(o.mark.style, { left: `${box.x + box.w * (1 - k) - size / 2}px`, top: `${box.y + box.h * k - size / 2}px`, right: 'auto' });
+      // a part may name where its badge sits: a child marked data-ccr-mark-at (e.g. a pie slice's outer arc)
+      const at = node.querySelector?.('[data-ccr-mark-at]');
+      const r = at && this.board.rectOf(at);
+      const [mx, my] = r ? [r.x + r.w / 2, r.y + r.h / 2] : [box.x + box.w * (1 - k), box.y + box.h * k];
+      Object.assign(o.mark.style, { left: `${mx - size / 2}px`, top: `${my - size / 2}px`, right: 'auto' });
     }
     if (o.ring) Object.assign(o.ring.style, { left: `${box.x - 4}px`, top: `${box.y - 4}px`, width: `${box.w + 8}px`, height: `${box.h + 8}px`, right: 'auto', bottom: 'auto' });
     // the ring follows the part's corners: an SVG part may give --p-radius (e.g. 50% for a dot or a thumb)

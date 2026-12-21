@@ -40,7 +40,8 @@ export function draw(ctx) {
       if (r0) { const [x3, y3] = P(b, r0), [x4, y4] = P(a, r0); d = `M${fmt(x1)} ${fmt(y1)} A${R} ${R} 0 ${big} 1 ${fmt(x2)} ${fmt(y2)} L${fmt(x3)} ${fmt(y3)} A${fmt(r0)} ${fmt(r0)} 0 ${big} 0 ${fmt(x4)} ${fmt(y4)} Z`; }
       else d = `M${fmt(cx)} ${fmt(cy)} L${fmt(x1)} ${fmt(y1)} A${R} ${R} 0 ${big} 1 ${fmt(x2)} ${fmt(y2)} Z`;
     }
-    const g = s('g', { 'data-hue': hues[i], 'data-pick': v.tap === 'slice' ? '' : null, 'data-hide': i >= shown ? '' : null }, s('path', { class: 'ccr-chm ccr-chp', d, 'fill-rule': 'evenodd' }));
+    const [mx, my] = P(a + da / 2, R); // the badge sits on the slice's outer arc (runtime: data-ccr-mark-at)
+    const g = s('g', { 'data-hue': hues[i], 'data-pick': v.tap === 'slice' ? '' : null, 'data-hide': i >= shown ? '' : null }, s('path', { class: 'ccr-chm ccr-chp', d, 'fill-rule': 'evenodd' }), s('circle', { cx: fmt(mx), cy: fmt(my), r: 0.5, fill: 'none', stroke: 'none', style: 'stroke:none;fill:none', 'data-ccr-mark-at': '' }));
     if (v.tap === 'slice') g.addEventListener('click', () => ctx.act('pick', { index: i }));
     ctx.part(g, { name: 'slice', index: i, kind: 'figure', hit: v.tap === 'slice', data: { index: i, value: val } });
     g.style.transformBox = 'view-box'; g.style.transformOrigin = `${fmt(cx)}px ${fmt(cy)}px`;
