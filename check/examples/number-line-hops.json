@@ -6,6 +6,7 @@
   "frame": "stack",
   "flow": "one",
   "moment": "try",
+  "claim": "Taking away sevenths is hopping back on a line in sevenths.",
   "components": [
     {
       "id": "line",
@@ -38,7 +39,7 @@
       "slot": "footer",
       "type": "text",
       "variant": "line",
-      "values": { "role": "body", "text": "Six sevenths take away four sevenths is two sevenths." }
+      "values": { "role": "body", "text": "Start at six sevenths and hop back four sevenths." }
     }
   ],
   "steps": [

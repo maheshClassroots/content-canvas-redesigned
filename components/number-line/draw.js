@@ -4,6 +4,7 @@
 // numbers stay neutral, except the part ticks, which are drawn in the hue's base.
 // Parts: axis, tick[i] (every tick, left to right), tick-label[i], token[k] (a point), token-label[k],
 // trail[k] (a hop arc), trail-label[k].
+// Ticks (parts, wide): fraction 3/4, decimal 0.75 or mixed 1 3/4; min and max may be decimals (3.4 to 3.5).
 // Verbs: place (tap or drag the point; it snaps to the nearest tick), pick (tap a tick).
 // Move: hop { from, to, by, label } - the point hops along arcs, one per step, with a count badge.
 // A tap lands on an HTML strip over the line, at least the band's hit size high (--ccr-hit).
@@ -28,9 +29,26 @@ export const css = `
 `;
 
 const FRAC = /^([−-])?(\d+)\/(\d+)$/;
+const MIXED = /^([−-]?\d+) (\d+\/\d+)$/;
+
+/** k/d as an exact decimal, at most 3 places (no floating-point noise), minus as U+2212. */
+function dec(k, d) {
+  const t = String(Number((Math.abs(k) / d).toFixed(3)));
+  return k < 0 ? `−${t}` : t;
+}
 
 function mathsText(ctx, x, top, str, fs, big = false) {
   const g = ctx.s('g', { class: 'ccr-ft', 'data-big': big || null });
+  const mx = MIXED.exec(String(str).trim());
+  if (mx) {
+    // a mixed number: the whole, then the fraction to its right, centred together on x
+    const fw = Math.max(...mx[2].split("/").map((p) => p.length)) * fs * 0.6 + 6;
+    const ww = mx[1].length * fs * 0.6;
+    const f = mathsText(ctx, x + (ww + 4) / 2, top, mx[2], fs, big);
+    f.g.prepend(ctx.s("text", { x: x - (fw + 4) / 2, y: top + fs * 1.08 + 3 + fs * 0.32, "text-anchor": "middle", "font-size": fs }, mx[1].replace("-", "−")));
+    f.g.setAttribute("class", "ccr-ft");
+    return f;
+  }
   const m = FRAC.exec(String(str).trim());
   const lh = fs * 1.08;
   if (m) {
@@ -63,34 +81,64 @@ export function draw(ctx) {
   const variant = ctx.variant;
   const [W, H, Y, X0] = FRAMES[variant === 'wide' ? 'wide' : 'figure'];
   const X1 = W - X0;
-  const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const MT = ctx.modelText ? ctx.modelText() : 13; // model words land at the label step after the scale
-  const fs = Math.max(16, Math.ceil(MT / sc));
-  const fsWhole = Math.max(18, fs);
-  const fsHop = Math.max(15, Math.ceil(MT / sc));
   const min = v.min ?? 0, max = v.max ?? (variant === 'point' ? 10 : 1);
   const d = variant === 'point' ? 0 : v.denominator || 0;
   const step = v.step || 1;
+  const fmt = v.ticks || "fraction";
+  const MT = ctx.modelText ? ctx.modelText() : 13; // model words land at the label step after the scale
+  // room: the board's one focus line (point, parts) draws to its slot - the view is the drawing, widened to the
+  // slot's shape; tick numbers land at the numeral step, ticks and point grow so the line fills the room
+  const room = variant !== 'wide' && !!(ctx.el && ctx.el.hasAttribute && ctx.el.hasAttribute('data-focus')) && ctx.box.w > 0 && ctx.box.h > 0;
+  const wholesAbove = d > 0 ? v.wholes !== 'below' : v.wholes === 'above';
+  let sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
+  let view = [0, 0, W, H], T = 14, Tp = 8, fsR = 0, hopMax = 60;
+  if (room) {
+    const NT = ctx.numeralText ? ctx.numeralText() : 24;
+    const hasPts = Array.isArray(v.points) && v.points.length > 0;
+    sc = ctx.box.w / W;
+    for (let i = 0; i < 3; i++) {
+      fsR = NT / sc;
+      const lh = fsR * 1.08;
+      const above = wholesAbove && Math.floor(max + 1e-9) >= Math.ceil(min - 1e-9) ? 8 + lh : 0;
+      const below = 8 + (d > 0 && fmt !== 'decimal' ? 2 * lh + 6 : lh);
+      // ticks keep their length (wholes a little longer); hops may rise with the room (half the slot's height)
+      T = 18; Tp = 10;
+      hopMax = hasPts ? Math.max(60, Math.min(0.3 * W, 0.5 * ctx.box.h / sc - 6 - (MT / sc) * 1.08)) : 60;
+      const hop = hasPts ? hopMax + 6 + (MT / sc) * 1.08 : 0;
+      const top = Y - Math.max(T + above, hop) - 6, bottom = Y + T + below + 6;
+      let vw = W, vh = bottom - top;
+      const ar = ctx.box.w / ctx.box.h;
+      if (vw / vh < ar) vw = vh * ar; else vh = vw / ar;
+      view = [W / 2 - vw / 2, (top + bottom) / 2 - vh / 2, vw, vh];
+      sc = Math.min(ctx.box.w / vw, ctx.box.h / vh);
+    }
+  }
+  const fs = room ? fsR : Math.max(16, Math.ceil(MT / sc));
+  const fsWhole = room ? fsR : Math.max(18, fs);
+  const fsHop = Math.max(15, Math.ceil(MT / sc));
+  const R = room ? 12 : 10;
+  // a part named in the chosen form: 3/4, 0.75 or 1 3/4 (a range need not start at 0)
+  const partName = (k) => fmt === "decimal" ? dec(k, d) : fmt === "mixed" && Math.abs(k) > d ? `${k < 0 ? "−" : ""}${Math.trunc(Math.abs(k) / d)} ${Math.abs(k) % d}/${d}` : `${k < 0 ? "−" : ""}${Math.abs(k)}/${d}`;
   const X = (val) => X0 + ((val - min) / (max - min)) * (X1 - X0);
 
   // ticks: { at (number), whole, label }
   const ticks = [];
   if (d > 0) {
-    for (let k = Math.round(min * d); k <= Math.round(max * d); k++) {
+    for (let k = Math.ceil(min * d - 1e-6); k <= Math.floor(max * d + 1e-6); k++) {
       const whole = k % d === 0;
-      ticks.push({ at: k / d, whole, label: whole ? String(k / d) : `${k < 0 ? '−' : ''}${Math.abs(k)}/${d}`, value: whole ? k / d : `${k}/${d}` });
+      ticks.push({ at: k / d, whole, label: whole ? String(k / d) : partName(k), value: whole ? k / d : fmt === "decimal" ? Number((k / d).toFixed(6)) : `${k}/${d}` });
     }
   } else {
     const n = Math.floor((max - min) / step + 1e-9);
     for (let i = 0; i <= n; i++) {
       const at = Math.round((min + i * step) * 1e6) / 1e6;
-      ticks.push({ at, whole: true, label: String(at), value: at });
+      ticks.push({ at, whole: true, label: String(Number(at.toFixed(3))), value: at });
     }
   }
   const nearest = (val) => ticks.reduce((b, t, i) => (Math.abs(t.at - val) < Math.abs(ticks[b].at - val) ? i : b), 0);
-  const wholesAbove = d > 0 ? v.wholes !== 'below' : v.wholes === 'above';
 
   const svg = ctx.svg(W, H);
+  if (room) svg.setAttribute('viewBox', view.map((n) => +n.toFixed(2)).join(' '));
   svg.setAttribute('class', 'ccr-nl');
   svg.dataset.v = variant;
   if (v.hue) svg.dataset.hue = v.hue;
@@ -107,13 +155,16 @@ export function draw(ctx) {
   const named = (i, t) => v.labels === 'none' ? false : v.labels === 'ends' ? i === 0 || i === ticks.length - 1 : v.labels === 'wholes' ? t.whole : true;
   ticks.forEach((t, i) => {
     const x = X(t.at);
-    const half = t.whole ? 14 : 8;
+    // a major tick: a whole, or (a decimal line in hundredths or finer) a tenth
+    const major = t.whole || (room && fmt === "decimal" && d >= 100 && Math.round(t.at * d) % (d / 10) === 0);
+    const half = major ? T : Tp;
     const tk = ctx.s('line', { class: 'ccr-nk', x1: x, x2: x, y1: Y - half, y2: Y + half, 'data-whole': t.whole ? '' : null });
     ctx.part(tk, { name: 'tick', index: i, kind: 'figure', data: { index: i, value: t.value } });
     svg.append(tk);
     if (!named(i, t)) return;
     let lab;
-    if (!t.whole) lab = mathsText(ctx, x, Y + 14, t.label, fs);
+    if (room) lab = t.whole && wholesAbove ? mathsText(ctx, x, Y - T - 8 - fsR * 1.08, ctx.text(t.label), fs, t.at === 0) : mathsText(ctx, x, Y + T + 8, ctx.text(t.label), fs, t.whole && t.at === 0);
+    else if (!t.whole) lab = mathsText(ctx, x, Y + 14, t.label, fs);
     else if (wholesAbove) lab = mathsText(ctx, x, Y - 24 - fsWhole * 0.54, ctx.text(t.label), fsWhole, t.at === 0);
     else lab = mathsText(ctx, x, d > 0 ? Y + 16 : Y + 40 - fsWhole * 0.54, ctx.text(t.label), fsWhole, t.at === 0);
     ctx.part(lab.g, { name: 'tick-label', index: i, kind: 'text', data: { index: i, value: t.value } });
@@ -127,6 +178,7 @@ export function draw(ctx) {
     if (d > 0) {
       // named in the line's own parts (2 eighths is −2/8, not −1/4), a whole number of wholes as a whole
       const n = Math.round(Math.abs(diff) * d);
+      if (fmt === "decimal") return `${sign}${dec(n, d)}`;
       return n % d === 0 ? `${sign}${n / d}` : `${sign}${n}/${d}`;
     }
     return `${sign}${Math.round(Math.abs(diff) * 1e6) / 1e6}`;
@@ -143,6 +195,7 @@ export function draw(ctx) {
   const liftOf = (xa, xb) => {
     const span = Math.abs(xb - xa);
     const unit = d > 0 ? (X1 - X0) / ((max - min) * d) : (X1 - X0) / ((max - min) / step);
+    if (room) return Math.max(28, Math.min(hopMax, span * 0.6));
     return span > unit * 1.01 ? Math.max(48, Math.min(60, span * 0.35)) : Math.max(28, Math.min(60, span / 2));
   };
   const trails = [];
@@ -167,7 +220,7 @@ export function draw(ctx) {
   const ghost = !points.length && v.tap === 'place';
   (ghost ? [min] : points).forEach((p, k) => {
     const at = num(p);
-    const c = ctx.s('circle', { class: 'ccr-np', cx: X(at), cy: Y, r: 10, 'data-ghost': ghost ? '' : null });
+    const c = ctx.s('circle', { class: 'ccr-np', cx: X(at), cy: Y, r: R, 'data-ghost': ghost ? '' : null });
     ctx.part(c, { name: 'token', index: k, kind: 'figure', data: { index: k, value: p } });
     svg.append(c);
     tokens.push(c);
@@ -195,7 +248,7 @@ export function draw(ctx) {
     if (shown) delete c.dataset.ghost;
   };
   if (v.tap === 'place' || v.tap === 'pick') {
-    const ox = (ctx.box.w - W * sc) / 2, oy = (ctx.box.h - H * sc) / 2;
+    const ox = (ctx.box.w - view[2] * sc) / 2 - view[0] * sc, oy = (ctx.box.h - view[3] * sc) / 2 - view[1] * sc;
     const pad = 16;
     const strip = ctx.h('div', { class: 'ccr-nl-hit', role: 'slider', tabindex: '0', 'aria-label': svg.getAttribute('aria-label'), 'data-ccr-hit': '' });
     Object.assign(strip.style, {
@@ -275,7 +328,7 @@ export function draw(ctx) {
       if (!ticks[i]) return null;
       const x1 = X(ticks[i].at), gap = ticks.length > 1 ? Math.abs(X(ticks[1].at) - X(ticks[0].at)) : 40;
       const x0 = x1 + (i === ticks.length - 1 ? -1 : 1) * Math.min(18, gap * 0.35);
-      const dot = ctx.s('circle', { cx: x0, cy: Y, r: 10 });
+      const dot = ctx.s('circle', { cx: x0, cy: Y, r: R });
       svg.append(dot);
       g.own(dot, { look: 'solid' });
       if (v.tap === 'pick') { dot.setAttribute('cx', x1); return { path: [{ at: dot }] }; }
@@ -291,7 +344,7 @@ export function draw(ctx) {
         const by = args.by !== undefined ? Math.abs(num(args.by)) : Math.abs(to - from);
         const n = by > 0 ? Math.max(1, Math.round(Math.abs(to - from) / by)) : 1;
         const dir = Math.sign(to - from) || 1;
-        const write = (x) => (d > 0 ? (Math.abs(x * d - Math.round(x * d)) < 1e-6 && Math.round(x * d) % d === 0 ? x : `${Math.round(x * d)}/${d}`) : x);
+        const write = (x) => (d > 0 && fmt === "decimal" ? Number(x.toFixed(6)) : d > 0 ? (Math.abs(x * d - Math.round(x * d)) < 1e-6 && Math.round(x * d) % d === 0 ? x : `${Math.round(x * d)}/${d}`) : x);
         const badges = [];
         v.hops = Array.isArray(v.hops) ? v.hops : [];
         for (let i = 0; i < n; i++) {

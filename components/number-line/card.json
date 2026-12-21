@@ -7,36 +7,37 @@
 "info":["explanation"],
 "aliases":["type:number-line"],
 "params":{
-"min":{"type":"integer","min":-100,"max":100,"default":0,"means":"the left end"},
-"max":{"type":"integer","min":-100,"max":100,"default":1,"means":"the right end"},
-"step":{"type":"number","min":0.1,"max":50,"default":1,"means":"gap between whole ticks"},
-"denominator":{"type":"integer","min":0,"max":12,"default":4,"means":"parts per whole (0: wholes only)"},
+"min":{"type":"number","min":-100,"max":100,"default":0,"means":"the left end"},
+"max":{"type":"number","min":-100,"max":100,"default":1,"means":"the right end"},
+"step":{"type":"number","min":0.1,"max":50,"default":1,"means":"gap between ticks"},
+"denominator":{"type":"integer","min":0,"max":1000,"default":4,"means":"parts per whole (0: wholes only)"},
+"ticks":{"type":"enum","values":["fraction","decimal","mixed"],"default":"fraction","means":"part names"},
 "labels":{"type":"enum","values":["all","ends","wholes","none"],"default":"all","means":"which ticks are named"},
-"wholes":{"type":"enum","values":["above","below"],"default":"above","means":"wholes over or under the line"},
-"points":{"type":"list","maxItems":12,"means":"points on the line: numbers or a/b"},
-"pointLabels":{"type":"boolean","default":false,"means":"each point named over it"},
+"wholes":{"type":"enum","values":["above","below"],"default":"above","means":"wholes over or under"},
+"points":{"type":"list","maxItems":12,"means":"points: numbers or a/b"},
+"pointLabels":{"type":"boolean","default":false,"means":"points named"},
 "hops":{"type":"list","maxItems":12,"means":"drawn hops {from, to, label}"},
-"tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"what a tap does"},
-"hue":{"type":"hue","means":"the marks' hue"}
+"tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"a tap's verb"},
+"hue":{"type":"hue","means":"marks' hue"}
 },
 "states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
 "moves":{
 "hop":{"means":"the token travels to to, an arc per by","args":{
-"to":{"type":"num","required":true,"means":"where it lands: a tick (number or a/b)"},
-"from":{"type":"num","means":"start tick (default: the token's point)"},
-"by":{"type":"num","means":"one hop's size, e.g. 1/8 (default: one leap)"},
+"to":{"type":"num","required":true,"means":"the landing tick"},
+"from":{"type":"num","means":"start tick (default: the point)"},
+"by":{"type":"num","means":"one hop's size (default: one leap)"},
 "token":{"type":"integer","min":0,"max":11,"means":"the point that travels"},
 "label":{"type":"string","maxLength":8,"maths":true,"means":"each hop's name (default: its size)"}},
 "reach":[
 {"test":"args.to >= min && args.to <= max && (variant == 'point' || int((args.to - min) * denominator * 1000 + 0.5) % 1000 == 0) && (variant != 'point' || int((args.to - min) / step * 1000 + 0.5) % 1000 == 0)","says":"to is not a tick of this line","needs":"to"},
 {"test":"args.from >= min && args.from <= max && (variant == 'point' || int((args.from - min) * denominator * 1000 + 0.5) % 1000 == 0)","says":"from is not a tick of this line","needs":"from"},
 {"test":"args.by > 0 && int(max(args.to - args.from, args.from - args.to) / args.by * 1000 + 0.5) % 1000 == 0","says":"by must go a whole number of times from from to to","needs":["by","from","to"]},
-{"test":"variant == 'point' || max(args.to - args.from, args.from - args.to) * denominator < 1.5","says":"one leap over several parts: give by (1/denominator) for a hop per part","needs":["from","to"],"without":"by","warn":true}]}
+{"test":"variant == 'point' || max(args.to - args.from, args.from - args.to) * denominator < 1.5","says":"one leap over parts: give by for a hop per part","needs":["from","to"],"without":"by","warn":true}]}
 },
 "variants":{
 "point":{"purpose":"an integer line (440 x 300)","params":{"min":{},"max":{"default":10},"step":{},"labels":{},"wholes":{"default":"below"},"points":{},"pointLabels":{},"hops":{},"tap":{},"hue":{}},"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"int((max - min) / step) + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.point"]},
-"parts":{"purpose":"a parts line, each whole in equal parts (440 x 300)","params":["min","max","denominator","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.parts"]},
-"wide":{"purpose":"the line alone, wide (760 x 180)","params":["min","max","denominator","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.wide"]}
+"parts":{"purpose":"a parts line, each whole in equal parts (440 x 300)","params":["min","max","denominator","ticks","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.parts"]},
+"wide":{"purpose":"the line alone, wide (760 x 180)","params":["min","max","denominator","ticks","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.wide"]}
 },
 "rules":[
 {"id":"rule:nl-range","test":"min < max","message":"min must be below max","fix":"Swap them."},
@@ -47,7 +48,7 @@
 "serves":{"maths-model":["number-line"],"visual-model":["line"],"idea":["position","hop"]},
 "presets":{"sevenths-wide":{"variant":"wide","values":{"min":0,"max":1,"denominator":7}}},
 "examples":[
-{"title":"quarters with a point","variant":"parts","values":{"denominator":4,"points":["3/4"]}},
+{"title":"quarters, a point","variant":"parts","values":{"denominator":4,"points":["3/4"]}},
 {"title":"hops back on sevenths","variant":"wide","values":{"denominator":7,"points":["2/7"],"hops":[{"from":"6/7","to":"5/7"},{"from":"5/7","to":"4/7"}]}},
 {"title":"0 to 10","variant":"point","values":{"points":[3],"pointLabels":true}}
 ]

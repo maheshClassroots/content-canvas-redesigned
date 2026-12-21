@@ -1,0 +1,77 @@
+{
+  "ccr": 1,
+  "key": "number-line-decimal",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "3.47 is seven hundredths past 3.4, between 3.4 and 3.5.",
+  "components": [
+    {
+      "id": "line",
+      "slot": "v1",
+      "type": "number-line",
+      "variant": "parts",
+      "values": {
+        "min": 3.4,
+        "max": 3.5,
+        "denominator": 100,
+        "ticks": "decimal",
+        "tap": "place"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "From 3.4 to 3.5 in ten equal parts.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "by": "learner",
+      "line": "Put the point on 3.47.",
+      "expect": {
+        "verb": "place",
+        "on": "line",
+        "answer": {
+          "value": "3.47"
+        }
+      },
+      "ladder": {
+        "reply": "Count seven parts from 3.4.",
+        "hints": [
+          "Each part is one hundredth."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. 3.47 is seven hundredths past 3.4: one hop of seven hundredths.",
+        "do": [
+          {
+            "move": "hop",
+            "target": {
+              "id": "line"
+            },
+            "args": {
+              "from": "3.4",
+              "to": "3.47",
+              "by": "0.07"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

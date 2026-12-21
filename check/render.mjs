@@ -178,7 +178,11 @@ export async function render(spec, opts = {}) {
   const layoutJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'base/layout.json'), 'utf8'));
   for (const [at, list] of Object.entries(fills)) {
     const kind = kinds[at] || 'content';
-    const [lo, hi] = ((layoutJson.kinds || {})[kind] || {}).fill || [0, 1];
+    let [lo, hi] = ((layoutJson.kinds || {})[kind] || {}).fill || [0, 1];
+    // a flat model (one line) cannot fill a tall room honestly: its own floor (base/layout.json kinds.<kind>.flat)
+    const focus = (spec.components || []).find((c) => c.focus);
+    const flat = (((layoutJson.kinds || {})[kind] || {}).flat || {})[focus?.type];
+    if (flat != null) lo = Math.min(lo, flat);
     const most = Math.max(0, ...list);
     report.measures.fill = { ...(report.measures.fill || {}), [at]: Math.round(most * 100) / 100 };
     if (most < lo - 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height at its fullest; at least ${Math.round(lo * 100)}%`, fix: 'Draw the model to its room (one visual that explains), or set the board kind; never add empty panels or bigger type.' }, at);
