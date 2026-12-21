@@ -1,0 +1,45 @@
+{
+"type":"sequence-rows",
+"tier":"domain",
+"status":"core",
+"purpose":"A sequence worked in rows: its sums line by line dropping into a new row, or a table of sequences as growing dot pictures.",
+"notFor":["one row of terms with steps (use sequence)","one growing picture counted (use dot-field)"],
+"info":["explanation"],
+"aliases":["type:sequence-rows"],
+"params":{
+"terms":{"type":"list","of":{"type":"integer","min":0,"max":9999},"minItems":2,"maxItems":6,"default":[1,3,5,7,9],"means":"sums: the sequence added up"},
+"lines":{"type":"integer","min":0,"max":6,"default":6,"means":"sums: lines drawn at rest (the rest come in with enter)"},
+"sums":{"type":"integer","min":0,"max":6,"default":0,"means":"sums: totals already in the new row"},
+"blanks":{"type":"integer","min":0,"max":6,"default":0,"means":"sums: the new row's last boxes dashed, to fill"},
+"choices":{"type":"list","of":"integer","maxItems":4,"means":"sums: numbers to pick for a blank"},
+"rows":{"type":"list","of":{"type":"enum","values":["ones","counting","odd","even","triangular","squares","cubes"]},"minItems":1,"maxItems":7,"default":["counting","odd","squares"],"means":"table: a sequence per row"},
+"count":{"type":"integer","min":2,"max":5,"default":4,"means":"table: pictures per row (cubes and squares: 4 at most)"},
+"shown":{"type":"integer","min":-1,"max":7,"default":-1,"means":"table: rows drawn at rest (-1: all)"},
+"upto":{"type":"integer","min":-1,"max":5,"default":-1,"means":"table: pictures drawn at rest in each row (-1: all)"},
+"tap":{"type":"enum","values":["none","pick"],"default":"none","means":"table: a tap picks a row"},
+"hue":{"type":"hue","means":"terms' and dots' hue"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"drop":{"means":"sums: line at's total flies down into the new row","args":{"at":{"type":"integer","min":0,"max":5,"required":true}}}
+},
+"variants":{
+"sums":{"purpose":"the terms on top, each line the one above plus the next term, the totals dropping into a blue row","params":["terms","lines","sums","blanks","choices","hue"],"parts":["term","line","total","sum","blank","choice"],"counts":{"term":"len(terms)","line":"len(terms)","total":"len(terms)","sum":"len(terms)","blank":"len(terms)"},"verbs":["fill"],"moves":["drop"],"aliases":["variant:sequence.sums"]},
+"table":{"purpose":"one row per sequence, its terms as dot pictures that grow, each new part its own part","params":["rows","count","shown","upto","tap","hue"],"parts":["row","picture","grow","number","name"],"counts":{"row":"len(rows)","name":"len(rows)","picture":"5 * len(rows)","grow":"5 * len(rows)","number":"5 * len(rows)"},"verbs":["pick"],"aliases":["variant:sequence.table"]}
+},
+"rules":[
+{"id":"rule:sr-sums","test":"sums + blanks <= len(terms)","message":"more totals and blanks than terms","fix":"Lower sums or blanks."},
+{"id":"rule:sr-pick","test":"tap != 'pick' || len(rows) <= 4","message":"more than 4 rows to tap do not keep the hit size","fix":"Show 4 rows, or no tap."}
+],
+"serves":{"maths-model":["sequence","pattern"],"visual-model":["rows"],"idea":["growing-step","sums-of-a-sequence"]},
+"presets":{
+"odd-sums":{"variant":"sums","values":{"terms":[1,3,5,7,9],"lines":5,"sums":5}},
+"number-pictures":{"variant":"table","values":{"rows":["ones","counting","odd","even","triangular","squares","cubes"],"count":4}}
+},
+"examples":[
+{"title":"odd numbers add up to squares","preset":"odd-sums"},
+{"title":"the last sum to fill","variant":"sums","values":{"terms":[1,3,5,7],"lines":4,"sums":3,"blanks":1,"choices":[14,16,18]}},
+{"title":"the table of sequences","preset":"number-pictures"},
+{"title":"three rows, two pictures in","variant":"table","hue":"teal","values":{"rows":["counting","even","triangular"],"count":5,"upto":2}}
+]
+}

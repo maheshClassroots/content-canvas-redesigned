@@ -1,0 +1,51 @@
+{
+"type":"number-line-span",
+"tier":"domain",
+"status":"core",
+"purpose":"A line that is not one row of equal steps: powers of a base as equal rungs, or an interval shaded on a line.",
+"notFor":["points and hops on a line (use number-line)","a part opened into ten (use zoom-line)"],
+"info":["explanation"],
+"aliases":["type:number-line-span"],
+"params":{
+"base":{"type":"integer","min":2,"max":10,"default":10,"means":"power: the base"},
+"from":{"type":"number","min":-100,"max":100,"default":0,"means":"power: the lowest power; region: the left end of the interval"},
+"to":{"type":"number","min":-100,"max":100,"default":3,"means":"power: the highest power; region: the right end"},
+"shown":{"type":"integer","min":-1,"max":7,"default":-1,"means":"power: rungs drawn at rest, from the bottom (-1: all); the rest keep their room"},
+"names":{"type":"enum","values":["both","powers","values"],"default":"both","means":"power: the words beside each rung"},
+"arcs":{"type":"boolean","default":true,"means":"power: a times-the-base arc between rungs"},
+"min":{"type":"number","min":-100,"max":100,"default":0,"means":"region: the line's left end"},
+"max":{"type":"number","min":-100,"max":100,"default":10,"means":"region: the line's right end"},
+"step":{"type":"number","min":0.5,"max":50,"default":1,"means":"region: gap between ticks"},
+"run":{"type":"enum","values":["between","right","left"],"default":"between","means":"region: from to to, or a ray from from (right) or from to (left)"},
+"open":{"type":"list","of":"boolean","minItems":2,"maxItems":2,"default":[false,false],"means":"region: each end left out (an open dot)"},
+"band":{"type":"boolean","default":true,"means":"region: the interval drawn at rest (false: only the line)"},
+"tap":{"type":"enum","values":["none","pick"],"default":"none","means":"a tap picks a rung or a tick"},
+"hue":{"type":"hue","means":"marks' hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"spread":{"means":"region: the end dots drop in, the band runs out from the first end","args":{
+"from":{"type":"number","means":"the new left end"},"to":{"type":"number","means":"the new right end"},
+"run":{"type":"enum","values":["between","right","left"],"means":"the new run"}}}
+},
+"variants":{
+"power":{"purpose":"powers of one base as equal rungs up a line, each power beside its value","params":["base","from","to","shown","names","arcs","tap","hue"],"parts":["rung","axis","power","value","arc"],"counts":{"rung":"to - from + 1","power":"to - from + 1","value":"to - from + 1","arc":"to - from + 1"},"verbs":["pick"],"aliases":["variant:number-line.power"]},
+"region":{"purpose":"an interval on a line, each end in or out, or a ray to one side","params":["min","max","step","from","to","run","open","band","tap","hue"],"parts":["band","axis","tick","tick-label","end"],"counts":{"end":"2"},"verbs":["pick"],"moves":["spread"],"aliases":["variant:number-line.region"]}
+},
+"rules":[
+{"id":"rule:nls-order","test":"from <= to","message":"from is above to","fix":"Swap them."},
+{"id":"rule:nls-rungs","test":"variant != 'power' || (to - from <= 6 && int(from) == from && int(to) == to && from >= -3)","message":"power: whole powers, at most 7 rungs, none under -3","fix":"Like from 0 to 3."},
+{"id":"rule:nls-range","test":"variant != 'region' || (min < max && (max - min) / step <= 20 && from >= min && to <= max)","message":"region: the interval leaves the line or the line has over 20 gaps","fix":"Widen the line or raise step."}
+],
+"serves":{"maths-model":["number-line","powers","inequality"],"visual-model":["line"],"idea":["powers-of-ten","interval"]},
+"presets":{
+"powers-of-ten":{"variant":"power","values":{"base":10,"from":0,"to":3}},
+"at-least":{"variant":"region","values":{"min":0,"max":10,"from":3,"to":10,"run":"right"}}
+},
+"examples":[
+{"title":"1, 10, 100, 1000","preset":"powers-of-ten"},
+{"title":"powers of 2, three shown","variant":"power","hue":"teal","values":{"base":2,"from":0,"to":5,"shown":3}},
+{"title":"at least 3","preset":"at-least"},
+{"title":"more than 2 and up to 6","variant":"region","hue":"teal","values":{"min":0,"max":8,"from":2,"to":6,"open":[true,false],"tap":"pick"}}
+]
+}
