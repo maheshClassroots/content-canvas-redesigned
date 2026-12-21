@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Canvas - a guide for creators</title>
+<style>
+@font-face{font-family:Roboto;src:url(../base/fonts/roboto-latin-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --room:#F8F5FE;--page:#FBFAF7;--surface:#FFFFFF;--line:#E9ECEF;--line2:#CED4DA;
+  --ink:#212529;--body:#495057;--muted:#626975;
+  --v-tint:#F4F2FE;--v-fill:#E7CFFF;--v-base:#5E33B2;--v-edge:#472885;
+  --b-base:#1374C3;--o-base:#AE5C12;--o-tint:#FFF1E6;--t-base:#137F7A;--t-tint:#D5F7F4;
+  --ok:#00721B;--ok-tint:#D3F7D3;--no:#B3261E;--no-tint:#FDE7E7;--gold:#A58A07;--gold-tint:#FFF0BA;
+  --shadow:0 10px 24px -12px rgba(70,46,146,.30);
+}
+html[data-theme=dark]{
+  --room:#1A1626;--page:#15121F;--surface:#221D31;--line:#2E2840;--line2:#433B5A;
+  --ink:#F1EEF8;--body:#CFC9DD;--muted:#A69FB8;
+  --v-tint:#2A2142;--v-fill:#3B2C63;--v-base:#B296FD;--v-edge:#CDB9FF;
+  --b-base:#63B0FC;--o-base:#F88A2F;--o-tint:#3A2515;--t-base:#1BC3BC;--t-tint:#033633;
+  --ok:#68C36D;--ok-tint:#193C1B;--no:#FF8A80;--no-tint:#3E1B1B;--gold:#DCBC33;--gold-tint:#382D00;
+  --shadow:0 18px 44px rgba(0,0,0,.40);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room);color:var(--body);font:500 17px/1.55 Roboto,system-ui,sans-serif}
+a{color:var(--v-base)}
+code{font:600 .88em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--v-edge);background:var(--v-tint);padding:1px 6px;border-radius:6px}
+pre{margin:0;background:#1d1830;color:#EDE6FF;border-radius:16px;padding:18px 20px;overflow:auto;font:500 13.5px/1.6 ui-monospace,Menlo,monospace}
+pre .c{color:#9C93B8}
+h1,h2,h3,h4{color:var(--ink);margin:0}
+h2{font-size:36px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+h3{font-size:24px;font-weight:800;margin:36px 0 12px}
+h4{font-size:19px;font-weight:800}
+small{color:var(--muted);font-size:13px;font-weight:600}
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;padding:28px 18px;overflow:auto}
+nav.side .brand{font-weight:800;color:var(--ink);font-size:17px;line-height:1.25;margin-bottom:22px}
+nav.side .brand span{display:block;color:var(--v-base);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+nav.side a{display:block;color:var(--body);text-decoration:none;font-weight:600;font-size:15px;padding:7px 12px;border-radius:10px}
+nav.side a:hover,nav.side a.on{background:var(--v-tint);color:var(--v-edge)}
+nav.side .grp{margin:16px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+main{padding:28px 40px 120px;min-width:0}
+section{padding:56px 0 8px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;padding-top:12px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v-base);margin-bottom:10px}
+.lede{font-size:20px;max-width:760px;margin:14px 0 0}
+.hero{background:var(--surface);border-radius:24px;padding:48px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.hero h1 em{font-style:normal;color:var(--v-base)}
+.hero img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.stats div{font-size:13px;font-weight:700;color:var(--muted)}
+.stats b{display:block;font-size:30px;color:var(--ink);font-weight:800}
+.tool{margin:0 0 18px 12px;background:var(--surface);border:2px solid var(--line2);border-bottom-width:4px;color:var(--ink);font:700 14px Roboto,sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.box{background:var(--surface);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+.box p{margin:6px 0 0}
+.box.do{border-top:5px solid var(--ok)}
+.box.dont{border-top:5px solid var(--no)}
+.box ul{margin:8px 0 0;padding-left:20px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.steps .box{position:relative;padding-top:54px}
+.steps .box:before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:24px;width:28px;height:28px;border-radius:50%;background:var(--v-base);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ladder{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.rung{display:grid;grid-template-columns:56px 1fr auto;gap:18px;align-items:center;background:var(--surface);border-radius:16px;padding:16px 22px;box-shadow:var(--shadow)}
+.rung .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+.rung p{margin:2px 0 0}
+.rung .who{font-size:13px;font-weight:700;color:var(--muted);text-align:right}
+.hue{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hname b{color:var(--ink);text-transform:capitalize;font-size:17px;margin-right:8px}
+.hname small{display:block}
+.ramp{display:flex;border-radius:10px;overflow:hidden;height:38px}
+.ramp i{flex:1}
+.hues-head{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--v-tint);color:var(--v-edge);vertical-align:2px}
+.tag.gold{background:var(--gold-tint);color:var(--ink)}
+table{border-collapse:collapse;width:100%;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+td:first-child{white-space:nowrap}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+td.spec{color:var(--ink);white-space:nowrap;width:55%}
+.verdicts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.verdicts span{padding:10px 16px;border-radius:12px;font-weight:700}
+ul.states{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+ul.states li{display:flex;gap:12px;align-items:center}
+.st{min-width:104px;text-align:center;padding:8px 10px;border-radius:10px;font-weight:700;font-size:14px;border:2px solid var(--line2);background:var(--surface);color:var(--ink)}
+.st-selected{border-color:var(--b-base);color:var(--b-base)}
+.st-correct{border-color:var(--ok);background:var(--ok-tint);color:var(--ok)}
+.st-wrong{border-color:var(--no);background:var(--no-tint);color:var(--no)}
+.st-muted{opacity:.55}
+.st-disabled{border-style:dashed;color:var(--muted)}
+.st-emphasis{border-color:var(--v-base);background:var(--v-fill);color:var(--v-edge)}
+.st-attention{outline:3px solid var(--gold);outline-offset:4px}
+ul.chips{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 18px}
+ul.chips li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+ul.chips code{flex:none}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 18px}
+.filters button{font:700 14px Roboto,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid var(--line2);background:var(--surface);color:var(--body);cursor:pointer}
+.filters button.on{background:var(--v-base);border-color:var(--v-base);color:#fff}
+.filters input{flex:1;min-width:200px;font:500 15px Roboto,sans-serif;padding:9px 14px;border-radius:12px;border:2px solid var(--line2);background:var(--surface);color:var(--ink)}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.comp{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.comp .pic{background:var(--room);aspect-ratio:16/10;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.comp .pic img{width:100%;height:100%;object-fit:contain}
+.comp .nopic{color:var(--muted);font-weight:700}
+.comp .body{padding:16px 20px 20px}
+.comp p{margin:6px 0 0;font-size:15px}
+.comp .nf{color:var(--muted);font-size:14px}
+.comp .meta{font-size:13px;color:var(--muted);margin-top:10px}
+.comp .meta b{color:var(--body)}
+.tier{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:3px;margin-left:4px}
+.t-basic{background:var(--v-tint);color:var(--v-edge)}
+.t-domain{background:var(--t-tint);color:var(--t-base)}
+.t-open{background:var(--o-tint);color:var(--o-base)}
+.boards{display:grid;gap:26px}
+.board .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.board img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.board figcaption{margin-top:10px;font-size:15px}
+.board figcaption b{color:var(--ink);margin-right:6px}
+figure{margin:0}
+.hints{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+.hint img{width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff}
+.hint figcaption{font-size:13px;font-weight:700;margin-top:4px}
+.note{background:var(--gold-tint);color:var(--ink);border-radius:14px;padding:14px 18px;margin-top:18px;font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.flow img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.flow figcaption{font-size:13px;font-weight:700;margin-top:6px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.side{display:none}.hero,.grid2,.grid3,.steps,.flow{grid-template-columns:1fr}main{padding:20px}.hue,.hues-head{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Sections">
+  <div class="brand"><span>Content Canvas</span>Guide for creators</div>
+  <button class="tool" id="theme" type="button">Dark theme</button>
+  <div class="grp">Start</div>
+  <a href="#welcome">Welcome</a>
+  <a href="#how">How you build</a>
+  <a href="#ladder">Choosing what to use</a>
+  <div class="grp">Foundations</div>
+  <a href="#colour">Colour</a>
+  <a href="#type">Type</a>
+  <a href="#bands">Bands and space</a>
+  <a href="#states">States and feedback</a>
+  <a href="#motion">Motion</a>
+  <a href="#hints">Interaction hints</a>
+  <div class="grp">Library</div>
+  <a href="#components">Components</a>
+  <a href="#widgets">Widgets</a>
+  <a href="#compose">Compose your own</a>
+  <a href="#boards">Example boards</a>
+  <div class="grp">Reference</div>
+  <a href="#rules">Rules the checks keep</a>
+  <a href="#cheatsheet">Cheat sheet</a>
+</nav>
+<main>
+
+<section id="welcome">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Content Canvas &middot; v{{VERSION}}</span>
+      <h1>Say what the learner should see. <em>The system draws it right.</em></h1>
+      <p class="lede">Content Canvas is the design system for maths learning boards. You write a short spec: which pieces, what values, what happens step by step. Colour, type, spacing, states, motion and sound all come from the system, so a board looks and behaves the same everywhere, in light and dark, on a laptop or a phone.</p>
+      <div class="stats">
+        <div><b>{{N_COMP}}</b>components</div>
+        <div><b>{{N_WIDGETS}}</b>widgets</div>
+        <div><b>{{N_MOVES}}</b>moves</div>
+        <div><b>{{N_VERBS}}</b>learner verbs</div>
+        <div><b>2</b>themes, checked</div>
+      </div>
+    </div>
+    <img src="img/b-name-the-part-light.png" alt="A board: name the shaded part of a ribbon">
+  </div>
+</section>
+
+<section id="how">
+  <span class="eyebrow">Start</span>
+  <h2>How you build an app</h2>
+  <p class="lede">You never write CSS, colours or animation code. You write a spec, and four tools do the rest. Agents use the same four through MCP.</p>
+  <div class="steps">
+    <div class="box"><h4>Route</h4><p>Describe the need: the maths model, the moment, what the learner does. Route answers with a widget to fill, or a board skeleton.</p></div>
+    <div class="box"><h4>Fill</h4><p>Fill the holes or the component values. Schema tells you every allowed value and its bounds.</p></div>
+    <div class="box"><h4>Check</h4><p>Check returns every problem as <code>check id</code>, where, what and how to fix, plus pictures in both themes and every frame.</p></div>
+    <div class="box"><h4>Bundle</h4><p>Bundle builds one self-contained page with only what your boards use, font included.</p></div>
+  </div>
+  <h3>A spec, end to end</h3>
+  <div class="grid2">
+<pre><span class="c">// a board: what is on it, and its steps</span>
+{
+  "ccr": 1, "key": "name-the-part",
+  "band": "middle", "frame": "stack", "flow": "one", "moment": "try",
+  "header": { "title": "Name the part" },
+  "claim": "One of three equal parts is one third.",
+  "components": [
+    { "id": "ribbon", "slot": "v1", "type": "fraction", "variant": "bar",
+      "values": { "numerator": 1, "denominator": 3 }, "focus": true },
+    { "id": "answers", "slot": "footer", "type": "option", "variant": "set",
+      "values": { "options": ["1/2", "1/3", "1/4"] } }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "A ribbon cut into three equal parts.",
+      "do": [{ "move": "enter", "target": { "id": "ribbon" } }] },
+    { "id": "offer", "by": "app", "line": "Here are three answers.",
+      "do": [{ "move": "enter", "target": { "id": "answers" } }] },
+    { "id": "pick", "by": "learner", "line": "Which fraction is shaded?",
+      "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" },
+        "answer": { "index": 1 } },
+      "ladder": { "reply": "Count all the equal parts first.",
+        "hints": ["There are three equal parts."] } }
+  ]
+}</pre>
+    <div>
+      <img src="img/b-name-the-part-light.png" alt="The name-the-part board drawn" style="width:100%;border-radius:14px;border:1px solid var(--line)">
+      <p><b style="color:var(--ink)">What the spec never says:</b> a colour, a font size, a pixel, a duration. A step names a move (<code>enter</code>) and a learner step says what to expect: a verb (<code>choose</code>), a part and the answer. Wrong answers, hints and show-it come from the feedback ladder.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ladder">
+  <span class="eyebrow">Start</span>
+  <h2>Choosing what to use</h2>
+  <p class="lede">Always take the highest rung that fits. The lower you go, the more you write and the more the checks look at.</p>
+  <div class="ladder">
+    <div class="rung"><div class="n" style="background:var(--v-base)">1</div><div><h4>Widget</h4><p>A whole teaching pattern with its steps fixed: question and answer, claim and judge, story scene, kit sequences. You fill only its holes.</p></div><div class="who">Fill holes</div></div>
+    <div class="rung"><div class="n" style="background:var(--b-base)">2</div><div><h4>Components on a board</h4><p>{{N_BASIC}} basic pieces (text, option, pad, slider...) and {{N_DOMAIN}} maths models (fraction, number line, tape...). You pick values from each one's menu.</p></div><div class="who">Pick values</div></div>
+    <div class="rung"><div class="n" style="background:var(--t-base)">3</div><div><h4>Compose</h4><p>When no model fits, draw one from shapes with named parts. Paint, type and motion still come from the system's menus.</p></div><div class="who">Shapes + menus</div></div>
+    <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Your own SVG and CSS inside a composed model, for what the menus cannot say. Allowed only with a signed review.</p></div><div class="who">Needs review</div></div>
+  </div>
+  <p class="note">The router walks this ladder for you. When it refuses, it says why and points to the next rung.</p>
+</section>
+
+<section id="colour">
+  <span class="eyebrow">Foundations</span>
+  <h2>Colour</h2>
+  <p class="lede">Eight hues, each a ramp made for light and dark. You choose a hue by name, never a hex. Every text and meaningful line is measured for contrast in both themes.</p>
+  <div class="grid3" style="margin-top:22px">
+    <div class="box"><h4>Roles</h4><p><b style="color:var(--v-base)">Violet</b> is the concept and the default. <b style="color:var(--b-base)">Blue</b> is the action. <b style="color:var(--o-base)">Orange</b> supports: a claim, a referent.</p></div>
+    <div class="box"><h4>Gold means look now</h4><p>Gold is the attention ring and highlight, one per step. It never names a thing and never sits on something judged.</p></div>
+    <div class="box"><h4>Two quantities, two families</h4><p>To tell two things apart, take hues from different families: never violet with grape, never blue with azure.</p></div>
+  </div>
+  <h3>The hues</h3>
+  <div class="hues-head"><span>Hue</span><span>Light: tint, fill, fill2, base, edge</span><span>Dark: fill, fill2, base, edge</span></div>
+  {{HUES}}
+  <h3>Verdict colours</h3>
+  <p>Green and red mean only right and not yet. Nothing else uses them.</p>
+  <div class="verdicts"><span style="background:var(--ok-tint);color:var(--ok)">&#10003; correct</span><span style="background:var(--no-tint);color:var(--no)">&#10007; not yet</span><span style="background:var(--gold-tint);color:var(--ink);outline:3px solid var(--gold);outline-offset:3px">look here</span></div>
+</section>
+
+<section id="type">
+  <span class="eyebrow">Foundations</span>
+  <h2>Type</h2>
+  <p class="lede">One font, Roboto, ships with the system. One ladder of roles: text names its role, never a size. Weights are 500, 600, 700 and 800 only.</p>
+  <h3>The ladder</h3>
+  <table><tr><th>Sample</th><th>Role &middot; size / weight &middot; use</th></tr>
+  {{TYPE}}
+  </table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="box do"><h4>Do</h4><ul><li>Name a role: <code>statement</code>, <code>body</code>, <code>label</code>.</li><li>Keep figure and numeral for numbers and maths.</li><li>Split a board that has too many words.</li></ul></div>
+    <div class="box dont"><h4>Don't</h4><ul><li>Shrink text to make it fit. Fit never shrinks type.</li><li>Write "1/3" as words in a model; fractions draw stacked.</li><li>Use a weight or size of your own.</li></ul></div>
+  </div>
+</section>
+
+<section id="bands">
+  <span class="eyebrow">Foundations</span>
+  <h2>Bands and space</h2>
+  <p class="lede">Set the band once on the board. It sets the tap size, the sentence size and how much a board may hold.</p>
+  <table><tr><th>Band</th><th>Grades</th><th>Tap target</th><th>Sentence</th><th>Words</th><th>Items</th><th>Steps in view</th></tr>
+  {{BANDS}}
+  </table>
+  <h3>Board, zones, flow</h3>
+  <div class="grid3">
+    <div class="box"><h4>Frames</h4><p>Boards are drawn at 988 x 555 and 776 x 437, and checked on a phone at 667 x 375.</p></div>
+    <div class="box"><h4>Zones</h4><p>Header, visualisation, footer. A zone exists only when something belongs in it; the visual takes the room.</p></div>
+    <div class="box"><h4>Flow</h4><p><code>one</code> model, <code>across</code> 2 to 4 in a row, or <code>down</code>. Boxes are solved, not placed by hand.</p></div>
+  </div>
+</section>
+
+<section id="states">
+  <span class="eyebrow">Foundations</span>
+  <h2>States and feedback</h2>
+  <p class="lede">Components never paint their own states. You set a state on a part, and the system paints it the same way everywhere.</p>
+  <ul class="states">{{STATES}}</ul>
+  <h3>The feedback ladder</h3>
+  <div class="grid2">
+    <table><tr><th>Learner</th><th>What happens</th></tr>
+      <tr><td>Wrong try 1</td><td>The reply</td></tr>
+      <tr><td>Wrong try 2</td><td>Hint 1, if given</td></tr>
+      <tr><td>Wrong try 3</td><td>Hint 2, or show-it</td></tr>
+      <tr><td>After that</td><td>Show-it: the answer beside the kept wrong try</td></tr>
+    </table>
+    <div class="box"><h4>You write two things</h4><p><code>expect</code> (the verb, the part and the right answer) and <code>line</code>, what the tutor says. Replies and hints are optional. Each entry is judged once; a wrong try stays marked until solved. In Practice, answers wait for Check.</p></div>
+  </div>
+</section>
+
+<section id="motion">
+  <span class="eyebrow">Foundations</span>
+  <h2>Motion</h2>
+  <p class="lede">A step never jumps: every change on the board is a move. You name the move; timing, easing and sound come with it, and reduced motion is handled for you.</p>
+  <h3>Primitive moves</h3>
+  <ul class="chips">{{MOVES_PRIM}}</ul>
+  <h3>System moves</h3>
+  <ul class="chips">{{MOVES_SYS}}</ul>
+  <div class="flow">
+    <figure><img loading="lazy" src="../review/img/motion-c2h/step-1-corner.png" alt=""><figcaption>Light the corner</figcaption></figure>
+    <figure><img loading="lazy" src="../review/img/motion-c2h/step-5-travel.png" alt=""><figcaption>Travel</figcaption></figure>
+    <figure><img loading="lazy" src="../review/img/motion-c2h/step-7-close.png" alt=""><figcaption>Close into a hexagon</figcaption></figure>
+  </div>
+  <h3>What the learner can do</h3>
+  <p>Learner steps name one of {{N_VERBS}} verbs. Each component lists the verbs it takes.</p>
+  <ul class="chips">{{VERBS}}</ul>
+</section>
+
+<section id="hints">
+  <span class="eyebrow">Foundations</span>
+  <h2>Interaction hints</h2>
+  <p class="lede">When a learner needs to see how to act, a ghost hand plays the whole act once and rests on its end frame. It never shows the answer. You only ask for it; the system draws it.</p>
+  <div class="hints">{{HINTS}}</div>
+</section>
+
+<section id="components">
+  <span class="eyebrow">Library</span>
+  <h2>Components</h2>
+  <p class="lede">Every piece you can put on a board. Basic pieces are locked; maths models are tuned from a fixed menu; the open slot is yours, checked.</p>
+  <div class="filters" role="group" aria-label="Filter components">
+    <button class="on" data-f="all">All</button><button data-f="basic">Basic</button><button data-f="domain">Maths models</button><button data-f="open">Open slot</button>
+    <input id="q" type="search" placeholder="Search: fraction, drag, table..." aria-label="Search components">
+  </div>
+  <div class="comps" id="comps">{{COMPONENTS}}</div>
+</section>
+
+<section id="widgets">
+  <span class="eyebrow">Library</span>
+  <h2>Widgets</h2>
+  <p class="lede">Whole teaching patterns. The steps are fixed and tested; you fill the holes. Reach for these first.</p>
+  <div class="comps">{{WIDGETS}}</div>
+</section>
+
+<section id="compose">
+  <span class="eyebrow">Library</span>
+  <h2>Compose your own</h2>
+  <p class="lede">When the library has no model for your idea, compose one: shapes in a box, with parts you name. The learner can tap, pick, shade and place those parts, and you can animate them, all with the system's paint, type and motion.</p>
+  <div class="grid2">
+    <div>
+<pre>{ "type": "compose", "variant": "model",
+  "values": {
+    "label": "a balance with x on the left",
+    "box": [0, 0, 600, 330],
+    "parts": [
+      { "name": "beam", "kind": "line" },
+      { "name": "mystery", "kind": "figure" }
+    ],
+    "shapes": [
+      { "shape": "line", "part": "beam", "x1": 130, "y1": 96,
+        "x2": 470, "y2": 96, "weight": "bold" },
+      { "shape": "rect", "part": "mystery", "x": 80, "y": 150,
+        "w": 60, "h": 60, "hue": "orange" },
+      { "shape": "text", "x": 110, "y": 180,
+        "text": "x", "size": "numeral" }
+    ],
+    "timelines": { "tip-left": [
+      { "part": "beam", "do": "turn", "to": -8,
+        "about": [300, 96], "pace": "slow" }
+    ] }
+  } }</pre>
+    </div>
+    <div class="box">
+      <h4>What you choose</h4>
+      <ul>
+        <li><b>Shapes</b>: rect, circle, line, path, text, groups and repeats.</li>
+        <li><b>Paint</b>: kind, hue and look (shaded, unshaded, dashed); weight, tone and pattern.</li>
+        <li><b>Text</b>: a role, <code>label</code>, <code>numeral</code> or <code>figure</code>.</li>
+        <li><b>Motion</b>: timelines of beats (move, turn, scale, fade, hue) at a pace: quick, steady or slow.</li>
+        <li><b>Raw SVG and CSS</b>: only with a signed review.</li>
+      </ul>
+      <p style="margin-top:12px">Checks keep it honest: parts must exist, stay in the box, keep contrast, and land on the type ladder.</p>
+    </div>
+  </div>
+  <div class="flow">
+    <figure><img loading="lazy" src="../review/img/compose/tip-light-0-level.png" alt=""><figcaption>Level</figcaption></figure>
+    <figure><img loading="lazy" src="../review/img/compose/tip-light-1-tipped.png" alt=""><figcaption>Tipped by a timeline</figcaption></figure>
+    <figure><img loading="lazy" src="../review/img/compose/tip-light-2-hint.png" alt=""><figcaption>A hint on named parts</figcaption></figure>
+  </div>
+</section>
+
+<section id="boards">
+  <span class="eyebrow">Library</span>
+  <h2>Example boards</h2>
+  <p class="lede">Real boards drawn by the runtime, each in both themes. Every one passes the drawn checks.</p>
+  <div class="boards">{{BOARDS}}</div>
+</section>
+
+<section id="rules">
+  <span class="eyebrow">Reference</span>
+  <h2>Rules the checks keep</h2>
+  <p class="lede">Each rule has a check id. If your board breaks one, check names it, shows where, and says how to fix it.</p>
+  <div class="grid2">
+    <div class="box"><h4>Reading and seeing</h4><ul>
+      <li>Text contrast 4.5:1, meaningful graphics 3:1, in both themes.</li>
+      <li>Text never smaller than micro after scaling.</li>
+      <li>Every component inside its slot, nothing overlapping.</li>
+      <li>Real maths notation; fractions stacked.</li>
+      <li>One scale for things compared.</li>
+    </ul></div>
+    <div class="box"><h4>Teaching</h4><ul>
+      <li>One claim, one focus and one attention per step.</li>
+      <li>The picture never shows the answer it asks for.</li>
+      <li>Each entry is judged once; a learner step always ends.</li>
+      <li>Gold is rare and never on a judged thing.</li>
+      <li>A step names only parts that exist.</li>
+    </ul></div>
+    <div class="box"><h4>Touch</h4><ul>
+      <li>Tap targets 56 px for grades K to 5, 44 px for 6 to 10.</li>
+      <li>Every learner act also works with a keyboard.</li>
+    </ul></div>
+    <div class="box"><h4>Motion</h4><ul>
+      <li>Nothing appears or vanishes in a cut.</li>
+      <li>A step that changes the board while nothing moves fails.</li>
+      <li>Reduced motion lands on the same end state.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="cheatsheet">
+  <span class="eyebrow">Reference</span>
+  <h2>Cheat sheet</h2>
+<pre><span class="c"># the short list of everything (about 8 KB)</span>
+node bin/ccr.mjs pointer
+<span class="c"># a need in, a widget or a board skeleton out</span>
+node bin/ccr.mjs route need.json
+<span class="c"># every allowed value for a widget, component or variant</span>
+node bin/ccr.mjs schema question-and-answer
+node bin/ccr.mjs schema fraction bar
+<span class="c"># problems with fixes; --render adds pictures in both themes</span>
+node bin/ccr.mjs check board.json --render
+<span class="c"># one self-contained page</span>
+node bin/ccr.mjs bundle board.json --out app.html
+<span class="c"># the same tools for agents, over MCP</span>
+node bin/ccr.mjs mcp</pre>
+  <p style="margin-top:16px">To see every component live in both themes, run <code>node tools/serve.mjs</code> and open <code>/catalogue.html</code>. To play a board, open <code>/player.html?spec=...</code>.</p>
+</section>
+
+</main>
+</div>
+<script>
+  const root = document.documentElement, tb = document.getElementById('theme');
+  const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
+    document.querySelectorAll('img[src*="-light."],img[src*="-dark."]').forEach((i) => { if (i.closest('.board')) return; const s = i.getAttribute('src'); const alt = t === 'dark' ? s.replace('-light.', '-dark.') : s.replace('-dark.', '-light.'); if (alt !== s) { const probe = new Image(); probe.onload = () => i.setAttribute('src', alt); probe.src = alt; } }); };
+  tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  if (matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
+  let f = 'all';
+  const q = document.getElementById('q');
+  const apply = () => { const s = q.value.trim().toLowerCase(); document.querySelectorAll('#comps .comp').forEach((c) => { c.hidden = !((f === 'all' || c.dataset.tier === f) && (!s || c.dataset.name.includes(s))); }); };
+  document.querySelectorAll('.filters button').forEach((b) => b.onclick = () => { document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b)); f = b.dataset.f; apply(); });
+  q.oninput = apply;
+  const links = [...document.querySelectorAll('nav.side a')];
+  const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>
