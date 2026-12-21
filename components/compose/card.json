@@ -1,20 +1,23 @@
 {
   "type": "compose", "tier": "open", "status": "open",
   "purpose": "The open slot: a model the library lacks, written as shapes in a box with named parts; kind, hue and look pick the paint, the matrix paints the states.",
-  "notFor": ["a model the library has (use route; compose is for when it refuses)", "free colour, stroke or type (use kind, hue and look)", "a lesson animation (use moves on its parts)"],
+  "notFor": ["a model the library has (use route; compose is for when it refuses)", "free colour or code outside the menus (use raw, refused until a look review is signed)"],
   "info": ["explanation", "instruction"],
   "aliases": ["type:open-slot"],
   "params": {
     "box": { "type": "list", "of": { "type": "number", "min": 0, "max": 1000 }, "minItems": 4, "maxItems": 4, "default": [0, 0, 440, 280], "means": "the model space [x, y, w, h]; scaled whole into the slot" },
     "parts": { "type": "list", "of": { "type": "object" }, "minItems": 0, "maxItems": 12, "default": [], "means": "the parts a step may name: { name, kind } with kind figure, line, label or mark; each drawn copy is one index" },
-    "shapes": { "type": "list", "of": { "type": "object" }, "minItems": 1, "maxItems": 40, "required": true, "means": "rect, circle, polygon, path, line, arc, text, point, group or repeat (row, grid, ring); each may take part, hue (menu) and look (shaded, unshaded, dashed). Grammar: runtime/compose.js" },
+    "shapes": { "type": "list", "of": { "type": "object" }, "minItems": 1, "maxItems": 40, "required": true, "means": "rect, circle, polygon, path, line, arc, text, point, group or repeat (row, grid, ring); each may take part, hue, look (shaded, unshaded, dashed), weight, tone, pattern. Grammar: runtime/compose.js" },
     "drag": { "type": "string", "maxLength": 24, "means": "a part the learner drags onto another part (verb place)" },
+    "timelines": { "type": "object", "means": "authored motion, { name: [beat] }: a beat moves, turns, scales, fades or rehues a part at a token pace; played by the move play" },
+    "raw": { "type": "object", "means": "the gated escape hatch { svg, css, review: { by, on } }: own SVG and CSS, sealed in the box; refused until a look review is signed" },
     "label": { "type": "string", "maxLength": 60, "default": "model", "means": "what a screen reader calls the model" }
   },
   "variants": {
     "model": {
       "purpose": "one composed model in one box",
-      "params": ["box", "parts", "shapes", "drag", "label"],
+      "params": ["box", "parts", "shapes", "drag", "timelines", "raw", "label"],
+      "moves": ["play"],
       "parts": ["model"],
       "named": "parts",
       "verbs": ["tap", "pick", "shade", "place"],
@@ -22,6 +25,7 @@
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"]
     }
   },
+  "moves": { "play": { "means": "play a timeline of values.timelines", "args": { "timeline": { "type": "string", "maxLength": 24, "required": true, "means": "its name" } }, "reach": [{ "test": "timelines", "says": "the model has no timelines" }] } },
   "rules": [
     { "id": "rule:compose-drag", "test": "!drag || len(parts) > 1", "message": "a drag needs a part to drag and a part to drop on", "fix": "Name both in parts." }
   ],

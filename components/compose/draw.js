@@ -8,7 +8,7 @@
 // the count or set is reached), place (drag the `drag` part onto an index of the asked part; tap then tap works too).
 // Each asked copy carries a clear button over it, at least the band's hit size.
 
-import { pointsOf, place } from '../../runtime/compose.js';
+import { pointsOf, place, PACE, RAW_TAGS, scopeCss } from '../../runtime/compose.js';
 
 const LIVE = ':is([data-part]:not([data-state="default"]),[data-part][data-overlay],[data-part][data-flag])';
 export const css = `
@@ -25,7 +25,18 @@ export const css = `
 .ccr-cmp-s[data-k="mark"]{fill:var(--h-base);stroke:var(--h-edge);stroke-width:2}
 .ccr-cmp-s[data-k="mark"][data-lk="unshaded"]{fill:var(--ccr-surface);stroke:var(--h-base)}
 .ccr-cmp-s[data-k="mark"][data-lk="dashed"]{fill:var(--ccr-surface);fill-opacity:0;stroke:var(--h-base);stroke-dasharray:4 3}
-.ccr-cmp-t{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:700;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-w="thin"]{stroke-width:1.25}
+.ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-w="bold"]{stroke-width:3.5}
+.ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="figure"][data-tone="light"]{fill:var(--h-fill)}
+.ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="figure"][data-tone="deep"]{fill:var(--h-base);stroke:var(--h-edge)}
+.ccr-board[data-theme="dark"] .ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="figure"][data-tone="light"]{fill:var(--h-fill2)}
+.ccr-board[data-theme="dark"] .ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="figure"][data-tone="deep"]{fill:var(--h-edge);stroke:var(--h-tint1)}
+.ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-pat]{fill:var(--p-pat);fill-opacity:1}
+.ccr-cmp-pat-bg{fill:var(--ccr-surface);stroke:none}
+.ccr-cmp-pat-ink{fill:var(--h-base);stroke:var(--h-base);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.ccr-cmp-pose{transform-box:view-box;transform-origin:0 0}
+.ccr-cmp-raw{overflow:hidden}
+.ccr-cmp-t{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-w-control);dominant-baseline:central;font-variant-numeric:tabular-nums}
 .ccr-cmp-t[data-hued]{fill:var(--h-text)}
 .ccr-board .ccr-cmp ${LIVE} .ccr-cmp-s.ccr-cmp-s,.ccr-board .ccr-cmp .ccr-cmp-s.ccr-cmp-s${LIVE}{fill:var(--p-fill);fill-opacity:1;stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 .ccr-board .ccr-cmp ${LIVE} .ccr-cmp-s.ccr-cmp-s[data-k="line"],.ccr-board .ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="line"]${LIVE}{fill:none;stroke-width:4}
@@ -38,6 +49,7 @@ export const css = `
 .ccr-cmp-hit[data-held]{outline:var(--ccr-ring-w) dashed var(--ccr-ring)}
 `;
 
+const POSES = new WeakMap(); // values -> poses, so a redraw (relayout, set) keeps where a timeline left the parts
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const fm = (n) => Math.round(n * 100) / 100;
 const KIND = { figure: ['figure', 'part'], line: ['figure', 'part'], mark: ['figure', 'part'], label: ['text', 'plain'] };
@@ -61,6 +73,21 @@ export function draw(ctx) {
   root.append(svg);
   const copies = {}; // name -> [{ node, pts }]
   const sizeOf = (s) => (s === 'numeral' ? ctx.numeralText() : ctx.modelText()) / k;
+
+  // patterns: one per (look, hue), in a defs that carries the hue so the ink is the hue's
+  const uid = `cmp${Math.random().toString(36).slice(2, 8)}`;
+  const pats = {};
+  const inheritHue = (n) => { const h = n.closest && n.closest('[data-hue]'); return h ? h.dataset.hue : ''; };
+  function pattern(kind, hue) {
+    const id = `${uid}-${kind}-${hue || 'own'}`;
+    if (pats[id]) return id;
+    const u = 9 / k, defs = ctx.s('defs', hue ? { 'data-hue': hue } : {});
+    const p = ctx.s('pattern', { id, patternUnits: 'userSpaceOnUse', width: fm(u), height: fm(u) });
+    p.append(ctx.s('rect', { class: 'ccr-cmp-pat-bg', width: fm(u), height: fm(u) }));
+    p.append(kind === 'dotted' ? ctx.s('circle', { class: 'ccr-cmp-pat-ink', cx: fm(u / 2), cy: fm(u / 2), r: fm(1.2 / k) }) : ctx.s('path', { class: 'ccr-cmp-pat-ink', d: `M0 ${fm(u)} L${fm(u)} 0` }));
+    defs.append(p); svg.prepend(defs);
+    return (pats[id] = id);
+  }
 
   // draw(list, parent, tf, part) -> placed points of everything drawn (model units of the box)
   function drawList(list, parent, tf, inPart) {
@@ -97,7 +124,7 @@ export function draw(ctx) {
         if (sh.hue) node.dataset.hue = sh.hue;
         parent.append(node);
       } else {
-        const a = { class: 'ccr-cmp-s', 'data-k': kind, 'data-lk': look };
+        const a = { class: 'ccr-cmp-s', 'data-k': kind, 'data-lk': look, ...(sh.weight && sh.weight !== 'normal' ? { 'data-w': sh.weight } : {}), ...(sh.tone && sh.tone !== 'mid' ? { 'data-tone': sh.tone } : {}) };
         if (sh.shape === 'rect') node = ctx.s('rect', { ...a, x: sh.x, y: sh.y, width: sh.w, height: sh.h });
         else if (sh.shape === 'circle') node = ctx.s('circle', { ...a, cx: sh.cx, cy: sh.cy, r: sh.r });
         else if (sh.shape === 'polygon') node = ctx.s('polygon', { ...a, points: sh.points.map((q) => q.join(',')).join(' ') });
@@ -113,23 +140,96 @@ export function draw(ctx) {
           own = [[x0, sh.y - fs / 2], [x0 + w, sh.y + fs / 2]].map((q) => place(q, tf));
         }
         if (!node) continue;
+        if (sh.pattern && sh.pattern !== 'none' && node.classList.contains('ccr-cmp-s')) { node.dataset.pat = sh.pattern; node.style.setProperty('--p-pat', `url(#${pattern(sh.pattern, sh.hue || inheritHue(parent))})`); }
         if (!own.length) own = pointsOf(sh.shape === 'point' ? { ...sh, shape: 'circle', cx: sh.x, cy: sh.y, r: 7 / k } : sh).map((q) => place(q, tf));
         if (sh.hue) node.dataset.hue = sh.hue;
         parent.append(node);
       }
       if (named) {
+        const pose = ctx.s('g', { class: 'ccr-cmp-pose' });
+        node.replaceWith(pose); pose.append(node);
         const [pk, pl] = KIND[kind] || KIND.figure;
         const i = (copies[named] = copies[named] || []).length;
         ctx.part(node, { name: named, index: i, kind: pk, look: pl, data: { index: i, name: named } });
         if (kind === 'mark' || sh.shape === 'circle') node.style.setProperty('--p-radius', '50%');
-        copies[named].push({ node, pts: own });
+        copies[named].push({ node, pose, pts: own });
       }
       pts.push(...own);
     }
     return pts;
   }
   drawList(v.shapes, svg, [], false);
+  if (v.raw && typeof v.raw.svg === 'string') drawRaw(v.raw);
   ctx.el.append(root);
+
+  // ---- B: the raw layer, under the shapes, sealed in the box; its CSS scoped to it. The validator refuses it until a
+  // look review is signed (check:compose-review); here it is cleaned again (tags off the list, handlers, outside links).
+  function drawRaw(raw) {
+    const win = ctx.el.ownerDocument.defaultView;
+    if (!win || !win.DOMParser) return;
+    const doc = new win.DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${raw.svg}</svg>`, 'image/svg+xml');
+    if (doc.querySelector('parsererror')) return;
+    const layer = ctx.s('svg', { class: 'ccr-cmp-raw', x: bx, y: by, width: bw, height: bh, viewBox: `${bx} ${by} ${bw} ${bh}`, 'data-cmp-raw': uid });
+    layer.dataset.ccrRaw = '';
+    const clean = (n) => {
+      for (const c of [...n.children]) {
+        if (!RAW_TAGS.includes(c.tagName.toLowerCase()) || (ctx.reducedMotion && /^(animate|animatetransform|set)$/i.test(c.tagName))) { c.remove(); continue; }
+        for (const at of [...c.attributes]) if (/^on/i.test(at.name) || (/href$/i.test(at.name) && !/^#[\w-]+$/.test(at.value)) || /javascript:|data:/i.test(at.value) || (/url\(/i.test(at.value) && !/^url\(#[\w-]+\)$/i.test(at.value.trim()))) c.removeAttribute(at.name);
+        clean(c);
+      }
+    };
+    clean(doc.documentElement);
+    for (const c of [...doc.documentElement.childNodes]) layer.append(ctx.el.ownerDocument.importNode(c, true));
+    svg.insertBefore(layer, svg.querySelector(':scope > :not(defs)'));
+    if (raw.css || ctx.reducedMotion) {
+      const scope = `[data-cmp-raw="${uid}"]`;
+      const doc = ctx.el.ownerDocument;
+      // in the head (a style in the board would be read as painted words); stale ones (a redrawn layer) are dropped
+      for (const old of doc.head.querySelectorAll('style[data-cmp-raw-for]')) if (!doc.querySelector(`[data-cmp-raw="${old.dataset.cmpRawFor}"]`) && old.dataset.cmpRawFor !== uid) old.remove();
+      const st = doc.createElement('style');
+      st.dataset.cmpRawFor = uid;
+      st.textContent = scopeCss(String(raw.css || ''), scope) + (ctx.reducedMotion ? `${scope} *{animation:none!important;transition:none!important}` : '');
+      doc.head.append(st);
+    }
+  }
+
+  // ---- A: poses (absolute, from where each copy is drawn) and timelines played by the own move play
+  const POSE0 = { dx: 0, dy: 0, turn: 0, scale: 1, ax: 0, ay: 0, op: 1 };
+  const poses = POSES.get(v) || {}; // name -> [pose] kept with the values, so a redraw rests the same
+  POSES.set(v, poses);
+  const poseOf = (name, i) => { const l = (poses[name] = poses[name] || []); return (l[i] = l[i] || { ...POSE0 }); };
+  const tfOf = (p) => `translate(${fm(p.dx + p.ax)}px, ${fm(p.dy + p.ay)}px) rotate(${fm(p.turn)}deg) scale(${fm(p.scale)}) translate(${fm(-p.ax)}px, ${fm(-p.ay)}px)`;
+  const settle = (name, i) => {
+    const c = copies[name][i], p = poseOf(name, i);
+    c.pose.style.transform = tfOf(p);
+    c.pose.style.opacity = String(p.op);
+    if (p.op === 0) { c.pose.dataset.ccrOut = ''; if (c.node.dataset.state !== 'default' || c.node.dataset.overlay || c.node.dataset.flag) ctx.state({ part: name, index: i }, 'default'); }
+    else delete c.pose.dataset.ccrOut;
+    if (p.hue) c.node.dataset.hue = p.hue;
+    const b = (hits[name] || [])[i]; if (b) b.disabled = p.op === 0;
+  };
+  const dur = (pace) => (((ctx.tokens.motion || {}).durations || {})[PACE[pace || 'steady']] || 600) / (ctx.pacing || 1);
+  async function beat(b) {
+    const list = copies[b.part] || [];
+    const idx = b.index === undefined ? list.map((_, i) => i) : [].concat(b.index);
+    await Promise.all(idx.filter((i) => list[i]).map(async (i) => {
+      const c = list[i], p = poseOf(b.part, i);
+      const [cx, cy] = Array.isArray(b.about) ? b.about : centre(c.pts);
+      // the pivot is part of the pose: set it before the start frame, or the turn would slide its pivot in between
+      if ((b.do === 'turn' || b.do === 'scale') && ((b.do === 'turn' ? p.scale === 1 : p.turn === 0) || (p.ax === cx && p.ay === cy))) { p.ax = cx; p.ay = cy; }
+      const from = { transform: tfOf(p), opacity: String(p.op) };
+      if (b.do === 'move') { p.dx = b.to[0]; p.dy = b.to[1]; }
+      else if (b.do === 'turn') { p.turn = b.to; p.ax = cx; p.ay = cy; }
+      else if (b.do === 'scale') { p.scale = b.to; p.ax = cx; p.ay = cy; }
+      else if (b.do === 'fade') { p.op = b.to === 'out' ? 0 : 1; if (p.op) delete c.pose.dataset.ccrOut; }
+      else if (b.do === 'hue') p.hue = b.to;
+      if (!ctx.reducedMotion && c.pose.animate && b.do !== 'hue') {
+        await c.pose.animate([from, { transform: tfOf(p), opacity: String(p.op) }], { duration: dur(b.pace), easing: ((ctx.tokens.motion || {}).easings || {}).move || 'ease-in-out' }).finished.catch(() => {});
+      }
+      settle(b.part, i);
+    }));
+  }
+
 
   // ---- hit buttons over each asked copy (and the drag part's copies)
   const hits = {};
@@ -193,6 +293,8 @@ export function draw(ctx) {
     b.addEventListener('click', (e) => { if (moved) { e.stopImmediatePropagation(); moved = false; } }, true);
   }
 
+  for (const name of Object.keys(poses)) (poses[name] || []).forEach((_, i) => copies[name] && copies[name][i] && settle(name, i));
+
   // ---- verbs
   const shaded = {};
   const onPart = (expect) => (expect && isObj(expect.on) && expect.on.part) || (asked[0] && asked[0].part);
@@ -246,6 +348,15 @@ export function draw(ctx) {
       }
       const idx = isObj(answer) ? answer.index : answer;
       return [{ index: idx }, ...[...Array(n).keys()].filter((i) => i !== idx).slice(0, 3).map((i) => ({ index: i }))];
+    },
+    moves: {
+      // play: the timeline's beats in order; a beat with with: true runs together with the one before it
+      async play(args = {}) {
+        const beats = ((v.timelines || {})[args.timeline]) || [];
+        const runs = [];
+        for (const b of beats) { if (b.with && runs.length) runs[runs.length - 1].push(b); else runs.push([b]); }
+        for (const r of runs) await Promise.all(r.map(beat));
+      },
     },
     reveal: (answer) => {
       const a = asked[asked.length - 1] || {};

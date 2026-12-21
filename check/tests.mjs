@@ -659,16 +659,26 @@ async function composeTests() {
   out.push(t('compose-apart: a faint part on its backdrop fails', !!apartProblem({ fill: faint, edge: faint, bg: W, many: false })));
   out.push(t('compose-apart: copies sharing a fill need an edge of 3:1 on it', !!apartProblem({ fill: ink, edge: [70, 60, 120, 1], bg: W, many: true }) && !apartProblem({ fill: ink, edge: [70, 60, 120, 1], bg: W, many: false })));
   out.push(t('compose-apart: a hued edge on a light face passes', !apartProblem({ fill: W, edge: ink, bg: faint, many: true }) && !apartProblem({ fill: null, edge: mid, bg: [20, 20, 30, 1], many: true })));
+  // A: timelines; B: the raw hatch behind a signed review
+  const { motionProblems, rawProblems, scopeCss, rawSvgProblems } = await import('../runtime/compose.js');
+  const tipV = readJSON(path.join(C, 'good', 'balance-tip.json')).components[0].values;
+  out.push(t('compose timelines: the tip board has none to fix', motionProblems(tipV, { hues: lib.hues }).length === 0));
+  out.push(t('compose timelines: timing is a pace, never ms', motionProblems({ ...tipV, timelines: { a: [{ part: 'beam', do: 'turn', to: 5, ms: 300 }] } }).some((e) => /not a beat field/.test(e.message))));
+  const noRev = rawProblems({ svg: '<rect width="1" height="1"/>' });
+  const rev = rawProblems({ svg: '<rect width="1" height="1"/>', review: { by: 'A Reviewer', on: '2026-12-21' } });
+  out.push(t('compose raw is refused until a look review is signed, then stays a warn', noRev.some((e) => e.check === 'check:compose-review' && e.severity === 'error') && rev.length === 1 && rev[0].severity === 'warn'));
+  out.push(t('compose raw refuses scripts, handlers, foreign content and outside links', rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>').length === 5, JSON.stringify(rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>'))));
+  out.push(t('compose raw css is scoped to its layer', scopeCss('.a,.b{x:1}@keyframes k{to{y:2}}', '[s]') === '[s] .a,[s] .b{x:1}@keyframes k{to{y:2}}'));
   const acc = fs.readFileSync(path.join(REPO_ROOT, 'spec', 'acceptance.md'), 'utf8');
-  out.push(t('acceptance lists the compose ids', ['compose-shape', 'compose-parts', 'compose-box', 'compose-count', 'compose-apart'].every((id) => acc.includes(`check:${id} |`))));
+  out.push(t('acceptance lists the compose ids', ['compose-shape', 'compose-parts', 'compose-box', 'compose-count', 'compose-apart', 'compose-motion', 'compose-raw', 'compose-review'].every((id) => acc.includes(`check:${id} |`))));
   // drawn: both proof boards, both themes, zero drawn errors
   let hasPw = true;
   try { createRequire(import.meta.url)('playwright'); } catch { hasPw = false; }
   if (hasPw) {
     const tools = await import('../mcp/tools.mjs');
-    for (const k of ['compose-balance', 'compose-area']) {
-      const r = await tools.check(readJSON(path.join(REPO_ROOT, 'check', 'examples', `${k}.json`)), { render: true, frames: ['988'], themes: ['light', 'dark'], wrong: true, motion: false });
-      out.push(t(`compose ${k} draws with zero drawn errors in both themes`, r.ok === true && r.render.counts.errors === 0, JSON.stringify(r.render && r.render.counts) + JSON.stringify((r.errors || []).slice(0, 2))));
+    for (const k of ['compose-balance', 'compose-area', 'compose-balance-tip']) {
+      const r = await tools.check(readJSON(path.join(REPO_ROOT, 'check', 'examples', `${k}.json`)), { render: true, frames: ['988'], themes: ['light', 'dark'], wrong: true, motion: k.endsWith('tip') });
+      out.push(t(`compose ${k} draws with zero drawn errors in both themes (reduced motion lands the same)`, r.ok === true && r.render.counts.errors === 0, JSON.stringify(r.render && r.render.counts) + JSON.stringify((r.errors || []).slice(0, 2))));
     }
   }
   return out;

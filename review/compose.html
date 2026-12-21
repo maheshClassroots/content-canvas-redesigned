@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>compose: the open slot, two boards the library could not draw</title>
+<title>compose: the open slot (A: bounded overrides, B: gated raw)</title>
 <style>
   body { font: 15px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1240px; padding: 0 16px; color: #222; background: #fafafa; }
   h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 6px; }
@@ -12,7 +12,7 @@
   th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: left; vertical-align: top; }
   code { font-size: 13px; }
 </style>
-<h1>compose: the open slot, two boards the library could not draw</h1>
+<h1>compose: the open slot (A: bounded overrides, B: gated raw)</h1>
 <p class="lede">SPEC tier 4. A seat writes a model the library lacks as shapes in a box, with named parts, instead of code. Kind, hue and look pick the paint; the state matrix paints every state; the words go through the notation check. 21 Dec 2026, local only.</p>
 
 <h2>1. A balance for x + 2 = 5 (learner: shade 2 weights; hint: <code>gesture: taps</code>)</h2>
@@ -25,6 +25,19 @@
 <div class="pair"><figure><img src="img/compose/compose-area-988-light-2-try.png" alt="Light: the 3 × 4 part picked, judged right"><figcaption>Light: the 3 × 4 part picked, judged right</figcaption></figure><figure><img src="img/compose/compose-area-988-dark-2-try.png" alt="Dark: the 3 × 4 part picked, judged right"><figcaption>Dark: the 3 × 4 part picked, judged right</figcaption></figure></div>
 <div class="pair"><figure><img src="img/compose/compose-area-988-light-ladder-3-try-show.png" alt="Light: wrong picks, then show-it frames the answer"><figcaption>Light: wrong picks, then show-it frames the answer</figcaption></figure><figure><img src="img/compose/compose-area-988-dark-ladder-3-try-show.png" alt="Dark: wrong picks, then show-it frames the answer"><figcaption>Dark: wrong picks, then show-it frames the answer</figcaption></figure></div>
 <div class="pair"><figure><img src="img/compose/compose-area-phone-light-0-mount.png" alt="Light, phone"><figcaption>Light, phone</figcaption></figure><figure><img src="img/compose/compose-area-phone-dark-0-mount.png" alt="Dark, phone"><figcaption>Dark, phone</figcaption></figure></div>
+
+
+<h2>3. The balance tips (A: authored motion and paint)</h2>
+<p>Same balance, now with <code>timelines</code>: <code>tip-left</code> fades 2 right weights, turns the beam to −8° about its pivot and moves both pans with it (one run, pace slow); <code>level</code> plays on the right answer. The floor is <code>pattern: hatched</code>, the beam <code>weight: bold</code>. Steps: tip (app, <code>play</code>), hint (<code>gesture: taps</code> on the left weights), try (learner shades 2), right (<code>play level</code>). 0 drawn errors at 988, 776 and phone in both themes; reduced motion lands the same; the filmstrip finds no snaps.</p>
+<div class="pair"><figure><img src="img/compose/tip-light-0-level.png" alt="Light: level at the start"><figcaption>Light: level at the start</figcaption></figure><figure><img src="img/compose/tip-dark-0-level.png" alt="Dark: level at the start"><figcaption>Dark: level at the start</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/tip-light-mid.png" alt="Light: mid-tip (filmstrip): the pans stay on the beam ends"><figcaption>Light: mid-tip (filmstrip): the pans stay on the beam ends</figcaption></figure><figure><img src="img/compose/tip-dark-mid.png" alt="Dark: mid-tip (filmstrip)"><figcaption>Dark: mid-tip (filmstrip)</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/tip-light-1-tipped.png" alt="Light: tipped, 2 right weights gone"><figcaption>Light: tipped, 2 right weights gone</figcaption></figure><figure><img src="img/compose/tip-dark-1-tipped.png" alt="Dark: tipped"><figcaption>Dark: tipped</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/tip-light-2-hint.png" alt="Light: the hint taps the 2 left weights"><figcaption>Light: the hint taps the 2 left weights</figcaption></figure><figure><img src="img/compose/tip-dark-2-hint.png" alt="Dark: the hint"><figcaption>Dark: the hint</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/tip-light-3-level-again.png" alt="Light: right answer, level again (x = 3)"><figcaption>Light: right answer, level again (x = 3)</figcaption></figure><figure><img src="img/compose/tip-dark-3-level-again.png" alt="Dark: level again"><figcaption>Dark: level again</figcaption></figure></div>
+
+<h2>4. The gated hatch (B: raw SVG and CSS behind a signed review)</h2>
+<p><code>raw: { svg, css, review: { by, on } }</code> draws the seat's own SVG under the shapes, clipped to the box, CSS scoped to its layer and stilled under reduced motion. Without <code>review</code> check refuses the board (<code>check:compose-review</code>); with it, the board passes with a warn naming the reviewer. Scripts, handlers, foreign content and outside links are refused (<code>check:compose-raw</code>). Fixture: a breathing shadow under the stand (fixture review, not a real sign-off).</p>
+<div class="pair"><figure><img src="img/compose/raw-light.png" alt="Light: raw radial shadow under the stand"><figcaption>Light: raw radial shadow under the stand</figcaption></figure><figure><img src="img/compose/raw-dark.png" alt="Dark: the shadow nearly vanishes: the reviewer, not a check, decides if that is fine"><figcaption>Dark: the shadow nearly vanishes: the reviewer, not a check, decides if that is fine</figcaption></figure></div>
 
 <h2>Also checked: rings, turned groups, drag</h2>
 <div class="pair"><figure><img src="img/compose/compose-clock-988-light-0-mount.png" alt="A clock face (fixture clock-tap): a ring of ticks, a ring of numerals, two hands in turned groups"><figcaption>A clock face (fixture clock-tap): a ring of ticks, a ring of numerals, two hands in turned groups</figcaption></figure><figure><img src="img/compose/ui-drag.png" alt="Drag with a real pointer: a drop on the wrong pan is judged wrong; tap the weight, then tap the right pan, and it lands"><figcaption>Drag with a real pointer: a drop on the wrong pan is judged wrong; tap the weight, then tap the right pan, and it lands</figcaption></figure></div>
@@ -45,6 +58,9 @@
 <tr><td>check:compose-box</td><td>static</td><td>every shape, after group and repeat placement, inside the box</td></tr>
 <tr><td>check:compose-count</td><td>static</td><td>at most 240 drawn shapes</td></tr>
 <tr><td>check:notation</td><td>static</td><td>every label and repeat text, maths rules</td></tr>
+<tr><td>check:compose-motion</td><td>static</td><td>timelines: declared parts and indices, known beats, token paces (no ms), moves stay in the box, no gold; play names a timeline</td></tr>
+<tr><td>check:compose-raw</td><td>static</td><td>raw: SVG shapes only, no scripts, handlers, foreign content, outside links; CSS without imports, fonts, fixed positions</td></tr>
+<tr><td>check:compose-review</td><td>static</td><td>raw is refused until review { by, on } is signed; then a warn</td></tr>
 <tr><td>check:compose-apart</td><td>drawn</td><td>an asked part holds 3:1 on its backdrop; copies sharing a fill keep a 3:1 edge (this caught the first dark rest look)</td></tr>
 <tr><td>inside-slot, text-floor, hit-target, contrast-text, verdict-colour</td><td>drawn</td><td>as for every component; both boards: 0 errors at 988, 776 and phone, light and dark</td></tr>
 </table>

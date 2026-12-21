@@ -22,7 +22,9 @@ const GEO = {
   group: ['children'], repeat: ['of'],
 };
 const OPT = { text: ['size', 'anchor'], label: ['size', 'anchor'], group: ['x', 'y', 'turn'], repeat: ['count', 'cols', 'rows', 'step', 'ring', 'turn', 'texts'] };
-const COMMON = ['shape', 'part', 'hue', 'look'];
+const COMMON = ['shape', 'part', 'hue', 'look', 'weight', 'tone', 'pattern'];
+// paint choices beyond kind, hue and look (A: bounded overrides; every one is a token, so the drawn checks still hold)
+export const PAINT = { weight: ['thin', 'normal', 'bold'], tone: ['light', 'mid', 'deep'], pattern: ['none', 'hatched', 'dotted'] };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const PATH_RE = /^[\sMmLlHhVvQqCcZz0-9.,-]+$/;
@@ -130,6 +132,7 @@ export function composeProblems(values = {}, { hues = [], path = '$.values' } = 
     }
     if (sh.hue !== undefined && hues.length && !hues.includes(sh.hue)) add('compose-shape', `${p}.hue`, `"${sh.hue}" is not a base hue`, `Use one of: ${hues.filter((h) => h !== 'gold').join(', ')}.`);
     if (sh.hue === 'gold') add('compose-shape', `${p}.hue`, 'gold is the attention hue, never a part\'s', 'Pick another hue; attention comes from the point move.');
+    for (const [k, menu] of Object.entries(PAINT)) if (sh[k] !== undefined && !menu.includes(sh[k])) add('compose-shape', `${p}.${k}`, `"${sh[k]}" is not a ${k}`, `Use one of: ${menu.join(', ')}.`);
     if (sh.look !== undefined && !LOOKS.includes(sh.look)) add('compose-shape', `${p}.look`, `"${sh.look}" is not a look`, `Use one of: ${LOOKS.join(', ')}.`);
     if (sh.shape === 'path' && (typeof sh.d !== 'string' || !PATH_RE.test(sh.d))) add('compose-shape', `${p}.d`, 'a path uses only M L H V Q C Z and numbers', 'Write it with absolute or relative M, L, H, V, Q, C and Z.');
     if (sh.shape === 'polygon' && (!Array.isArray(sh.points) || sh.points.length < 3 || !sh.points.every((q) => Array.isArray(q) && q.length === 2 && q.every(num)))) add('compose-shape', `${p}.points`, 'a polygon has 3 or more [x, y] points', 'Give [[x, y], ...].');
@@ -182,4 +185,130 @@ export function textsOf(values = {}) {
   });
   walk(values.shapes, '$.values.shapes');
   return out;
+}
+
+// ---- A: authored motion. timelines: { name: [beat, ...] }, played by the own move play { timeline }.
+// A beat: { part, index? (n or [n]; all copies when left out), do, to, about?, pace?, with? }
+//   move  to [dx, dy]   the copy's offset from where it is drawn (model units; [0, 0] is home)
+//   turn  to degrees    clockwise, about [x, y] (model units; default the copy's centre)
+//   scale to 0.25..3    about [x, y]
+//   fade  to in | out
+//   hue   to a hue      (the copy's paint changes hue; never gold)
+// pace: quick | steady | slow (the motion tokens enter, morph, draw); with: true plays with the beat before it.
+// Poses are absolute, so a timeline lands the same however often it runs; reduced motion lands at once.
+export const BEATS = ['move', 'turn', 'scale', 'fade', 'hue'];
+export const PACE = { quick: 'enter', steady: 'morph', slow: 'draw' };
+export function motionProblems(values = {}, { hues = [], path = '$.values' } = {}) {
+  const E = [];
+  const add = (p, message, fix) => E.push({ check: 'check:compose-motion', path: p, message, fix });
+  const tl = values.timelines;
+  if (tl === undefined) return E;
+  if (!isObj(tl)) { add(`${path}.timelines`, 'timelines is { name: [beat, ...] }', 'Give { "tip": [ { "part": "beam", "do": "turn", "to": -8 } ] }.'); return E; }
+  const names = Object.keys(tl);
+  if (names.length > 6) add(`${path}.timelines`, `${names.length} timelines; the most is 6`, 'A board tells one story: keep 6 or fewer.');
+  const counts = namedParts(values);
+  const [bx, by, bw, bh] = Array.isArray(values.box) ? values.box : [0, 0, 440, 280];
+  const inBox = (q) => Array.isArray(q) && q.length === 2 && q.every(num) && q[0] >= bx && q[0] <= bx + bw && q[1] >= by && q[1] <= by + bh;
+  const extent = {}; // part -> [x0, y0, x1, y1] over its copies
+  const groupPart = []; // [path prefix, part] of named groups: their children move with them
+  expandShapes(values.shapes, (e) => {
+    if (e.sh.shape === 'group') { if (e.sh.part) groupPart.push([`${e.path}.children`, e.sh.part]); return; }
+    const g = groupPart.find(([pre]) => e.path.startsWith(pre));
+    const part = g ? g[1] : e.sh.part;
+    if (!part) return;
+    const pts = pointsOf(e.sh).map((q) => place(q, e.tf));
+    const b = extent[part] || [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+    extent[part] = b;
+  });
+  for (const n of names) {
+    const beats = tl[n], tp = `${path}.timelines.${n}`;
+    if (!/^[a-z][a-z0-9-]{0,23}$/.test(n)) add(tp, `"${n}" is not a timeline name`, 'Name it like "tip-left".');
+    if (!Array.isArray(beats) || !beats.length || beats.length > 16) { add(tp, 'a timeline is 1 to 16 beats', 'Give [ { part, do, to }, ... ].'); continue; }
+    beats.forEach((b, i) => {
+      const p = `${tp}[${i}]`;
+      if (!isObj(b)) return add(p, 'a beat is an object', 'Give { part, do, to }.');
+      for (const k of Object.keys(b)) if (!['part', 'index', 'do', 'to', 'about', 'pace', 'with'].includes(k)) add(`${p}.${k}`, `"${k}" is not a beat field`, 'A beat takes part, index, do, to, about, pace, with; timing comes from pace.');
+      if (!(b.part in counts)) return add(`${p}.part`, `part "${b.part}" is not declared`, `Use one of: ${Object.keys(counts).join(', ')}.`);
+      for (const i2 of b.index === undefined ? [] : [].concat(b.index)) if (!Number.isInteger(i2) || i2 < 0 || i2 >= counts[b.part]) add(`${p}.index`, `index ${JSON.stringify(i2)} is past the last ${b.part} (there are ${counts[b.part]})`, `Use 0 to ${counts[b.part] - 1}.`);
+      if (!BEATS.includes(b.do)) return add(`${p}.do`, `"${b.do}" is not a beat`, `Use one of: ${BEATS.join(', ')}.`);
+      if (b.pace !== undefined && !(b.pace in PACE)) add(`${p}.pace`, `"${b.pace}" is not a pace`, 'Use quick, steady or slow.');
+      if (b.with !== undefined && typeof b.with !== 'boolean') add(`${p}.with`, 'with is true or false', 'true plays it with the beat before.');
+      if (b.about !== undefined && !inBox(b.about)) add(`${p}.about`, 'about is a point [x, y] inside the box', 'Give the pivot in model units.');
+      const t = b.to;
+      if (b.do === 'move') {
+        if (!(Array.isArray(t) && t.length === 2 && t.every(num))) return add(`${p}.to`, 'a move goes to [dx, dy]', 'Give the offset from home in model units.');
+        const x = extent[b.part];
+        if (x && (x[0] + t[0] < bx - 0.5 || x[2] + t[0] > bx + bw + 0.5 || x[1] + t[1] < by - 0.5 || x[3] + t[1] > by + bh + 0.5)) add(`${p}.to`, `the move takes ${b.part} outside the box`, 'Move it less, or make the box bigger.');
+      } else if (b.do === 'turn' && !(num(t) && Math.abs(t) <= 360)) add(`${p}.to`, 'a turn goes to an angle in degrees (-360 to 360)', 'Give degrees, clockwise.');
+      else if (b.do === 'scale' && !(num(t) && t >= 0.25 && t <= 3)) add(`${p}.to`, 'a scale goes to 0.25 to 3', 'Give a factor.');
+      else if (b.do === 'fade' && !['in', 'out'].includes(t)) add(`${p}.to`, 'a fade goes to in or out', 'Give "in" or "out".');
+      else if (b.do === 'hue' && (typeof t !== 'string' || t === 'gold' || (hues.length && !hues.includes(t)))) add(`${p}.to`, `"${t}" is not a part hue`, `Use one of: ${hues.filter((h) => h !== 'gold').join(', ')}.`);
+    });
+  }
+  return E;
+}
+
+// ---- B: the escape hatch. raw: { svg, css, review: { by, on } } draws the seat's own SVG and CSS in the box,
+// sealed (clipped to the box, its CSS scoped to the component). The drawn checks cannot vouch for it, so it is refused
+// until a person signs a look review of the rendered PNGs in both themes (check:compose-review); then it stays a warn.
+export const RAW_TAGS = ['g', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'text', 'tspan', 'defs', 'lineargradient', 'radialgradient', 'stop', 'pattern', 'clippath', 'mask', 'use', 'title', 'desc', 'animate', 'animatetransform', 'set'];
+const RAW_BAD_ATTR = /^(on|xmlns:)|^(href|xlink:href)$/i;
+/** rawSvgProblems(svg) -> [reason]: tags off the list, event handlers, links that are not #id, url() that is not #id. */
+export function rawSvgProblems(svg) {
+  const out = [];
+  if (typeof svg !== 'string') return ['svg is a string of SVG elements'];
+  if (svg.length > 20000) out.push('the svg is over 20000 characters');
+  for (const m of svg.matchAll(/<\s*([a-zA-Z][\w:-]*)/g)) if (!RAW_TAGS.includes(m[1].toLowerCase())) out.push(`<${m[1]}> is not allowed`);
+  for (const m of svg.matchAll(/\s([a-zA-Z][\w:-]*)\s*=\s*("[^"]*"|'[^']*')/g)) {
+    const [k, v] = [m[1], m[2].slice(1, -1)];
+    if (/^on/i.test(k)) out.push(`${k} (an event handler) is not allowed`);
+    else if (RAW_BAD_ATTR.test(k) && !/^#[\w-]+$/.test(v)) out.push(`${k}="${v}" links outside the drawing`);
+    else if (/url\(/i.test(v) && !/^url\(#[\w-]+\)$/i.test(v.trim())) out.push(`${k} uses url() outside the drawing`);
+    else if (/javascript:|data:/i.test(v)) out.push(`${k} holds a script or data URL`);
+  }
+  if (/<!\[CDATA\[|<!DOCTYPE|<!ENTITY/i.test(svg)) out.push('CDATA, DOCTYPE and ENTITY are not allowed');
+  return [...new Set(out)];
+}
+export function rawCssProblems(css) {
+  const out = [];
+  if (css === undefined) return out;
+  if (typeof css !== 'string') return ['css is a string'];
+  if (css.length > 8000) out.push('the css is over 8000 characters');
+  if (/@import|@font-face|@namespace|expression\(|javascript:|behavior\s*:/i.test(css)) out.push('@import, @font-face, expression() and scripts are not allowed');
+  for (const m of css.matchAll(/url\(([^)]*)\)/gi)) if (!/^\s*['"]?#[\w-]+['"]?\s*$/.test(m[1])) out.push(`url(${m[1]}) reaches outside the drawing`);
+  if (/position\s*:\s*fixed/i.test(css)) out.push('position: fixed escapes the slot');
+  let d = 0; for (const ch of css) { d += ch === '{' ? 1 : ch === '}' ? -1 : 0; if (d < 0) break; }
+  if (d !== 0) out.push('the braces do not balance');
+  return out;
+}
+/** scopeCss(css, scope) -> the CSS with every rule's selectors under the scope selector; @keyframes and @media kept. */
+export function scopeCss(css, scope) {
+  let out = '', i = 0;
+  const block = (from) => { let d = 0, j = from; for (; j < css.length; j++) { if (css[j] === '{') d++; else if (css[j] === '}' && --d === 0) return j; } return css.length - 1; };
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    if (open < 0) break;
+    const head = css.slice(i, open).trim(), end = block(open);
+    const body = css.slice(open + 1, end);
+    if (/^@(-webkit-)?keyframes/i.test(head)) out += `${head}{${body}}`;
+    else if (/^@media/i.test(head)) out += `${head}{${scopeCss(body, scope)}}`;
+    else if (!head.startsWith('@')) out += `${head.split(',').map((x) => `${scope} ${x.trim()}`).join(',')}{${body}}`;
+    i = end + 1;
+  }
+  return out;
+}
+export function rawProblems(raw, path = '$.values.raw') {
+  const E = [];
+  if (raw === undefined) return E;
+  const add = (check, p, message, fix, severity = 'error') => E.push({ check: `check:${check}`, severity, path: p, message, fix });
+  if (!isObj(raw)) { add('compose-raw', path, 'raw is { svg, css, review }', 'Give { "svg": "<g>...</g>", "review": { "by": "...", "on": "YYYY-MM-DD" } }.'); return E; }
+  for (const k of Object.keys(raw)) if (!['svg', 'css', 'review'].includes(k)) add('compose-raw', `${path}.${k}`, `"${k}" is not a field of raw`, 'Use svg, css, review.');
+  for (const r of rawSvgProblems(raw.svg)) add('compose-raw', `${path}.svg`, r, 'Draw with SVG shapes only: no scripts, handlers, outside links or foreign content.');
+  for (const r of rawCssProblems(raw.css)) add('compose-raw', `${path}.css`, r, 'Keep the CSS to the drawing: no imports, fonts, outside urls or fixed positions.');
+  const rv = raw.review;
+  if (!isObj(rv) || typeof rv.by !== 'string' || !rv.by.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(String(rv.on || ''))) {
+    add('compose-review', `${path}.review`, 'a raw drawing is outside the drawn checks: it needs a signed look review', 'Render it (check --render), have a reviewer look at every PNG in both themes, then add review: { by, on: "YYYY-MM-DD" }.');
+  } else add('compose-review', `${path}.review`, `raw drawing: colours, contrast and motion are vouched for by ${rv.by}'s look review on ${rv.on}, not by the checks`, 'Review it again whenever raw changes.', 'warn');
+  return E;
 }

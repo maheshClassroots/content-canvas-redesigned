@@ -1,0 +1,445 @@
+{
+ "ccr": 1,
+ "key": "compose-balance-tip",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Keep x + 2 = 5 level"
+ },
+ "claim": "Taking the same weight off both sides keeps the scale level.",
+ "components": [
+  {
+   "id": "scale",
+   "slot": "v1",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a balance: x and 2 weights left, 5 weights right",
+    "box": [
+     0,
+     0,
+     600,
+     330
+    ],
+    "parts": [
+     {
+      "name": "beam",
+      "kind": "line"
+     },
+     {
+      "name": "left-pan",
+      "kind": "figure"
+     },
+     {
+      "name": "right-pan",
+      "kind": "figure"
+     },
+     {
+      "name": "mystery",
+      "kind": "figure"
+     },
+     {
+      "name": "left-unit",
+      "kind": "figure"
+     },
+     {
+      "name": "right-unit",
+      "kind": "figure"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "rect",
+      "x": 200,
+      "y": 322,
+      "w": 200,
+      "h": 8,
+      "look": "unshaded",
+      "pattern": "hatched",
+      "weight": "thin"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        250,
+        322
+       ],
+       [
+        350,
+        322
+       ],
+       [
+        300,
+        262
+       ]
+      ],
+      "look": "unshaded"
+     },
+     {
+      "shape": "line",
+      "x1": 300,
+      "y1": 262,
+      "x2": 300,
+      "y2": 96,
+      "look": "unshaded"
+     },
+     {
+      "shape": "line",
+      "part": "beam",
+      "x1": 130,
+      "y1": 96,
+      "x2": 470,
+      "y2": 96,
+      "weight": "bold"
+     },
+     {
+      "shape": "point",
+      "x": 300,
+      "y": 96,
+      "look": "unshaded"
+     },
+     {
+      "shape": "group",
+      "children": [
+       {
+        "shape": "line",
+        "x1": 130,
+        "y1": 96,
+        "x2": 40,
+        "y2": 210,
+        "look": "unshaded"
+       },
+       {
+        "shape": "line",
+        "x1": 130,
+        "y1": 96,
+        "x2": 220,
+        "y2": 210,
+        "look": "unshaded"
+       },
+       {
+        "shape": "path",
+        "d": "M30 210 L230 210 L212 236 L48 236 Z",
+        "look": "unshaded"
+       }
+      ],
+      "part": "left-pan"
+     },
+     {
+      "shape": "group",
+      "x": 340,
+      "children": [
+       {
+        "shape": "line",
+        "x1": 130,
+        "y1": 96,
+        "x2": 40,
+        "y2": 210,
+        "look": "unshaded"
+       },
+       {
+        "shape": "line",
+        "x1": 130,
+        "y1": 96,
+        "x2": 220,
+        "y2": 210,
+        "look": "unshaded"
+       },
+       {
+        "shape": "path",
+        "d": "M30 210 L230 210 L212 236 L48 236 Z",
+        "look": "unshaded"
+       }
+      ],
+      "part": "right-pan"
+     },
+     {
+      "shape": "group",
+      "part": "mystery",
+      "hue": "orange",
+      "children": [
+       {
+        "shape": "rect",
+        "x": 44,
+        "y": 150,
+        "w": 58,
+        "h": 58
+       },
+       {
+        "shape": "text",
+        "x": 73,
+        "y": 179,
+        "text": "x",
+        "size": "numeral"
+       }
+      ]
+     },
+     {
+      "shape": "repeat",
+      "part": "left-unit",
+      "hue": "teal",
+      "count": 2,
+      "step": [
+       46,
+       0
+      ],
+      "of": {
+       "shape": "rect",
+       "x": 116,
+       "y": 170,
+       "w": 38,
+       "h": 38
+      }
+     },
+     {
+      "shape": "repeat",
+      "part": "right-unit",
+      "hue": "teal",
+      "count": 5,
+      "step": [
+       38,
+       0
+      ],
+      "of": {
+       "shape": "rect",
+       "x": 379,
+       "y": 174,
+       "w": 34,
+       "h": 34
+      }
+     }
+    ],
+    "timelines": {
+     "tip-left": [
+      {
+       "part": "right-unit",
+       "index": [
+        0,
+        1
+       ],
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "beam",
+       "do": "turn",
+       "to": -8,
+       "about": [
+        300,
+        96
+       ],
+       "pace": "slow"
+      },
+      {
+       "part": "left-pan",
+       "do": "move",
+       "to": [
+        1.65,
+        23.66
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "mystery",
+       "do": "move",
+       "to": [
+        1.65,
+        23.66
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "left-unit",
+       "do": "move",
+       "to": [
+        1.65,
+        23.66
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "right-pan",
+       "do": "move",
+       "to": [
+        -1.65,
+        -23.66
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "right-unit",
+       "do": "move",
+       "to": [
+        -1.65,
+        -23.66
+       ],
+       "pace": "slow",
+       "with": true
+      }
+     ],
+     "level": [
+      {
+       "part": "left-unit",
+       "index": [
+        0,
+        1
+       ],
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "beam",
+       "do": "turn",
+       "to": 0,
+       "about": [
+        300,
+        96
+       ],
+       "pace": "slow"
+      },
+      {
+       "part": "left-pan",
+       "do": "move",
+       "to": [
+        0,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "mystery",
+       "do": "move",
+       "to": [
+        0,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "left-unit",
+       "do": "move",
+       "to": [
+        0,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "right-pan",
+       "do": "move",
+       "to": [
+        0,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "right-unit",
+       "do": "move",
+       "to": [
+        0,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "tip",
+   "by": "app",
+   "line": "x and 2 balance 5. Take 2 off the right only: it tips.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "scale"
+     },
+     "args": {
+      "timeline": "wobble"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hint",
+   "by": "app",
+   "line": "Now take 2 off the left pan too.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "scale",
+      "part": "left-unit",
+      "index": 0
+     },
+     "args": {
+      "gesture": "taps",
+      "then": [
+       {
+        "id": "scale",
+        "part": "left-unit",
+        "index": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap 2 weights on the left pan.",
+   "expect": {
+    "verb": "shade",
+    "on": {
+     "id": "scale",
+     "part": "left-unit"
+    },
+    "answer": {
+     "count": 2
+    }
+   },
+   "ladder": {
+    "reply": "The left pan has 2 weights besides x.",
+    "hints": [
+     "Tap both small weights on the left."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Level again: x balances 3, so x = 3.",
+    "do": [
+     {
+      "move": "play",
+      "target": {
+       "id": "scale"
+      },
+      "args": {
+       "timeline": "level"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

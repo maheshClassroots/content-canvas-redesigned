@@ -7,7 +7,7 @@ import { notationErrors } from './text.js';
 import { tryExpand, holePath } from './expand.js';
 import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer, numOf, fromLayout, presetOf } from './resolve.js';
 import { plan, solve, slotsFor, slotPart, estimate, shorthandValues, textHeight } from './layout.js';
-import { composeProblems, namedParts, textsOf } from './compose.js';
+import { composeProblems, namedParts, textsOf, motionProblems, rawProblems } from './compose.js';
 
 export { paramDefs, resolveComponent };
 
@@ -222,7 +222,7 @@ export function validate(spec, lib = {}) {
     // notation in string values: checkValues above
     // the open slot (compose): its own grammar, parts, box and count (runtime/compose.js), and the words it paints
     if (variant.named) {
-      for (const x of composeProblems(r.values, { hues: lib.hues || [], path: `${p}.values` })) add(x.check.slice(6), x.path, x.message, x.fix);
+      for (const x of [...composeProblems(r.values, { hues: lib.hues || [], path: `${p}.values` }), ...motionProblems(r.values, { hues: lib.hues || [], path: `${p}.values` }), ...rawProblems(r.values.raw, `${p}.values.raw`)]) add(x.check.slice(6), x.path, x.message, x.fix, x.severity || 'error');
       for (const [s, sp] of textsOf(r.values)) notation(s, sp.replace('$.values', `${p}.values`), true);
     }
   });
@@ -348,6 +348,10 @@ export function validate(spec, lib = {}) {
       if (bad) { add('move-args', `${path}.${k}`, `${k}: ${bad[0]}`, bad[1]); continue; }
       if (typeof v === 'string') notation(v, `${path}.${k}`, !!d.maths);
       scope[k] = v;
+    }
+    // compose: play names one of the model's own timelines
+    if (e.variant.named && m === 'play' && typeof given.timeline === 'string' && !(isObj(e.values.timelines) && given.timeline in e.values.timelines)) {
+      add('move-args', `${path}.timeline`, `no timeline "${given.timeline}" in ${e.card.type}`, `Use one of: ${Object.keys(e.values.timelines || {}).join(', ') || '(none: add values.timelines)'}.`);
     }
     const sc = { ...(e.values || {}), variant: e.variantId, args: scope };
     for (const r of def.reach || []) {

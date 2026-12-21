@@ -40,6 +40,9 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:compose-parts | Compose part names are declared once in `parts` ({ name, kind }: figure, line, label or mark), every shape's part is declared, every declared part is drawn; a step's part and index are counted from the drawn copies | error | SPEC D1, I-SEQ |
 | check:compose-box | Every compose shape, with its group and repeat placement, lies inside the model box | error | SPEC D1, I-LAY |
 | check:compose-count | A compose model draws at most 240 shapes once every repeat is expanded | error | SPEC D1, I-LAY (L9) |
+| check:compose-motion | A compose timeline (at most 6, each 1 to 16 beats) moves, turns, scales, fades or rehues a declared part (index in range) to an absolute pose at a token pace (quick, steady, slow), never past the box, never gold; `play` names one of the model's timelines | error | SPEC D1, I-MOV |
+| check:compose-raw | A raw layer (the gated escape hatch) holds SVG shapes only: no script, handler, foreign content, outside link or url(); its CSS has no import, font, outside url or fixed position, and is scoped to the layer | error | SPEC D1, I-SYS |
+| check:compose-review | A raw layer is refused until a look review is signed (`review: { by, on }`); once signed it stays a warn naming the reviewer, since the drawn checks cannot vouch for its colours or motion | error / warn | SPEC D1, I-CHK |
 | check:route-deterministic | The router gives one top answer, the same twice and in any key order | error | I-RTE |
 
 ## B. Drawn (render, at 988 x 555 and 776 x 437, light and dark, at rest after every step)
