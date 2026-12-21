@@ -1,0 +1,39 @@
+{
+  "ccr": 1,
+  "key": "sheet-strip-folds",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Fold a strip three times" },
+  "components": [
+    {
+      "id": "strip",
+      "slot": "v1",
+      "type": "sheet",
+      "variant": "strip",
+      "hue": "orange",
+      "values": { "folds": 0, "folded": 0, "tags": false, "pickable": true },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    { "id": "one", "by": "app", "line": "Fold the end across the dotted line.", "do": [{ "move": "fold", "target": { "id": "strip" } }] },
+    { "id": "two", "by": "app", "line": "Fold it again.", "do": [{ "move": "fold", "target": { "id": "strip" } }] },
+    { "id": "three", "by": "app", "line": "And once more.", "do": [{ "move": "fold", "target": { "id": "strip" } }] },
+    { "id": "open3", "by": "app", "line": "Now open the last fold first.", "do": [{ "move": "unfold", "target": { "id": "strip" } }] },
+    { "id": "open2", "by": "app", "line": "Open the next fold.", "do": [{ "move": "unfold", "target": { "id": "strip" } }] },
+    { "id": "open1", "by": "app", "line": "Open the first fold. Seven creases.", "do": [{ "move": "unfold", "target": { "id": "strip" } }] },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the crease the first fold made.",
+      "expect": { "verb": "pick", "on": { "id": "strip", "part": "crease" }, "answer": { "index": 3 } },
+      "ladder": { "reply": "The first fold put one end on the other end.", "hints": ["Where do the two ends meet?"], "show": "auto" },
+      "right": { "line": "Yes. The first fold makes the middle crease; later folds halve each half." }
+    }
+  ],
+  "claim": "Each fold halves the folded strip again, so the first crease is the middle of the strip."
+}

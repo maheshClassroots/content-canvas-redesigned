@@ -1,0 +1,42 @@
+{
+  "ccr": 1,
+  "key": "sheet-grid-area",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "How many squares cover the shape?" },
+  "components": [
+    {
+      "id": "paper",
+      "slot": "v1",
+      "type": "sheet",
+      "variant": "grid",
+      "hue": "teal",
+      "values": { "cols": 8, "rows": 5, "shaded": [9, 10, 11, 12, 17, 18, 19, 20, 25, 26], "outline": true },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "answers",
+      "slot": "footer",
+      "type": "option",
+      "variant": "set",
+      "values": { "options": ["10 squares", "8 squares", "14 squares"] },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Each square is 1 cm by 1 cm. Count the squares row by row.", "do": [{ "move": "tally", "target": { "id": "paper" }, "args": { "to": 4 } }] },
+    {
+      "id": "count",
+      "by": "learner",
+      "line": "Keep counting. How many squares cover the shape?",
+      "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": 0 } },
+      "ladder": { "reply": "Count every coloured square once, row by row.", "hints": ["4 in the top row, 4 in the next. Then the last row."], "show": "auto" },
+      "right": { "line": "Yes. 4 and 4 and 2 make 10 squares, so the area is 10 square cm." }
+    }
+  ],
+  "claim": "The area of a shape on cm squared paper is the number of whole squares it covers."
+}

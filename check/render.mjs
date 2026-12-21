@@ -181,7 +181,8 @@ export async function render(spec, opts = {}) {
     let [lo, hi] = ((layoutJson.kinds || {})[kind] || {}).fill || [0, 1];
     // a flat model (one line) cannot fill a tall room honestly: its own floor (base/layout.json kinds.<kind>.flat)
     const focus = (spec.components || []).find((c) => c.focus);
-    const flat = (((layoutJson.kinds || {})[kind] || {}).flat || {})[focus?.type];
+    const flats = ((layoutJson.kinds || {})[kind] || {}).flat || {};
+    const flat = flats[`${focus?.type}.${focus?.variant}`] ?? flats[focus?.type];
     if (flat != null) lo = Math.min(lo, flat);
     const most = Math.max(0, ...list);
     report.measures.fill = { ...(report.measures.fill || {}), [at]: Math.round(most * 100) / 100 };
