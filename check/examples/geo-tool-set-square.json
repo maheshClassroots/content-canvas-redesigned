@@ -1,0 +1,74 @@
+{
+  "ccr": 1,
+  "key": "geo-tool-set-square",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "Draw a line through P at right angles"
+  },
+  "components": [
+    {
+      "id": "tool",
+      "slot": "v1",
+      "type": "geo-tool",
+      "variant": "set-square",
+      "hue": "teal",
+      "values": {
+        "task": "perpendicular",
+        "at": 1,
+        "point": 5,
+        "length": 8,
+        "tap": "place"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "slide",
+      "by": "app",
+      "line": "Keep one edge on the ruler. Slide the set-square along it.",
+      "do": [
+        {
+          "move": "slide",
+          "target": {
+            "id": "tool"
+          },
+          "args": {
+            "to": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "by": "learner",
+      "line": "Where must it stop so its upright edge passes through P? Tap the ruler.",
+      "expect": {
+        "verb": "place",
+        "on": {
+          "id": "tool",
+          "part": "tick"
+        },
+        "answer": {
+          "index": 10
+        }
+      },
+      "ladder": {
+        "reply": "Look straight down from P to the ruler.",
+        "hints": [
+          "The upright edge must touch P."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. At 5 cm the edge meets P, and the line it draws is at right angles."
+      }
+    }
+  ],
+  "claim": "A set-square slid along a ruler draws a line at right angles through any point."
+}

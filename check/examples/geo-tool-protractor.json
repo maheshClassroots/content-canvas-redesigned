@@ -1,0 +1,85 @@
+{
+  "ccr": 1,
+  "key": "geo-tool-protractor",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "How big is the angle?"
+  },
+  "components": [
+    {
+      "id": "tool",
+      "slot": "v1",
+      "type": "geo-tool",
+      "variant": "protractor",
+      "hue": "violet",
+      "values": {
+        "angle": 50,
+        "arm": "left",
+        "laid": false,
+        "tap": "pick"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "lay",
+      "by": "app",
+      "line": "Put the centre on the vertex and the base line on one arm.",
+      "do": [
+        {
+          "move": "lay",
+          "target": {
+            "id": "tool"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "by": "app",
+      "line": "This arm points at 0 on the outer scale. So read the outer scale.",
+      "do": [
+        {
+          "state": "emphasis",
+          "target": {
+            "id": "tool",
+            "part": "outer-label",
+            "index": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "by": "learner",
+      "line": "Tap the mark where the other arm crosses the scale.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "tool",
+          "part": "tick"
+        },
+        "answer": {
+          "index": 26
+        }
+      },
+      "ladder": {
+        "reply": "Count up from the 0 on the base arm, not from the other side.",
+        "hints": [
+          "The angle is less than a right angle."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. 50 degrees, read from the 0 on the base arm."
+      }
+    }
+  ],
+  "claim": "An angle is read on the scale whose 0 lies on its base arm."
+}

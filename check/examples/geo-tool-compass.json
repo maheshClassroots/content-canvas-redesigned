@@ -1,0 +1,73 @@
+{
+  "ccr": 1,
+  "key": "geo-tool-compass",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "Draw a circle of radius 3 cm"
+  },
+  "components": [
+    {
+      "id": "tool",
+      "slot": "v1",
+      "type": "geo-tool",
+      "variant": "compass",
+      "hue": "blue",
+      "values": {
+        "radius": 3,
+        "sweep": 0,
+        "length": 8,
+        "tap": "pick"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "swing",
+      "by": "app",
+      "line": "The needle stays on the centre. The pencil swings all the way round.",
+      "do": [
+        {
+          "move": "swing",
+          "target": {
+            "id": "tool"
+          },
+          "args": {
+            "to": 360
+          }
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "by": "learner",
+      "line": "How wide is the compass open? Tap the mark on the ruler.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "tool",
+          "part": "tick"
+        },
+        "answer": {
+          "index": 6
+        }
+      },
+      "ladder": {
+        "reply": "Follow the dashed line down from the pencil.",
+        "hints": [
+          "The needle is on 0."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. Open 3 cm, so every point on the circle is 3 cm from the centre."
+      }
+    }
+  ],
+  "claim": "Every point a compass draws is the opening away from its centre."
+}

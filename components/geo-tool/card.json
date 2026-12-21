@@ -1,0 +1,45 @@
+{
+"type":"geo-tool",
+"tier":"domain",
+"status":"core",
+"purpose":"A geometry tool at work: protractor on an angle, compass on a ruler, set-square sliding on a ruler.",
+"notFor":["a length or amount read off a scale (use instrument)","a shape to name or measure (use figure)"],
+"info":["explanation"],
+"aliases":["type:geo-tool"],
+"params":{
+"angle":{"type":"integer","min":0,"max":180,"default":60,"means":"angle in degrees"},
+"arm":{"type":"enum","values":["right","left"],"default":"right","means":"side of the base arm"},
+"lit":{"type":"boolean","default":true,"means":"light the scale whose 0 is on the base arm"},
+"laid":{"type":"boolean","default":true,"means":"protractor on the vertex"},
+"radius":{"type":"number","min":0.5,"max":5,"default":3,"means":"compass opening cm"},
+"sweep":{"type":"integer","min":0,"max":360,"default":360,"means":"arc drawn, degrees"},
+"length":{"type":"integer","min":5,"max":10,"default":8,"means":"ruler cm"},
+"task":{"type":"enum","values":["perpendicular","parallel"],"default":"perpendicular","means":"line drawn"},
+"at":{"type":"number","min":0,"max":10,"default":1,"means":"set-square at cm"},
+"point":{"type":"number","min":0,"max":10,"default":5,"means":"point P at cm"},
+"drawn":{"type":"boolean","default":false,"means":"line through P drawn"},
+"tap":{"type":"enum","values":["none","place","pick"],"default":"none","means":"a tap's verb"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"lay":{"means":"protractor slides and turns onto the vertex","args":{}},
+"swing":{"means":"compass pencil sweeps an arc to to","args":{"to":{"type":"integer","min":0,"max":360,"required":true,"means":"degrees"}}},
+"slide":{"means":"set-square slides along the ruler to to","args":{"to":{"type":"num","required":true,"means":"cm"}}}
+},
+"variants":{
+"protractor":{"purpose":"half-circle 0 to 180, both scales, on an angle (700 x 400)","params":["angle","arm","lit","laid","tap","hue"],"parts":["body","tick","outer-label","inner-label","arm","vertex"],"counts":{"tick":"37","arm":"2"},"verbs":["pick"],"moves":["lay"],"aliases":["variant:instrument.protractor"]},
+"compass":{"purpose":"compass from a centre, opening on a ruler (700 x 640)","params":["radius","sweep","length","tap","hue"],"parts":["body","arc","centre","tick","tick-label","radius"],"counts":{"tick":"length * 2 + 1"},"verbs":["pick","place"],"moves":["swing"],"aliases":["variant:instrument.compass"]},
+"set-square":{"purpose":"set-square slid on a ruler to a point (700 x 460)","params":["task","length","at","point","drawn","tap","hue"],"parts":["body","line","point","tick","tick-label","drawn"],"counts":{"tick":"length * 2 + 1"},"verbs":["pick","place"],"moves":["slide"],"aliases":["variant:instrument.set-square"]}
+},
+"rules":[
+{"id":"rule:gt-radius","variants":["compass"],"test":"radius <= length && int(radius * 2 + 0.001) == radius * 2","message":"opening on a half cm, within the ruler","fix":"A half cm step."},
+{"id":"rule:gt-at","variants":["set-square"],"test":"at <= length && point <= length","message":"set-square or point past the ruler","fix":"Lower it."}
+],
+"serves":{"maths-model":["geometry tool"],"visual-model":["protractor","compass","set-square"],"idea":["measure angle","construct"]},
+"examples":[
+{"title":"60 degrees on the outer scale","variant":"protractor","values":{"angle":60,"arm":"left"}},
+{"title":"circle of radius 3 cm","variant":"compass","values":{"radius":3,"hue":"blue"}},
+{"title":"perpendicular through P","variant":"set-square","values":{"at":5,"point":5,"drawn":true,"hue":"teal"}}
+]
+}
