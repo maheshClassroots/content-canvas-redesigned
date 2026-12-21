@@ -67,7 +67,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:type-weight | Every text on the board is weight 500, 600, 700 or 800 | error | T2 |
 | check:type-role | Words sit at a ladder role's size and weight (title 36/800, statement 30/600, body 24/500, action 24/800, hero 48/800, label 16/700; early body 36/500; a near answer set 24/600); a number may shrink to fit its cell, never below 12 | error | T2 |
 | check:type-sizes | At most three principal sizes on one board; hero never with title, hero never with figure | error | T2 |
-| check:maths-only | Figure and micro sizes carry maths only, never words | error | T2 |
+| check:maths-only | Figure and micro sizes carry maths only, never words; a composed model's numeral and figure text too (static) | error | T2 |
 | check:render | `check --render` ran the drawn checks (Playwright found); a render that cannot run is an error, never a pass | error | I-CHK |
 
 ## C. Library (test)

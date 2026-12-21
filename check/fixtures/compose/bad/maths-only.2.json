@@ -1,0 +1,160 @@
+{
+ "ccr": 1,
+ "key": "compose-clock",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "What time is it?"
+ },
+ "claim": "The short hand shows the hour.",
+ "components": [
+  {
+   "id": "clock",
+   "slot": "v1",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a clock face at 3 o'clock",
+    "box": [
+     0,
+     0,
+     320,
+     320
+    ],
+    "parts": [
+     {
+      "name": "hand",
+      "kind": "line"
+     },
+     {
+      "name": "numeral",
+      "kind": "label"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "circle",
+      "cx": 160,
+      "cy": 160,
+      "r": 150,
+      "look": "unshaded"
+     },
+     {
+      "shape": "repeat",
+      "count": 12,
+      "ring": [
+       160,
+       160,
+       138
+      ],
+      "turn": true,
+      "of": {
+       "shape": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": 10,
+       "look": "unshaded"
+      }
+     },
+     {
+      "shape": "repeat",
+      "part": "numeral",
+      "count": 12,
+      "ring": [
+       160,
+       160,
+       112
+      ],
+      "texts": [
+       "12",
+       "1",
+       "2",
+       "three",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11"
+      ],
+      "of": {
+       "shape": "text",
+       "x": 0,
+       "y": 0,
+       "text": "12",
+       "size": "numeral"
+      }
+     },
+     {
+      "shape": "group",
+      "x": 160,
+      "y": 160,
+      "turn": 90,
+      "children": [
+       {
+        "shape": "line",
+        "part": "hand",
+        "x1": 0,
+        "y1": 0,
+        "x2": 0,
+        "y2": -60
+       }
+      ]
+     },
+     {
+      "shape": "group",
+      "x": 160,
+      "y": 160,
+      "children": [
+       {
+        "shape": "line",
+        "part": "hand",
+        "x1": 0,
+        "y1": 0,
+        "x2": 0,
+        "y2": -95,
+        "hue": "blue"
+       }
+      ]
+     },
+     {
+      "shape": "point",
+      "x": 160,
+      "y": 160
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the hand that shows the hour.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "clock",
+     "part": "hand"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "The hour hand is the short one.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. The short hand points to 3."
+   }
+  }
+ ]
+}

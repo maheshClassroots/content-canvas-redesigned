@@ -131,6 +131,9 @@
     "option": "action",
     "optionRaised": "action",
     "chip": "label",
+    "composeLabel": "label",
+    "composeNumeral": "numeral",
+    "composeFigure": "figure",
     "eyebrow": {
       "of": "label",
       "track": "0.08em"

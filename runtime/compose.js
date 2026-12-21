@@ -15,6 +15,9 @@
 export const SHAPES = ['rect', 'circle', 'polygon', 'path', 'line', 'arc', 'text', 'label', 'point', 'group', 'repeat'];
 export const KINDS = ['figure', 'line', 'label', 'mark'];
 export const LOOKS = ['shaded', 'unshaded', 'dashed'];
+// text roles (base/type.json components composeLabel, composeNumeral, composeFigure -> label, numeral, figure)
+export const TEXT_ROLES = ['label', 'numeral', 'figure'];
+const WORDY = /[A-Za-z]{2,}/; // a run of two letters is a word (x, n, cm-free maths stays maths)
 export const MAX_DRAWN = 240; // drawn primitives after every repeat is expanded
 const GEO = {
   rect: ['x', 'y', 'w', 'h'], circle: ['cx', 'cy', 'r'], polygon: ['points'], path: ['d'], line: ['x1', 'y1', 'x2', 'y2'],
@@ -137,7 +140,11 @@ export function composeProblems(values = {}, { hues = [], path = '$.values' } = 
     if (sh.shape === 'path' && (typeof sh.d !== 'string' || !PATH_RE.test(sh.d))) add('compose-shape', `${p}.d`, 'a path uses only M L H V Q C Z and numbers', 'Write it with absolute or relative M, L, H, V, Q, C and Z.');
     if (sh.shape === 'polygon' && (!Array.isArray(sh.points) || sh.points.length < 3 || !sh.points.every((q) => Array.isArray(q) && q.length === 2 && q.every(num)))) add('compose-shape', `${p}.points`, 'a polygon has 3 or more [x, y] points', 'Give [[x, y], ...].');
     if ((sh.shape === 'text' || sh.shape === 'label') && (typeof sh.text !== 'string' || sh.text.length > 24)) add('compose-shape', `${p}.text`, 'a label is a string of at most 24 characters', 'Say less: a label names, a line explains.');
-    if (sh.size !== undefined && !['label', 'numeral'].includes(sh.size)) add('compose-shape', `${p}.size`, `"${sh.size}" is not a text size`, 'Use label or numeral.');
+    if (sh.size !== undefined && !TEXT_ROLES.includes(sh.size)) add('compose-shape', `${p}.size`, `"${sh.size}" is not a text role`, 'Use label (words, 16/700), numeral (a number naming a stage or whole, 24/800) or figure (a result, 44/800).');
+    // check:maths-only (static): numeral and figure are for maths, never words (spec/typography.md, T2)
+    if (['numeral', 'figure'].includes(sh.size)) for (const [w, q] of [[sh.text, `${p}.text`], ...(Array.isArray(sh.texts) ? sh.texts.map((x, j) => [x, `${p}.texts[${j}]`]) : [])]) {
+      if (typeof w === 'string' && WORDY.test(w)) add('maths-only', q, `"${w}" is words at the ${sh.size} role: ${sh.size} is for maths only`, 'Use size label for words, or say it in a line.');
+    }
     if (sh.anchor !== undefined && !['start', 'middle', 'end'].includes(sh.anchor)) add('compose-shape', `${p}.anchor`, `"${sh.anchor}" is not an anchor`, 'Use start, middle or end.');
     return true;
   };
@@ -155,6 +162,7 @@ export function composeProblems(values = {}, { hues = [], path = '$.values' } = 
       if (Array.isArray(sh.ring) && !(sh.ring.length === 3 && sh.ring.every(num))) add('compose-shape', `${q}.ring`, 'ring is [cx, cy, r]', 'Give [cx, cy, r].');
       if (sh.step !== undefined && !(Array.isArray(sh.step) && sh.step.length === 2 && sh.step.every(num))) add('compose-shape', `${q}.step`, 'step is [dx, dy]', 'Give [dx, dy].');
       if (sh.texts !== undefined && (!Array.isArray(sh.texts) || sh.texts.length !== n)) add('compose-shape', `${q}.texts`, 'texts gives one string per copy', `Give ${n} strings.`);
+      if (isObj(sh.of) && ['numeral', 'figure'].includes(sh.of.size) && Array.isArray(sh.texts)) sh.texts.forEach((w, j) => { if (typeof w === 'string' && WORDY.test(w)) add('maths-only', `${q}.texts[${j}]`, `"${w}" is words at the ${sh.of.size} role: ${sh.of.size} is for maths only`, 'Use size label for words.'); });
       if (isObj(sh.of)) { if (sh.of.shape === 'repeat') add('compose-shape', `${q}.of`, 'a repeat does not hold a repeat', 'Use a grid (cols, rows) instead.'); else walk([sh.of], `${q}.of`); }
       else add('compose-shape', `${q}.of`, 'a repeat needs of: the shape to copy', 'Give of: { shape, ... }.');
     }

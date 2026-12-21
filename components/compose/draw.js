@@ -36,7 +36,10 @@ export const css = `
 .ccr-cmp-pat-ink{fill:var(--h-base);stroke:var(--h-base);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .ccr-cmp-pose{transform-box:view-box;transform-origin:0 0}
 .ccr-cmp-raw{overflow:hidden}
-.ccr-cmp-t{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-w-control);dominant-baseline:central;font-variant-numeric:tabular-nums}
+.ccr-cmp-t{stroke:none;font-family:var(--ccr-font);dominant-baseline:central;font-variant-numeric:tabular-nums}
+.ccr-cmp-t[data-role="label"]{fill:var(--ccr-ink-c-compose-label);font-weight:var(--ccr-weight-c-compose-label);letter-spacing:var(--ccr-track-c-compose-label)}
+.ccr-cmp-t[data-role="numeral"]{fill:var(--ccr-ink-c-compose-numeral);font-weight:var(--ccr-weight-c-compose-numeral);letter-spacing:var(--ccr-track-c-compose-numeral)}
+.ccr-cmp-t[data-role="figure"]{fill:var(--ccr-ink-c-compose-figure);font-weight:var(--ccr-weight-c-compose-figure);letter-spacing:var(--ccr-track-c-compose-figure)}
 .ccr-cmp-t[data-hued]{fill:var(--h-text)}
 .ccr-board .ccr-cmp ${LIVE} .ccr-cmp-s.ccr-cmp-s,.ccr-board .ccr-cmp .ccr-cmp-s.ccr-cmp-s${LIVE}{fill:var(--p-fill);fill-opacity:1;stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 .ccr-board .ccr-cmp ${LIVE} .ccr-cmp-s.ccr-cmp-s[data-k="line"],.ccr-board .ccr-cmp .ccr-cmp-s.ccr-cmp-s[data-k="line"]${LIVE}{fill:none;stroke-width:4}
@@ -72,7 +75,10 @@ export function draw(ctx) {
   const svg = ctx.s('svg', { class: 'ccr-cmp-svg', viewBox: `${bx} ${by} ${bw} ${bh}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   root.append(svg);
   const copies = {}; // name -> [{ node, pts }]
-  const sizeOf = (s) => (s === 'numeral' ? ctx.numeralText() : ctx.modelText()) / k;
+  // words take a ladder role (base/type.json components composeLabel, composeNumeral, composeFigure), never a size of
+  // their own: the model-unit size is the role's board-unit size over the scale, so after it they land on the ladder
+  const ROLE = { label: 'composeLabel', numeral: 'composeNumeral', figure: 'composeFigure' };
+  const sizeOf = (s) => (ctx.typeSize ? ctx.typeSize(ROLE[s] || ROLE.label) : s === 'numeral' ? ctx.numeralText() : ctx.modelText()) / k;
 
   // patterns: one per (look, hue), in a defs that carries the hue so the ink is the hue's
   const uid = `cmp${Math.random().toString(36).slice(2, 8)}`;
@@ -134,7 +140,7 @@ export function draw(ctx) {
         else if (sh.shape === 'point') node = ctx.s('circle', { ...a, cx: sh.x, cy: sh.y, r: 7 / k });
         else if (sh.shape === 'text' || sh.shape === 'label') {
           const fs = sizeOf(sh.size);
-          node = ctx.s('text', { class: 'ccr-cmp-t', x: sh.x, y: sh.y, 'text-anchor': sh.anchor || 'middle', 'font-size': fm(fs) }, ctx.text(sh.text));
+          node = ctx.s('text', { class: 'ccr-cmp-t', 'data-role': ROLE[sh.size] ? sh.size : 'label', x: sh.x, y: sh.y, 'text-anchor': sh.anchor || 'middle', 'font-size': fm(fs) }, ctx.text(sh.text));
           if (sh.hue) node.dataset.hued = '';
           const w = String(sh.text).length * fs * 0.58, x0 = sh.anchor === 'start' ? sh.x : sh.anchor === 'end' ? sh.x - w : sh.x - w / 2;
           own = [[x0, sh.y - fs / 2], [x0 + w, sh.y + fs / 2]].map((q) => place(q, tf));

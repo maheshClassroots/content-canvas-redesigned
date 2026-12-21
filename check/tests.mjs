@@ -714,6 +714,12 @@ async function composeTests() {
   out.push(t('compose raw is refused until a look review is signed, then stays a warn', noRev.some((e) => e.check === 'check:compose-review' && e.severity === 'error') && rev.length === 1 && rev[0].severity === 'warn'));
   out.push(t('compose raw refuses scripts, handlers, foreign content and outside links', rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>').length === 5, JSON.stringify(rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>'))));
   out.push(t('compose raw css is scoped to its layer', scopeCss('.a,.b{x:1}@keyframes k{to{y:2}}', '[s]') === '[s] .a,[s] .b{x:1}@keyframes k{to{y:2}}'));
+  // type (T2): compose words take ladder roles from base/type.json, like every component
+  const ty = readJSON(path.join(REPO_ROOT, 'base', 'type.json'));
+  out.push(t('compose text roles are ladder roles in base/type.json', ty.components.composeLabel === 'label' && ty.components.composeNumeral === 'numeral' && ty.components.composeFigure === 'figure'));
+  const cmpSrc = fs.readFileSync(path.join(REPO_ROOT, 'components', 'compose', 'draw.js'), 'utf8');
+  out.push(t('compose text takes size, weight and ink from its role tokens', /ctx\.typeSize\(/.test(cmpSrc) && ['label', 'numeral', 'figure'].every((r) => cmpSrc.includes(`--ccr-weight-c-compose-${r}`) && cmpSrc.includes(`--ccr-ink-c-compose-${r}`))));
+  out.push(t('type-role measures composed SVG text', /\.ccr-cmp-t'\)/.test(fs.readFileSync(path.join(REPO_ROOT, 'check', 'measure.js'), 'utf8'))));
   const acc = fs.readFileSync(path.join(REPO_ROOT, 'spec', 'acceptance.md'), 'utf8');
   out.push(t('acceptance lists the compose ids', ['compose-shape', 'compose-parts', 'compose-box', 'compose-count', 'compose-apart', 'compose-motion', 'compose-raw', 'compose-review'].every((id) => acc.includes(`check:${id} |`))));
   // drawn: both proof boards, both themes, zero drawn errors

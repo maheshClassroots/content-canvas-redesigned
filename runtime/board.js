@@ -431,6 +431,13 @@ export class Board {
         const ty = board.base.type || {};
         return (((ty.ladder || {})[ty.modelText || 'label']) || {}).size || 16;
       },
+      // the board-unit size of a ladder role or a component's role (base/type.json components), e.g. composeLabel
+      typeSize: (name) => {
+        const ty = board.base.type || {}, L = ty.ladder || {};
+        const r = (ty.components || {})[name] ?? name;
+        const of = typeof r === 'string' ? L[r] : r && r.of ? { ...L[r.of], ...r } : r;
+        return (of && of.size) || 16;
+      },
       // the board-unit size of a model's numerals (base/type.json numeralText: dot-field stage labels, a bar's label)
       numeralText: () => {
         const ty = board.base.type || {};

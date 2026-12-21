@@ -326,6 +326,13 @@ export function typeChecks(board, root, scale, add) {
     seen.add(el);
     const cs = getComputedStyle(el), w = Number(cs.fontWeight) || 400, txt = t.textContent.trim();
     if (!allowed.has(w)) { add('type-weight', where(el), `text "${txt.slice(0, 30)}" is weight ${w}; only ${[...allowed].join(', ')}`, 'Use a role from base/type.json; never a weight of your own.'); continue; }
+    if (el instanceof SVGElement && el.matches('.ccr-cmp-t')) {
+      // a composed model's words are drawn at their role's size over the scale, so after it they sit on the ladder
+      const z = Math.round(((parseFloat(cs.fontSize) * (el.getScreenCTM ? el.getScreenCTM().a : scale)) / scale) * 2) / 2;
+      if (!combos.has(`${z}/${w}`)) add('type-role', where(el), `composed text "${txt.slice(0, 30)}" lands at ${z}/${w}; that is no role on the ladder`, 'Compose text takes size label, numeral or figure; the model draws it at the role\'s size.');
+      if (WORDS.test(txt) && mathsSizes.has(z)) add('maths-only', where(el), `words "${txt.slice(0, 30)}" are at ${z}: figure and micro are for maths only`, 'Use size label for words.');
+      continue;
+    }
     if (el instanceof SVGElement) continue; // a model's own words land at modelText after its scale (checked by text-floor)
     const k = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth / scale : 1;
     const size = Math.round(parseFloat(cs.fontSize) * k * 2) / 2;

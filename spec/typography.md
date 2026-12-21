@@ -98,6 +98,10 @@ What the eye reads as bold is the stroke's real thickness, which grows with size
 - **Maths stays maths.** Only a lowercase letter for an unknown is serif italic 700. Numerals, operators, units and point labels stay upright Roboto.
 - **Superscripts and subscripts** are 0.7 of the parent size, never below 12. A formula stays on one line.
 
+### 4.5 Composed models (the open slot)
+
+A composed model's text names its role, never a size: `label` for words, `numeral` for a number that names a stage or whole, `figure` for a result (`base/type.json` components `composeLabel`, `composeNumeral`, `composeFigure`). The model draws it at the role's size over its scale, so on the board it sits on the ladder. Numeral and figure carry maths only (`check:maths-only`, static and drawn); `check:type-role` measures composed text like any other.
+
 ## 5. How it is checked
 
 | Check | When | What it refuses |

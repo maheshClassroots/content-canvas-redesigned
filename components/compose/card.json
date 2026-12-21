@@ -7,7 +7,7 @@
   "params": {
     "box": { "type": "list", "of": { "type": "number", "min": 0, "max": 1000 }, "minItems": 4, "maxItems": 4, "default": [0, 0, 440, 280], "means": "the model space [x, y, w, h]; scaled whole into the slot" },
     "parts": { "type": "list", "of": { "type": "object" }, "minItems": 0, "maxItems": 12, "default": [], "means": "the parts a step may name: { name, kind } with kind figure, line, label or mark; each drawn copy is one index" },
-    "shapes": { "type": "list", "of": { "type": "object" }, "minItems": 1, "maxItems": 40, "required": true, "means": "rect, circle, polygon, path, line, arc, text, point, group or repeat (row, grid, ring); each may take part, hue, look (shaded, unshaded, dashed), weight, tone, pattern. Grammar: runtime/compose.js" },
+    "shapes": { "type": "list", "of": { "type": "object" }, "minItems": 1, "maxItems": 40, "required": true, "means": "rect, circle, polygon, path, line, arc, text, point, group or repeat (row, grid, ring); each may take part, hue, look (shaded, unshaded, dashed), weight, tone, pattern; text takes a type role (label, numeral, figure). Grammar: runtime/compose.js" },
     "drag": { "type": "string", "maxLength": 24, "means": "a part the learner drags onto another part (verb place)" },
     "timelines": { "type": "object", "means": "authored motion, { name: [beat] }: a beat moves, turns, scales, fades or rehues a part at a token pace; played by the move play" },
     "raw": { "type": "object", "means": "the gated escape hatch { svg, css, review: { by, on } }: own SVG and CSS, sealed in the box; refused until a look review is signed" },
