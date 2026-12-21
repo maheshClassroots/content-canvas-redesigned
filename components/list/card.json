@@ -17,7 +17,7 @@
       "counts": { "row": "len(items)", "marker": "len(items)", "text": "len(items)" },
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
-      "aliases": ["variant:list.bulleted", "variant:list.numbered", "variant:list.checklist", "variant:list.stepped"]
+      "aliases": ["variant:list.bulleted", "variant:list.numbered", "variant:list.checklist", "variant:list.stepped", "variant:content.bulleted", "variant:content.numbered", "variant:content.checklist", "variant:content.stepped", "variant:content.key-value"]
     }
   },
   "rules": [

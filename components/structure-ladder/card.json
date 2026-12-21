@@ -23,7 +23,7 @@
       "counts": { "question": "len(questions)", "result": "len(questions) + 1", "yes": "len(questions)", "no": "len(questions)" },
       "verbs": ["pick"], "moves": ["next"],
       "states": ["default", "emphasis", "disabled", "muted", "attention", "complete", "correct", "wrong"],
-      "aliases": ["variant:structure.decision", "variant:structure-ladder.decision"]
+      "aliases": ["variant:structure.decision", "variant:structure-ladder.decision", "variant:structure.ladder"]
     }
   },
   "rules": [

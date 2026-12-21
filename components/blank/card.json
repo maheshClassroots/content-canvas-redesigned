@@ -18,7 +18,7 @@
       "parts": ["blank", "value", "line"],
       "verbs": ["key", "place"],
       "element": "field", "states": ["default", "emphasis", "attention", "correct", "wrong", "disabled"],
-      "aliases": ["variant:blank.slot"]
+      "aliases": ["variant:blank.slot", "variant:content.blank", "variant:control.input"]
     }
   },
   "rules": [

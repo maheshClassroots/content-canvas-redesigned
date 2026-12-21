@@ -15,7 +15,7 @@
       "parts": ["switch", "label"],
       "verbs": ["toggle"],
       "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
-      "aliases": ["variant:toggle.switch"]
+      "aliases": ["variant:toggle.switch", "variant:control.toggle"]
     }
   },
   "rules": [

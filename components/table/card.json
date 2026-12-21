@@ -89,7 +89,7 @@
    "aliases": [
     "variant:table.grid",
     "variant:table.key-value"
-   ]
+   , "variant:content.table"]
   }
  },
  "rules": [

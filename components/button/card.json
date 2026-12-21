@@ -16,7 +16,7 @@
       "parts": ["face", "label"],
       "verbs": ["tap"],
       "element": "button", "states": ["default", "muted", "disabled", "emphasis", "attention", "complete"],
-      "aliases": ["variant:button.primary", "variant:button.secondary", "variant:button.symbol"]
+      "aliases": ["variant:button.primary", "variant:button.secondary", "variant:button.symbol", "variant:control.button", "variant:ui-shape.button"]
     }
   },
   "rules": [

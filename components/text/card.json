@@ -18,7 +18,7 @@
       "parts": ["text", "term", "highlight"],
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
-      "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption"]
+      "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption", "variant:content.heading", "variant:content.eyebrow", "variant:content.lead", "variant:content.prose", "variant:content.caption", "variant:content.footnote", "variant:content.quote", "variant:content.cue", "variant:content.highlighted"]
     }
   },
   "rules": [

@@ -15,7 +15,7 @@
       "parts": ["face", "label"],
       "verbs": [],
       "element": "surface", "states": ["default", "muted", "emphasis", "attention", "disabled", "complete"],
-      "aliases": ["variant:pill.text", "variant:pill.eyebrow"]
+      "aliases": ["variant:pill.text", "variant:pill.eyebrow", "variant:content.status"]
     },
     "tap": {
       "purpose": "a pill the learner taps or chooses: 2 border and 1 edge in the border step",

@@ -18,7 +18,7 @@
       "counts": { "target": "len(targets)" },
       "verbs": ["tap", "pick"],
       "element": "figure", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
-      "aliases": ["variant:target.point", "variant:target.line", "variant:target.zone", "variant:target.thing"]
+      "aliases": ["variant:target.point", "variant:target.line", "variant:target.zone", "variant:target.thing", "variant:control.hotspot"]
     }
   },
   "rules": [

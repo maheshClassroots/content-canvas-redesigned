@@ -89,7 +89,7 @@
         "variant:surface.group",
         "variant:surface.card",
         "variant:surface.tappable"
-      ]
+      , "variant:ui-shape.surface"]
     }
   },
   "rules": [],

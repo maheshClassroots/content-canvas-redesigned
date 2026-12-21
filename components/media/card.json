@@ -89,7 +89,7 @@
    ],
    "aliases": [
     "variant:media.image"
-   ]
+   , "variant:content.media"]
   }
  },
  "rules": [

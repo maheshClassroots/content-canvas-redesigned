@@ -17,7 +17,7 @@
       "counts": { "item": "len(options)" },
       "verbs": ["place", "sort", "order", "match"],
       "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "disabled", "emphasis", "attention", "complete"],
-      "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match"]
+      "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match", "variant:control.bins", "variant:control.drag-drop", "variant:control.match", "variant:control.reorder"]
     }
   },
   "rules": [

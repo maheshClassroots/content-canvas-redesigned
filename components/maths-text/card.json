@@ -20,7 +20,7 @@
       "parts": ["expression", "term", "op", "blank"],
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "attention", "selected", "disabled", "complete"],
-      "aliases": ["variant:maths-text.expression"]
+      "aliases": ["variant:maths-text.expression", "variant:content.expression", "variant:content.formula"]
     },
     "fraction": {
       "purpose": "one stacked fraction with a true bar, or a mixed number",
@@ -28,7 +28,7 @@
       "parts": ["fraction", "top", "bar", "bottom"],
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
-      "aliases": ["variant:maths-text.fraction"]
+      "aliases": ["variant:maths-text.fraction", "variant:content.fraction"]
     },
     "digits": {
       "purpose": "a number as digits, one in gold so its place reads",
@@ -37,7 +37,7 @@
       "counts": { "digit": "len(number)" },
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
-      "aliases": ["variant:maths-text.digits"]
+      "aliases": ["variant:maths-text.digits", "variant:content.digits", "variant:content.numeral"]
     }
   },
   "rules": [

@@ -33,8 +33,8 @@
 },
 "variants":{
 "ruler":{"purpose":"cm ruler, a thing on it (700 x 270)","params":["length","mm","object","mark","tap","hue"],"parts":["body","tick","tick-label","object","mark","unit"],"counts":{"tick":"length * (mm ? 10 : 1) + 1"},"verbs":["place","pick"],"aliases":["variant:instrument.ruler"]},
-"jug":{"purpose":"measuring jug, ml (440 x 340)","params":["capacity","step","every","level","litres","tap","hue"],"parts":["body","liquid","tick","tick-label","unit"],"counts":{"tick":"int(capacity / step) + 1"},"verbs":["pick"],"moves":["fill"],"aliases":["variant:instrument.jug"]},
-"scale":{"purpose":"dial scale with pointer (440 x 340)","params":["max","parts","unit","reading","tap","hue"],"parts":["body","tick","tick-label","pointer","unit"],"counts":{"tick":"max * parts + 1"},"verbs":["pick"],"moves":["swing"],"aliases":["variant:instrument.scale"]},
+"jug":{"purpose":"measuring jug, ml (440 x 340)","params":["capacity","step","every","level","litres","tap","hue"],"parts":["body","liquid","tick","tick-label","unit"],"counts":{"tick":"int(capacity / step) + 1"},"verbs":["pick"],"moves":["fill"],"aliases":["variant:instrument.jug", "variant:instrument.beaker"]},
+"scale":{"purpose":"dial scale with pointer (440 x 340)","params":["max","parts","unit","reading","tap","hue"],"parts":["body","tick","tick-label","pointer","unit"],"counts":{"tick":"max * parts + 1"},"verbs":["pick"],"moves":["swing"],"aliases":["variant:instrument.scale", "variant:instrument.balance"]},
 "clock":{"purpose":"clock face, two hands (340 x 340)","params":["hour","minute","tap","hue"],"parts":["body","tick","tick-label","hand"],"counts":{"tick":"60","hand":"2"},"verbs":["pick"],"moves":["turn"],"aliases":["variant:instrument.clock"]}
 },
 "rules":[

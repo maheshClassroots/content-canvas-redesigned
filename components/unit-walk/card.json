@@ -23,7 +23,7 @@
 "reach":[{"test":"args.to <= max * denominator","says":"to is past the end of the line","needs":"to"}]}
 },
 "variants":{
-"line":{"purpose":"hops as arcs over a line (760 wide)","params":["denominator","max","walked","names","labels","count","tap","hue"],"parts":["axis","tick","tick-label","whole","count","hop","token"],"counts":{"tick":"max * denominator + 1","hop":"walked"},"verbs":["pick"],"moves":["walk"],"aliases":["variant:unit-walk.line"]},
+"line":{"purpose":"hops as arcs over a line (760 wide)","params":["denominator","max","walked","names","labels","count","tap","hue"],"parts":["axis","tick","tick-label","whole","count","hop","token"],"counts":{"tick":"max * denominator + 1","hop":"walked"},"verbs":["pick"],"moves":["walk"],"aliases":["variant:unit-walk.line", "variant:fraction.number-line"]},
 "strip":{"purpose":"unit pieces laid end to end on the line, each named 1/d","params":["denominator","max","walked","names","labels","count","tap","hue"],"parts":["axis","tick","tick-label","whole","count","hop","hop-label","token"],"counts":{"tick":"max * denominator + 1","hop":"walked"},"verbs":["pick"],"moves":["walk"],"aliases":["variant:unit-walk.strip"]}
 },
 "rules":[

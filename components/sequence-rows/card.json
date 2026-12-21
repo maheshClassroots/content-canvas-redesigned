@@ -25,7 +25,7 @@
 },
 "variants":{
 "sums":{"purpose":"the terms on top, each line the one above plus the next term, the totals dropping into a blue row","params":["terms","lines","sums","blanks","choices","hue"],"parts":["term","line","total","sum","blank","choice"],"counts":{"term":"len(terms)","line":"len(terms)","total":"len(terms)","sum":"len(terms)","blank":"len(terms)"},"verbs":["fill"],"moves":["drop"],"aliases":["variant:sequence.sums"]},
-"table":{"purpose":"one row per sequence, its terms as dot pictures that grow, each new part its own part","params":["rows","count","shown","upto","tap","hue"],"parts":["row","picture","grow","number","name"],"counts":{"row":"len(rows)","name":"len(rows)","picture":"5 * len(rows)","grow":"5 * len(rows)","number":"5 * len(rows)"},"verbs":["pick"],"aliases":["variant:sequence.table"]}
+"table":{"purpose":"one row per sequence, its terms as dot pictures that grow, each new part its own part","params":["rows","count","shown","upto","tap","hue"],"parts":["row","picture","grow","number","name"],"counts":{"row":"len(rows)","name":"len(rows)","picture":"5 * len(rows)","grow":"5 * len(rows)","number":"5 * len(rows)"},"verbs":["pick"],"aliases":["variant:sequence.table", "variant:structure.pattern"]}
 },
 "rules":[
 {"id":"rule:sr-sums","test":"sums + blanks <= len(terms)","message":"more totals and blanks than terms","fix":"Lower sums or blanks."},

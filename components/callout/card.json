@@ -16,7 +16,7 @@
       "parts": ["fact"],
       "verbs": ["tap"],
       "element": "surface", "states": ["default", "emphasis", "muted", "disabled", "attention"],
-      "aliases": ["variant:callout.fact"]
+      "aliases": ["variant:callout.fact", "variant:content.fact", "variant:content.key-idea", "variant:content.definition", "variant:content.note", "variant:content.warning"]
     },
     "pointer": {
       "purpose": "a pop-up label in the base hue with a tail pointing down at what it marks",
@@ -24,7 +24,7 @@
       "parts": ["label", "tail"],
       "verbs": [],
       "element": "surface", "states": ["default", "muted", "disabled"],
-      "aliases": ["variant:callout.pointer"]
+      "aliases": ["variant:callout.pointer", "variant:content.popup"]
     },
     "claim": {
       "purpose": "a claim card in the support role (orange) with a \"?\" badge until judged",
@@ -32,7 +32,7 @@
       "parts": ["claim", "who", "words", "badge"],
       "verbs": [],
       "element": "card", "states": ["default", "emphasis", "attention", "muted", "disabled", "correct", "wrong"],
-      "aliases": ["variant:callout.claim", "type:claim-card"]
+      "aliases": ["variant:callout.claim", "type:claim-card", "variant:content.claim"]
     }
   },
   "rules": [

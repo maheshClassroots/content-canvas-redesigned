@@ -19,7 +19,7 @@
       "counts": { "digit": "10", "decimal": "1", "remove": "1", "put": "1", "answer": "1" },
       "verbs": ["key"],
       "element": "pad", "states": ["default", "disabled", "emphasis", "attention", "correct", "wrong"],
-      "aliases": ["variant:pad.whole", "variant:pad.decimal", "variant:pad.fraction"]
+      "aliases": ["variant:pad.whole", "variant:pad.decimal", "variant:pad.fraction", "variant:control.numpad", "variant:control.fraction-pad"]
     }
   },
   "rules": [
