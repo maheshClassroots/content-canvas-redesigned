@@ -1,0 +1,45 @@
+{
+"type":"working","tier":"domain","status":"core",
+"purpose":"Written working: column arithmetic, lines of working one change per line, long division; the answer is a ? the learner keys.",
+"notFor":["one line with one blank (use blank)","a bar model (use tape)","a number shown as place-value digits (use maths-text)"],
+"info":["explanation"],
+"aliases":["type:working","type:arithmetic"],
+"params":{
+"rows":{"type":"list","of":{"type":"string","maxLength":7},"minItems":2,"maxItems":4,"default":["347","185"],"means":"column: the numbers, top to bottom (a point aligns)"},
+"op":{"type":"enum","values":["add","subtract","multiply"],"default":"add","means":"column: the operation"},
+"marks":{"type":"boolean","default":true,"means":"column: carries and borrows written small above"},
+"lines":{"type":"list","of":{"type":"string","maxLength":48},"minItems":1,"maxItems":6,"default":["[1:3x] + [2:4] + [1:2x] = 19","[1:5x] + [2:4] = 19","5x = 15","x = ?"],"means":"lines: one change per line; [t] boxes t, [n:t] in hue n, {n:t} underlines; ? is the blank"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":3,"default":["teal","orange","pink"],"means":"lines: the hue of groups 1 to 3"},
+"dividend":{"type":"string","maxLength":4,"default":"156","means":"division: the number shared"},
+"divisor":{"type":"integer","min":2,"max":12,"default":4,"means":"division: the divisor"},
+"done":{"type":"integer","min":0,"max":8,"default":0,"means":"column, division: places worked (lines: lines shown, 0 all)"},
+"value":{"type":"string","maxLength":8,"default":"","means":"the answer keyed into the ?"},
+"hue":{"type":"hue","means":"carries, quotient"}
+},
+"moves":{
+"carry":{"means":"column: the next column is worked; its carry or borrow travels to the next column","args":{}},
+"next":{"means":"lines: the next line writes in; the last becomes history","args":{}},
+"divide":{"means":"division: the next quotient digit, its product and the digit brought down","args":{}}
+},
+"variants":{
+"column":{"purpose":"column add, subtract or times one digit, places aligned","params":["rows","op","marks","done","value","hue"],"parts":["blank","row","carry"],"verbs":["key"],"moves":["carry"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:working.column","variant:arithmetic.addition","variant:arithmetic.subtraction","variant:arithmetic.multiplication"]},
+"lines":{"purpose":"lines of working, earlier lines muted","params":["lines","hues","done","value","hue"],"parts":["blank","line","token"],"verbs":["key"],"moves":["next"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:working.equation","variant:working.expression"]},
+"division":{"purpose":"long division, quotient above","params":["dividend","divisor","done","value","hue"],"parts":["blank","row"],"verbs":["key"],"moves":["divide"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:arithmetic.division"]}
+},
+"rules":[
+{"id":"rule:working.two-rows","variants":["column"],"test":"op == \"add\" || len(rows) == 2","message":"subtract and multiply take two rows (times: the second is one digit)","fix":"Give two rows."}
+],
+"serves":{"maths-model":["column","working","long-division"],"visual-model":["working"],"idea":["carry","borrow","one-change-per-line"]},
+"presets":{
+"column-add":{"variant":"column","values":{"rows":["347","185"]}},
+"lines-solve":{"variant":"lines","values":{}},
+"long-division":{"variant":"division","values":{}}
+},
+"examples":[
+{"title":"carries in an addition, two columns worked","preset":"column-add","values":{"done":2}},
+{"title":"a borrow across a zero","variant":"column","values":{"rows":["503","178"],"op":"subtract","done":3}},
+{"title":"decimals on the point","variant":"column","values":{"rows":["12.7","3.45"],"value":"16.15"}},
+{"title":"like terms boxed, solved down","preset":"lines-solve","values":{}},
+{"title":"long division, two steps","preset":"long-division","values":{"done":2}}
+]
+}

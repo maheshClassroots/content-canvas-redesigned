@@ -1,0 +1,84 @@
+{
+  "ccr": 1,
+  "key": "working-column-add",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "347 + 185 = 532: each column of 10 or more carries 1 to the next.",
+  "header": {
+    "title": "Add in columns"
+  },
+  "components": [
+    {
+      "id": "work",
+      "slot": "v1",
+      "type": "working",
+      "preset": "column-add",
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "c1",
+      "type": "pad",
+      "variant": "keys",
+      "values": {
+        "mode": "whole",
+        "digits": 3,
+        "answer": "532",
+        "blank": "work",
+        "point": "up"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ones",
+      "by": "app",
+      "line": "7 and 5 make 12. Write 2, carry 1 ten.",
+      "do": [
+        {
+          "move": "carry",
+          "target": {
+            "id": "work"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tens",
+      "by": "app",
+      "line": "1 and 4 and 8 make 13 tens. Write 3, carry 1 hundred.",
+      "do": [
+        {
+          "move": "carry",
+          "target": {
+            "id": "work"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "Finish the hundreds. Key in the whole answer.",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": 532
+      },
+      "ladder": {
+        "reply": "1 and 3 and 1 hundreds.",
+        "hints": [
+          "The hundreds make 5."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes, 347 and 185 make 532."
+      }
+    }
+  ]
+}

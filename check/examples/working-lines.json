@@ -1,0 +1,97 @@
+{
+  "ccr": 1,
+  "key": "working-lines",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Like terms join: 3x + 2x is 5x, so 5x = 15 and x = 3.",
+  "header": {
+    "title": "Solve it a line at a time"
+  },
+  "components": [
+    {
+      "id": "work",
+      "slot": "v1",
+      "type": "working",
+      "preset": "lines-solve",
+      "values": {
+        "done": 1
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "c1",
+      "type": "pad",
+      "variant": "keys",
+      "values": {
+        "mode": "whole",
+        "digits": 1,
+        "answer": "3",
+        "blank": "work",
+        "point": "up"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "join",
+      "by": "app",
+      "line": "The boxed x terms are like terms. Join them.",
+      "do": [
+        {
+          "move": "next",
+          "target": {
+            "id": "work"
+          }
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "by": "app",
+      "line": "Take the same number from both sides.",
+      "do": [
+        {
+          "move": "next",
+          "target": {
+            "id": "work"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last",
+      "by": "app",
+      "line": "Now share 15 into 5 equal parts.",
+      "do": [
+        {
+          "move": "next",
+          "target": {
+            "id": "work"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "Key in x.",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": 3
+      },
+      "ladder": {
+        "reply": "5 times what is 15?",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes, x is 3."
+      }
+    }
+  ]
+}
