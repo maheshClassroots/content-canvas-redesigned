@@ -1,0 +1,57 @@
+{
+  "ccr": 1,
+  "key": "place-value-shift",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": "Times 10 moves every digit one place left; the point stays, so 4.5 × 10 = 45.",
+  "header": {
+    "title": "Times ten moves the digits"
+  },
+  "components": [
+    {
+      "id": "pv",
+      "slot": "v1",
+      "type": "place-value",
+      "variant": "shift",
+      "values": {
+        "high": 2,
+        "low": -2,
+        "number": "4.5",
+        "head": "short",
+        "arcs": "up"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Each arc takes a digit one place left, ten times its value.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "pv"
+          }
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "by": "app",
+      "line": "Every digit moves one place left. The point stays.",
+      "do": [
+        {
+          "move": "shift",
+          "target": {
+            "id": "pv"
+          }
+        }
+      ]
+    }
+  ]
+}

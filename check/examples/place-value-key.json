@@ -1,0 +1,45 @@
+{
+  "ccr": 1,
+  "key": "place-value-key",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "4305 has no tens, so a 0 holds the tens place.",
+  "header": { "title": "A zero holds a place" },
+  "components": [
+    {
+      "id": "pv",
+      "slot": "v1",
+      "type": "place-value",
+      "variant": "chart",
+      "values": { "high": 3, "low": 0, "number": "43?5" },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "c1",
+      "type": "pad",
+      "variant": "keys",
+      "values": { "mode": "whole", "digits": 1, "answer": "0", "blank": "pv", "point": "up" },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "4305 is 4 thousands, 3 hundreds and 5 ones.",
+      "do": [{ "move": "enter", "target": { "id": "pv" } }]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "How many tens? Key the tens digit.",
+      "expect": { "verb": "key", "on": "keys", "answer": 0 },
+      "ladder": { "reply": "There are no tens.", "hints": ["No tens is written as 0."], "show": "auto" },
+      "right": { "line": "Yes, 0 tens. The 0 keeps the 3 in the hundreds." }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "ccr": 1,
+  "key": "place-value-regroup-down",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "One ten opens into ten ones, so 123 is also 1 hundred, 1 ten and 13 ones.",
+  "header": { "title": "A ten opens into ten ones" },
+  "components": [
+    {
+      "id": "pv",
+      "slot": "v1",
+      "type": "place-value",
+      "variant": "chart",
+      "values": { "high": 2, "low": 0, "show": "counters", "counts": [1, 2, 3], "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "123 is 1 hundred, 2 tens and 3 ones.",
+      "do": [{ "move": "enter", "target": { "id": "pv" } }]
+    },
+    {
+      "id": "open",
+      "by": "app",
+      "line": "One ten opens into ten ones.",
+      "do": [{ "move": "regroup", "target": { "id": "pv" }, "args": { "at": 1, "down": true } }]
+    },
+    {
+      "id": "which",
+      "by": "learner",
+      "line": "Tap the place that got ten more.",
+      "expect": { "verb": "pick", "on": { "id": "pv", "part": "column" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "The ten went one place to the right, into the ones.", "show": "auto" },
+      "right": { "line": "Yes, the ones now hold 13." }
+    }
+  ]
+}
