@@ -8,6 +8,7 @@
       } },
     "tap": { "means": "press a control or a fact", "answer": { "value": "true", "tapped": "true" }, "bare": "value", "example": true,
       "by": {
+        "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
         "target": { "part": "target", "answer": { "index": "index:@", "label": "text" }, "bare": "index", "example": { "index": 0 } },
         "tape": { "part": "bar", "answer": { "index": "index:@", "value": "num" }, "bare": "index", "example": { "index": 0 },
           "reach": [ { "test": "pickable", "says": "the parts take taps only with pickable: true" } ] },
@@ -15,6 +16,7 @@
       } },
     "pick": { "means": "tap one part", "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 },
       "by": {
+        "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
         "fraction": { "part": "piece", "answer": { "index": "index:@", "value": "num" },
           "reach": [ { "test": "pickParts", "says": "the parts take taps only with pickParts: true" } ] },
         "number-line": { "part": "tick", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
@@ -37,6 +39,7 @@
       } },
     "place": { "means": "put a point or a thing where it belongs", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
       "by": {
+        "compose": { "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 }, "reach": [ { "test": "drag", "says": "a place needs drag: the part the learner moves" } ] },
         "number-line": { "part": "tick",
           "reach": [ { "test": "tap == 'place'", "says": "the line takes a place only with tap: \"place\"" },
             { "test": "ans.value >= min && ans.value <= max", "says": "the value is off the line (min to max)", "needs": "value" },
@@ -54,6 +57,7 @@
       "reach": [ { "test": "len(ans.order) == len(options)", "says": "order lists every option once, by its index", "needs": "order" },
         { "test": "len(ans.assign) == len(options)", "says": "assign gives one place per option", "needs": "assign" } ] },
     "shade": { "means": "shade parts of a whole", "answer": { "count": "int", "shaded": "indices:piece", "value": "num" }, "bare": "count", "example": { "count": 3 },
+      "by": { "compose": { "answer": { "count": "int", "shaded": "indices:@" }, "bare": "count", "example": { "count": 2 }, "reach": [] } },
       "reach": [ { "test": "shadeable", "says": "the parts take taps only with shadeable: true" },
         { "test": "ans.count >= 1 && ans.count <= nparts.piece", "says": "count is 1 to the number of parts", "needs": "count" } ] },
     "count": { "means": "count the things one by one", "answer": { "count": "int" }, "bare": "count", "example": { "count": 7 }, "leak": true,

@@ -99,6 +99,14 @@ function drawnUnion(board, host) {
   return u;
 }
 
+/** check:compose-apart's judgement over resolved colours (fill and edge already blended; null when not painted). */
+export function apartProblem({ fill, edge, bg, many }) {
+  const best = Math.max(fill ? contrast(fill, bg) : 1, edge ? contrast(edge, bg) : 1);
+  if (best < 3 - 0.01) return `${best.toFixed(2)}:1 on what it is drawn on; needs 3:1`;
+  if (many && fill && edge && contrast(edge, fill) < 3 - 0.01) return `its copies share a fill and their edge is ${contrast(edge, fill).toFixed(2)}:1 on it; needs 3:1`;
+  return null;
+}
+
 export function measure(board, { hitPx, decorative = [] } = {}) {
   const F = [];
   const add = (check, path, message, fix, severity = 'error') => F.push({ check: `check:${check}`, severity, path, message, fix });
@@ -257,6 +265,24 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     const bys = flag.includes('revealed') ? Array.from({ length: 13 }, (_, i) => r.top + r.height * (0.2 + i * 0.05)) : ys;
     if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * scale) / 2, y]), b: bys.map((y) => [r.left - 2, y]) });
     if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
+  }
+
+  // --- check:compose-apart: a composed part the learner acts on (data-ccr-apart) holds 3:1 against what it is drawn on
+  // (its fill or its edge), and copies of one part that share a fill keep an edge of 3:1 on that fill, so each copy
+  // reads as its own thing. Muted and disabled parts step back on purpose; a hint's ghost is grey on purpose.
+  for (const part of root.querySelectorAll('.ccr-cmp [data-ccr-apart]')) {
+    if (isOut(part) || ['muted', 'disabled'].includes(part.dataset.state) || part.closest('[data-ccr-motion^="hint-"]')) continue;
+    const bg = backdrop(part.closest('.ccr-cmp') || root);
+    for (const el of part.matches('.ccr-cmp-s') ? [part] : part.querySelectorAll('.ccr-cmp-s')) {
+      const cs = getComputedStyle(el);
+      const st = parseColour(cs.stroke), fo = parseFloat(cs.fillOpacity);
+      const fl = cs.fill === 'none' ? null : parseColour(cs.fill);
+      const fill = fl && fl[3] * (Number.isFinite(fo) ? fo : 1) > 0.5 ? blend(fl, bg) : null;
+      const edge = st && px(cs.strokeWidth) > 0 ? blend(st, fill || bg) : null;
+      const many = part.closest('.ccr-cmp').querySelectorAll(`[data-part="${part.dataset.part}"]`).length > 1;
+      const bad = apartProblem({ fill, edge, bg, many });
+      if (bad) { add('compose-apart', where(el), `part ${part.dataset.part}: ${bad}`, 'Pick another look or hue for it; colours come from kind, hue and look, so a failure here is a look to fix in components/compose.'); break; }
+    }
   }
 
   return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page), fill, kind };

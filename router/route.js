@@ -21,6 +21,8 @@ const FACETS = [['model', 'maths-model'], ['visual', 'visual-model'], ['idea', '
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const refuse = (reason, ask, extra = {}) => ({ refused: { reason, ask, ...extra } });
+// When no model fits, the open slot is the way on: a seat writes the model as shapes (components/compose).
+const COMPOSE = { type: 'compose', variant: 'model', how: 'No model in the library draws this. Compose one: schema(compose.model) for the shapes, name the parts the steps use, check until ok, then render and look at the PNGs in both themes.' };
 
 function bandOf(need, rules) {
   if (need.band) return need.band;
@@ -358,7 +360,7 @@ export function route(need, lib) {
   }
   if (!cands.length) {
     const f = facets.map(([k]) => `${k} "${need[k]}"`).join(' and ');
-    return refuse(`no component serves ${f}`, `ask:component-for-${bare(need[facets[0][0]])}`);
+    return refuse(`no component serves ${f}`, `ask:component-for-${bare(need[facets[0][0]])}`, { compose: COMPOSE });
   }
 
   // Gates strike candidates.
@@ -389,7 +391,7 @@ export function route(need, lib) {
     return true;
   });
   if (!alive.length) {
-    return refuse('every candidate was struck by a gate', `ask:component-for-${bare(need[facets[0][0]])}`, { struck });
+    return refuse('every candidate was struck by a gate', `ask:component-for-${bare(need[facets[0][0]])}`, { struck, compose: COMPOSE });
   }
 
   // Defaults order the rest; ties fall to card order, then variant order (already the list order).

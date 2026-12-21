@@ -90,6 +90,7 @@ const PROMPTS = [
 const STEPS = [
   '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
   '2. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
+  '2b. Compose only when route refuses with "compose" (no model in the library draws the idea: a balance, a clock face, an area model of a product). Use compose.model: shapes in a box, parts named once ({ name, kind }), a hue and look per shape, no colour or size. Steps name the parts (tap, pick, shade, place with drag); a hint plays a system gesture on them (args.gesture). A composed board needs a look review: render it (check --render) and look at every PNG in both themes before it ships.',
   '3. Fill only the holes (or the skeleton\'s "fill" paths): claim, lines, answer, options. Get exact fields with schema(<id>); a model\'s values with schema(<type>.<variant>). An answer has its verb\'s shape (route gives it in "answer"; canvas://base/verbs lists every verb).',
   '3b. Never state the answer in a line or text before the learner gives it; hints and the right line may.',
   '4. Call check on the spec. Fix every error with its "fix" and check again until ok is true.',

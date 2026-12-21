@@ -412,6 +412,8 @@ export class Board {
       sound: (id) => board.sound(id),
       // the verbs the board's learner steps ask of this component (a model nobody taps needs no hit room)
       asked: (this.spec.steps || []).filter((st) => st.by === 'learner' && st.expect && bare(typeof st.expect.on === 'string' ? st.expect.on : (st.expect.on || {}).id) === rec.spec.id).map((st) => bare(st.expect.verb || '')),
+      // the parts the board's learner steps name on this component, with their verbs ([{ verb, part }]; compose)
+      askedParts: (this.spec.steps || []).filter((st) => st.by === 'learner' && st.expect && bare(typeof st.expect.on === 'string' ? st.expect.on : (st.expect.on || {}).id) === rec.spec.id).map((st) => ({ verb: bare(st.expect.verb || ''), part: typeof st.expect.on === 'object' && st.expect.on.part ? bare(st.expect.on.part) : undefined })),
       // the band hit size in board units at the current scale
       hitUnits: () => board.hitPx() / (board.scale || 1),
       // the board-unit size a model's own words land at after its scale (base/type.json modelText: the label step)

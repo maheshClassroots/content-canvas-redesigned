@@ -1,0 +1,39 @@
+{
+  "ccr": 1, "key": "compose-balance", "band": "upper", "frame": "stack", "flow": "one", "moment": "try",
+  "header": { "title": "x + 2 = 5 on a balance" },
+  "claim": "Taking the same weight off both sides keeps the scale level.",
+  "components": [
+    { "id": "scale", "slot": "v1", "type": "compose", "variant": "model", "role": "explanation", "focus": true,
+      "values": {
+        "label": "a balance: x and 2 weights left, 5 weights right",
+        "box": [0, 0, 600, 330],
+        "parts": [{ "name": "beam", "kind": "line" }, { "name": "mystery", "kind": "figure" }, { "name": "left-unit", "kind": "figure" }, { "name": "right-unit", "kind": "figure" }],
+        "shapes": [
+          { "shape": "polygon", "points": [[250, 322], [350, 322], [300, 262]], "look": "unshaded" },
+          { "shape": "line", "x1": 300, "y1": 262, "x2": 300, "y2": 96, "look": "unshaded" },
+          { "shape": "line", "part": "beam", "x1": 130, "y1": 96, "x2": 470, "y2": 96 },
+          { "shape": "point", "x": 300, "y": 96, "look": "unshaded" },
+          { "shape": "group", "children": [
+            { "shape": "line", "x1": 130, "y1": 96, "x2": 40, "y2": 210, "look": "unshaded" },
+            { "shape": "line", "x1": 130, "y1": 96, "x2": 220, "y2": 210, "look": "unshaded" },
+            { "shape": "path", "d": "M30 210 L230 210 L212 236 L48 236 Z", "look": "unshaded" } ] },
+          { "shape": "group", "x": 340, "children": [
+            { "shape": "line", "x1": 130, "y1": 96, "x2": 40, "y2": 210, "look": "unshaded" },
+            { "shape": "line", "x1": 130, "y1": 96, "x2": 220, "y2": 210, "look": "unshaded" },
+            { "shape": "path", "d": "M30 210 L230 210 L212 236 L48 236 Z", "look": "unshaded" } ] },
+          { "shape": "group", "part": "mystery", "hue": "orange", "children": [
+            { "shape": "rect", "x": 44, "y": 150, "w": 58, "h": 58 },
+            { "shape": "text", "x": 73, "y": 179, "text": "x", "size": "numeral" } ] },
+          { "shape": "repeat", "part": "left-unit", "hue": "teal", "count": 2, "step": [46, 0], "of": { "shape": "rect", "x": 116, "y": 170, "w": 38, "h": 38 } },
+          { "shape": "repeat", "part": "right-unit", "hue": "teal", "count": 5, "step": [38, 0], "of": { "shape": "rect", "x": 379, "y": 174, "w": 34, "h": 34 } }
+        ] } }
+  ],
+  "steps": [
+    { "id": "show", "by": "app", "line": "The scale is level: both sides weigh the same.",
+      "do": [{ "move": "point", "target": { "id": "scale", "part": "right-unit", "index": 0 }, "args": { "gesture": "taps", "then": [{ "id": "scale", "part": "right-unit", "index": 1 }] } }] },
+    { "id": "try", "by": "learner", "line": "Take 2 weights off the right pan to match the left.",
+      "expect": { "verb": "shade", "on": { "id": "scale", "part": "right-unit" }, "answer": { "count": 2 } },
+      "ladder": { "reply": "The left pan has 2 weights besides x.", "hints": ["Tap 2 of the weights on the right."], "show": "auto" },
+      "right": { "line": "Yes. Take 2 from each side and x balances 3: x = 3." } }
+  ]
+}

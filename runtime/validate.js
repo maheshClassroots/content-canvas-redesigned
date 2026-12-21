@@ -7,6 +7,7 @@ import { notationErrors } from './text.js';
 import { tryExpand, holePath } from './expand.js';
 import { bare, isObj, paramDefs, resolveComponent, answerEntry, answerShape, checkAnswer, numOf, fromLayout, presetOf } from './resolve.js';
 import { plan, solve, slotsFor, slotPart, estimate, shorthandValues, textHeight } from './layout.js';
+import { composeProblems, namedParts, textsOf } from './compose.js';
 
 export { paramDefs, resolveComponent };
 
@@ -219,6 +220,11 @@ export function validate(spec, lib = {}) {
       if (!ok) add('rule', `${p}.values`, rule.message || `${rule.id} does not hold: ${rule.test}`, rule.fix || `Change the values so ${rule.test}.`, 'error', { rule: rule.id });
     }
     // notation in string values: checkValues above
+    // the open slot (compose): its own grammar, parts, box and count (runtime/compose.js), and the words it paints
+    if (variant.named) {
+      for (const x of composeProblems(r.values, { hues: lib.hues || [], path: `${p}.values` })) add(x.check.slice(6), x.path, x.message, x.fix);
+      for (const [s, sp] of textsOf(r.values)) notation(s, sp.replace('$.values', `${p}.values`), true);
+    }
   });
 
   function checkValues(entry, values, path) {
@@ -279,7 +285,10 @@ export function validate(spec, lib = {}) {
     return GOLD_MOVES.includes(m);
   };
 
+  // a compose variant (variant.named) draws the parts its author names: they join the variant's own parts
+  const partsOf = (e) => [...list(e.variant.parts), ...(e.variant.named ? Object.keys(namedParts(e.values)) : [])];
   function partCount(e, part) {
+    if (e.variant && e.variant.named && part !== undefined && part in namedParts(e.values)) return namedParts(e.values)[part];
     const countExpr = ((e.variant || {}).counts || {})[part];
     if (countExpr === undefined) return Infinity;
     try { const n = Number(compile(String(countExpr))(e.values)); return Number.isFinite(n) ? n : Infinity; } catch { return Infinity; }
@@ -293,7 +302,7 @@ export function validate(spec, lib = {}) {
     if (!e) { add('id-defined', `${path}.id`, `no component has id "${ref.id}"`, `Use one of: ${Object.keys(byId).join(', ')}.`); return null; }
     if (!e.variant) return { e, ref };
     if (ref.part !== undefined) {
-      const parts = list(e.variant.parts);
+      const parts = partsOf(e);
       const part = bare(ref.part);
       if (!parts.includes(part)) add('part-exists', `${path}.part`, `${e.card.type}.${e.variantId} draws no part "${ref.part}"`, `Use one of: ${parts.join(', ')}.`);
       else {
@@ -301,9 +310,7 @@ export function validate(spec, lib = {}) {
         if (idx === null) {
           if (!isObj(ref.index.where) || !Object.keys(ref.index.where).length) add('part-exists', `${path}.index`, 'index { where } needs at least one field', 'Give { "where": { "value": 3 } }.');
         } else {
-          const countExpr = (e.variant.counts || {})[part];
-          let count = Infinity;
-          if (countExpr !== undefined) { try { count = Number(compile(String(countExpr))(e.values)); } catch { count = Infinity; } }
+          const count = partCount(e, part);
           for (const n of idx) {
             if (!Number.isInteger(n) || n < 0) add('part-exists', `${path}.index`, `index ${JSON.stringify(n)} is not a count from 0`, 'Use 0, 1, 2, ...');
             else if (n >= count) add('part-exists', `${path}.index`, `index ${n} is past the last ${part} (there are ${count})`, `Use 0 to ${count - 1}.`);

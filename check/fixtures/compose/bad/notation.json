@@ -1,0 +1,156 @@
+{
+ "ccr": 1,
+ "key": "compose-area",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "23 × 14 as an area"
+ },
+ "claim": "23 × 14 is the sum of four smaller products.",
+ "components": [
+  {
+   "id": "area",
+   "slot": "v1",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a 23 by 14 rectangle cut into 20 and 3 across, 10 and 4 down",
+    "box": [
+     0,
+     0,
+     520,
+     320
+    ],
+    "parts": [
+     {
+      "name": "cell",
+      "kind": "figure"
+     },
+     {
+      "name": "side",
+      "kind": "label"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "rect",
+      "part": "cell",
+      "hue": "blue",
+      "x": 80,
+      "y": 50,
+      "w": 360,
+      "h": 180
+     },
+     {
+      "shape": "rect",
+      "part": "cell",
+      "hue": "blue",
+      "x": 440,
+      "y": 50,
+      "w": 54,
+      "h": 180
+     },
+     {
+      "shape": "rect",
+      "part": "cell",
+      "hue": "blue",
+      "x": 80,
+      "y": 230,
+      "w": 360,
+      "h": 72
+     },
+     {
+      "shape": "rect",
+      "part": "cell",
+      "hue": "blue",
+      "x": 440,
+      "y": 230,
+      "w": 54,
+      "h": 72
+     },
+     {
+      "shape": "text",
+      "part": "side",
+      "x": 260,
+      "y": 26,
+      "text": "20 - 3",
+      "size": "numeral"
+     },
+     {
+      "shape": "text",
+      "part": "side",
+      "x": 467,
+      "y": 26,
+      "text": "3",
+      "size": "numeral"
+     },
+     {
+      "shape": "text",
+      "part": "side",
+      "x": 52,
+      "y": 140,
+      "text": "10",
+      "size": "numeral"
+     },
+     {
+      "shape": "text",
+      "part": "side",
+      "x": 52,
+      "y": 266,
+      "text": "4",
+      "size": "numeral"
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Each part is one side times the other.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "area",
+      "part": "cell",
+      "index": 0
+     },
+     "args": {
+      "gesture": "tap"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the part that is 3 × 4.",
+   "expect": {
+    "verb": "pick",
+    "on": {
+     "id": "area",
+     "part": "cell"
+    },
+    "answer": {
+     "index": 3
+    }
+   },
+   "ladder": {
+    "reply": "Find 3 across the top and 4 down the side.",
+    "hints": [
+     "It is where the 3 column meets the 4 row."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. 3 × 4 = 12, the smallest part."
+   }
+  }
+ ]
+}

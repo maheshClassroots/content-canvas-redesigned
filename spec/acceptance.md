@@ -36,6 +36,10 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:alias | An old id (a preset's, card's or variant's `aliases`) is read as its new id; an old `"layout"` board loads through `runtime/resolve.js` as frame/flow/slots and the warn shows the new form | warn | I-TAX |
 | check:reading-load | By band (`base/bands.json`): re-read words, elements and visible steps under the ceilings; one passage read once, under 30 words (none on early); table rows max 5. Replaces check:density | warn | I-LAY (L9) |
 | check:css-tokens-only | Component CSS uses only `var(--ccr-*)` and `var(--h-*)` values | error | I-FND |
+| check:compose-shape | A compose shape is one of rect, circle, polygon, path (M L H V Q C Z), line, arc, text, point, group, repeat (row, grid, ring) with its geometry as numbers; no other field (no colour, stroke or size); hue from the menu (never gold); look shaded, unshaded or dashed; a label at most 24 characters | error | SPEC D1 (tier 4) |
+| check:compose-parts | Compose part names are declared once in `parts` ({ name, kind }: figure, line, label or mark), every shape's part is declared, every declared part is drawn; a step's part and index are counted from the drawn copies | error | SPEC D1, I-SEQ |
+| check:compose-box | Every compose shape, with its group and repeat placement, lies inside the model box | error | SPEC D1, I-LAY |
+| check:compose-count | A compose model draws at most 240 shapes once every repeat is expanded | error | SPEC D1, I-LAY (L9) |
 | check:route-deterministic | The router gives one top answer, the same twice and in any key order | error | I-RTE |
 
 ## B. Drawn (render, at 988 x 555 and 776 x 437, light and dark, at rest after every step)
@@ -55,6 +59,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:verdict-colour | Green and red appear only on judged things | error | I-FND |
 | check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |
 | check:fill | The rows the teaching content covers (drawn boxes merged, actions excluded) over the usable height, at the board's fullest step: content at least 55%; intro and section at most 60%, divider 40%, feedback 50% | error | I-LAY (L8) |
+| check:compose-apart | A composed part the learner acts on holds 3:1 against what it is drawn on (fill or edge), and copies of one part that share a fill keep an edge of 3:1 on it | error | SPEC D1, I-FND (V10) |
 | check:render | `check --render` ran the drawn checks (Playwright found); a render that cannot run is an error, never a pass | error | I-CHK |
 
 ## C. Library (test)

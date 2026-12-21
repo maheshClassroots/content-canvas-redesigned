@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>compose: the open slot, two boards the library could not draw</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px auto; max-width: 1240px; padding: 0 16px; color: #222; background: #fafafa; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 6px; }
+  p.lede { color: #555; margin: 0 0 18px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+  .pair figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 8px; }
+  .pair img { width: 100%; display: block; } figcaption { font-size: 13px; color: #555; margin-top: 6px; }
+  table { border-collapse: collapse; background: #fff; font-size: 14px; margin: 6px 0; }
+  th, td { border: 1px solid #ddd; padding: 5px 10px; text-align: left; vertical-align: top; }
+  code { font-size: 13px; }
+</style>
+<h1>compose: the open slot, two boards the library could not draw</h1>
+<p class="lede">SPEC tier 4. A seat writes a model the library lacks as shapes in a box, with named parts, instead of code. Kind, hue and look pick the paint; the state matrix paints every state; the words go through the notation check. 21 Dec 2026, local only.</p>
+
+<h2>1. A balance for x + 2 = 5 (learner: shade 2 weights; hint: <code>gesture: taps</code>)</h2>
+<div class="pair"><figure><img src="img/compose/compose-balance-988-light-1-show.png" alt="Light: the hint taps two weights on the right pan"><figcaption>Light: the hint taps two weights on the right pan</figcaption></figure><figure><img src="img/compose/compose-balance-988-dark-1-show.png" alt="Dark: the hint taps two weights on the right pan"><figcaption>Dark: the hint taps two weights on the right pan</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/compose-balance-988-light-2-try.png" alt="Light: two weights shaded, judged right"><figcaption>Light: two weights shaded, judged right</figcaption></figure><figure><img src="img/compose/compose-balance-988-dark-2-try.png" alt="Dark: two weights shaded, judged right"><figcaption>Dark: two weights shaded, judged right</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/compose-balance-phone-light-0-mount.png" alt="Light, phone"><figcaption>Light, phone</figcaption></figure><figure><img src="img/compose/compose-balance-phone-dark-0-mount.png" alt="Dark, phone"><figcaption>Dark, phone</figcaption></figure></div>
+
+<h2>2. An area model of 23 × 14 (learner: pick the 3 × 4 part; hint: <code>gesture: tap</code>)</h2>
+<div class="pair"><figure><img src="img/compose/compose-area-988-light-1-show.png" alt="Light: the hint taps a part"><figcaption>Light: the hint taps a part</figcaption></figure><figure><img src="img/compose/compose-area-988-dark-1-show.png" alt="Dark: the hint taps a part"><figcaption>Dark: the hint taps a part</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/compose-area-988-light-2-try.png" alt="Light: the 3 × 4 part picked, judged right"><figcaption>Light: the 3 × 4 part picked, judged right</figcaption></figure><figure><img src="img/compose/compose-area-988-dark-2-try.png" alt="Dark: the 3 × 4 part picked, judged right"><figcaption>Dark: the 3 × 4 part picked, judged right</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/compose-area-988-light-ladder-3-try-show.png" alt="Light: wrong picks, then show-it frames the answer"><figcaption>Light: wrong picks, then show-it frames the answer</figcaption></figure><figure><img src="img/compose/compose-area-988-dark-ladder-3-try-show.png" alt="Dark: wrong picks, then show-it frames the answer"><figcaption>Dark: wrong picks, then show-it frames the answer</figcaption></figure></div>
+<div class="pair"><figure><img src="img/compose/compose-area-phone-light-0-mount.png" alt="Light, phone"><figcaption>Light, phone</figcaption></figure><figure><img src="img/compose/compose-area-phone-dark-0-mount.png" alt="Dark, phone"><figcaption>Dark, phone</figcaption></figure></div>
+
+<h2>Also checked: rings, turned groups, drag</h2>
+<div class="pair"><figure><img src="img/compose/compose-clock-988-light-0-mount.png" alt="A clock face (fixture clock-tap): a ring of ticks, a ring of numerals, two hands in turned groups"><figcaption>A clock face (fixture clock-tap): a ring of ticks, a ring of numerals, two hands in turned groups</figcaption></figure><figure><img src="img/compose/ui-drag.png" alt="Drag with a real pointer: a drop on the wrong pan is judged wrong; tap the weight, then tap the right pan, and it lands"><figcaption>Drag with a real pointer: a drop on the wrong pan is judged wrong; tap the weight, then tap the right pan, and it lands</figcaption></figure></div>
+
+<h2>What a seat writes, and what it cannot</h2>
+<table>
+<tr><th>Free (bounded)</th><th>Locked</th></tr>
+<tr><td>Shapes: rect, circle, polygon, path (M L H V Q C Z), line, arc, text, point, group (move, turn), repeat (row, grid, ring); at most 40 written, 240 drawn</td><td>Colour, stroke width, dash, type size: from kind (figure, line, label, mark), hue (the menu, never gold) and look (shaded, unshaded, dashed)</td></tr>
+<tr><td>Part names: declared once (<code>{ name, kind }</code>); each drawn copy is one index</td><td>Every state of a part: the matrix (figure look <code>part</code>, label look <code>plain</code>)</td></tr>
+<tr><td>Steps on parts: tap, pick, shade, place (with <code>drag</code>); moves and hint gestures on any part</td><td>Hit size (a clear button over each asked copy, at least the band's hit size); words at the model-text or numeral size after the scale</td></tr>
+</table>
+
+<h2>Checks</h2>
+<table>
+<tr><th>Id</th><th>Where</th><th>Rule</th></tr>
+<tr><td>check:compose-shape</td><td>static</td><td>known shape, numeric geometry, no other field, hue from the menu, a known look</td></tr>
+<tr><td>check:compose-parts</td><td>static</td><td>names unique, declared and drawn; steps count indices from the drawn copies</td></tr>
+<tr><td>check:compose-box</td><td>static</td><td>every shape, after group and repeat placement, inside the box</td></tr>
+<tr><td>check:compose-count</td><td>static</td><td>at most 240 drawn shapes</td></tr>
+<tr><td>check:notation</td><td>static</td><td>every label and repeat text, maths rules</td></tr>
+<tr><td>check:compose-apart</td><td>drawn</td><td>an asked part holds 3:1 on its backdrop; copies sharing a fill keep a 3:1 edge (this caught the first dark rest look)</td></tr>
+<tr><td>inside-slot, text-floor, hit-target, contrast-text, verdict-colour</td><td>drawn</td><td>as for every component; both boards: 0 errors at 988, 776 and phone, light and dark</td></tr>
+</table>
+<p>The router never picks compose unasked (it serves no facet); when no model fits, the refusal carries <code>compose</code> with how to go on. A composed board needs a look review: render it and look at every PNG in both themes.</p>

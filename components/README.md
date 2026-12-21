@@ -102,3 +102,10 @@ Check a component with `node check/render.mjs <a spec using it> --out <dir>` and
 - **counting.groups lays out to fit:** groups go in rows of groups, each group in columns, and the pitch shrinks until the collection fits (to 24 when no learner step taps the things; never under the hit size when one does). `ctx.asked` (runtime/board.js) lists the verbs the board's learner steps ask of a component; things are hit targets only when asked.
 - **Own moves list their args** in `card.moves` (see mcp/README, `check:move-args`). number-line `hop` names each hop in the line's own parts (2 eighths is −2/8).
 - **Numerals** (ruling 17 Dec): `base/type.json` `numeral` (22 board units, 700, ink) is the size of a model's naming numbers: dot-field stage labels and notes, and the label under a fraction bar, through `ctx.numeralText()`.
+
+## The open slot: compose (SPEC tier 4)
+
+- **compose.model** (tier `open`) draws a model the library lacks from shapes in a box (`runtime/compose.js` is the grammar, pure: `expandShapes`, `namedParts`, `composeProblems`, `textsOf`). Parts are declared once (`{ name, kind }`); each drawn copy of a named shape is one index, so steps, moves, hints (`args.gesture`) and the ladder address it like any part. It serves no facet: the router reaches it only when asked by name, and its refusals carry `compose` when no model fits.
+- **Paint:** kind x look x hue sets the rest look only; every other state comes from the matrix (figure look `part`, label look `plain`). No colour, stroke or size is free.
+- **Runtime edits (additive):** `runtime/validate.js` reads a variant with `named` (its parts come from the values: `partsOf`, `partCount`) and runs the compose checks; `runtime/board.js` ctx `askedParts` (the verbs and parts the learner steps name on this component); `base/verbs.json` `by.compose` for tap, pick, shade, place.
+- **Checks:** static `check:compose-shape`, `-parts`, `-box`, `-count` (+ `check:notation` on its words); drawn `check:compose-apart` (`check/measure.js`). Fixtures in `check/fixtures/compose/`, tests in the `compose` group. Review: `review/compose.html`.

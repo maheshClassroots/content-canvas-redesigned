@@ -615,6 +615,65 @@ async function hardeningTests() {
   return out;
 }
 
+// The open slot (compose): its grammar, parts, box and count (static), the router's way on, the seat prompt,
+// check:compose-apart's judgement, and the two proof boards drawn with zero errors (with Playwright).
+async function composeTests() {
+  const out = [];
+  const lib = await loadLib(REPO_ROOT);
+  const C = path.join(FIX, 'compose');
+  for (const f of fs.readdirSync(path.join(C, 'good')).sort()) {
+    const errs = validate(readJSON(path.join(C, 'good', f)), lib).filter((e) => e.severity !== 'warn');
+    out.push(t(`compose good ${f}`, errs.length === 0, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
+  }
+  for (const f of fs.readdirSync(path.join(C, 'bad')).sort()) {
+    const want = `check:${f.split('.')[0]}`;
+    const errs = validate(readJSON(path.join(C, 'bad', f)), lib);
+    const shaped = errs.every((e) => e.check && e.path && e.message && e.fix && e.severity);
+    out.push(t(`compose bad ${f} -> ${want}`, errs.some((e) => e.check === want) && shaped, errs.map((e) => e.check).join(', ') || 'no errors'));
+  }
+  const { namedParts, composeProblems, expandShapes, place } = await import('../runtime/compose.js');
+  const clock = readJSON(path.join(C, 'good', 'clock-tap.json')).components[0].values;
+  out.push(t('compose counts a part over repeat copies and groups', same(namedParts(clock), { hand: 2, numeral: 12 })));
+  const at = []; expandShapes([{ shape: 'repeat', count: 4, ring: [100, 100, 50], of: { shape: 'point', x: 0, y: 0 } }], (e) => at.push(place([0, 0], e.tf).map(Math.round)));
+  out.push(t('compose ring copies start at 12 o\'clock and go clockwise', same(at, [[100, 50], [150, 100], [100, 150], [50, 100]]), JSON.stringify(at)));
+  const turned = []; expandShapes([{ shape: 'group', x: 10, y: 10, turn: 90, children: [{ shape: 'point', x: 0, y: -5 }] }], (e) => e.sh.shape === 'point' && turned.push(place([0, -5], e.tf).map((n) => Math.round(n))));
+  out.push(t('compose group turn is clockwise about its own x, y', same(turned, [[15, 10]]), JSON.stringify(turned)));
+  out.push(t('compose refuses a free colour, stroke or size', composeProblems({ parts: [], shapes: [{ shape: 'rect', x: 0, y: 0, w: 10, h: 10, stroke: 3, 'font-size': 9 }] }).filter((e) => e.check === 'check:compose-shape').length === 2));
+  out.push(t('compose refuses a path with arcs or letters', composeProblems({ parts: [], shapes: [{ shape: 'path', d: 'M0 0 A5 5 0 0 1 10 10' }] }).some((e) => e.check === 'check:compose-shape')));
+  out.push(t('compose box check follows a turned group', composeProblems({ box: [0, 0, 100, 100], parts: [], shapes: [{ shape: 'group', x: 95, y: 50, turn: 90, children: [{ shape: 'line', x1: 0, y1: 0, x2: 0, y2: -20 }] }] }).some((e) => e.check === 'check:compose-box')));
+  const card = readJSON(path.join(REPO_ROOT, 'components', 'compose', 'card.json'));
+  out.push(t('compose card is the open tier and serves no facet (router never picks it unasked)', card.tier === 'open' && Object.values(card.serves).every((x) => !x.length)));
+  // the router's way on: a refusal names compose
+  const none = route({ visual: 'balance-scale' }, lib);
+  out.push(t('router: no model fits -> the refusal points to compose', none.refused && none.refused.compose && none.refused.compose.type === 'compose' && none.refused.compose.variant === 'model', JSON.stringify(none.refused)));
+  const asked = route({ visual: 'compose' }, lib);
+  out.push(t('router: asked by name, compose routes', asked.choice && asked.choice.type === 'compose'));
+  // the seat prompt says when to compose and that composed boards need a look review
+  const { handle } = await import('../mcp/server.mjs');
+  const pr = await handle({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build-board', arguments: {} } });
+  const txt = JSON.stringify(pr);
+  out.push(t('build-board prompt: compose only when route refuses, and a look review of the PNGs', /Compose only when route refuses/.test(txt) && /look review/.test(txt) && /both themes/.test(txt)));
+  // check:compose-apart's judgement
+  const { apartProblem } = await import('./measure.js');
+  const W = [255, 255, 255, 1], faint = [240, 240, 245, 1], ink = [40, 30, 90, 1], mid = [150, 150, 200, 1];
+  out.push(t('compose-apart: a faint part on its backdrop fails', !!apartProblem({ fill: faint, edge: faint, bg: W, many: false })));
+  out.push(t('compose-apart: copies sharing a fill need an edge of 3:1 on it', !!apartProblem({ fill: ink, edge: [70, 60, 120, 1], bg: W, many: true }) && !apartProblem({ fill: ink, edge: [70, 60, 120, 1], bg: W, many: false })));
+  out.push(t('compose-apart: a hued edge on a light face passes', !apartProblem({ fill: W, edge: ink, bg: faint, many: true }) && !apartProblem({ fill: null, edge: mid, bg: [20, 20, 30, 1], many: true })));
+  const acc = fs.readFileSync(path.join(REPO_ROOT, 'spec', 'acceptance.md'), 'utf8');
+  out.push(t('acceptance lists the compose ids', ['compose-shape', 'compose-parts', 'compose-box', 'compose-count', 'compose-apart'].every((id) => acc.includes(`check:${id} |`))));
+  // drawn: both proof boards, both themes, zero drawn errors
+  let hasPw = true;
+  try { createRequire(import.meta.url)('playwright'); } catch { hasPw = false; }
+  if (hasPw) {
+    const tools = await import('../mcp/tools.mjs');
+    for (const k of ['compose-balance', 'compose-area']) {
+      const r = await tools.check(readJSON(path.join(REPO_ROOT, 'check', 'examples', `${k}.json`)), { render: true, frames: ['988'], themes: ['light', 'dark'], wrong: true, motion: false });
+      out.push(t(`compose ${k} draws with zero drawn errors in both themes`, r.ok === true && r.render.counts.errors === 0, JSON.stringify(r.render && r.render.counts) + JSON.stringify((r.errors || []).slice(0, 2))));
+    }
+  }
+  return out;
+}
+
 export async function runAll({ only } = {}) {
   const groups = [];
   const add = async (name, fn) => { if (!only || only === name) groups.push([name, await fn()]); };
@@ -631,6 +690,7 @@ export async function runAll({ only } = {}) {
   await add('seat', seatTests);
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
   await add('hardening', hardeningTests);
+  await add('compose', composeTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     return [t('bundle builds', r.ok, r.error), t('bundle under 256 KB', r.ok && r.bytes.total < 262144, r.bytes && `${r.bytes.total} bytes`),
