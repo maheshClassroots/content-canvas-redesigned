@@ -1,0 +1,88 @@
+{
+ "ccr": 1,
+ "key": "hint-arm",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Make the angle"
+ },
+ "claim": "Turning the arm makes an angle.",
+ "components": [
+  {
+   "id": "arm",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "line",
+    "targets": [
+     {
+      "x1": 130,
+      "y1": 200,
+      "x2": 330,
+      "y2": 200
+     }
+    ],
+    "labels": [
+     "the arm"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "arm",
+      "part": "target",
+      "index": 0
+     },
+     "args": {
+      "gesture": "turn",
+      "pivot": [
+       0,
+       0.5
+      ],
+      "grip": [
+       1,
+       0.5
+      ],
+      "by": -50,
+      "arc": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Turn the arm.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "arm",
+     "part": "target"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

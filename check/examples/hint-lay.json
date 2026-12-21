@@ -1,0 +1,87 @@
+{
+ "ccr": 1,
+ "key": "hint-lay",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "down",
+ "moment": "try",
+ "header": {
+  "title": "Which is longer?"
+ },
+ "claim": "One third is longer than one quarter.",
+ "components": [
+  {
+   "id": "a",
+   "slot": "v1",
+   "type": "fraction",
+   "variant": "bar",
+   "values": {
+    "numerator": 1,
+    "denominator": 4,
+    "label": "1/4"
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "b",
+   "slot": "v2",
+   "type": "fraction",
+   "variant": "bar",
+   "values": {
+    "numerator": 1,
+    "denominator": 3,
+    "label": "1/3",
+    "pickParts": true
+   },
+   "role": "explanation"
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "b",
+      "part": "piece",
+      "index": 0
+     },
+     "args": {
+      "gesture": "drag",
+      "from": {
+       "id": "a",
+       "part": "piece",
+       "index": 0
+      },
+      "align": "start"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the longer part.",
+   "expect": {
+    "verb": "pick",
+    "on": {
+     "id": "b"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "ccr": 1,
+ "key": "hint-cut",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Cut it in half"
+ },
+ "claim": "One cut makes two halves.",
+ "components": [
+  {
+   "id": "bar",
+   "slot": "v1",
+   "type": "fraction",
+   "variant": "bar",
+   "values": {
+    "numerator": 0,
+    "denominator": 2,
+    "cut": false
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "go",
+   "slot": "c1",
+   "type": "button",
+   "variant": "action",
+   "values": {
+    "label": "Cut"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "bar",
+      "part": "score",
+      "index": 0
+     },
+     "args": {
+      "gesture": "taps",
+      "then": [
+       {
+        "id": "go",
+        "part": "face"
+       }
+      ],
+      "with": [
+       {
+        "target": {
+         "id": "bar",
+         "part": "piece",
+         "index": 1
+        },
+        "gesture": "slide",
+        "by": [
+         18,
+         0
+        ],
+        "after": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Pick the line, then tap Cut.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "go"
+    },
+    "answer": true
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "ccr": 1,
+ "key": "hint-dot-grid",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Draw a line"
+ },
+ "claim": "Two dots make a line.",
+ "components": [
+  {
+   "id": "dots",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "point",
+    "targets": [
+     {
+      "x": 120,
+      "y": 50
+     },
+     {
+      "x": 220,
+      "y": 50
+     },
+     {
+      "x": 320,
+      "y": 50
+     },
+     {
+      "x": 120,
+      "y": 140
+     },
+     {
+      "x": 220,
+      "y": 140
+     },
+     {
+      "x": 320,
+      "y": 140
+     },
+     {
+      "x": 120,
+      "y": 230
+     },
+     {
+      "x": 220,
+      "y": 230
+     },
+     {
+      "x": 320,
+      "y": 230
+     }
+    ],
+    "labels": [
+     "dot 1",
+     "dot 2",
+     "dot 3",
+     "dot 4",
+     "dot 5",
+     "dot 6",
+     "dot 7",
+     "dot 8",
+     "dot 9"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "dots",
+      "part": "target",
+      "index": 0
+     },
+     "args": {
+      "gesture": "line",
+      "taps": true,
+      "to": {
+       "id": "dots",
+       "part": "target",
+       "index": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap two dots to draw a line.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "dots",
+     "part": "target"
+    },
+    "answer": {
+     "index": 8
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

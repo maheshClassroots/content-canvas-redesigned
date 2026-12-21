@@ -1,0 +1,78 @@
+{
+ "ccr": 1,
+ "key": "hint-area",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Same as one half?"
+ },
+ "claim": "Two quarters are the same as one half.",
+ "components": [
+  {
+   "id": "sorter",
+   "slot": "v1",
+   "type": "arrange",
+   "variant": "sort",
+   "values": {
+    "kind": "sort",
+    "options": [
+     "1/2",
+     "2/4",
+     "1/3"
+    ],
+    "targets": [
+     "Same as 1/2",
+     "Not the same"
+    ]
+   },
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "sorter"
+     },
+     "args": {
+      "index": 0,
+      "slot": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Put each fraction in its place.",
+   "expect": {
+    "verb": "sort",
+    "on": {
+     "id": "sorter"
+    },
+    "answer": {
+     "assign": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

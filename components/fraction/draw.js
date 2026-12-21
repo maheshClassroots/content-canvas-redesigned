@@ -355,7 +355,16 @@ export function draw(ctx) {
     });
   };
 
+  // Interaction hint (base/hints.json): the hand taps the pieces named (args.index, a number or a list; default the
+  // first two) in turn, and each shades ghost grey as it is pressed: more than one tap is wanted.
+  const hint = (args = {}, g) => {
+    const all = [...ctx.el.querySelectorAll('[data-part="piece"]')];
+    const at = [].concat(args.index ?? [0, 1]).map((i) => all[i]).filter(Boolean);
+    return at.length ? g.gesture('taps', at[0], { then: at.slice(1) }) : null;
+  };
+
   return {
+    hint,
     verbs: {
       shade(detail = {}, { expect } = {}) {
         if (Array.isArray(detail.shaded)) { shaded.clear(); detail.shaded.forEach((i) => shaded.add(i)); }

@@ -116,7 +116,14 @@ export function draw(ctx) {
   input.addEventListener('change', () => ctx.act('slide', { value: Number(input.value), key: keyed }));
 
   const result = () => ({ value: { value }, target: { part: 'thumb', index: 0 } });
+  // Interaction hint (base/hints.json): a grey thumb slides with the hand from where it rests to args.value
+  // (default: two steps on, or back if there is no room). Never the answer: the author names the value.
+  const hint = (args = {}, g) => {
+    const to = snap(args.value ?? (value + 2 * step <= max ? value + 2 * step : value - 2 * step));
+    return g.gesture('slide', thumb, { by: [x(to) - x(value), 0] });
+  };
   return {
+    hint,
     verbs: {
       slide: (d = {}, { expect } = {}) => {
         const before = value;

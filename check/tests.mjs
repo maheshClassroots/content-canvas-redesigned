@@ -534,6 +534,18 @@ async function hardeningTests() {
   out.push(t('hint: from must name a drawn component', errs(hintBad).some((e) => e.check === 'check:id-defined' && e.path.endsWith('.args.from.id'))));
   const hintForm = structuredClone(hintEx); hintForm.steps[0].do[0].args.form = 'press';
   out.push(t('hint: the old press form is gone (act, sweep, reveal)', errs(hintForm).some((e) => e.check === 'check:move-args' && /act, sweep, reveal/.test(e.fix))));
+  // the system's gestures (args.gesture), then and with
+  for (const k of ['fold', 'slide-open', 'button-open', 'line', 'dot-grid', 'area', 'turn', 'arm', 'shade', 'cut', 'lay', 'stretch']) {
+    const ex = readJSON(path.join(REPO_ROOT, 'check', 'examples', `hint-${k}.json`));
+    out.push(t(`hint: the ${k} act passes`, !errs(ex).length, JSON.stringify(errs(ex).slice(0, 2))));
+  }
+  const cutEx = readJSON(path.join(REPO_ROOT, 'check', 'examples', 'hint-cut.json'));
+  const gBad = structuredClone(cutEx); gBad.steps[0].do[0].args.gesture = 'spin';
+  out.push(t('hint: an unknown gesture is refused', errs(gBad).some((e) => e.check === 'check:move-args' && e.path.endsWith('.args.gesture'))));
+  const wBad = structuredClone(cutEx); delete wBad.steps[0].do[0].args.with[0].gesture;
+  out.push(t('hint: a follower needs a gesture', errs(wBad).some((e) => e.check === 'check:move-args' && e.path.endsWith('.with[0].gesture'))));
+  const tBad = structuredClone(cutEx); tBad.steps[0].do[0].args.then = [{ id: 'nope' }];
+  out.push(t('hint: then must name a drawn component', errs(tBad).some((e) => e.check === 'check:id-defined' && e.path.includes('.args.then[0]'))));
   out.push(t('hint: base/hints.json is a base file the library reads', !!(lib.base && lib.base.hints && lib.base.hints.system && lib.base.hints.system.hand.path)));
   out.push(t('hop labels keep the line\'s parts (2 eighths is 2/8)', /\$\{sign\}\$\{n\}\/\$\{d\}/.test(src('components/number-line/draw.js'))));
   const chart = { ccr: 1, key: 'lay', band: 'upper', frame: 'stack', flow: 'one', moment: 'model', claim: 'Lay one row on another.',

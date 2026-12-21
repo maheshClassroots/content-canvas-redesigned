@@ -1,0 +1,67 @@
+{
+ "ccr": 1,
+ "key": "hint-shade",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Shade two quarters"
+ },
+ "claim": "Three of four equal parts is three quarters.",
+ "components": [
+  {
+   "id": "bar",
+   "slot": "v1",
+   "type": "fraction",
+   "variant": "bar",
+   "values": {
+    "numerator": 0,
+    "denominator": 4,
+    "shadeable": true
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "bar"
+     },
+     "args": {
+      "index": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Shade three quarters.",
+   "expect": {
+    "verb": "shade",
+    "on": {
+     "id": "bar"
+    },
+    "answer": 3
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

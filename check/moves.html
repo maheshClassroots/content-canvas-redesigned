@@ -182,6 +182,18 @@
       d.setAttribute('cx', 330); d.setAttribute('cy', 300); d.setAttribute('r', 10); $('svg').append(d); g.own(d, { look: 'solid' });
       return { path: [{ at: d }], at: (p) => d.setAttribute('cx', 330 - 30 * p) };
     } } },
+    // the system's gestures (args.gesture) on any drawn part, and followers (args.with)
+    { name: 'point-g-taps', move: 'point', t: () => [$('p0')], args: { gesture: 'taps', then: () => [$('p1'), $('p2')] } },
+    { name: 'point-g-drag', move: 'point', t: () => [$('ask')], args: { gesture: 'drag', from: () => $('c2') } },
+    { name: 'point-g-lay', move: 'point', t: () => [$('whole')], args: { gesture: 'drag', from: () => $('p3'), align: 'start' } },
+    { name: 'point-g-slide', move: 'point', t: () => [$('c0')], args: { gesture: 'slide', by: [90, 0], with: () => [{ target: $('p3'), gesture: 'turn', pivot: [0, 1], by: -60 }] } },
+    { name: 'point-g-line', move: 'point', t: () => [$('p0')], args: { gesture: 'line', to: () => $('p3') } },
+    { name: 'point-g-line-taps', move: 'point', t: () => [$('p0')], args: { gesture: 'line', to: () => $('disc'), taps: true } },
+    { name: 'point-g-turn', move: 'point', t: () => [$('p1')], args: { gesture: 'turn', grip: [1, 0], arc: true } },
+    { name: 'point-g-arm', move: 'point', t: () => [$('cut')], args: { gesture: 'turn', pivot: [0, 0.5], grip: [1, 0.5], by: -40, arc: true } },
+    { name: 'point-g-fold', move: 'point', t: () => [$('p2')], args: { gesture: 'fold', edge: 'left' } },
+    { name: 'point-g-stretch', move: 'point', t: () => [$('p0')], args: { gesture: 'stretch', to: () => $('p2') } },
+    { name: 'point-g-cut', move: 'point', t: () => [$('cut')], args: { gesture: 'taps', then: () => [$('btn')], with: () => [{ target: $('p3'), gesture: 'slide', by: [24, 0], after: true }] } },
     { name: 'carry-fill', move: 'carry', t: () => $$('lab', 'ask'), args: { value: '3/4' } },
     { name: 'carry-extract', move: 'carry', t: () => $$('n3', 'ask'), args: { form: 'extract' } },
     { name: 'carry-stressed', move: 'carry', t: () => $$('n4', 'ask'), args: { stressed: true } },

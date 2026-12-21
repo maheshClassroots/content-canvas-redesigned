@@ -664,10 +664,18 @@ export class Board {
       // an interaction hint (base/hints.json): args.from names where a dragged thing comes from; the targeted
       // component's hint(args, g) supplies its ghost, and the system plays it (runtime/hint.js)
       if (this.isPoint(id)) {
-        if (isObj(args.from) && typeof args.from.id === 'string') {
-          const from = this.targets(args.from);
-          if (!from.length) { this.fail('check:part-exists', `move "${id}": nothing to come from at ${JSON.stringify(args.from)}`, 'Name a part that is drawn.'); return; }
-          args.from = from[0];
+        // from, then (parts pressed after the target) and with (parts that follow the act) name drawn parts
+        const one = (x, what) => {
+          if (!isObj(x) || typeof x.id !== 'string') return x;
+          const n = this.targets(x);
+          if (!n.length) { this.fail('check:part-exists', `move "${id}": nothing ${what} at ${JSON.stringify(x)}`, 'Name a part that is drawn.'); return null; }
+          return n[0];
+        };
+        if (isObj(args.from)) { args.from = one(args.from, 'to come from'); if (!args.from) return; }
+        if (args.then) { args.then = [].concat(args.then).map((x) => one(x, 'to press next')); if (args.then.includes(null)) return; }
+        if (args.with) {
+          args.with = [].concat(args.with).filter(isObj).map((w) => ({ ...w, target: one(w.target, 'to follow'), to: one(w.to, 'to go to'), from: one(w.from, 'to come from') }));
+          if (args.with.some((w) => !w.target || w.to === null || w.from === null)) return;
         }
         if (rec && typeof rec.api.hint === 'function') { const ha = { ...args, ref }; args.hint = (g) => rec.api.hint(ha, g); }
       }

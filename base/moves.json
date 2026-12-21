@@ -2692,7 +2692,7 @@
    "kind": "system",
    "category": "interaction-hints",
    "says": "do this here (the act, shown as a ghost)",
-   "meaning": "An interaction hint (base/hints.json). A grey hand comes in, presses where to start (a grey ripple spreads), and plays the whole act along its real path; the same object, in ghost grey, moves with it and ends on the result. The component targeted supplies its ghost through hint(args, g); with none, the hand presses with the ripple only. Not a text or spoken hint and never the tutor's pointer.",
+   "meaning": "An interaction hint (base/hints.json). A grey hand comes in, presses where to start (a grey ripple spreads), and plays the whole act along its real path; the same object, in ghost grey, moves with it and ends on the result. The component targeted supplies its ghost through hint(args, g), or the spec names a system gesture (args.gesture) that plays on any drawn part; with neither, the hand presses with the ripple only. Not a text or spoken hint and never the tutor's pointer.",
    "channels": [
     "translate and opacity (hand, ghost copies)",
     "scale (the press; the ripple)",
@@ -2745,7 +2745,18 @@
    "attention": true,
    "args": {
     "form": "act | sweep | reveal",
-    "from": "a target ref: where a dragged thing comes from (the component's hint reads it)",
+    "from": "a target ref: where a dragged thing comes from (drag), or where a line starts",
+  "to": "a target ref: where the act ends (drag, slide, line) or the mark a stretch reaches",
+  "gesture": "tap | taps | drag | slide | line | turn | fold | stretch: a system gesture on any drawn part (base/hints.json gestures); without it the component's own hint plays",
+  "then": "target refs pressed after the target, in order (taps: a two-step act)",
+  "with": "[{ target, gesture, ...its args, after }]: parts that follow the same act with no hand (a lid opens as a thumb slides); after: true plays it in the hold, once the act is done",
+  "by": "turn: degrees, clockwise (default 90); stretch: times its length (default 2); slide and drag: [dx, dy] in board units",
+  "pivot": "turn: the point it turns about, [fx, fy] in the part's box (default the centre)",
+  "grip": "turn: where the hand takes hold, [fx, fy] (default top middle)",
+  "edge": "fold: the edge it folds over (left, right, top, bottom; default left)",
+  "align": "drag: start lays the thing on the place edge to edge from its start (lay one part on another)",
+  "taps": "line: tap, then tap (a pin, a dotted line, then drawn) instead of a drag",
+  "arc": "turn: the angle's arc grows with it",
     "size": "hand size (learn 56, practice 47.6)",
     "profile": "learn | practice",
     "silent": "true for a practice cue"

@@ -406,7 +406,16 @@ export function validate(spec, lib = {}) {
           for (const [k, maths] of [['value', true], ['text', false], ['label', false]]) if (typeof a.args[k] === 'string') notation(a.args[k], `${ap}.args.${k}`, maths);
         }
         // an interaction hint (move:point, base/hints.json): where a drag comes from or goes to must be drawn
-        if (isPointMove(a.move) && isObj(a.args)) for (const k of ['from', 'to']) if (isObj(a.args[k]) || typeof a.args[k] === 'string') target(a.args[k], `${ap}.args.${k}`);
+        if (isPointMove(a.move) && isObj(a.args)) {
+          const ref = (x, at) => { if (isObj(x) || typeof x === 'string') target(x, at); };
+          for (const k of ['from', 'to']) ref(a.args[k], `${ap}.args.${k}`);
+          [].concat(a.args.then || []).forEach((x, j) => ref(x, `${ap}.args.then[${j}]`));
+          [].concat(a.args.with || []).forEach((w, j) => { if (isObj(w)) for (const k of ['target', 'from', 'to']) ref(w[k], `${ap}.args.with[${j}].${k}`); });
+          const GS = ['tap', 'taps', 'drag', 'slide', 'line', 'turn', 'fold', 'stretch'];
+          for (const [g, at] of [[a.args.gesture, `${ap}.args.gesture`], ...[].concat(a.args.with || []).map((w, j) => [isObj(w) ? w.gesture : undefined, `${ap}.args.with[${j}].gesture`])]) {
+            if ((g !== undefined || at.includes('.with[')) && !GS.includes(g)) add('move-args', at, `no hint gesture "${g}"`, `Use one of: ${GS.join(', ')}.`);
+          }
+        }
         if (own) { /* checked above */ } else if (lib.moves && isObj(lib.moves[bare(a.move)]) && isObj(a.args) && a.args.form !== undefined) {
           const forms = Object.keys(lib.moves[bare(a.move)].forms || {});
           if (forms.length && !forms.includes(a.args.form)) add('move-args', `${ap}.args.form`, `move "${bare(a.move)}" has no form "${a.args.form}"`, `Use one of: ${forms.join(', ')}.`);

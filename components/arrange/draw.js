@@ -203,7 +203,16 @@ export function draw(ctx) {
   };
   const valueNow = (extra = {}) => ({ ...extra, assign: assign(), ...(kind === 'order' ? { order: orderNow() } : {}) });
 
+  // Interaction hint (base/hints.json): a grey copy of item args.index (default 0) rides into place args.slot
+  // (default 0), which is outlined as it lands. The author names an item and place that are not the answer.
+  const hint = (args = {}, g) => {
+    const q = (n, i) => ctx.el.querySelector(`[data-part="${n}"][data-index="${i}"]`) || ctx.el.querySelectorAll(`[data-part="${n}"]`)[i];
+    const item = q('item', args.index ?? 0), slot = q('slot', args.slot ?? 0);
+    return item && slot ? g.gesture('drag', slot, { from: item }) : null;
+  };
+
   return {
+    hint,
     verbs: Object.fromEntries([[verb, (d = {}, { expect } = {}) => {
       const want = wantOf(expect && expect.answer);
       const full = Array.isArray(d.assign) || Array.isArray(d.order);

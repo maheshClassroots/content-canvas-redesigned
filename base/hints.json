@@ -1,12 +1,15 @@
 {
  "about": "Interaction hints: how a board shows the learner the act it wants. The hint plays the whole act as a ghost: a grey hand presses where to start, moves along the real path, and the same object, in ghost grey, ends on the result. The system owns the hand, the tap ripple, the ghost look, the timeline and the rules. The component owns only what its ghost is and what it does on the way. Played by move:point (runtime/hint.js). Reference: the interaction-hints sample (15 acts, 18 Dec 2026).",
- "version": "1.0.0",
+ "version": "1.1.0",
  "system": {
   "hand": {
    "says": "a finger acting here",
    "glyph": "pointer hand (lucide 'pointer', ISC), white fill, one grey outline; fingertip on the target point",
    "viewBox": "0 0 24 24",
-   "tip": [8, 2],
+   "tip": [
+    8,
+    2
+   ],
    "fill": "paint:hint-hand",
    "edge": "paint:hint-edge",
    "shadow": "paint:hand-shadow",
@@ -32,20 +35,66 @@
   "ghost": {
    "says": "this is the act, not the answer",
    "looks": {
-    "outline": { "class": "ccr-ghost", "fill": "paint:ghost-fill", "edge": "paint:ghost-edge", "width": 2, "dash": "token dash.hint (5 4)", "for": "the object moved, a place it lands, a chosen mark" },
-    "solid": { "class": "ccr-ghost-solid", "fill": "paint:ghost-solid", "edge": "paint:ghost-edge", "width": 2, "for": "a part shaded, a point placed, a pin" },
-    "line": { "class": "ccr-ghost-line", "edge": "paint:ghost-edge", "width": 3.5, "cap": "round", "for": "a line drawn, an arm turned" }
+    "outline": {
+     "class": "ccr-ghost",
+     "fill": "paint:ghost-fill",
+     "edge": "paint:ghost-edge",
+     "width": 2,
+     "dash": "token dash.hint (5 4)",
+     "for": "the object moved, a place it lands, a chosen mark"
+    },
+    "solid": {
+     "class": "ccr-ghost-solid",
+     "fill": "paint:ghost-solid",
+     "edge": "paint:ghost-edge",
+     "width": 2,
+     "for": "a part shaded, a point placed, a pin"
+    },
+    "line": {
+     "class": "ccr-ghost-line",
+     "edge": "paint:ghost-edge",
+     "width": 3.5,
+     "cap": "round",
+     "for": "a line drawn, an arm turned"
+    }
    },
    "rule": "never the real colour, tint or state, so a hint is never read as an answer"
   },
   "timeline": {
    "loop": "token hint-loop (4400)",
    "phases": [
-    { "id": "in", "token": "hint-in", "ms": 900, "does": "the hand comes in from below right and fades up", "easing": "ease-out" },
-    { "id": "press", "token": "hint-press", "ms": 120, "does": "the first press: hand to 0.84 and back; the ripple spreads (hint-ripple, not waited on)" },
-    { "id": "move", "token": "hint-move", "ms": 1750, "does": "the hand travels the path, pressing at each step that presses; the ghost follows (at(p) runs 0 to 1)", "easing": "ease-move" },
-    { "id": "hold", "token": "hint-hold", "ms": 800, "does": "the result holds; the move ends here and the end frame rests" },
-    { "id": "fade", "token": "hint-fade", "ms": 600, "does": "hand and ghost fade at the learner's first touch, or before the hint plays again" }
+    {
+     "id": "in",
+     "token": "hint-in",
+     "ms": 900,
+     "does": "the hand comes in from below right and fades up",
+     "easing": "ease-out"
+    },
+    {
+     "id": "press",
+     "token": "hint-press",
+     "ms": 120,
+     "does": "the first press: hand to 0.84 and back; the ripple spreads (hint-ripple, not waited on)"
+    },
+    {
+     "id": "move",
+     "token": "hint-move",
+     "ms": 1750,
+     "does": "the hand travels the path, pressing at each step that presses; the ghost follows (at(p) runs 0 to 1)",
+     "easing": "ease-move"
+    },
+    {
+     "id": "hold",
+     "token": "hint-hold",
+     "ms": 800,
+     "does": "the result holds; the move ends here and the end frame rests"
+    },
+    {
+     "id": "fade",
+     "token": "hint-fade",
+     "ms": 600,
+     "does": "hand and ghost fade at the learner's first touch, or before the hint plays again"
+    }
    ],
    "rests": "after one play the end frame stays (hand at the end of the path, ghost on the result) until the first touch; the idle ladder plays it again"
   },
@@ -58,12 +107,70 @@
    "reduced motion: the end frame at once (the ghost result and the hand at the end of the path), with the same end state as full motion"
   ],
   "gestures": {
-   "tap": "one press",
-   "tap-tap": "press, move, press (two-step acts)",
-   "drag": "press, the ghost rides with the hand, release on the target",
-   "slide": "press a thumb, move along its track",
-   "turn": "press a handle, move along an arc",
-   "stretch": "press an end, move to the length"
+   "says": "the direction of each act. The system owns the hand's path and how the ghost changes; the ghost is always a grey copy of the applet's own part. Named by args.gesture on move:point, or used by a component's hint through g.gesture(name, el, o).",
+   "tap": {
+    "does": "one press with the ripple",
+    "for": "choose, a button that opens something (with: the lid)"
+   },
+   "taps": {
+    "does": "press the target, then each of then, in order; each part shows its ghost as it is pressed (a shape solid, a line solid, a control outlined)",
+    "args": [
+     "then"
+    ],
+    "for": "tap parts to shade, pick a line then Cut"
+   },
+   "drag": {
+    "does": "the hand presses the thing (from, or the target) and a grey copy rides with it to the place (to, or the target), which is outlined as it lands",
+    "args": [
+     "from",
+     "to",
+     "align",
+     "by"
+    ],
+    "for": "drag into an area, into a blank, lay one part on another (align: start)"
+   },
+   "slide": {
+    "does": "a drag along its own track, nothing outlined",
+    "args": [
+     "to",
+     "by"
+    ],
+    "for": "a slider's thumb, a lid's handle"
+   },
+   "line": {
+    "does": "the hand presses the start and a grey line follows it to the end; taps: a grey pin, a dotted line to the second point, then drawn on the second tap",
+    "args": [
+     "to",
+     "taps"
+    ],
+    "for": "draw a line between two points, a line on a dot grid"
+   },
+   "turn": {
+    "does": "the hand takes the grip and moves along the arc about the pivot; a grey copy turns with it; arc: the angle's arc grows",
+    "args": [
+     "pivot",
+     "grip",
+     "by",
+     "arc"
+    ],
+    "for": "turn a shape (a quarter turn), turn a line about a point"
+   },
+   "fold": {
+    "does": "the hand takes the far edge and the grey part turns over its hinge edge, landing on the other side",
+    "args": [
+     "edge"
+    ],
+    "for": "fold in half"
+   },
+   "stretch": {
+    "does": "the hand pulls the far end and a grey copy grows from its start to the mark (to) or by times its length",
+    "args": [
+     "to",
+     "by"
+    ],
+    "for": "stretch a bar to a length"
+   },
+   "with": "a follower: [{ target, gesture, ...args, after }] plays its gesture on another part with the same progress and no hand (the lid lifts as far as the thumb has gone); after: true plays it in the hold, once the act is done (the shape parts after Cut)"
   }
  },
  "component": {
@@ -77,14 +184,33 @@
    "g.outline(el, { when })": "a ghost outline round a part (a chosen mark, a place it lands)",
    "g.own(node, { look, when })": "adopt a node the component drew itself (in its own svg), giving it the ghost look; the system fades and removes it",
    "when": "'start' (default: from the press), 'move' (only while moving), 'end' (comes in with the result)",
-   "g.board(el)": "the element's box in board units, for computing a path point"
+   "g.board(el)": "the element's box in board units, for computing a path point",
+   "g.gesture(name, el, o)": "one of the system's gestures on the component's own part, returning { path, at } to hand back (fraction: taps on pieces; slider: slide the thumb; arrange: drag an item to a place)"
   },
   "owns": "what the ghost is (a copy of its own shape) and how it changes on the way (at). Never a hand, a ripple, a colour or a timing.",
-  "default": "a component with no hint: the hand presses the target, with the ripple only"
+  "default": "a component with no hint and no gesture named: the hand presses the target, with the ripple only"
  },
  "forms": {
   "act": "default: the component's hint (or a plain press), played once, resting on the end frame",
   "sweep": "one press on each target in turn, no ghost; ends with nothing left (never rests on one)",
   "reveal": "show-it rung: the act played on the answer itself"
+ },
+ "acts": {
+  "says": "the 15 acts of the sample and what plays each one",
+  "1 tap to choose": "option hint",
+  "2 drag to fold": "gesture fold",
+  "3 slide to open": "slider hint, with: turn (the lid)",
+  "4 tap a button to open": "tap, with: turn (the lid)",
+  "5 draw a line between two points": "gesture line",
+  "6 draw a line on a dot grid": "gesture line, taps",
+  "7 place a point on a line": "number-line hint",
+  "8 drag into an area": "arrange hint (drag)",
+  "9 turn a shape": "gesture turn, arc",
+  "10 turn a line about a point": "gesture turn about an end, arc",
+  "11 drag into a blank": "blank hint (from the pill)",
+  "12 tap parts to shade": "fraction hint (taps)",
+  "13 pick a line, then cut": "gesture taps (the score, then Cut), with: slide, after",
+  "14 lay one part on another": "gesture drag, align start",
+  "15 stretch to a length": "gesture stretch to a mark"
  }
 }

@@ -1,0 +1,90 @@
+{
+ "ccr": 1,
+ "key": "hint-stretch",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Stretch to the mark"
+ },
+ "claim": "The bar stretches to the mark.",
+ "components": [
+  {
+   "id": "rod",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "zone",
+    "targets": [
+     {
+      "x": 40,
+      "y": 110,
+      "w": 120,
+      "h": 50
+     },
+     {
+      "x": 330,
+      "y": 90,
+      "w": 4,
+      "h": 90
+     }
+    ],
+    "labels": [
+     "the bar",
+     "the mark"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "rod",
+      "part": "target",
+      "index": 0
+     },
+     "args": {
+      "gesture": "stretch",
+      "to": {
+       "id": "rod",
+       "part": "target",
+       "index": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Stretch the bar to the mark.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "rod",
+     "part": "target"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

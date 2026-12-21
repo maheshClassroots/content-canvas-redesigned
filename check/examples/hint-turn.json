@@ -1,0 +1,106 @@
+{
+ "ccr": 1,
+ "key": "hint-turn",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Turn the shape"
+ },
+ "claim": "A quarter turn keeps the shape the same.",
+ "components": [
+  {
+   "id": "shape",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "zone",
+    "targets": [
+     {
+      "points": [
+       [
+        160,
+        60
+       ],
+       [
+        240,
+        60
+       ],
+       [
+        240,
+        160
+       ],
+       [
+        300,
+        160
+       ],
+       [
+        300,
+        220
+       ],
+       [
+        160,
+        220
+       ]
+      ]
+     }
+    ],
+    "labels": [
+     "the shape"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "shape",
+      "part": "target",
+      "index": 0
+     },
+     "args": {
+      "gesture": "turn",
+      "grip": [
+       1,
+       0
+      ],
+      "by": 90,
+      "arc": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Turn the shape a quarter turn.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "shape",
+     "part": "target"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "ccr": 1,
+ "key": "hint-slide-open",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Open the box"
+ },
+ "claim": "The lid opens as far as the slider goes.",
+ "components": [
+  {
+   "id": "box",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "zone",
+    "targets": [
+     {
+      "x": 120,
+      "y": 130,
+      "w": 200,
+      "h": 110
+     },
+     {
+      "x": 120,
+      "y": 100,
+      "w": 200,
+      "h": 30
+     }
+    ],
+    "labels": [
+     "box",
+     "lid"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "amount",
+   "slot": "footer",
+   "type": "slider",
+   "variant": "track",
+   "values": {
+    "min": 0,
+    "max": 4,
+    "value": 0,
+    "readout": "labels",
+    "label": "Open"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "amount",
+      "part": "thumb"
+     },
+     "args": {
+      "value": 2,
+      "with": [
+       {
+        "target": {
+         "id": "box",
+         "part": "target",
+         "index": 1
+        },
+        "gesture": "turn",
+        "pivot": [
+         0,
+         1
+        ],
+        "by": -45
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Slide all the way to open the box.",
+   "expect": {
+    "verb": "slide",
+    "on": {
+     "id": "amount"
+    },
+    "answer": 4
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}

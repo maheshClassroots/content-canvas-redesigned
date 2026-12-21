@@ -1,0 +1,86 @@
+{
+ "ccr": 1,
+ "key": "hint-line",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Join A to B"
+ },
+ "claim": "A line joins two points.",
+ "components": [
+  {
+   "id": "pts",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "point",
+    "targets": [
+     {
+      "x": 100,
+      "y": 200
+     },
+     {
+      "x": 340,
+      "y": 80
+     }
+    ],
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "role": "explanation",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Watch the hand.",
+   "do": [
+    {
+     "move": "point",
+     "target": {
+      "id": "pts",
+      "part": "target",
+      "index": 0
+     },
+     "args": {
+      "gesture": "line",
+      "to": {
+       "id": "pts",
+       "part": "target",
+       "index": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Join A to B.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "pts",
+     "part": "target"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Watch the hand again.",
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes."
+   }
+  }
+ ]
+}
