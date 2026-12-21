@@ -69,7 +69,7 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     expect('check good spec ok', c.ok === true, JSON.stringify(c.errors));
     const ptr = await call('resources/read', { uri: 'canvas://pointer' });
     const p = JSON.parse(ptr.result.contents[0].text);
-    expect('resources/read pointer', p.version && p.components.length > 0 && ptr.result.contents[0].text.length < 10240);
+    expect('resources/read pointer', p.version && Object.values(p.components).flat().length > 0 && ptr.result.contents[0].text.length < 10240);
     const card = await call('resources/read', { uri: 'canvas://card/fraction' });
     expect('resources/read card', JSON.parse(card.result.contents[0].text).type === 'fraction');
     const chk = await call('resources/read', { uri: 'canvas://check/notation' });

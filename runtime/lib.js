@@ -122,10 +122,14 @@ const line = (s, n = 90) => {
 
 /** pointer(lib) -> the short list a seat reads first (budget under 10 KB). */
 export function pointer(lib) {
-  const components = Object.values(lib.cards).map((c) => ({
-    id: bare(c.type), tier: c.tier, status: c.status, line: line(c.purpose),
-    variants: Object.keys(c.variants || {}),
-  }));
+  // grouped by tier; status only when it is not core (the pointer stays under 10 KB as the library grows)
+  const components = {};
+  for (const c of Object.values(lib.cards)) {
+    (components[c.tier] ||= []).push({
+      id: bare(c.type), ...(c.status && c.status !== 'core' ? { status: c.status } : {}), line: line(c.purpose),
+      variants: Object.keys(c.variants || {}),
+    });
+  }
   const widgets = Object.values(lib.widgets).map((w) => ({
     id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: line(w.purpose),
   }));
