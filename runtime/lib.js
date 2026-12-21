@@ -115,9 +115,14 @@ export async function loadLib(root) {
   return shapeLib({ base, cards, widgets, profiles, rules, version: pkg && pkg.version });
 }
 
-const line = (s, n = 90) => {
-  const t = String(s || '').replace(/\s+/g, ' ').trim();
-  return t.length > n ? t.slice(0, n - 3) + '...' : t;
+// the first clause of a purpose (up to its first colon or full stop), cut on a word at n
+const line = (s, n = 64) => {
+  let t = String(s || '').replace(/\s+/g, ' ').trim();
+  const stop = t.search(/[:.](\s|$)/);
+  if (stop > 12) t = t.slice(0, stop);
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n - 3);
+  return cut.slice(0, cut.lastIndexOf(' ') > 30 ? cut.lastIndexOf(' ') : cut.length) + '...';
 };
 
 /** pointer(lib) -> the short list a seat reads first (budget under 10 KB). */
