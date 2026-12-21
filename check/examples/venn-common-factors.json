@@ -1,0 +1,23 @@
+{
+  "ccr": 1,
+  "key": "venn-common-factors",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Where does 6 go?" },
+  "claim": "A common factor sits where the two sets overlap.",
+  "components": [
+    { "id": "sets", "slot": "v1", "type": "venn", "variant": "overlap", "role": "explanation", "focus": true,
+      "values": { "sets": [{ "name": "factors of 12", "hue": "blue" }, { "name": "factors of 18", "hue": "orange" }],
+        "items": [ { "label": 4, "in": 0 }, { "label": 12, "in": 0 }, { "label": 9, "in": 1 }, { "label": 18, "in": 1 }, { "label": 1, "in": [0, 1], "placed": false }, { "label": 2, "in": [0, 1], "placed": false }, { "label": 3, "in": [0, 1], "placed": false } ] } }
+  ],
+  "steps": [
+    { "id": "sort", "by": "app", "line": "1, 2 and 3 divide both 12 and 18, so they go in the middle.", "do": [{ "move": "sort", "target": { "id": "sets" } }] },
+    { "id": "find", "by": "learner", "line": "6 divides 12 and 18. Tap the region where it belongs.",
+      "expect": { "verb": "pick", "on": { "id": "sets", "part": "region" }, "answer": { "index": 3 } },
+      "ladder": { "reply": "Is 6 a factor of 12? Is it a factor of 18?", "hints": ["In both sets means in the overlap."], "show": "auto" },
+      "right": { "line": "Yes. 6 is a common factor, so it goes in the overlap." } }
+  ]
+}

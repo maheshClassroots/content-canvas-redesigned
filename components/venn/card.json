@@ -1,0 +1,60 @@
+{
+  "type": "venn", "tier": "domain", "status": "core",
+  "purpose": "Sets as closed shapes in a frame, items placed in the regions they belong to.",
+  "notFor": ["things put in bins with no overlap to see (use arrange)", "one set of things to count (use counting)", "a table of yes and no (use table)"],
+  "info": ["explanation"],
+  "aliases": ["type:venn"],
+  "params": {
+    "sets": { "type": "list", "minItems": 2, "maxItems": 4, "default": ["A", "B"], "means": "the sets: a name, or { name, hue }; overlap and disjoint 2 or 3, nested 2 to 4 (outermost first)" },
+    "items": { "type": "list", "maxItems": 16, "default": [], "means": "{ label, in, placed }: in lists the sets the item is in ([] outside all); placed: false waits in the tray" },
+    "whole": { "type": "string", "maxLength": 24, "default": "", "means": "a name for the frame (everything), top left" },
+    "tray": { "type": "boolean", "default": false, "means": "keep the tray row under the frame even when no item waits" },
+    "hue": { "type": "hue", "means": "the sets' hue" }
+  },
+  "moves": {
+    "sort": { "means": "the waiting items travel from the tray into their regions, one after another", "args": { "item": { "type": "integer", "min": 0, "max": 15, "means": "only this item (default: every waiting one)" } },
+      "reach": [ { "test": "args.item < len(items)", "says": "item is past the last item", "needs": "item" } ] }
+  },
+  "variants": {
+    "overlap": {
+      "purpose": "two or three circles that cross; region = sum of 2^set (0 outside, 3 in sets 0 and 1, 7 in all three)",
+      "params": ["sets", "items", "whole", "tray", "hue"],
+      "parts": ["region", "set", "label", "item", "whole"],
+      "counts": { "region": "4 * (len(sets) - 1)", "set": "len(sets)", "label": "len(sets)", "item": "len(items)", "whole": "1" },
+      "verbs": ["pick", "place"], "moves": ["sort"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:venn.overlap"]
+    },
+    "disjoint": {
+      "purpose": "circles that share nothing; region 0 outside, k + 1 inside set k",
+      "params": ["sets", "items", "whole", "tray", "hue"],
+      "parts": ["region", "set", "label", "item", "whole"],
+      "counts": { "region": "len(sets) + 1", "set": "len(sets)", "label": "len(sets)", "item": "len(items)", "whole": "1" },
+      "verbs": ["pick", "place"], "moves": ["sort"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:venn.disjoint"]
+    },
+    "nested": {
+      "purpose": "rectangles one inside the next; region 0 outside, k + 1 inside set k but not the one in it",
+      "params": ["sets", "items", "whole", "tray", "hue"],
+      "parts": ["region", "set", "label", "item", "whole"],
+      "counts": { "region": "len(sets) + 1", "set": "len(sets)", "label": "len(sets)", "item": "len(items)", "whole": "1" },
+      "verbs": ["pick", "place"], "moves": ["sort"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:venn.nested"]
+    }
+  },
+  "rules": [
+    { "id": "rule:venn-sets", "test": "variant == 'nested' || len(sets) <= 3", "message": "overlap and disjoint draw 2 or 3 sets", "fix": "Give 2 or 3 sets, or use nested for 4." }
+  ],
+  "serves": { "maths-model": ["sets", "sort"], "visual-model": ["venn"], "idea": ["classify", "common-factors", "number-types"] },
+  "presets": {
+    "factors-12-18": { "variant": "overlap", "values": { "sets": ["factors of 12", "factors of 18"], "items": [ { "label": 1, "in": [0, 1] }, { "label": 2, "in": [0, 1] }, { "label": 3, "in": [0, 1] }, { "label": 6, "in": [0, 1] }, { "label": 4, "in": 0 }, { "label": 12, "in": 0 }, { "label": 9, "in": 1 }, { "label": 18, "in": 1 } ] } }
+  },
+  "examples": [
+    { "title": "factors of 12 and 18", "preset": "factors-12-18" },
+    { "title": "three sets, two waiting", "variant": "overlap", "values": { "sets": [{ "name": "even", "hue": "blue" }, { "name": "square", "hue": "orange" }, { "name": "under 10", "hue": "teal" }], "items": [ { "label": 4, "in": [0, 1, 2] }, { "label": 2, "in": [0, 2] }, { "label": 9, "in": [1, 2] }, { "label": 16, "in": [0, 1] }, { "label": 7, "in": 2 }, { "label": 25, "in": 1, "placed": false }, { "label": 11, "in": [], "placed": false } ] } },
+    { "title": "odd and even apart", "variant": "disjoint", "values": { "sets": ["odd", "even"], "whole": "whole numbers", "items": [ { "label": 3, "in": 0 }, { "label": 7, "in": 0 }, { "label": 4, "in": 1 }, { "label": 10, "in": 1 } ] } },
+    { "title": "numbers inside numbers", "variant": "nested", "values": { "sets": ["whole numbers", "counting numbers", "even"], "hue": "teal", "items": [ { "label": 0, "in": 0 }, { "label": 5, "in": 1 }, { "label": 8, "in": 2 }, { "label": "1/2", "in": [] } ], "whole": "numbers" } }
+  ]
+}

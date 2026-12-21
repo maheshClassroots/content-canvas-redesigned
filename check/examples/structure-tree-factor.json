@@ -1,0 +1,85 @@
+{
+  "ccr": 1,
+  "key": "structure-tree-factor",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": {
+    "title": "60 as a product of primes"
+  },
+  "claim": "Splitting a number into factors until every factor is prime gives its prime factors.",
+  "components": [
+    {
+      "id": "tree",
+      "slot": "v1",
+      "type": "structure-tree",
+      "variant": "factor",
+      "role": "explanation",
+      "focus": true,
+      "hue": "teal",
+      "values": {
+        "number": 60,
+        "first": 6,
+        "opened": []
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "by": "app",
+      "line": "60 splits as 6 times 10.",
+      "do": [
+        {
+          "move": "branch",
+          "target": {
+            "id": "tree"
+          },
+          "args": {
+            "at": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "by": "app",
+      "line": "6 splits as 2 times 3, and 10 as 2 times 5. A prime cannot split, so it is ringed.",
+      "do": [
+        {
+          "move": "branch",
+          "target": {
+            "id": "tree"
+          }
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the factor that split into 2 and 5.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "tree",
+          "part": "node"
+        },
+        "answer": {
+          "index": 2
+        }
+      },
+      "ladder": {
+        "reply": "Find 2 and 5 on the bottom row, then follow their branches up.",
+        "hints": [
+          "Which number is 2 times 5?"
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes. 10 is 2 times 5, so 60 is 2 times 2 times 3 times 5."
+      }
+    }
+  ]
+}

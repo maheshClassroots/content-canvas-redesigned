@@ -1,0 +1,62 @@
+{
+  "type": "structure-tree", "tier": "domain", "status": "core",
+  "purpose": "A tree that grows a node at a time: a factor tree down to primes, or a tree of choices and chances.",
+  "notFor": ["yes-or-no questions asked one at a time (use structure-ladder)", "every pair of two sets as a grid or arrows (use structure-pairs)", "a growing pattern (use sequence)"],
+  "info": ["explanation"],
+  "aliases": ["type:structure", "type:structure-tree"],
+  "params": {
+    "number": { "type": "integer", "min": 4, "max": 999, "default": 36, "means": "factor: the number at the top" },
+    "first": { "type": "integer", "min": 0, "max": 999, "default": 0, "means": "factor: the first factor the top splits by (0: the pair nearest the square root)" },
+    "levels": { "type": "list", "maxItems": 3, "default": [ { "name": "coin", "options": ["H", "T"] } ], "means": "choice and probability: { name, options (up to 4), chances (one per option) } per level" },
+    "root": { "type": "string", "maxLength": 12, "default": "", "means": "choice: the root's word (empty: a dot)" },
+    "opened": { "type": "list", "maxItems": 40, "means": "the nodes split so far, by index (top down, level by level); missing: all" },
+    "readout": { "type": "boolean", "default": true, "means": "factor: once every node is split, the number as a product of its primes" },
+    "outcomes": { "type": "boolean", "default": true, "means": "choice: each path's outcome at its leaf" },
+    "joiner": { "type": "string", "maxLength": 3, "default": "", "means": "choice: what joins the words of an outcome (\"\": HT, \", \": H, T)" },
+    "ask": { "type": "integer", "min": 0, "max": 40, "default": 0, "means": "factor: the node shown as a blank a pad fills (0: none)" },
+    "value": { "type": "string", "maxLength": 6, "default": "", "means": "what is keyed into the asked node" },
+    "hue": { "type": "hue", "means": "the branch and prime hue" }
+  },
+  "moves": {
+    "branch": { "means": "a node splits and its children grow out along their branches", "args": { "at": { "type": "integer", "min": 0, "max": 40, "means": "the node that splits (default: the next closed level, whole)" } } }
+  },
+  "variants": {
+    "factor": {
+      "purpose": "a number split into factor pairs down to primes, each prime ringed, read off as a product",
+      "params": ["number", "first", "opened", "readout", "ask", "value", "hue"],
+      "parts": ["node", "edge", "readout"],
+      "verbs": ["pick", "key"], "moves": ["branch"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:structure.factor-tree", "variant:structure-tree.factor"]
+    },
+    "choice": {
+      "purpose": "levels of equal choices across, each path an outcome at its leaf",
+      "params": ["levels", "root", "opened", "outcomes", "joiner", "hue"],
+      "parts": ["node", "edge", "level", "outcome"],
+      "verbs": ["pick"], "moves": ["branch"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:structure.choice-tree", "variant:structure-tree.choice"]
+    },
+    "probability": {
+      "purpose": "a choice tree whose branches carry their chances",
+      "params": ["levels", "root", "opened", "outcomes", "joiner", "hue"],
+      "parts": ["node", "edge", "chance", "level", "outcome"],
+      "verbs": ["pick"], "moves": ["branch"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:structure.probability-tree", "variant:structure-tree.probability"]
+    }
+  },
+  "rules": [
+    { "id": "rule:tree-first", "test": "first == 0 || number % first == 0", "message": "first must divide the number", "fix": "Give a factor of number, or 0." }
+  ],
+  "serves": { "maths-model": ["factors", "outcomes"], "visual-model": ["tree"], "idea": ["prime-factorisation", "counting-outcomes", "probability"] },
+  "presets": {
+    "factor-36": { "variant": "factor", "values": { "number": 36 } }
+  },
+  "examples": [
+    { "title": "36 down to primes", "preset": "factor-36" },
+    { "title": "60 from 6 x 10", "variant": "factor", "values": { "number": 60, "first": 6, "hue": "teal" } },
+    { "title": "a coin then a spinner", "variant": "choice", "values": { "levels": [ { "name": "coin", "options": ["H", "T"] }, { "name": "spinner", "options": ["1", "2", "3"] } ], "hue": "blue" } },
+    { "title": "two coins and their chances", "variant": "probability", "values": { "levels": [ { "name": "first", "options": ["H", "T"], "chances": ["1/2", "1/2"] }, { "name": "second", "options": ["H", "T"], "chances": ["1/2", "1/2"] } ], "hue": "orange" } }
+  ]
+}

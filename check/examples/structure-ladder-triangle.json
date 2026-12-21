@@ -1,0 +1,22 @@
+{
+  "ccr": 1,
+  "key": "structure-ladder-triangle",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Name a triangle by its sides" },
+  "claim": "Asking one yes-or-no question at a time sorts every triangle into exactly one name.",
+  "components": [
+    { "id": "ladder", "slot": "v1", "type": "structure-ladder", "variant": "decision", "role": "explanation", "focus": true, "hue": "teal",
+      "values": { "questions": [ { "ask": "Are all three sides equal?", "yes": "equilateral" }, { "ask": "Are exactly two sides equal?", "yes": "isosceles" } ], "otherwise": "scalene", "shown": 1 } }
+  ],
+  "steps": [
+    { "id": "two", "by": "app", "line": "If not all three are equal, ask about two sides.", "do": [{ "move": "next", "target": { "id": "ladder" } }] },
+    { "id": "find", "by": "learner", "line": "A triangle has sides 4 cm, 5 cm and 6 cm. Tap where it lands.",
+      "expect": { "verb": "pick", "on": { "id": "ladder", "part": "result" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "Answer each question in turn: are all three equal? Are two equal?", "hints": ["No to both questions takes you to the foot."], "show": "auto" },
+      "right": { "line": "Yes. No sides are equal, so it is scalene." } }
+  ]
+}

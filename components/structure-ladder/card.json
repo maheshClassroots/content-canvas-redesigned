@@ -1,0 +1,41 @@
+{
+  "type": "structure-ladder", "tier": "domain", "status": "core",
+  "purpose": "A decision ladder: yes-or-no questions one at a time, each yes going right to its answer, each no down to the next question.",
+  "notFor": ["choices that multiply (use structure-tree)", "a factor tree (use structure-tree)", "steps of working (use working)"],
+  "info": ["explanation"],
+  "aliases": ["type:structure-ladder"],
+  "params": {
+    "questions": { "type": "list", "minItems": 1, "maxItems": 4, "default": [ { "ask": "Is it even?", "yes": "even" } ], "means": "{ ask, yes }: a yes-or-no question and where its yes leads, top down" },
+    "otherwise": { "type": "string", "maxLength": 40, "default": "odd", "means": "where the last no leads" },
+    "shown": { "type": "integer", "min": 1, "max": 4, "default": 4, "means": "the questions asked so far; the rest wait (next brings one in)" },
+    "yesWord": { "type": "string", "maxLength": 8, "default": "yes", "means": "the word on each yes" },
+    "noWord": { "type": "string", "maxLength": 8, "default": "no", "means": "the word on each no" },
+    "hue": { "type": "hue", "means": "the connectors' and answers' hue" }
+  },
+  "moves": {
+    "next": { "means": "the next waiting question comes in with its yes answer (after the last, the answer for everything else)", "args": {} }
+  },
+  "variants": {
+    "decision": {
+      "purpose": "questions down the left, answers on the right, the last no at the foot",
+      "params": ["questions", "otherwise", "shown", "yesWord", "noWord", "hue"],
+      "parts": ["result", "question", "yes", "no"],
+      "counts": { "question": "len(questions)", "result": "len(questions) + 1", "yes": "len(questions)", "no": "len(questions)" },
+      "verbs": ["pick"], "moves": ["next"],
+      "states": ["default", "emphasis", "disabled", "muted", "attention", "complete", "correct", "wrong"],
+      "aliases": ["variant:structure.decision", "variant:structure-ladder.decision"]
+    }
+  },
+  "rules": [
+    { "id": "rule:ladder-rungs", "test": "len(questions) <= 4", "message": "a ladder holds at most 4 questions on one board", "fix": "Split the decision over two boards." }
+  ],
+  "serves": { "maths-model": ["classify"], "visual-model": ["decision-ladder"], "idea": ["sorting-rules", "shape-properties", "number-types"] },
+  "presets": {
+    "triangle-sides": { "variant": "decision", "values": { "questions": [ { "ask": "Are all three sides equal?", "yes": "equilateral" }, { "ask": "Are two sides equal?", "yes": "isosceles" } ], "otherwise": "scalene" } }
+  },
+  "examples": [
+    { "title": "naming a triangle by its sides", "preset": "triangle-sides" },
+    { "title": "is it prime, one question at a time", "variant": "decision", "values": { "questions": [ { "ask": "Is it 1?", "yes": "neither" }, { "ask": "Does it have a factor other than 1 and itself?", "yes": "composite" } ], "otherwise": "prime", "hue": "teal" } },
+    { "title": "a quadrilateral, two rungs shown", "variant": "decision", "values": { "questions": [ { "ask": "Four right angles?", "yes": "rectangle" }, { "ask": "Two pairs of parallel sides?", "yes": "parallelogram" }, { "ask": "One pair of parallel sides?", "yes": "trapezium" } ], "otherwise": "another quadrilateral", "shown": 2, "hue": "blue" } }
+  ]
+}

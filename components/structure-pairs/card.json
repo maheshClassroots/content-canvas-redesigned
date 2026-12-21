@@ -1,0 +1,41 @@
+{
+  "type": "structure-pairs",
+  "tier": "domain",
+  "status": "core",
+  "purpose": "Two sets and the pairs between them: arrows, every join, or a grid of outcomes.",
+  "notFor": ["choices one after another as branches (use structure-tree)", "a table of words and numbers (use table)", "a pairing the learner drags (use arrange)"],
+  "info": ["explanation"],
+  "aliases": ["type:structure-pairs"],
+  "params": {
+    "left": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["1", "2", "3"], "means": "first set, top down (sample-space: rows, up to 6)"},
+    "right": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["2", "4", "6"], "means": "second set (sample-space: columns, up to 6)"},
+    "names": {"type": "list", "maxItems": 2, "default": [], "means": "the two sets' names"},
+    "pairs": {"type": "list", "maxItems": 24, "default": [[0, 0], [1, 1], [2, 2]], "means": "mapping: [i, j], an arrow left i to right j"},
+    "joined": {"type": "integer", "min": 0, "max": 64, "default": 64, "means": "arrows drawn so far, in order"},
+    "lit": {"type": "integer", "min": -1, "max": 7, "default": -1, "means": "a left member whose joins are lit (-1: none)"},
+    "combine": {"type": "enum", "values": ["pair", "sum", "product"], "default": "pair", "means": "sample-space: a cell shows the pair, sum or product"},
+    "joiner": {"type": "string", "maxLength": 3, "default": "", "means": "sample-space: what joins a pair (\"\": H1, \", \": H, 1)"},
+    "filled": {"type": "integer", "min": 0, "max": 6, "default": 6, "means": "sample-space: the rows written in so far"},
+    "hue": {"type": "hue", "means": "the arrows' and heads' hue"}
+  },
+  "moves": {
+    "join": {"means": "arrows draw out in turn; with from, only that member's", "args": {"from": {"type": "integer", "min": 0, "max": 7, "means": "the left member whose joins light"}}, "reach": [{"test": "args.from < len(left)", "says": "from is past the last left member", "needs": "from"}]},
+    "fill": {"means": "the next row of cells (or up to row) is written in", "args": {"row": {"type": "integer", "min": 0, "max": 5, "means": "the last row written (default: the next)"}}, "reach": [{"test": "args.row < len(left)", "says": "row is past the last row", "needs": "row"}]}
+  },
+  "variants": {
+    "mapping": {"purpose": "two sets in frames, arrows from the first to the second", "params": ["left", "right", "names", "pairs", "joined", "lit", "hue"], "parts": ["right", "left", "arrow", "set", "name"], "counts": {"left": "len(left)", "right": "len(right)", "arrow": "len(pairs)"}, "verbs": ["pick"], "moves": ["join"], "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"], "aliases": ["variant:structure.mapping", "variant:structure-pairs.mapping"]},
+    "fan": {"purpose": "every member of one joined to every member of the other", "params": ["left", "right", "names", "joined", "lit", "hue"], "parts": ["right", "left", "arrow", "set", "name"], "counts": {"left": "len(left)", "right": "len(right)", "arrow": "len(left) * len(right)"}, "verbs": ["pick"], "moves": ["join"], "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"], "aliases": ["variant:structure.fan", "variant:structure-pairs.fan"]},
+    "sample-space": {"purpose": "one set down the side, one across the top, a cell per pair", "params": ["left", "right", "names", "combine", "joiner", "filled", "hue"], "parts": ["cell", "left", "right", "name"], "counts": {"left": "len(left)", "right": "len(right)", "cell": "len(left) * len(right)"}, "verbs": ["pick"], "moves": ["fill"], "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"], "aliases": ["variant:structure.sample-space", "variant:structure-pairs.sample-space"]}
+  },
+  "rules": [{"id": "rule:pairs-grid", "test": "variant != 'sample-space' || (len(left) <= 6 && len(right) <= 6)", "message": "a sample space is at most 6 by 6", "fix": "Give up to 6 members a side."}],
+  "serves": {"maths-model": ["outcomes", "relations"], "visual-model": ["mapping", "grid"], "idea": ["counting-outcomes", "functions", "probability"]},
+  "presets": {
+    "two-dice-sums": {"variant": "sample-space", "values": {"left": ["1", "2", "3", "4", "5", "6"], "right": ["1", "2", "3", "4", "5", "6"], "names": ["red", "blue"], "combine": "sum"}}
+  },
+  "examples": [
+    {"title": "two dice, the sums", "preset": "two-dice-sums"},
+    {"title": "doubling", "variant": "mapping", "values": {"left": ["1", "2", "3", "4"], "right": ["2", "4", "6", "8"], "names": ["number", "double"], "pairs": [[0, 0], [1, 1], [2, 2], [3, 3]], "hue": "teal"}},
+    {"title": "shirts and shorts", "variant": "fan", "values": {"left": ["red", "blue", "green"], "right": ["black", "white"], "names": ["shirt", "shorts"], "lit": 1, "hue": "blue"}},
+    {"title": "a coin and a spinner", "variant": "sample-space", "values": {"left": ["H", "T"], "right": ["1", "2", "3", "4"], "names": ["coin", "spinner"], "filled": 1, "hue": "orange"}}
+  ]
+}

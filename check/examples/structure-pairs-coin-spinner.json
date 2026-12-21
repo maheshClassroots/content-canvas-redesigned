@@ -1,0 +1,23 @@
+{
+  "ccr": 1,
+  "key": "structure-pairs-coin-spinner",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Every way a coin and a spinner can land" },
+  "claim": "A coin and a 4-part spinner give 2 times 4 outcomes, one cell for each pair.",
+  "components": [
+    { "id": "grid", "slot": "v1", "type": "structure-pairs", "variant": "sample-space", "role": "explanation", "focus": true, "hue": "orange",
+      "values": { "left": ["H", "T"], "right": ["1", "2", "3", "4"], "names": ["coin", "spinner"], "filled": 0 } }
+  ],
+  "steps": [
+    { "id": "heads", "by": "app", "line": "Heads with each number: H1, H2, H3, H4.", "do": [{ "move": "fill", "target": { "id": "grid" } }] },
+    { "id": "tails", "by": "app", "line": "Tails with each number fills the second row.", "do": [{ "move": "fill", "target": { "id": "grid" } }] },
+    { "id": "find", "by": "learner", "line": "Tap the outcome tails with the biggest number.",
+      "expect": { "verb": "pick", "on": { "id": "grid", "part": "cell" }, "answer": { "index": 7 } },
+      "ladder": { "reply": "Find the tails row, then the biggest number across the top.", "hints": ["Tails is the second row."], "show": "auto" },
+      "right": { "line": "Yes. T4 is one outcome of 8." } }
+  ]
+}
