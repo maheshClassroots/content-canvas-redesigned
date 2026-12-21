@@ -252,10 +252,10 @@ def card_html(c, group_name):
         '<article class="comp" data-tier="%s" data-name="%s"><div class="pic">%s</div><div class="body">'
         '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><code class="cid">%s</code><span class="tier t-%s">%s</span>%s</div>'
         '<p class="teaches">%s</p><p>%s</p>'
-        '<p class="ask"><span>Ask for it</span>&ldquo;a %s %s&rdquo;</p><pre class="snip">%s</pre>%s</div></article>'
+        '<p class="ask"><span>Ask for it</span>&ldquo;a %s %s&rdquo;</p>%s</div></article>'
         % (e(c["tier"]), e(search), pic("c-" + t, nice(t)), e(t), e(nice(t)), e(t), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
            ('<span class="chip">%s</span>' % e(status)) if status and status != "core" else "",
-           e(group_name), e(c.get("purpose", "")), e(nice(t).lower()), e("showing " + ask if uses else ""), e(snippet(c, t)), detail)
+           e(group_name), e(c.get("purpose", "")), e(nice(t).lower()), e("showing " + ask if uses else ""), detail)
     )
 
 
