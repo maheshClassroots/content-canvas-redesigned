@@ -1,0 +1,80 @@
+{
+  "ccr": 1,
+  "key": "number-bond-missing",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "The parts of a number bond add up to the whole.",
+  "header": {
+    "title": "Find the missing part"
+  },
+  "components": [
+    {
+      "id": "bond",
+      "slot": "v1",
+      "type": "number-bond",
+      "variant": "bond",
+      "values": {
+        "whole": 10,
+        "parts": [
+          6,
+          4
+        ],
+        "missing": "second",
+        "split": false
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "c1",
+      "type": "pad",
+      "variant": "keys",
+      "values": {
+        "mode": "whole",
+        "digits": 1,
+        "answer": "4",
+        "blank": "bond",
+        "point": "up"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "split",
+      "by": "app",
+      "line": "10 splits into two parts. One part is 6.",
+      "do": [
+        {
+          "move": "split",
+          "target": {
+            "id": "bond"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "Key in the missing part.",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": 4
+      },
+      "ladder": {
+        "reply": "Count on from 6 to 10.",
+        "hints": [
+          "6 and how many make 10?"
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "6 and 4 make 10."
+      }
+    }
+  ]
+}

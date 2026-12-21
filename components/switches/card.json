@@ -1,0 +1,37 @@
+{
+  "type": "switches", "tier": "domain", "status": "core",
+  "purpose": "Numbered cards, open or closed, changed by person k at k, 2k, 3k: the locker puzzle, for factors and square numbers.",
+  "notFor": ["one on-off control (use toggle)", "a hundred square of numbers to pick (use table)"],
+  "info": ["explanation"],
+  "aliases": ["type:switches"],
+  "params": {
+    "cards": { "type": "integer", "min": 1, "max": 100, "default": 12, "means": "how many numbered cards (1 to cards)" },
+    "walked": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "persons 1 to walked have walked; a card is open when an odd number of them changed it" },
+    "who": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "the cards this person changes are outlined (0: none)" }
+  },
+  "moves": { "walk": { "means": "the next persons walk in turn, each flipping the cards at its multiples", "args": { "to": "the last person to walk (default: the next one)" } } },
+  "variants": {
+    "cards": {
+      "purpose": "1 to 100 cards in rows of ten, open or closed",
+      "params": ["cards", "walked", "who"],
+      "parts": ["card"],
+      "counts": { "card": "cards" },
+      "verbs": ["pick"],
+      "moves": ["walk"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:switches.cards", "variant:counting.switches"]
+    }
+  },
+  "rules": [
+    { "id": "rule:switches-walked", "test": "walked <= cards && who <= cards", "message": "a person past the last card changes nothing", "fix": "Keep walked and who at most cards." }
+  ],
+  "serves": { "maths-model": ["factors", "multiples", "square-numbers"], "visual-model": ["switch-cards"], "idea": ["locker-puzzle"] },
+  "presets": {
+    "twelve-walked": { "variant": "cards", "values": { "cards": 12, "walked": 12 } }
+  },
+  "examples": [
+    { "title": "12 cards, all closed", "variant": "cards", "values": { "cards": 12 } },
+    { "title": "after 3 persons, person 4 outlined", "variant": "cards", "values": { "cards": 20, "walked": 3, "who": 4 } },
+    { "title": "a hundred walked: squares stay open", "variant": "cards", "values": { "cards": 100, "walked": 100 } }
+  ]
+}

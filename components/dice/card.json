@@ -1,0 +1,37 @@
+{
+  "type": "dice", "tier": "domain", "status": "core",
+  "purpose": "Dice faces 1 to 6 in their fixed dot arrangements, for knowing a number at a glance, or two dice and their sum.",
+  "notFor": ["counters in rows or ten-frames (use counting)", "chance and outcomes in a table (use table)"],
+  "info": ["explanation"],
+  "aliases": ["type:dice"],
+  "params": {
+    "faces": { "type": "list", "of": { "type": "integer", "min": 1, "max": 6 }, "minItems": 1, "maxItems": 6, "default": [5], "means": "the face each die shows, left to right" },
+    "sum": { "type": "boolean", "default": false, "means": "a + between the dice and = their sum (the sum hidden until a step enters it)" }
+  },
+  "moves": { "roll": { "means": "the dice tumble and land on the given faces", "args": { "to": "the faces they land on (a list, one per die)" } } },
+  "variants": {
+    "faces": {
+      "purpose": "1 to 6 dice in a row, or two dice and their sum",
+      "params": ["faces", "sum"],
+      "parts": ["die", "pip", "sign", "total"],
+      "counts": { "die": "len(faces)", "pip": "sum(faces)" },
+      "verbs": ["pick"],
+      "moves": ["roll"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:dice.faces", "variant:counting.dice"]
+    }
+  },
+  "rules": [
+    { "id": "rule:dice-sum-pair", "test": "!sum || len(faces) <= 3", "message": "a sum reads across two or three dice", "fix": "Use two or three dice with sum, or turn sum off." }
+  ],
+  "serves": { "maths-model": ["counting", "subitising", "addition"], "visual-model": ["dice"], "idea": ["number-at-a-glance"] },
+  "presets": {
+    "one-to-six": { "variant": "faces", "values": { "faces": [1, 2, 3, 4, 5, 6] } },
+    "pair": { "variant": "faces", "values": { "faces": [3, 4], "sum": true } }
+  },
+  "examples": [
+    { "title": "the six faces", "variant": "faces", "values": { "faces": [1, 2, 3, 4, 5, 6] } },
+    { "title": "two dice and their sum", "variant": "faces", "values": { "faces": [3, 4], "sum": true } },
+    { "title": "three dice to pick from", "variant": "faces", "values": { "faces": [2, 5, 3] } }
+  ]
+}

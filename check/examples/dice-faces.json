@@ -1,0 +1,79 @@
+{
+  "ccr": 1,
+  "key": "dice-faces",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "A die shows each number in the same dot pattern, so you can know it without counting.",
+  "header": {
+    "title": "Spot the five"
+  },
+  "components": [
+    {
+      "id": "dice",
+      "slot": "v1",
+      "type": "dice",
+      "variant": "faces",
+      "values": {
+        "faces": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "roll",
+      "by": "app",
+      "line": "Roll the six dice.",
+      "do": [
+        {
+          "move": "roll",
+          "target": {
+            "id": "dice"
+          },
+          "args": {
+            "to": [
+              4,
+              1,
+              6,
+              3,
+              5,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap the die that shows 5.",
+      "expect": {
+        "verb": "pick",
+        "on": {
+          "id": "dice",
+          "part": "die"
+        },
+        "answer": {
+          "index": 4
+        }
+      },
+      "ladder": {
+        "reply": "Five is four corners and one in the middle.",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Four corners and a middle dot: 5."
+      }
+    }
+  ]
+}

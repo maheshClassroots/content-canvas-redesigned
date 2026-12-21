@@ -1,0 +1,40 @@
+{
+  "type": "number-bond", "tier": "domain", "status": "core",
+  "purpose": "A whole and its parts in circles joined by lines; one circle may wait for the learner's number from the pad.",
+  "notFor": ["a bar split into parts (use tape)", "counters dealt into groups (use counting)", "an answer slot in a line (use blank)"],
+  "info": ["explanation", "instruction"],
+  "aliases": ["type:number-bond"],
+  "params": {
+    "whole": { "type": "integer", "min": 0, "max": 100, "default": 10, "means": "the whole" },
+    "parts": { "type": "list", "of": { "type": "integer", "min": 0, "max": 100 }, "minItems": 2, "maxItems": 3, "default": [6, 4], "means": "the parts, left to right" },
+    "missing": { "type": "enum", "values": ["none", "whole", "first", "second", "third"], "default": "none", "means": "the circle that shows ? and takes the keyed number" },
+    "value": { "type": "string", "maxLength": 3, "default": "", "means": "the number keyed into the missing circle (empty: ?)" },
+    "split": { "type": "boolean", "default": true, "means": "false: the parts start inside the whole and the split move sends them out" }
+  },
+  "moves": { "split": { "means": "the lines grow and the parts travel out of the whole to their circles", "args": {} } },
+  "variants": {
+    "bond": {
+      "purpose": "a whole over two or three parts",
+      "params": ["whole", "parts", "missing", "value", "split"],
+      "parts": ["whole", "part", "line"],
+      "counts": { "part": "len(parts)", "line": "len(parts)" },
+      "verbs": ["key"],
+      "moves": ["split"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:number-bond.bond", "variant:counting.number-bond"]
+    }
+  },
+  "rules": [
+    { "id": "rule:bond-adds-up", "test": "sum(parts) == whole", "message": "the parts must add up to the whole", "fix": "Change a part or the whole so the parts make the whole." },
+    { "id": "rule:bond-third", "test": "missing != \"third\" || len(parts) == 3", "message": "there is no third part", "fix": "Add a third part or miss another circle." }
+  ],
+  "serves": { "maths-model": ["part-whole", "addition", "subtraction"], "visual-model": ["number-bond"], "idea": ["parts-make-a-whole"] },
+  "presets": {
+    "ten-missing-part": { "variant": "bond", "values": { "whole": 10, "parts": [6, 4], "missing": "second" } }
+  },
+  "examples": [
+    { "title": "10 is 6 and 4", "variant": "bond", "values": { "whole": 10, "parts": [6, 4] } },
+    { "title": "a missing part", "variant": "bond", "values": { "whole": 9, "parts": [5, 4], "missing": "second" } },
+    { "title": "three parts make the whole", "variant": "bond", "values": { "whole": 12, "parts": [5, 4, 3], "missing": "whole" } }
+  ]
+}

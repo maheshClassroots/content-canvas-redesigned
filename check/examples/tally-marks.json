@@ -1,0 +1,40 @@
+{
+  "ccr": 1,
+  "key": "tally-marks",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Tally marks go in fives, so count 5, 10, then on.",
+  "header": { "title": "Count the tally" },
+  "components": [
+    {
+      "id": "tly",
+      "slot": "v1",
+      "type": "tally",
+      "variant": "marks",
+      "values": { "count": 13, "shown": 9 },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Four marks, then the fifth goes across.",
+      "do": [{ "move": "mark", "target": { "id": "tly" } }]
+    },
+    {
+      "id": "tap",
+      "by": "learner",
+      "line": "Tap each mark to count them all.",
+      "expect": { "verb": "count", "on": { "id": "tly", "part": "thing" }, "answer": { "count": 13 } },
+      "ladder": { "reply": "Count each five, then the marks left.", "show": "auto" },
+      "right": {
+        "line": "Two fives and 3 more.",
+        "do": [{ "move": "enter", "target": { "id": "tly", "part": "count", "index": 0 } }]
+      }
+    }
+  ]
+}

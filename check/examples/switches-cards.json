@@ -1,0 +1,37 @@
+{
+  "ccr": 1,
+  "key": "switches-cards",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "A card stays open when it has an odd number of factors, and only square numbers do.",
+  "header": { "title": "Which cards stay open?" },
+  "components": [
+    {
+      "id": "sw",
+      "slot": "v1",
+      "type": "switches",
+      "variant": "cards",
+      "values": { "cards": 12, "walked": 0 },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "by": "app",
+      "line": "Person 1 changes every card, person 2 every second card, and so on to person 12.",
+      "do": [{ "move": "walk", "target": { "id": "sw" }, "args": { "to": 12 } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Cards 1 and 4 are open. Tap the other open card.",
+      "expect": { "verb": "pick", "on": { "id": "sw", "part": "card" }, "answer": { "index": 8 } },
+      "ladder": { "reply": "Look for a card that is tinted.", "show": "auto" },
+      "right": { "line": "9 is open: 3 × 3, a square number." }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "type": "tally", "tier": "domain", "status": "core",
+  "purpose": "A count in tally marks: four upright strokes and the fifth across them, five to a group.",
+  "notFor": ["counters or ten-frames (use counting)", "a table of tallies by category (use table)"],
+  "info": ["explanation"],
+  "aliases": ["type:tally"],
+  "params": {
+    "count": { "type": "integer", "min": 0, "max": 30, "default": 13, "means": "how many marks" },
+    "shown": { "type": "integer", "min": -1, "max": 30, "default": -1, "means": "marks drawn at rest (-1: all); the mark move draws the rest" },
+    "total": { "type": "boolean", "default": true, "means": "a total numeral under the marks (hidden until a step enters it)" }
+  },
+  "moves": { "mark": { "means": "the next marks are struck one by one, the fifth across the four", "args": { "to": "marks drawn when it ends (default: count)" } } },
+  "variants": {
+    "marks": {
+      "purpose": "0 to 30 marks in groups of five",
+      "params": ["count", "shown", "total"],
+      "parts": ["thing", "group", "count"],
+      "counts": { "thing": "count", "group": "int(count / 5)" },
+      "verbs": ["count", "pick"],
+      "moves": ["mark"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:tally.marks", "variant:counting.tally"]
+    }
+  },
+  "rules": [
+    { "id": "rule:tally-shown", "test": "shown <= count", "message": "more marks shown than there are", "fix": "Make shown at most count, or -1 for all." }
+  ],
+  "serves": { "maths-model": ["counting", "tally"], "visual-model": ["tally-marks"], "idea": ["count-in-fives"] },
+  "presets": {
+    "thirteen": { "variant": "marks", "values": { "count": 13 } }
+  },
+  "examples": [
+    { "title": "13 in tally marks", "variant": "marks", "values": { "count": 13 } },
+    { "title": "a full five", "variant": "marks", "values": { "count": 5 } },
+    { "title": "22, the last two to strike", "variant": "marks", "values": { "count": 22, "shown": 20 } }
+  ]
+}
