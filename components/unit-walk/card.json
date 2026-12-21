@@ -1,0 +1,40 @@
+{
+"type":"unit-walk",
+"tier":"domain",
+"status":"core",
+"purpose":"Counting on in unit fractions from 0: hops or unit pieces of 1/d, each landing named, on past one whole.",
+"notFor":["one point or a free hop on a line (use number-line)","equal parts of one shape (use fraction)","two fractions against a benchmark (use reference-compare)"],
+"info":["explanation"],
+"aliases":["type:unit-walk"],
+"params":{
+"denominator":{"type":"integer","min":2,"max":12,"default":4,"means":"the unit is 1/denominator"},
+"max":{"type":"integer","min":1,"max":3,"default":1,"means":"wholes on the line"},
+"walked":{"type":"integer","min":0,"max":36,"default":0,"means":"units walked from 0"},
+"names":{"type":"enum","values":["fraction","mixed"],"default":"fraction","means":"past one: 5/4, or 1 1/4"},
+"labels":{"type":"enum","values":["walked","all","none"],"default":"walked","means":"which landings are named"},
+"count":{"type":"boolean","default":true,"means":"the count so far, over the walk"},
+"tap":{"type":"enum","values":["none","pick"],"default":"none","means":"a tap picks a tick"},
+"hue":{"type":"hue","means":"the walk's hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"walk":{"means":"the walker hops one unit at a time to to; each hop and its name come in","args":{
+"to":{"type":"integer","min":0,"max":36,"required":true,"means":"units walked at the end"}},
+"reach":[{"test":"args.to <= max * denominator","says":"to is past the end of the line","needs":"to"}]}
+},
+"variants":{
+"line":{"purpose":"hops as arcs over a line (760 wide)","params":["denominator","max","walked","names","labels","count","tap","hue"],"parts":["axis","tick","tick-label","whole","count","hop","token"],"counts":{"tick":"max * denominator + 1","hop":"walked"},"verbs":["pick"],"moves":["walk"],"aliases":["variant:unit-walk.line"]},
+"strip":{"purpose":"unit pieces laid end to end on the line, each named 1/d","params":["denominator","max","walked","names","labels","count","tap","hue"],"parts":["axis","tick","tick-label","whole","count","hop","hop-label","token"],"counts":{"tick":"max * denominator + 1","hop":"walked"},"verbs":["pick"],"moves":["walk"],"aliases":["variant:unit-walk.strip"]}
+},
+"rules":[
+{"id":"rule:uw-walked","test":"walked <= max * denominator","message":"walked is past the end of the line","fix":"Fewer units or more wholes."},
+{"id":"rule:uw-marks","test":"max * denominator <= 12","message":"at most 12 units on the line","fix":"Fewer wholes or a smaller denominator."}
+],
+"serves":{"maths-model":["number-line"],"visual-model":["line","strip"],"idea":["unit-fraction","count-on","mixed-number"]},
+"presets":{"quarters-past-one":{"variant":"line","values":{"denominator":4,"max":2,"names":"mixed"}}},
+"examples":[
+{"title":"four quarters make one","variant":"line","values":{"denominator":4,"walked":4}},
+{"title":"thirds past one, mixed","variant":"line","values":{"denominator":3,"max":2,"walked":5,"names":"mixed"}},
+{"title":"fifths as pieces","variant":"strip","values":{"denominator":5,"walked":3}}
+]
+}

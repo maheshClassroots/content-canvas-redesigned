@@ -1,0 +1,53 @@
+{
+  "ccr": 1,
+  "key": "unit-walk-quarters",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Count on in quarters: four quarters make one whole, and the count goes on past one.",
+  "header": { "caption": "Counting on in quarters" },
+  "components": [
+    {
+      "id": "walk",
+      "slot": "v1",
+      "type": "unit-walk",
+      "variant": "line",
+      "values": { "denominator": 4, "max": 2, "walked": 0, "names": "mixed", "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Each hop is one quarter. Start at 0.",
+      "do": [{ "move": "enter", "target": { "id": "walk" } }]
+    },
+    {
+      "id": "count",
+      "by": "app",
+      "line": "One quarter, two quarters, three quarters, four quarters. Four quarters is one whole.",
+      "do": [{ "move": "walk", "target": { "id": "walk" }, "args": { "to": 4 } }]
+    },
+    {
+      "id": "past",
+      "by": "app",
+      "line": "Keep going: one more quarter is one and one quarter.",
+      "do": [{ "move": "walk", "target": { "id": "walk" }, "args": { "to": 5 } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Two more hops. Tap where the walk lands.",
+      "expect": { "verb": "pick", "on": { "id": "walk", "part": "tick" }, "answer": { "index": 7 } },
+      "ladder": { "reply": "Hop one quarter at a time from where it stopped.", "hints": ["Count two ticks on."], "show": "auto" },
+      "right": {
+        "line": "Yes. Seven quarters is one and three quarters.",
+        "do": [{ "move": "walk", "target": { "id": "walk" }, "args": { "to": 7 } }]
+      }
+    }
+  ]
+}

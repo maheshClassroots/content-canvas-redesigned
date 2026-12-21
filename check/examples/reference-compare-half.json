@@ -1,0 +1,50 @@
+{
+  "ccr": 1,
+  "key": "reference-compare-half",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Compare each fraction with one half: the one past a half is the bigger.",
+  "header": { "caption": "Which is bigger?" },
+  "components": [
+    {
+      "id": "pair",
+      "slot": "v1",
+      "type": "reference-compare",
+      "variant": "rows",
+      "values": { "a": "2/5", "b": "4/7", "benchmark": "1/2", "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Two fractions, each on its own line, with one half marked through both.",
+      "do": [{ "move": "enter", "target": { "id": "pair" } }]
+    },
+    {
+      "id": "first",
+      "by": "app",
+      "line": "Two fifths stops short of one half.",
+      "do": [{ "move": "measure", "target": { "id": "pair" }, "args": { "row": 0 } }]
+    },
+    {
+      "id": "second",
+      "by": "app",
+      "line": "Four sevenths goes past one half.",
+      "do": [{ "move": "measure", "target": { "id": "pair" }, "args": { "row": 1 } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap the bigger fraction.",
+      "expect": { "verb": "pick", "on": { "id": "pair", "part": "card" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Look at which side of one half each one lands.", "hints": ["Past one half is more than one half."], "show": "auto" },
+      "right": { "line": "Yes. Four sevenths is past one half and two fifths is short of it, so four sevenths is bigger." }
+    }
+  ]
+}

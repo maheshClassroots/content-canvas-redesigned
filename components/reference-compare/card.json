@@ -1,0 +1,37 @@
+{
+"type":"reference-compare",
+"tier":"domain",
+"status":"core",
+"purpose":"Two fractions judged against a benchmark (0, 1/2 or 1): each on its own line, a gap says which side and how far.",
+"notFor":["one fraction placed on a line (use number-line)","counting on in unit fractions (use unit-walk)","two bars of one whole side by side (use fraction-chart)"],
+"info":["explanation"],
+"aliases":["type:reference-compare"],
+"params":{
+"a":{"type":"fraction","default":"3/8","means":"the first fraction (top line)"},
+"b":{"type":"fraction","default":"5/8","means":"the second fraction (lower line)"},
+"benchmark":{"type":"enum","values":["0","1/2","1"],"default":"1/2","means":"the reference both are judged against"},
+"max":{"type":"integer","min":1,"max":2,"default":1,"means":"wholes on each line"},
+"parts":{"type":"boolean","default":true,"means":"each line ticked in its own fraction's parts"},
+"gaps":{"type":"list","of":{"type":"integer","min":0,"max":1},"maxItems":2,"means":"rows whose gap to the benchmark is drawn"},
+"tap":{"type":"enum","values":["none","pick"],"default":"none","means":"a tap picks a card"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":2,"means":"each row's hue (violet, teal)"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"measure":{"means":"the gap grows out of the benchmark to the row's point, then its signed size rises in","args":{
+"row":{"type":"integer","min":0,"max":1,"required":true,"means":"0: a, 1: b"}}}
+},
+"variants":{
+"rows":{"purpose":"two lines on one scale, a dashed benchmark through both (760 wide)","params":["a","b","benchmark","max","parts","gaps","tap","hues"],"parts":["card","line","tick-label","benchmark","benchmark-label","point","gap","gap-label"],"counts":{"card":"2","line":"2","point":"2"},"verbs":["pick"],"moves":["measure"],"aliases":["variant:reference-compare.pair","variant:reference-compare.rows"]}
+},
+"rules":[
+{"id":"rule:rc-gaps","test":"len(gaps) <= 2","message":"at most two gaps","fix":"Rows 0 and 1 only."}
+],
+"serves":{"maths-model":["number-line","comparison"],"visual-model":["line"],"idea":["benchmark","compare-fractions"]},
+"presets":{"against-one":{"variant":"rows","values":{"a":"5/6","b":"7/8","benchmark":"1"}}},
+"examples":[
+{"title":"3/8 and 5/8 about a half","variant":"rows","values":{"gaps":[0,1]}},
+{"title":"5/6 and 7/8, short of 1","preset":"against-one","values":{"gaps":[0,1]}},
+{"title":"2/5 and 4/7, the gaps to come","variant":"rows","values":{"a":"2/5","b":"4/7","tap":"pick"}}
+]
+}
