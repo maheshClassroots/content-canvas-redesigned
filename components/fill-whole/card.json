@@ -1,0 +1,44 @@
+{
+  "type": "fill-whole", "tier": "domain", "status": "core",
+  "purpose": "How many of a unit fraction fill one whole: pieces laid into an outlined whole until it is full, with the count and the fraction sum.",
+  "notFor": ["one whole cut and shaded (use fraction)", "rows of fractions compared (use fraction-chart)", "a story's unknowns (use tape)"],
+  "info": ["explanation"],
+  "aliases": ["type:fill-whole"],
+  "params": {
+    "unit": { "type": "integer", "min": 2, "max": 12, "default": 4, "means": "the piece is 1/unit of the whole; unit places wait in it" },
+    "placed": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "pieces laid at rest, from the left" },
+    "pieces": { "type": "list", "maxItems": 12, "means": "a mix of sizes instead: denominators laid in order ([2, 4, 4] is a half and two quarters); laying stops at one whole" },
+    "sum": { "type": "boolean", "default": true, "means": "the fraction sum under the count" },
+    "ask": { "type": "boolean", "default": false, "means": "a key lays one more unit piece (verb count: how many fill the whole)" },
+    "hue": { "type": "hue", "means": "the pieces' hue" }
+  },
+  "moves": {
+    "fill": { "means": "the next pieces travel in one after another, then the count and sum are written", "args": { "to": { "type": "integer", "min": 0, "max": 12, "means": "pieces laid at the end (default: the whole full)" } } }
+  },
+  "variants": {
+    "strip": {
+      "purpose": "one whole as a strip, filled from the left",
+      "params": ["unit", "placed", "pieces", "sum", "ask", "hue"],
+      "parts": ["whole", "thing", "piece", "label", "count", "sum", "add"],
+      "counts": { "thing": "unit" },
+      "verbs": ["count"],
+      "moves": ["fill"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:fill-whole.drop"]
+    }
+  },
+  "rules": [
+    { "id": "rule:fw-placed", "test": "len(pieces) > 0 || placed <= unit", "message": "more pieces laid than the whole holds", "fix": "Lower placed to unit or less." },
+    { "id": "rule:fw-ask", "test": "!ask || len(pieces) == 0", "message": "the key lays unit pieces only", "fix": "Drop pieces, or drop ask." }
+  ],
+  "serves": { "maths-model": ["part-whole"], "visual-model": ["length", "strip"], "idea": ["unit-fractions", "add-fractions"] },
+  "presets": {
+    "quarters-full": { "variant": "strip", "values": { "unit": 4, "placed": 4 } }
+  },
+  "examples": [
+    { "title": "four quarters fill one whole", "preset": "quarters-full" },
+    { "title": "three of five fifths", "variant": "strip", "values": { "unit": 5, "placed": 3, "hue": "teal" } },
+    { "title": "a half and two quarters", "variant": "strip", "values": { "pieces": [2, 4, 4], "hue": "grape" } },
+    { "title": "lay sixths", "variant": "strip", "values": { "unit": 6, "placed": 2, "ask": true } }
+  ]
+}

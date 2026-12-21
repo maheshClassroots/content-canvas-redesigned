@@ -1,0 +1,45 @@
+{
+  "type": "multiplier-pair", "tier": "domain", "status": "core",
+  "purpose": "Equivalent fractions as one multiplier on top and bottom: an arc over the tops and under the bottoms, with the matching picture.",
+  "notFor": ["one fraction shaded (use fraction)", "rows of fractions to compare lengths (use fraction-chart)", "a point on a line (use number-line)"],
+  "info": ["explanation"],
+  "aliases": ["type:multiplier-pair"],
+  "params": {
+    "from": { "type": "fraction", "default": "2/5", "means": "the left fraction n/d (d 1 to 12, n 0 to d)" },
+    "by": { "type": "integer", "min": 1, "max": 12, "default": 3, "means": "the multiplier on top and bottom (with ask, where the keys start)" },
+    "reveal": { "type": "enum", "values": ["all", "from"], "default": "all", "means": "from: only the left fraction and its bar until a scale move" },
+    "picture": { "type": "enum", "values": ["bar", "none"], "default": "bar", "means": "bar: two wholes under the pair, d parts and d x by parts, the same length shaded" },
+    "min": { "type": "integer", "min": 1, "max": 12, "default": 1, "means": "with ask, the least multiplier the keys reach" },
+    "max": { "type": "integer", "min": 1, "max": 12, "default": 12, "means": "with ask, the most multiplier the keys reach" },
+    "ask": { "type": "boolean", "default": false, "means": "minus and plus keys set the multiplier (verb step); the right side follows" },
+    "hue": { "type": "hue", "means": "the shading and arc hue" }
+  },
+  "moves": {
+    "scale": { "means": "the arcs draw in, the multipliers rise, the right fraction is written, its bar cut finer", "args": { "by": { "type": "integer", "min": 1, "max": 12, "means": "the multiplier (default: by)" } } }
+  },
+  "variants": {
+    "pair": {
+      "purpose": "two fractions, the arcs, the picture",
+      "params": ["from", "by", "reveal", "picture", "ask", "min", "max", "hue"],
+      "parts": ["fraction", "arc", "times", "sign", "bar", "piece", "minus", "plus"],
+      "counts": { "fraction": "2", "arc": "2", "times": "2" },
+      "verbs": ["step"],
+      "moves": ["scale"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:multiplier-pair.pair"]
+    }
+  },
+  "rules": [
+    { "id": "rule:mp-by", "test": "by >= 1 && by <= 12", "message": "the multiplier runs 1 to 12", "fix": "Give by from 1 to 12." },
+    { "id": "rule:mp-keys", "test": "min < max && by >= min && by <= max", "message": "the keys run from min to max and by starts between them", "fix": "Put min below max and by between them." }
+  ],
+  "serves": { "maths-model": ["fraction-compare"], "visual-model": ["arcs", "length"], "idea": ["equivalent-fractions"] },
+  "presets": {
+    "two-fifths-by-three": { "variant": "pair", "values": { "from": "2/5", "by": 3 } }
+  },
+  "examples": [
+    { "title": "2/5 times 3 is 6/15", "preset": "two-fifths-by-three" },
+    { "title": "3/4 by 2, no picture", "variant": "pair", "values": { "from": "3/4", "by": 2, "picture": "none", "hue": "teal" } },
+    { "title": "1/3 with the keys", "variant": "pair", "values": { "from": "1/3", "by": 1, "ask": true, "hue": "grape" } }
+  ]
+}

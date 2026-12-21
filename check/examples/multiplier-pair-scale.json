@@ -1,0 +1,18 @@
+{
+  "ccr": 1,
+  "key": "multiplier-pair-scale",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "header": { "title": "The same multiplier, top and bottom" },
+  "claim": "Multiplying the top and the bottom by the same number names the same amount.",
+  "components": [
+    { "id": "pair", "slot": "v1", "type": "multiplier-pair", "variant": "pair", "values": { "from": "2/5", "by": 3, "reveal": "from" }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Two fifths of a strip is shaded.", "do": [{ "move": "enter", "target": { "id": "pair" } }] },
+    { "id": "scale", "by": "app", "line": "Times 3 on top, times 3 on the bottom: six fifteenths.", "do": [{ "move": "scale", "target": { "id": "pair" }, "args": { "by": 3 } }] }
+  ]
+}

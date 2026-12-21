@@ -1,0 +1,20 @@
+{
+  "ccr": 1,
+  "key": "fill-whole-quarters",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "How many quarters make one whole?" },
+  "claim": "Four quarters fill one whole: 1/4 + 1/4 + 1/4 + 1/4 = 1.",
+  "components": [
+    { "id": "fill", "slot": "v1", "type": "fill-whole", "variant": "strip", "values": { "unit": 4, "placed": 0, "ask": true }, "role": "explanation", "focus": true }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Here is one whole, empty.", "do": [{ "move": "enter", "target": { "id": "fill" } }] },
+    { "id": "lay", "by": "learner", "line": "Lay quarters until the whole is full.", "expect": { "verb": "count", "on": "fill" , "answer": { "count": 4 } },
+      "ladder": { "reply": "Keep laying until no gap is left.", "hints": ["Count the empty places."], "show": "auto" },
+      "right": { "line": "Yes. Four quarters fill one whole." } }
+  ]
+}
