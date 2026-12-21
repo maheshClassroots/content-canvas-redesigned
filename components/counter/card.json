@@ -18,7 +18,7 @@
       "parts": ["group", "minus", "value", "plus"],
       "verbs": ["step"],
       "element": "counter", "states": ["default", "muted", "disabled", "emphasis", "attention"],
-      "aliases": ["variant:counter.step"]
+      "aliases": ["variant:counter.step", "variant:counter.bare", "variant:counter.held"]
     }
   },
   "rules": [

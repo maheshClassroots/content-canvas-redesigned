@@ -3,7 +3,7 @@
   "purpose": "A card the learner turns: two faces of one idea (flip), or an answer hidden under a cover until they commit (reveal).",
   "notFor": ["a choice among options (use option)", "a learning action with no card (use button)", "a short fact aside (use callout)"],
   "info": ["explanation", "instruction"],
-  "aliases": ["type:card-turn", "type:flip-card"],
+  "aliases": ["type:card-turn", "type:flip-card", "type:card"],
   "params": {
     "front": { "type": "string", "maxLength": 24, "default": "3/4", "means": "the front face, short (a numeral or a fraction)" },
     "back": { "type": "string", "maxLength": 24, "default": "3 of 4 equal parts", "means": "the back face: the same idea in words" },
@@ -25,7 +25,7 @@
       "verbs": ["flip"],
       "moves": ["turn"],
       "element": "card", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
-      "aliases": ["variant:card-turn.flip"]
+      "aliases": ["variant:card-turn.flip", "variant:card.flip"]
     },
     "reveal": {
       "purpose": "an answer under a cover; the learner lifts the cover after committing",
@@ -34,7 +34,7 @@
       "verbs": ["commit"],
       "moves": ["uncover"],
       "element": "card", "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "complete"],
-      "aliases": ["variant:card-turn.reveal"]
+      "aliases": ["variant:card-turn.reveal", "variant:card.reveal"]
     }
   },
   "rules": [

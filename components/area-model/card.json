@@ -30,7 +30,7 @@
   "resize":{"means":"the rectangle grows or shrinks, top-left anchored","args":{"rows":{"type":"integer","min":1,"max":40,"means":"new rows"},"cols":{"type":"integer","min":2,"max":40,"means":"new columns"}}}
  },
  "variants":{
-  "array":{"purpose":"rows x cols in equal rows; past the tile floor a ruled rectangle; cell data { row, col }","params":["rows","cols","plan","mark","sides"],"parts":["cell","region","side"],"verbs":[],"moves":["resize"]},
+  "array":{"purpose":"rows x cols in equal rows; past the tile floor a ruled rectangle; cell data { row, col }","params":["rows","cols","plan","mark","sides"],"parts":["cell","region","side"],"verbs":[],"moves":["resize"],"aliases":["variant:area-model.tile"]},
   "split":{"purpose":"the distributive split: one rectangle cut along a column into two labelled parts; cell data { row, col, part }","params":["rows","cols","plan","at","apart","products","pickCut"],"parts":["region","cell","side","expr","product","gap"],"verbs":["pick"],"moves":["split","resize"]},
   "partial":{"purpose":"partial products: a grid split by place, near to scale, each cell's product (cell i = row * len(b) + col)","params":["a","b","products","pickable"],"parts":["cell","product","side"],"counts":{"cell":"len(a) * len(b)","product":"len(a) * len(b)"},"verbs":["pick"]},
   "tenths":{"purpose":"tenths times tenths on a 10 by 10 grid; cell data { row, col, inA, inB, both }","params":["ta","tb","bHue","counts"],"parts":["cell","side","count"],"counts":{"cell":"100"},"verbs":[]}
