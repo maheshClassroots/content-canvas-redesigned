@@ -1,0 +1,59 @@
+{
+  "type": "place-value", "tier": "domain", "status": "core",
+  "purpose": "A number's places as headed columns: digits or counters in each place, a decimal point after the ones, Indian or international names.",
+  "notFor": ["a written sum worked in columns (use table)", "things to count with no places (use counting)"],
+  "info": ["explanation"],
+  "aliases": ["type:place-value", "type:place-value-chart", "type:place-value-table"],
+  "params": {
+    "system": { "type": "enum", "values": ["international", "indian"], "default": "international", "means": "place names: millions, or lakhs and crores" },
+    "high": { "type": "integer", "min": 0, "max": 8, "default": 3, "means": "highest place, a power of ten (3: thousands)" },
+    "low": { "type": "integer", "min": -3, "max": 0, "default": 0, "means": "lowest place (-2: hundredths); below 0 adds the point" },
+    "number": { "type": "string", "maxLength": 14, "default": "4305", "means": "the number, like 4305 or 52.75" },
+    "rows": { "type": "list", "of": { "type": "string", "maxLength": 14 }, "minItems": 1, "maxItems": 4, "default": ["4305", "40305"], "means": "table: one number on each row" },
+    "show": { "type": "enum", "values": ["digits", "counters", "empty"], "default": "digits", "means": "chart: what each place holds" },
+    "counts": { "type": "list", "of": { "type": "integer", "min": 0, "max": 15 }, "maxItems": 12, "means": "counters per place, highest first (default: the digits)" },
+    "head": { "type": "enum", "values": ["names", "short", "values"], "default": "names", "means": "headers: Thousands, Th, or 1000" },
+    "periods": { "type": "boolean", "default": false, "means": "a band over the places names each period" },
+    "lit": { "type": "list", "of": { "type": "integer", "min": -3, "max": 8 }, "maxItems": 3, "means": "places lit at rest, by power" },
+    "tap": { "type": "enum", "values": ["none", "pick", "place"], "default": "none", "means": "pick: places take taps; place: cards go into places" },
+    "cards": { "type": "list", "of": { "type": "string", "maxLength": 1 }, "maxItems": 6, "means": "place: the digit cards in the tray" }
+  },
+  "moves": { "regroup": { "means": "ten counters in one place gather into one counter of the next place", "args": { "at": "the power of the place that holds ten or more" } } },
+  "variants": {
+    "chart": {
+      "purpose": "the places across, digits or counters in each, one or more lit",
+      "params": ["system", "high", "low", "number", "show", "counts", "head", "periods", "lit", "tap", "cards"],
+      "parts": ["column", "head", "digit", "counter", "point", "card", "period"],
+      "counts": { "column": "high - low + 1", "head": "high - low + 1", "card": "len(cards)" },
+      "verbs": ["pick", "tap", "place"],
+      "moves": ["regroup"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:place-value.chart"]
+    },
+    "table": {
+      "purpose": "numbers written across headed places, one on each row",
+      "params": ["system", "high", "low", "rows", "head", "periods", "lit", "tap"],
+      "parts": ["column", "cell", "point", "period"],
+      "counts": { "column": "high - low + 1", "cell": "len(rows) * (high - low + 1)" },
+      "verbs": ["pick", "tap"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:place-value.table"]
+    }
+  },
+  "rules": [
+    { "id": "rule:pv-places", "test": "high - low <= 9", "message": "more than 10 places do not fit across", "fix": "Raise low or lower high." },
+    { "id": "rule:pv-cards", "test": "tap != 'place' || len(cards) >= 1", "variants": ["chart"], "message": "place needs digit cards", "fix": "Give cards, like [\"3\"]." }
+  ],
+  "serves": { "maths-model": ["place-value", "decimals", "large-numbers"], "visual-model": ["place-value-chart"], "idea": ["regroup", "indian-system"] },
+  "presets": {
+    "thousands": { "variant": "chart", "values": { "high": 3, "low": 0, "number": "4305" } },
+    "decimals": { "variant": "chart", "values": { "high": 2, "low": -3, "number": "52.375", "head": "values" } },
+    "lakhs": { "variant": "chart", "values": { "system": "indian", "high": 7, "low": 0, "number": "30405120", "head": "short", "periods": true } }
+  },
+  "examples": [
+    { "title": "4305, the hundreds lit", "preset": "thousands", "values": { "lit": [2] } },
+    { "title": "a crore in Indian places", "preset": "lakhs" },
+    { "title": "12 ones to regroup", "variant": "chart", "values": { "high": 2, "low": 0, "show": "counters", "counts": [1, 3, 12] } },
+    { "title": "decimals in a table", "variant": "table", "values": { "high": 2, "low": -2, "rows": ["52.75", "5.4", "0.06"], "head": "short" } }
+  ]
+}

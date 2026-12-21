@@ -1,0 +1,37 @@
+{
+  "ccr": 1,
+  "key": "place-value-pick",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "In 4,305 the 3 stands for 3 hundreds, so it sits in the hundreds place.",
+  "header": { "title": "Where does the 3 sit?" },
+  "components": [
+    {
+      "id": "pv",
+      "slot": "v1",
+      "type": "place-value",
+      "preset": "thousands",
+      "values": { "tap": "pick" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Here is 4,305 in its places.",
+      "do": [{ "move": "enter", "target": { "id": "pv" } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the place of the 3.",
+      "expect": { "verb": "pick", "on": { "id": "pv", "part": "column" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Count the places from the ones: ones, tens, then the next.", "show": "auto" },
+      "right": { "line": "Yes, the 3 is in the hundreds place." }
+    }
+  ]
+}

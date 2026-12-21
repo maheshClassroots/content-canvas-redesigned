@@ -16,6 +16,8 @@
       } },
     "pick": { "means": "tap one part", "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 },
       "by": {
+        "unit-walk": { "part": "tick", "answer": { "index": "index:tick" }, "reach": [ { "test": "tap == 'pick'", "says": "the walk takes a pick only with tap: \"pick\"" } ] },
+        "reference-compare": { "part": "card", "answer": { "index": "index:card" }, "reach": [ { "test": "tap == 'pick'", "says": "the cards take a pick only with tap: \"pick\"" } ] },
         "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
         "fraction-chart": { "part": "dot", "answer": { "index": "index:dot" },
           "reach": [ { "test": "dots", "says": "the chart takes a pick only on its dots" } ] },
@@ -41,6 +43,8 @@
       } },
     "place": { "means": "put a point or a thing where it belongs", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
       "by": {
+        "place-value": { "part": "column", "answer": { "index": "index:@", "digit": "text" }, "bare": "index", "example": { "index": 1 },
+          "reach": [ { "test": "tap == 'place'", "says": "the places take cards only with tap: \"place\"" } ] },
         "compose": { "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 }, "reach": [ { "test": "drag", "says": "a place needs drag: the part the learner moves" } ] },
         "number-line": { "part": "tick",
           "reach": [ { "test": "tap == 'place'", "says": "the line takes a place only with tap: \"place\"" },
