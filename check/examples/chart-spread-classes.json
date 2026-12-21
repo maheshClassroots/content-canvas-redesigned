@@ -1,0 +1,48 @@
+{
+  "ccr": 1,
+  "key": "chart-spread-classes",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Which class sleeps more?" },
+  "components": [
+    {
+      "id": "sleep",
+      "slot": "v1",
+      "type": "chart-spread",
+      "variant": "box-plot",
+      "values": {
+        "five": [6, 7, 8, 9, 11],
+        "five2": [5, 6, 7, 7.5, 10],
+        "series": ["Class A", "Class B"],
+        "min": 4,
+        "max": 12,
+        "step": 1,
+        "xName": "Hours of sleep",
+        "labels": true,
+        "tap": "mark"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "by": "app",
+      "line": "Each box holds the middle half of a class; the line inside is the median.",
+      "do": [ { "move": "grow", "target": { "id": "sleep" } } ]
+    },
+    {
+      "id": "median",
+      "by": "learner",
+      "line": "Tap the median of Class A.",
+      "expect": { "verb": "pick", "on": { "id": "sleep", "part": "mark" }, "answer": { "index": 2 } },
+      "ladder": { "reply": "The median is the line inside the box.", "hints": ["Find the line that splits the top box."], "show": "auto" },
+      "right": { "line": "Yes. Half of Class A sleep 8 hours or more." }
+    }
+  ],
+  "claim": "A box plot shows min, quartiles, median and max, so two groups compare at a glance."
+}

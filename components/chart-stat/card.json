@@ -1,0 +1,45 @@
+{
+"type":"chart-stat","tier":"domain","status":"core",
+"purpose":"Totals on a scale from 0: stacked columns, an area, or a running total.",
+"notFor":["one or two series of bars (use chart-bar)","a plain line graph (use chart-plot)","spread of data (use chart-spread)"],
+"info":["explanation"],
+"aliases":["variant:chart.stacked","variant:chart.area","variant:chart.cumulative"],
+"params":{
+"categories":{"type":"list","of":{"type":"string","maxLength":10},"minItems":2,"maxItems":8,"default":["Mon","Tue","Wed"],"means":"categories"},
+"values":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":8,"default":[4,7,5],"means":"values or bottom part"},
+"values2":{"type":"list","of":{"type":"number","min":0},"maxItems":8,"default":[3,5,6],"means":"second part"},
+"values3":{"type":"list","of":{"type":"number","min":0},"maxItems":8,"default":[],"means":"top part"},
+"series":{"type":"list","of":{"type":"string","maxLength":10},"minItems":2,"maxItems":3,"default":["Boys","Girls"],"means":"part names"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":3,"default":["blue","orange","teal"],"means":"part hues"},
+"max":{"type":"number","min":0,"default":0,"means":"scale top (0: auto)"},
+"step":{"type":"number","min":0,"default":0,"means":"tick step (0: auto)"},
+"yName":{"type":"string","maxLength":24,"default":"","means":"scale name"},
+"xName":{"type":"string","maxLength":24,"default":"","means":"axis name"},
+"labels":{"type":"boolean","default":false,"means":"totals shown"},
+"shown":{"type":"integer","min":-1,"default":-1,"means":"shown (-1 all)"},
+"tap":{"type":"enum","values":["none","bar","point","tick"],"default":"none","means":"picks"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"grow":{"means":"rise from the axis","args":{"to":{"type":"integer","min":0,"max":7,"means":"last column"}}},
+"trace":{"means":"the line is drawn point to point","args":{}}
+},
+"variants":{
+"stacked":{"purpose":"parts stacked into a column, a key","params":["categories","values","values2","values3","series","max","step","yName","labels","shown","tap"],"parts":["bar","value","tick","tick-label","category","key","axis","name"],"counts":{"bar":"24","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["grow"]},
+"area":{"purpose":"a line with the region under it filled to 0","params":["categories","values","hues","max","step","yName","xName","labels","shown","tap"],"parts":["area","point","segment","value","tick","tick-label","category","axis","name"],"counts":{"point":"len(values)","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["grow","trace"]},
+"cumulative":{"purpose":"running totals joined point to point","params":["categories","values","hues","max","step","yName","xName","labels","shown","tap"],"parts":["point","segment","value","tick","tick-label","category","axis","name"],"counts":{"point":"len(values)","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["trace"]}
+},
+"rules":[
+{"id":"rule:chs-cats","test":"len(categories) == len(values)","message":"a value per category","fix":"Match the lists."},
+{"id":"rule:chs-parts","variants":["stacked"],"test":"len(values2) == len(values) && (len(values3) == 0 && len(series) == 2 || len(values3) == len(values) && len(series) == 3)","message":"each part a value per category, a name per part","fix":"Match the lists and series."},
+{"id":"rule:chs-tap","test":"tap != 'bar' || variant == 'stacked'","message":"only stacked columns take a bar pick","fix":"Use point or tick."},
+{"id":"rule:chs-pt","test":"tap != 'point' || variant != 'stacked'","message":"stacked columns take a bar pick","fix":"Use bar or tick."},
+{"id":"rule:chs-scale","test":"max == 0 || step == 0 || int(max / step * 1000 + 0.5) % 1000 == 0 && max / step <= 15","message":"the scale is whole steps (at most 15)","fix":"Change max or step."}
+],
+"serves":{"maths-model":["data-handling"],"visual-model":["stacked-bar-chart","area-chart","cumulative-frequency"],"idea":["read","compare","total","change"]},
+"examples":[
+{"title":"boys and girls in clubs","variant":"stacked","values":{"categories":["Art","Music","Sport"],"values":[6,4,9],"values2":[8,7,5],"yName":"Children","labels":true}},
+{"title":"rain each month","variant":"area","values":{"categories":["Jun","Jul","Aug","Sep"],"values":[12,20,18,9],"yName":"Days","hues":["teal"]}},
+{"title":"books read so far","variant":"cumulative","values":{"categories":["Wk 1","Wk 2","Wk 3","Wk 4"],"values":[3,5,2,4],"yName":"Books","labels":true}}
+]
+}

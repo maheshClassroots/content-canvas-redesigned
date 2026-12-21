@@ -1,0 +1,45 @@
+{
+  "ccr": 1,
+  "key": "chart-spread-study",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Does more study go with a higher score?" },
+  "components": [
+    {
+      "id": "study",
+      "slot": "v1",
+      "type": "chart-spread",
+      "variant": "scatter",
+      "values": {
+        "xs": [1, 2, 2, 3, 4, 5, 6],
+        "ys": [30, 42, 38, 50, 61, 66, 78],
+        "xMax": 7,
+        "xStep": 1,
+        "max": 100,
+        "step": 20,
+        "xName": "Hours of study",
+        "yName": "Score",
+        "shown": 0,
+        "tap": "point"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    { "id": "dots", "by": "app", "line": "Each point is one child: hours across, score up.", "do": [ { "move": "plot", "target": { "id": "study" } } ] },
+    { "id": "line", "by": "app", "line": "The trend line runs through the middle of the points.", "do": [ { "move": "trace", "target": { "id": "study" } } ] },
+    {
+      "id": "top",
+      "by": "learner",
+      "line": "Tap the child who studied most.",
+      "expect": { "verb": "pick", "on": { "id": "study", "part": "point" }, "answer": { "index": 6 } },
+      "ladder": { "reply": "Most study is furthest to the right.", "hints": ["Find the point furthest along the hours axis."], "show": "auto" },
+      "right": { "line": "Yes. 6 hours, and the highest score too." }
+    }
+  ],
+  "claim": "A scatter shows pairs; a rising trend line means more of one goes with more of the other."
+}

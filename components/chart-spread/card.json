@@ -1,0 +1,48 @@
+{
+"type":"chart-spread","tier":"domain","status":"core",
+"purpose":"How data spreads: a box plot from its five-number summary, or a scatter of pairs with a trend line.",
+"notFor":["amounts per category (use chart-bar)","single values on a line (use chart-plot dot-plot)"],
+"info":["explanation"],
+"aliases":["variant:chart.box-plot","variant:chart.scatter"],
+"params":{
+"five":{"type":"list","of":{"type":"number"},"minItems":5,"maxItems":5,"default":[2,5,7,9,14],"means":"min, Q1, median, Q3, max"},
+"five2":{"type":"list","of":{"type":"number"},"maxItems":5,"default":[],"means":"a second plot to compare"},
+"series":{"type":"list","of":{"type":"string","maxLength":10},"maxItems":2,"default":["Class A","Class B"],"means":"plot names"},
+"labels":{"type":"boolean","default":false,"means":"the five named"},
+"min":{"type":"number","default":0,"means":"line start"},
+"xs":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":24,"default":[1,2,3,4,5,6],"means":"x of each point"},
+"ys":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":24,"default":[3,4,4,6,7,9],"means":"y of each point"},
+"xMax":{"type":"number","min":0,"default":0,"means":"x scale top (0: auto)"},
+"xStep":{"type":"number","min":0,"default":0,"means":"x step (0: auto)"},
+"max":{"type":"number","min":0,"default":0,"means":"line end or y top (0: auto)"},
+"step":{"type":"number","min":0,"default":0,"means":"step (0: auto)"},
+"trend":{"type":"boolean","default":false,"means":"trend line"},
+"yName":{"type":"string","maxLength":24,"default":"","means":"y name"},
+"xName":{"type":"string","maxLength":24,"default":"","means":"axis name"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":2,"default":["blue","orange"],"means":"hues"},
+"shown":{"type":"integer","min":-1,"default":-1,"means":"points shown (-1 all)"},
+"tap":{"type":"enum","values":["none","mark","point","tick"],"default":"none","means":"picks"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"grow":{"means":"the box opens from the median, whiskers reach out","args":{}},
+"plot":{"means":"points come in one by one","args":{"to":{"type":"integer","min":0,"max":23,"means":"last point"}}},
+"trace":{"means":"the trend line is drawn","args":{}}
+},
+"variants":{
+"box-plot":{"purpose":"min, quartiles, median, max over a number line","params":["five","five2","series","labels","min","max","step","xName","hues","tap"],"parts":["box","whisker","mark","label","tick","tick-label","key","axis","name"],"counts":{"mark":"10","tick":"31"},"verbs":["pick"],"moves":["grow"]},
+"scatter":{"purpose":"(x, y) points on scales from 0, a trend line","params":["xs","ys","xMax","xStep","max","step","trend","yName","xName","shown","tap"],"parts":["point","trend","tick","tick-label","xtick-label","axis","name"],"counts":{"point":"len(xs)","tick":"16"},"verbs":["pick"],"moves":["plot","trace"]}
+},
+"rules":[
+{"id":"rule:csp-order","variants":["box-plot"],"test":"min(five) >= min && (max == 0 || max >= max(five)) && (len(five2) == 0 || min(five2) >= min && (max == 0 || max >= max(five2)))","message":"the line holds the five (drawn in order)","fix":"Set min and max."},
+{"id":"rule:csp-two","variants":["box-plot"],"test":"len(five2) == 0 || len(five2) == 5 && len(series) == 2","message":"a second plot has five values and both are named","fix":"Give five2 and series."},
+{"id":"rule:csp-pairs","variants":["scatter"],"test":"len(xs) == len(ys) && (max == 0 || max >= max(ys)) && (xMax == 0 || xMax >= max(xs))","message":"an x for every y, inside the scales","fix":"Match the lists; raise the tops."},
+{"id":"rule:csp-tap","test":"tap == 'none' || tap == 'tick' || variant == 'box-plot' && tap == 'mark' || variant == 'scatter' && tap == 'point'","message":"box-plot picks a mark, scatter a point","fix":"Change tap."}
+],
+"serves":{"maths-model":["data-handling"],"visual-model":["box-plot","scatter-graph"],"idea":["read","spread","median","compare","correlation"]},
+"examples":[
+{"title":"test marks","variant":"box-plot","values":{"five":[12,18,24,29,38],"min":10,"max":40,"step":5,"xName":"Marks","labels":true}},
+{"title":"two classes","variant":"box-plot","values":{"five":[4,7,9,12,15],"five2":[6,8,11,13,18],"series":["Class A","Class B"],"min":0,"max":20,"step":2,"xName":"Hours"}},
+{"title":"study and score","variant":"scatter","values":{"xs":[1,2,2,3,4,5,6],"ys":[30,42,38,50,61,66,78],"max":100,"step":20,"xMax":7,"xStep":1,"trend":true,"xName":"Hours","yName":"Score"}}
+]
+}

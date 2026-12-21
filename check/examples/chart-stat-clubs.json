@@ -1,0 +1,49 @@
+{
+  "ccr": 1,
+  "key": "chart-stat-clubs",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Which club has the most girls?" },
+  "components": [
+    {
+      "id": "clubs",
+      "slot": "v1",
+      "type": "chart-stat",
+      "variant": "stacked",
+      "values": {
+        "categories": ["Art", "Music", "Sport", "Dance"],
+        "values": [6, 4, 9, 3],
+        "values2": [8, 7, 5, 9],
+        "series": ["Boys", "Girls"],
+        "max": 16,
+        "step": 2,
+        "yName": "Children",
+        "labels": true,
+        "shown": 0,
+        "tap": "bar"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "rise",
+      "by": "app",
+      "line": "Each column stacks the boys, then the girls, on top.",
+      "do": [ { "move": "grow", "target": { "id": "clubs" } } ]
+    },
+    {
+      "id": "most",
+      "by": "learner",
+      "line": "Tap the girls' part of the club with the most girls.",
+      "expect": { "verb": "pick", "on": { "id": "clubs", "part": "bar" }, "answer": { "index": 7 } },
+      "ladder": { "reply": "Look only at the orange parts.", "hints": ["Read each orange part from its bottom to its top."], "show": "auto" },
+      "right": { "line": "Yes. Dance has 9 girls, the most of any club." }
+    }
+  ],
+  "claim": "A stacked column shows each part and the total together, on a scale from 0."
+}
