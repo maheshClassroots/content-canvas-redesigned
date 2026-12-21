@@ -100,7 +100,11 @@ export function draw(ctx) {
       // an underline under the lit digit, placed on the drawn glyph once the svg is in the page
       const u = ctx.s('rect', { class: 'ccr-zl-u', x: W / 2, y: NUM / 2 + ns * 0.52, width: ns * 0.5, height: 4, rx: 2, 'aria-hidden': 'true' });
       svg.append(u);
-      litFix = () => { try { const b = t.childNodes[at].getExtentOfChar ? t.getExtentOfChar(at) : null; if (b) { u.setAttribute('x', b.x + b.width * 0.1); u.setAttribute('width', b.width * 0.8); } } catch { /* not laid out */ } };
+      // measured from the lit digit's own box (not a char index into the whole string), and again once the
+      // web font has loaded, since a fallback face measured first leaves the bar off the digit
+      const lit = t.childNodes[at];
+      const fix = () => { try { const b = lit.getBBox(); if (b && b.width) { u.setAttribute('x', b.x + b.width * 0.1); u.setAttribute('width', b.width * 0.8); } } catch { /* not laid out */ } };
+      litFix = () => { fix(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(fix); };
     }
   }
 

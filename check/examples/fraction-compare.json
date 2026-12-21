@@ -4,7 +4,7 @@
   "band": "upper",
   "profile": "learn",
   "frame": "stack",
-  "flow": "across",
+  "flow": "down",
   "moment": "model",
   "claim": "Two quarters fill the same length as one half.",
   "components": [

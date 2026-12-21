@@ -3,7 +3,7 @@
 // Model space: one cell is 40 units; the frame is the grid plus room for numbers and the axis names,
 // scaled whole into the slot. Text lands at the label step after the scale (ctx.modelText).
 // Parts: grid (the cells), axis[0 x, 1 y], tick-label[i] (x numbers, then y numbers), point[k], point-label[k],
-// guide[k] (dashed leaders, from both axes, of the points guides names), segment[k], line[k], polygon, side-label[k], angle[k].
+// guide[k] (dashed leaders, from both axes, of the points guides names, or a point with guide: true), segment[k], line[k], polygon, side-label[k], angle[k].
 // Verbs: place (a tap on the plane snaps to the nearest crossing; the learner's point is point[len(points)]),
 // pick (a tap on a point or vertex).
 // Moves (packs/motion/kit.js): plot { x, y, name } (leaders draw from the axes, the point drops in),
@@ -42,9 +42,9 @@ ${ALL} .ccr-grp${REST}{--p-fill:var(--h-base);--p-edge:var(--ccr-surface);--p-wi
 
 const PT = /^\s*([A-Za-z]'?)?\s*\(\s*([−-]?\d+(?:\.\d+)?)\s*,\s*([−-]?\d+(?:\.\d+)?)\s*\)\s*$/;
 const nm = (s) => Number(String(s).replace('−', '-'));
-/** A point as written: "A(2, 3)", "(−1, 4)" or { name, x, y } -> { name, x, y } or null. */
+/** A point as written: "A(2, 3)", "(−1, 4)" or { name, x, y, guide } -> { name, x, y, guide } or null (guide: led though unnamed). */
 export function parsePoint(p) {
-  if (p && typeof p === 'object') return Number.isFinite(+p.x) && Number.isFinite(+p.y) ? { name: p.name || '', x: +p.x, y: +p.y } : null;
+  if (p && typeof p === 'object') return Number.isFinite(+p.x) && Number.isFinite(+p.y) ? { name: p.name || '', x: +p.x, y: +p.y, guide: !!p.guide } : null;
   const m = PT.exec(String(p ?? ''));
   return m ? { name: m[1] || '', x: nm(m[2]), y: nm(m[3]) } : null;
 }
@@ -203,7 +203,7 @@ export function draw(ctx) {
     return t;
   };
   const gs = String(v.guides || '');
-  pts.forEach((p, k) => { if (gs === '*' || (p.name && gs.includes(p.name))) guide(p, k); });
+  pts.forEach((p, k) => { if (gs === '*' || p.guide || (p.name && gs.includes(p.name))) guide(p, k); });
   pts.forEach((p, k) => { point(p, k); labelOf(p, k); });
   const n0 = pts.length;
   let mine = null;
@@ -290,7 +290,8 @@ export function draw(ctx) {
         if (!Number.isFinite(x) || !Number.isFinite(y)) return;
         const k = K(), name = args.name || '';
         const list = (Array.isArray(v.points) ? v.points.slice() : []);
-        list.push(name ? `${name}(${x}, ${y})` : `(${x}, ${y})`);
+        // a named point is led through guides; an unnamed one carries its own leaders (guide: true)
+        list.push(name ? `${name}(${x}, ${y})` : { x, y, guide: true });
         ctx.set({ points: list, guides: v.guides === '*' ? '*' : `${v.guides || ''}${name || ''}` });
         if (k.reduced) return;
         const idx = list.length - 1;

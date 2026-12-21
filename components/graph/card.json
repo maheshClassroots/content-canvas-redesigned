@@ -14,7 +14,7 @@
 "every":{"type":"integer","min":1,"max":5,"default":1,"means":"number every n"},
 "xName":{"type":"string","maxLength":3,"default":"x","means":"x axis name"},
 "yName":{"type":"string","maxLength":3,"default":"y","means":"y axis name"},
-"points":{"type":"list","maxItems":10,"means":"\"A(2, 3)\" or {name, x, y}"},
+"points":{"type":"list","maxItems":10,"means":"\"A(2, 3)\" or {name, x, y, guide}"},
 "coords":{"type":"boolean","default":false,"means":"names show (x, y)"},
 "guides":{"type":"string","maxLength":10,"default":"","means":"names led, or *"},
 "segments":{"type":"list","maxItems":8,"means":"segments: \"AB\""},

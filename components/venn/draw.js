@@ -10,8 +10,8 @@
 //   region[r] a region's own fill (figure), cut to its shape; its box is the region's box, so a ring fits it
 //   set[k]    a set's outline (figure); label[k] its name (text); whole[0] the frame (figure)
 //   item[i]   an item (figure: a chip in the tray, a word or number in its region)
-// Verbs: pick { index } a region; place { index } puts the held tray item into a region.
-// Move (own): sort { item } - the waiting items (or the one named) travel from the tray into their regions.
+// Verbs: pick { index } a region (with a tray item waiting, right writes it there); place { index } puts the held tray item into a region.
+// Move (own): sort { item } - the waiting items (or the one named; keep N leaves the last N waiting) travel from the tray into their regions.
 
 import { kit } from '../../packs/motion/kit.js';
 
@@ -24,6 +24,8 @@ export const css = `
 .ccr-board .ccr-vn .ccr-vnr[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--h-fill)}
 .ccr-board .ccr-vn .ccr-vnr[data-deep][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--h-fill2)}
 .ccr-board .ccr-vn .ccr-vnr[data-out][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--ccr-surface)}
+.ccr-vn .ccr-vnx{fill:var(--h-fill);pointer-events:none}
+.ccr-vn .ccr-vnr:is(:not([data-state="default"]),[data-overlay~="emphasis"],[data-flag]) ~ .ccr-vnx{display:none}
 .ccr-vn .ccr-vns{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width)}
 .ccr-board .ccr-vn .ccr-vns[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:3}
 .ccr-board .ccr-vn .ccr-vnw[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-muted);--p-width:2}
@@ -143,10 +145,16 @@ export function draw(ctx) {
     if (!ins.length) el.dataset.out = '';
     if (ins.length > 1 && variant === 'overlap') el.dataset.deep = '';
     if (variant === 'nested' && r % 2 === 0 && r) el.dataset.deep = '';
-    const one = ins.length === 1 ? sets[ins[0]].hue : variant === 'nested' && r ? sets[r - 1].hue : null;
+    // an overlap takes its first set's hue, then a veil of each other set's hue: every overlap its own tint
+    const mix = variant === 'overlap' && ins.length > 1 && ins.every((k) => sets[k].hue);
+    const one = ins.length === 1 || mix ? sets[ins[0]].hue : variant === 'nested' && r ? sets[r - 1].hue : null;
     if (one) el.dataset.hue = one;
     ctx.part(el, { name: 'region', index: r, kind: 'figure', data: { region: r, sets: ins } });
     let g = el;
+    if (mix) {
+      g = ctx.s('g'); g.append(el);
+      ins.slice(1).forEach((k, j) => g.append(ctx.s('rect', { class: 'ccr-vnx', 'data-hue': sets[k].hue, 'fill-opacity': (1 / (j + 2)).toFixed(2), 'aria-hidden': 'true', x: el.getAttribute('x'), y: el.getAttribute('y'), width: el.getAttribute('width'), height: el.getAttribute('height') })));
+    }
     for (const k of outs) { const w = ctx.s('g', { mask: `url(#${id}m${k})` }); w.append(g); g = w; }
     for (const k of ins) { const w = ctx.s('g', { 'clip-path': `url(#${id}c${k})` }); w.append(g); g = w; }
     svg.append(g);
@@ -223,7 +231,8 @@ export function draw(ctx) {
 
   return {
     verbs: {
-      pick({ index } = {}) { last = null; return { value: { index }, target: { part: 'region', index } }; },
+      // a pick with an item waiting in the tray names where that item goes; right, it is written there
+      pick({ index } = {}) { last = held >= 0 ? held : null; return { value: { index }, target: { part: 'region', index } }; },
       place({ index } = {}) { last = held; return { value: { index, item: held }, target: { part: 'region', index } }; },
     },
     judged({ right }) { if (right && last != null) put(last); },
@@ -233,14 +242,14 @@ export function draw(ctx) {
     },
     reveal(ans) {
       const i = ans && typeof ans === 'object' ? ans.index : ans;
-      if (ctx.asked.includes('place')) put(held);
+      put(held);
       return Number.isInteger(i) ? [{ part: 'region', index: i }] : [];
     },
     moves: {
       // sort: the waiting items (or the one named) travel from the tray into their regions.
       async sort(args = {}) {
         const K = kit(ctx);
-        const go = Number.isInteger(args.item) ? [args.item] : waiting;
+        const go = Number.isInteger(args.item) ? [args.item] : waiting.slice(0, waiting.length - int(args.keep, 0, 16, 0));
         const from = go.map((i) => els[i] && [i, +els[i].dataset.x, +els[i].dataset.y]).filter(Boolean);
         keep((i) => go.includes(i));
         if (K.reduced) return;
