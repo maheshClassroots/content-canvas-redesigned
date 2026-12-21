@@ -25,8 +25,9 @@ async function main() {
       const root = (await import('node:url')).fileURLToPath(new URL('..', import.meta.url));
       const env = { ...process.env, ...(flags.includes('--all') ? { ALL: '1' } : {}) };
       const a = spawnSync(process.execPath, [root + 'guide/shots.mjs'], { stdio: 'inherit', env });
+      const m = spawnSync(process.execPath, [root + 'guide/motion.mjs'], { stdio: 'inherit', env });
       const b = spawnSync('python3', [root + 'guide/build.py'], { stdio: 'inherit' });
-      return process.exit(a.status || b.status || 0);
+      return process.exit(a.status || m.status || b.status || 0);
     }
     case 'pointer': return print(await T.pointer());
     case 'find': return print(await T.find(arg(pos[0])));

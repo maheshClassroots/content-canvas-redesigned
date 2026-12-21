@@ -1,0 +1,51 @@
+{
+ "ccr": 1,
+ "key": "motion-replace",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "components": [
+  {
+   "id": "say",
+   "slot": "header",
+   "type": "text",
+   "variant": "line",
+   "values": {
+    "role": "statement",
+    "text": "Three quarters"
+   }
+  },
+  {
+   "id": "bar",
+   "slot": "v1",
+   "type": "fraction",
+   "variant": "bar",
+   "focus": true,
+   "values": {
+    "numerator": 3,
+    "denominator": 4
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "a",
+   "by": "app",
+   "line": "a",
+   "do": [
+    {
+     "move": "replace",
+     "target": {
+      "id": "say"
+     },
+     "args": {
+      "text": "Six eighths",
+      "form": "rise"
+     }
+    }
+   ]
+  }
+ ],
+ "claim": "Three of four equal parts is three quarters."
+}

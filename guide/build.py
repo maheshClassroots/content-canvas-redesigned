@@ -132,7 +132,14 @@ def move_rows():
     def li(m):
         return '<li><code>%s</code><span>%s</span></li>' % (e(m["id"].split(":")[1]), e(m["says"]))
 
-    return "".join(li(m) for m in prim), "".join(li(m) for m in sysm)
+    def clip(m):
+        k = m["id"].split(":")[1]
+        demo = os.path.exists(os.path.join(ROOT, "guide/motion", k + ".json"))
+        frame = ('<div class="stage"><iframe loading="lazy" title="%s, played by the runtime" data-src="motion/demo.html?board=motion-%s&amp;play&amp;bare"></iframe></div>'
+                 '<button type="button" class="replay">Play again</button>' % (e(k), e(k))) if demo else ""
+        return '<figure class="mv">%s<div><code>%s</code><span>%s</span></div></figure>' % (frame, e(k), e(m["says"]))
+
+    return "".join(clip(m) for m in prim), "".join(li(m) for m in sysm)
 
 
 def verb_rows():
@@ -391,6 +398,9 @@ for k, val in {
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
     "N_WIDGETS": str(len(widgets)), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),
+    "FRAMES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["frames"].items()),
+    "ZONES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["zones"].items()),
+    "FLOWS": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["flows"].items()),
 }.items():
     PAGE = PAGE.replace("{{%s}}" % k, val)
 with open(os.path.join(ROOT, "guide", "index.html"), "w") as f:

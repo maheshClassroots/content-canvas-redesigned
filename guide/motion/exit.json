@@ -1,0 +1,50 @@
+{
+ "ccr": 1,
+ "key": "motion-exit",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "components": [
+  {
+   "id": "bar",
+   "slot": "v1",
+   "type": "fraction",
+   "variant": "bar",
+   "focus": true,
+   "values": {
+    "numerator": 3,
+    "denominator": 4
+   }
+  },
+  {
+   "id": "opts",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "values": {
+    "options": [
+     "1/2",
+     "3/4",
+     "2/3"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "a",
+   "by": "app",
+   "line": "a",
+   "do": [
+    {
+     "move": "exit",
+     "target": {
+      "id": "opts"
+     }
+    }
+   ]
+  }
+ ],
+ "claim": "Three of four equal parts is three quarters."
+}

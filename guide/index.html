@@ -125,6 +125,11 @@ ul.chips code{flex:none}
 .ask{font-size:14px;background:var(--room);border-radius:10px;padding:8px 12px;margin-top:10px!important}.ask span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
 .cid{font-size:12px;color:var(--muted)}.snip{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:8px 10px;border-radius:8px;max-height:7em;overflow:auto}
 .old{font-size:12px;color:var(--muted);margin-top:10px!important}
+.hier{list-style:none;counter-reset:h;padding:0;margin:14px 0 24px}.hier li{counter-increment:h;display:grid;grid-template-columns:44px 170px 1fr;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.hier li::before{content:counter(h);font-weight:800;color:var(--v-base)}.hier b{color:var(--ink)}.hier span{color:var(--body)}
+.terms{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin:10px 0 0}.terms dt{font-weight:800;color:var(--ink)}.terms dd{margin:0;color:var(--body)}
+.boardmap{aspect-ratio:16/9;border:2px solid var(--line2);border-radius:14px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:10px;background:var(--surface)}.boardmap .z,.boardmap .v,.boardmap .e{border-radius:10px;padding:8px 12px;font-weight:800;color:var(--ink)}.boardmap small{display:block;font-weight:500;color:var(--muted);font-size:12px}.hz{background:var(--room)}.fz{background:var(--room)}.vz{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;padding:0!important}.vz .v{background:color-mix(in srgb,var(--v-base) 14%,transparent)}.vz .e{background:var(--room)}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:12px 0 20px}.mv{background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}.mv{position:relative}.mv .stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--room)}.mv iframe{position:absolute;left:0;top:0;width:1012px;height:706px;border:0;transform-origin:0 0;pointer-events:none}.replay{position:absolute;top:8px;right:8px;font:700 12px Roboto,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--body);cursor:pointer}.mv div{padding:10px 14px}.mv code{font-weight:800}.mv span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+@media (max-width:980px){.hier li{grid-template-columns:30px 1fr}.hier span{grid-column:2}.terms{grid-template-columns:1fr}}
 .tier{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:3px;margin-left:4px}
 .t-basic{background:var(--v-tint);color:var(--v-edge)}
 .t-domain{background:var(--t-tint);color:var(--t-base)}
@@ -157,16 +162,21 @@ figure{margin:0}
   <div class="grp">Foundations</div>
   <a href="#colour">Colour</a>
   <a href="#type">Type</a>
+  <div class="grp">Layout</div>
+  <a href="#layout">Board and hierarchy</a>
   <a href="#bands">Bands and space</a>
+  <div class="grp">States</div>
   <a href="#states">States and feedback</a>
-  <a href="#motion">Motion</a>
   <a href="#hints">Interaction hints</a>
-  <div class="grp">Library</div>
+  <div class="grp">Components</div>
+  <a href="#anatomy">From token to lesson</a>
   <a href="#components">Maths models</a>
   <a href="#blocks">Building blocks</a>
   <a href="#widgets">Widgets by chapter</a>
   <a href="#compose">Compose your own</a>
   <a href="#boards">Example boards</a>
+  <div class="grp">Motion</div>
+  <a href="#motion">Motion moves</a>
   <div class="grp">Reference</div>
   <a href="#rules">Rules the checks keep</a>
   <a href="#cheatsheet">Cheat sheet</a>
@@ -293,8 +303,46 @@ figure{margin:0}
   </div>
 </section>
 
+<section id="layout">
+  <span class="eyebrow">Layout</span>
+  <h2>A fixed board, solved for you</h2>
+  <p class="lede">Every screen is one board of a fixed size. You say what goes in it and in which zone; the system solves every box. You never place anything by pixels.</p>
+  <h3>The hierarchy</h3>
+  <ol class="hier">
+    <li><b>Board</b><span>One screen of a lesson, drawn at 988 x 555 and 776 x 437, checked on a phone at 667 x 375. It holds one idea and one claim.</span></li>
+    <li><b>Frame</b><span>The board's skeleton. <b>stack</b>: header on top, the visualisation the wide middle band, footer at the foot, on the board&#x27;s centre line. <b>beside</b>: the imagery holds one full-height column; header, explanation and footer stack in the other.</span></li>
+    <li><b>Zone</b><span>A band of the frame with one job. <b>header</b>: the overarching context: a title, a statement, the step, or an anchor. <b>vis</b>: the main learning visual and its explanation, working as one. <b>footer</b>: what supports the explanation now: a cue, a question, choices, entry, recall cards, dialogues, Check.</span></li>
+    <li><b>Flow</b><span>How the visual zone holds its items. <b>one</b>: one item: a visual v1, its explanation e1 under or beside, its control c1. <b>across</b>: 2-4 items in a row at one unit size; relation between two; cK under each; explanations under each, or one e1 at the row end. <b>down</b>: 2-4 cases read down from one start line; each eK beside its vK.</span></li>
+    <li><b>Slot</b><span>A named place in a zone: <code>header</code>, <code>v1</code> (visual), <code>e1</code> (its explanation), <code>c1</code>, <code>footer</code>. A component sits in one slot.</span></li>
+    <li><b>Component</b><span>The piece itself: a model, text, an answer set. See Components.</span></li>
+    <li><b>Part</b><span>A named piece inside a component (a piece of a bar, a tick on a line). Steps, states and moves point at parts.</span></li>
+  </ol>
+  <div class="grid2">
+    <div class="boardmap">
+      <div class="z hz">header<small>context: title, statement, step</small></div>
+      <div class="z vz"><div class="v">v1<small>the visual: takes the room</small></div><div class="e">e1<small>explanation</small></div></div>
+      <div class="z fz">footer<small>cue, question, choices</small></div>
+    </div>
+    <div class="box"><h4>The basic approach</h4><ol>
+      <li>Write the one claim the board shows.</li>
+      <li>Pick the frame: <b>stack</b> for most boards, <b>beside</b> when the picture needs full height.</li>
+      <li>Put the model in <code>v1</code> and mark it <code>focus</code>; the visual gets the room.</li>
+      <li>Add a header only for context, and a footer only for what the learner does now.</li>
+      <li>Set the band once; it decides tap size, sentence size and how much fits.</li>
+      <li>Run the check: overlaps, fill, contrast and fit are measured, not guessed.</li>
+    </ol></div>
+  </div>
+  <h3>Terms</h3>
+  <dl class="terms">
+    <dt>Fill</dt><dd>How much of its zone the visual uses. Too empty or too full fails the check.</dd>
+    <dt>Focus</dt><dd>The one component the board is about. It is drawn largest and never shrinks to fit others.</dd>
+    <dt>Role</dt><dd>What a component does for the lesson: explanation, instruction, context.</dd>
+    <dt>Fit</dt><dd>Making things fit never shrinks type. A board that cannot fit is split into two boards.</dd>
+    <dt>Preset</dt><dd>A one-word layout (frame, flow and settings together) for common boards.</dd>
+  </dl>
+</section>
 <section id="bands">
-  <span class="eyebrow">Foundations</span>
+  <span class="eyebrow">Layout</span>
   <h2>Bands and space</h2>
   <p class="lede">Set the band once on the board. It sets the tap size, the sentence size and how much a board may hold.</p>
   <table><tr><th>Band</th><th>Grades</th><th>Tap target</th><th>Sentence</th><th>Words</th><th>Items</th><th>Steps in view</th></tr>
@@ -312,7 +360,7 @@ figure{margin:0}
 </section>
 
 <section id="states">
-  <span class="eyebrow">Foundations</span>
+  <span class="eyebrow">States</span>
   <h2>States and feedback</h2>
   <p class="lede">Components never paint their own states. You set a state on a part, and the system paints it the same way everywhere.</p>
   <ul class="states"><li><span class="st st-default">default</span>in play, untouched</li>
@@ -323,6 +371,13 @@ figure{margin:0}
 <li><span class="st st-disabled">disabled</span>out of play, no tap</li>
 <li><span class="st st-emphasis">emphasis</span>the one to use now <small>(overlay)</small></li>
 <li><span class="st st-attention">attention</span>look here now (gold ring, one per step) <small>(overlay)</small></li></ul>
+    <h3>Terms</h3>
+  <dl class="terms">
+    <dt>State</dt><dd>One of a few names a part can be in. A part is in exactly one at a time.</dd>
+    <dt>Overlay</dt><dd>Laid over any state for a moment: emphasis for the idea, attention (gold) for where to look now.</dd>
+    <dt>Identity</dt><dd>A part's own hue says what it is. State and focus never change identity; they sit on top.</dd>
+    <dt>Verdict</dt><dd>Green and red mean only right and not yet, and only on what the learner acted on.</dd>
+  </dl>
   <h3>The feedback ladder</h3>
   <div class="grid2">
     <table><tr><th>Learner</th><th>What happens</th></tr>
@@ -335,26 +390,8 @@ figure{margin:0}
   </div>
 </section>
 
-<section id="motion">
-  <span class="eyebrow">Foundations</span>
-  <h2>Motion</h2>
-  <p class="lede">A step never jumps: every change on the board is a move. You name the move; timing, easing and sound come with it, and reduced motion is handled for you.</p>
-  <h3>Primitive moves</h3>
-  <ul class="chips"><li><code>enter</code><span>here: something new is here</span></li><li><code>exit</code><span>gone: this has done its job</span></li><li><code>rest</code><span>look at this one; the rest waits</span></li><li><code>move</code><span>there: this goes there</span></li><li><code>make-room</code><span>make room; close up</span></li><li><code>replace</code><span>changed: this becomes that, in its place</span></li><li><code>transform</code><span>changed: one thing opens into its parts, or parts become one</span></li><li><code>flash</code><span>look: this just changed</span></li><li><code>highlight</code><span>look: this is the idea, while the tutor says it</span></li><li><code>ring</code><span>look here, act here next</span></li><li><code>shake</code><span>not this; not yet</span></li><li><code>bounce</code><span>yes; this landed</span></li><li><code>draw</code><span>connect, underline, construct, cancel, show reach</span></li><li><code>count</code><span>one, two, three</span></li></ul>
-  <h3>System moves</h3>
-  <ul class="chips"><li><code>judge</code><span>yes / not yet, on the thing the learner acted on</span></li><li><code>frame</code><span>this is what is being worked on</span></li><li><code>shade</code><span>this part is the one in use</span></li><li><code>annotate</code><span>this is called, grouped or measured so</span></li><li><code>drag</code><span>you are holding this; it landed; it cannot go there</span></li><li><code>recentre</code><span>nothing (it keeps the board readable)</span></li><li><code>point</code><span>do this here (the act, shown as a ghost)</span></li><li><code>carry</code><span>this value comes from there and goes here</span></li></ul>
-  <div class="flow">
-    <figure><img loading="lazy" src="../review/img/motion-c2h/step-1-corner.png" alt=""><figcaption>Light the corner</figcaption></figure>
-    <figure><img loading="lazy" src="../review/img/motion-c2h/step-5-travel.png" alt=""><figcaption>Travel</figcaption></figure>
-    <figure><img loading="lazy" src="../review/img/motion-c2h/step-7-close.png" alt=""><figcaption>Close into a hexagon</figcaption></figure>
-  </div>
-  <h3>What the learner can do</h3>
-  <p>Learner steps name one of 17 verbs. Each component lists the verbs it takes.</p>
-  <ul class="chips"><li><code>choose</code><span>press one option</span></li><li><code>tap</code><span>press a control or a fact</span></li><li><code>pick</code><span>tap one part</span></li><li><code>place</code><span>put a point or a thing where it belongs</span></li><li><code>sort</code><span>put each thing in its bin</span></li><li><code>match</code><span>put each thing by its partner</span></li><li><code>order</code><span>put the things in order</span></li><li><code>shade</code><span>shade parts of a whole</span></li><li><code>count</code><span>count the things one by one</span></li><li><code>deal</code><span>deal the things into groups</span></li><li><code>key</code><span>key a value on a pad or into a blank</span></li><li><code>fill</code><span>fill a blank of a sequence</span></li><li><code>slide</code><span>slide to a value</span></li><li><code>step</code><span>count up or down on a counter</span></li><li><code>toggle</code><span>switch on or off</span></li><li><code>flip</code><span>turn a card (not judged)</span></li><li><code>commit</code><span>lift a cover (not judged)</span></li></ul>
-</section>
-
 <section id="hints">
-  <span class="eyebrow">Foundations</span>
+  <span class="eyebrow">States</span>
   <h2>Interaction hints</h2>
   <p class="lede">When a learner needs to see how to act, a ghost hand plays the whole act once and rests on its end frame. It never shows the answer. You only ask for it; the system draws it.</p>
   <div class="hints"><figure class="hint"><img loading="lazy" src="../review/img/hints/choose-light.gif" alt="tap to choose hint"><figcaption>tap to choose</figcaption></figure>
@@ -374,8 +411,29 @@ figure{margin:0}
 <figure class="hint"><img loading="lazy" src="../review/img/hints/stretch-light.gif" alt="stretch to a length hint"><figcaption>stretch to a length</figcaption></figure></div>
 </section>
 
+<section id="anatomy">
+  <span class="eyebrow">Components</span>
+  <h2>From token to lesson</h2>
+  <p class="lede">The system is built in layers. Each layer is made only from the one below it, so a choice made once (a colour, a size, a motion) holds everywhere.</p>
+  <ol class="hier">
+    <li><b>Tokens</b><span>Named decisions: hues, type roles, spacing, timing. Never a raw hex, pixel or duration.</span></li>
+    <li><b>Building blocks</b><span>19 locked pieces every board uses: text, options, pads, sliders, surfaces.</span></li>
+    <li><b>Maths models</b><span>47 pictures that carry the maths: fraction bars, number lines, place-value charts. Tuned from a menu of values.</span></li>
+    <li><b>Widgets</b><span>9 ready-made lessons: components and steps fixed and tested, with holes you fill.</span></li>
+    <li><b>Boards</b><span>A screen: components in slots, and the steps that play on them.</span></li>
+  </ol>
+  <h3>Terms</h3>
+  <dl class="terms">
+    <dt>Variant</dt><dd>A kind of a component, chosen by name: a fraction <i>bar</i>, <i>circle</i> or <i>set</i>.</dd>
+    <dt>Values</dt><dd>What you fill in: the numbers and labels. Each has bounds the check enforces.</dd>
+    <dt>Part</dt><dd>A named piece of a component that steps can point at.</dd>
+    <dt>Verb</dt><dd>What the learner can do to it: choose, shade, place, key.</dd>
+    <dt>Move</dt><dd>What the component can show changing: hop, pour, fold.</dd>
+    <dt>Tier</dt><dd>Building block, maths model, widget or open slot: how much is fixed for you.</dd>
+  </dl>
+</section>
 <section id="components">
-  <span class="eyebrow">Library</span>
+  <span class="eyebrow">Components</span>
   <h2>Maths models by strand</h2>
   <p class="lede">Every model the library holds, grouped by the strand it teaches. Find the picture that teaches your idea. Each card shows the model as learners will see it, its id, what it is for, and a spec snippet to paste and tune. Open <b>Ways to use it</b> for its kinds, what the learner can do with it and what it can show moving. New models appear here as soon as they join the library.</p>
   <div class="filters" role="group" aria-label="Find a component or widget">
@@ -432,7 +490,7 @@ figure{margin:0}
 </section>
 
 <section id="blocks">
-  <span class="eyebrow">Library</span>
+  <span class="eyebrow">Components</span>
   <h2>Building blocks</h2>
   <p class="lede">The everyday pieces every screen is made from: words, answer buttons, keypads and frames. You choose them and fill them in; how they look is already decided.</p>
   <div id="blocks-list"><div class="group" id="g-b-text"><h3>Text and notation <small>7</small></h3><p class="gabout">Words, maths notation, facts and tables on the board.</p><div class="comps"><article class="comp" data-tier="basic" data-name="callout callout one short aside beside what it serves: a fact, a pointer label on a part, or a claim someone in the story makes. text and notation fact pointer claim a fact a pointer a claim press a control or a fact claim-card content.claim content.definition content.fact content.key-idea content.note content.popup content.warning"><div class="pic"><img loading="lazy" src="img/c-callout-light.png" alt="Callout"></div><div class="body"><div class="tagrow"><span class="nametag" data-id="callout">Callout</span><code class="cid">callout</code><span class="tier t-basic">Building block</span></div><p class="teaches">Text and notation</p><p>One short aside beside what it serves: a fact, a pointer label on a part, or a claim someone in the story makes.</p><p class="ask"><span>Ask for it</span>&ldquo;a callout showing a fact&rdquo;</p><details><summary>Ways to use it</summary><h5>Use it for</h5><ul class="uses"><li>A fact</li><li>A pointer</li><li>A claim</li></ul><h5>Kinds</h5><ul class="vars"><li><img loading="lazy" src="img/c-callout--fact-light.png" alt="Callout, fact"><div><b>Fact</b><span>A fact aside: fixed teal tint, dotted border</span></div></li><li><img loading="lazy" src="img/c-callout--pointer-light.png" alt="Callout, pointer"><div><b>Pointer</b><span>A pop-up label in the base hue with a tail pointing down at what it marks</span></div></li><li><img loading="lazy" src="img/c-callout--claim-light.png" alt="Callout, claim"><div><b>Claim</b><span>A claim card in the support role (orange) with a &quot;?&quot; badge until judged</span></div></li></ul><h5>The learner can</h5><ul class="uses"><li>Press a control or a fact</li></ul><h5>Not the right choice for</h5><ul class="uses"><li>The working itself (use working)</li><li>The question (use text)</li><li>A definition (use text aside)</li></ul><p class="old">In the old catalogue: claim-card, content.claim, content.definition, content.fact, content.key-idea, content.note, content.popup, content.warning</p></details></div></article>
@@ -458,7 +516,7 @@ figure{margin:0}
 </section>
 
 <section id="widgets">
-  <span class="eyebrow">Library</span>
+  <span class="eyebrow">Components</span>
   <h2>Widgets by chapter</h2>
   <p class="lede">Ready-made lessons: the steps are already worked out and tested, you only provide the numbers and words. Find your chapter and start here first. Open <b>What you provide</b> to see exactly what to give.</p>
   <div id="widgets-list"><div class="group" id="g-c-CBG04P1C03"><h3>Grade 4: Pattern Around Us <small>2</small></h3><p class="gabout">CBG04P1C03 · algebra, number</p><div class="comps"><article class="comp wid" data-tier="widget" data-name="column-sum column sum a sum worked in columns: the app works the first columns with their carries or borrows, then the learner keys the whole answer on a pad into the ? under the line. pad working title claim rows op worked answer mode digits hue lines reply hints pattern around us"><div class="pic"><img loading="lazy" src="img/w-column-sum-light.png" alt="Column sum"></div><div class="body"><div class="tagrow"><span class="nametag" data-id="column-sum">Column sum</span><code class="cid">column-sum</code><span class="tier t-widget">Ready-made lesson</span></div><p>A sum worked in columns: the app works the first columns with their carries or borrows, then the learner keys the whole answer on a pad into the ? under the line.</p><p class="meta">Built from pad, working</p><details><summary>What you provide</summary><ul class="uses"><li>The one sentence the board shows</li><li>The numbers, top to bottom, places aligned on the point (subtract and multiply: two rows, times by one digit)</li><li>The operation</li><li>The whole answer as the learner keys it (&quot;532&quot;, &quot;16.15&quot;)</li><li>The pad: whole, or decimal (a point key)</li><li>Most digits the pad lets in; at least the answer&#x27;s digits</li><li>What the tutor says: look (the sum appears), ask (key the answer), right</li><li>Said after the first wrong try; nothing moves</li></ul><h5>If you like</h5><ul class="uses"><li>A short header over the sum</li><li>The columns the app works first, ones first, each { id, line }; one carry move per entry. The places left are the ones the learner fills</li><li>The carries&#x27; hue (a hue name)</li><li>Up to two hints, the 2nd and 3rd rungs; then the answer is shown</li></ul><h5>Not the right choice for</h5><ul class="uses"><li>Lines of working, one change per line (use working.lines on its own board)</li><li>Long division (working.division)</li><li>A sum asked about a picture (use question-and-answer)</li></ul></details></div></article>
@@ -502,7 +560,7 @@ figure{margin:0}
 </section>
 
 <section id="compose">
-  <span class="eyebrow">Library</span>
+  <span class="eyebrow">Components</span>
   <h2>Compose your own</h2>
   <p class="lede">When the library has no model for your idea, compose one: shapes in a box, with parts you name. The learner can tap, pick, shade and place those parts, and you can animate them, all with the system's paint, type and motion.</p>
   <div class="grid2">
@@ -549,7 +607,7 @@ figure{margin:0}
 </section>
 
 <section id="boards">
-  <span class="eyebrow">Library</span>
+  <span class="eyebrow">Components</span>
   <h2>Example boards</h2>
   <p class="lede">Real boards drawn by the runtime, each in both themes. Every one passes the drawn checks.</p>
   <div class="boards"><figure class="board"><div class="pair"><img loading="lazy" src="img/b-ask-pick-light.png" alt="Question with options, light"><img loading="lazy" src="img/b-ask-pick-dark.png" alt="Question with options, dark"></div><figcaption><b>Question with options</b> A statement, a button and an answer set in the footer.</figcaption></figure>
@@ -560,6 +618,21 @@ figure{margin:0}
 <figure class="board"><div class="pair"><img loading="lazy" src="img/b-compose-balance-tip-light.png" alt="Composed: a tipping balance, light"><img loading="lazy" src="img/b-compose-balance-tip-dark.png" alt="Composed: a tipping balance, dark"></div><figcaption><b>Composed: a tipping balance</b> Built in the open slot from shapes and named parts.</figcaption></figure></div>
 </section>
 
+<section id="motion">
+  <span class="eyebrow">Motion</span>
+  <h2>The model moves. Nothing else does.</h2>
+  <p class="lede">A step never jumps: every change on the board is a move with a meaning. You name the move; timing, easing and sound come with it, and reduced motion is handled for you. Each demo below is the runtime itself playing that move, live; it replays while in view.</p>
+  <h3>Primitive moves</h3>
+  <div class="moves"><figure class="mv"><div class="stage"><iframe loading="lazy" title="enter, played by the runtime" data-src="motion/demo.html?board=motion-enter&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>enter</code><span>here: something new is here</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="exit, played by the runtime" data-src="motion/demo.html?board=motion-exit&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>exit</code><span>gone: this has done its job</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="rest, played by the runtime" data-src="motion/demo.html?board=motion-rest&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>rest</code><span>look at this one; the rest waits</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="move, played by the runtime" data-src="motion/demo.html?board=motion-move&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>move</code><span>there: this goes there</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="make-room, played by the runtime" data-src="motion/demo.html?board=motion-make-room&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>make-room</code><span>make room; close up</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="replace, played by the runtime" data-src="motion/demo.html?board=motion-replace&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>replace</code><span>changed: this becomes that, in its place</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="transform, played by the runtime" data-src="motion/demo.html?board=motion-transform&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>transform</code><span>changed: one thing opens into its parts, or parts become one</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="flash, played by the runtime" data-src="motion/demo.html?board=motion-flash&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>flash</code><span>look: this just changed</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="highlight, played by the runtime" data-src="motion/demo.html?board=motion-highlight&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>highlight</code><span>look: this is the idea, while the tutor says it</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="ring, played by the runtime" data-src="motion/demo.html?board=motion-ring&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>ring</code><span>look here, act here next</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="shake, played by the runtime" data-src="motion/demo.html?board=motion-shake&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>shake</code><span>not this; not yet</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="bounce, played by the runtime" data-src="motion/demo.html?board=motion-bounce&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>bounce</code><span>yes; this landed</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="draw, played by the runtime" data-src="motion/demo.html?board=motion-draw&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>draw</code><span>connect, underline, construct, cancel, show reach</span></div></figure><figure class="mv"><div class="stage"><iframe loading="lazy" title="count, played by the runtime" data-src="motion/demo.html?board=motion-count&amp;play&amp;bare"></iframe></div><button type="button" class="replay">Play again</button><div><code>count</code><span>one, two, three</span></div></figure></div>
+  <h3>System moves</h3>
+  <p>Played by the system around the learner's actions; you rarely ask for them.</p>
+  <ul class="chips"><li><code>judge</code><span>yes / not yet, on the thing the learner acted on</span></li><li><code>frame</code><span>this is what is being worked on</span></li><li><code>shade</code><span>this part is the one in use</span></li><li><code>annotate</code><span>this is called, grouped or measured so</span></li><li><code>drag</code><span>you are holding this; it landed; it cannot go there</span></li><li><code>recentre</code><span>nothing (it keeps the board readable)</span></li><li><code>point</code><span>do this here (the act, shown as a ghost)</span></li><li><code>carry</code><span>this value comes from there and goes here</span></li></ul>
+  <h3>Model moves</h3>
+  <p>Each maths model adds its own moves (a hop on a line, a pour between jugs, a fold of a net). Open <b>Ways to use it</b> on a model to see them.</p>
+  <h3>What the learner can do</h3>
+  <p>Learner steps name one of 17 verbs. Each component lists the verbs it takes.</p>
+  <ul class="chips"><li><code>choose</code><span>press one option</span></li><li><code>tap</code><span>press a control or a fact</span></li><li><code>pick</code><span>tap one part</span></li><li><code>place</code><span>put a point or a thing where it belongs</span></li><li><code>sort</code><span>put each thing in its bin</span></li><li><code>match</code><span>put each thing by its partner</span></li><li><code>order</code><span>put the things in order</span></li><li><code>shade</code><span>shade parts of a whole</span></li><li><code>count</code><span>count the things one by one</span></li><li><code>deal</code><span>deal the things into groups</span></li><li><code>key</code><span>key a value on a pad or into a blank</span></li><li><code>fill</code><span>fill a blank of a sequence</span></li><li><code>slide</code><span>slide to a value</span></li><li><code>step</code><span>count up or down on a counter</span></li><li><code>toggle</code><span>switch on or off</span></li><li><code>flip</code><span>turn a card (not judged)</span></li><li><code>commit</code><span>lift a cover (not judged)</span></li></ul>
+</section>
 <section id="rules">
   <span class="eyebrow">Reference</span>
   <h2>Rules the checks keep</h2>
@@ -621,6 +694,12 @@ node bin/ccr.mjs mcp</pre>
   const q = document.getElementById('q');
   const apply = () => { const t = q.value.trim().toLowerCase(); document.querySelectorAll('.comp').forEach((c) => { c.hidden = !!t && !c.dataset.name.includes(t); }); document.querySelectorAll('.group').forEach((g) => { g.hidden = !!t && ![...g.querySelectorAll('.comp')].some((c) => !c.hidden); }); };
   q.oninput = apply;
+  const mvTheme = () => (root.dataset.theme === 'dark' ? '&theme=dark' : '');
+  const play = (f) => { f.src = f.dataset.src + mvTheme() + '&t=' + Date.now(); };
+  const fit = () => document.querySelectorAll('.mv .stage').forEach((s) => { const k = s.clientWidth / 1012; s.firstElementChild.style.transform = `translate(0, ${-75 * k}px) scale(${k})`; });
+  addEventListener('resize', fit); fit();
+  const seen = new IntersectionObserver((es) => es.forEach((en) => { const f = en.target; clearInterval(f._t); if (en.isIntersecting) { play(f); f._t = setInterval(() => play(f), 5000); } }), { rootMargin: '0px' });
+  document.querySelectorAll('.mv iframe').forEach((f) => { seen.observe(f); f.closest('.mv').querySelector('.replay').onclick = () => play(f); });
   const links = [...document.querySelectorAll('nav.side a')];
   const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach((s) => io.observe(s));
