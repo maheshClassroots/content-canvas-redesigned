@@ -1,0 +1,45 @@
+{
+"type":"chart-bar","tier":"domain","status":"core",
+"purpose":"A bar chart on a scale from 0: one series, two with a key, or a histogram.",
+"notFor":["parts of one whole (use chart-round)","symbols standing for n (use chart-plot)","a bar model of a sum (use tape)"],
+"info":["explanation"],
+"aliases":["type:chart","variant:chart.bar","variant:chart.double-bar","variant:chart.histogram","variant:chart.frequency"],
+"params":{
+"categories":{"type":"list","of":{"type":"string","maxLength":10},"minItems":2,"maxItems":8,"default":["Mon","Tue","Wed","Thu"],"means":"categories"},
+"values":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":8,"default":[4,7,5,8],"means":"bar heights"},
+"values2":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":8,"default":[3,5,6,4],"means":"second series"},
+"series":{"type":"list","of":{"type":"string","maxLength":10},"minItems":2,"maxItems":2,"default":["Boys","Girls"],"means":"key names"},
+"edges":{"type":"list","of":{"type":"number","min":0},"minItems":3,"maxItems":9,"default":[0,10,20,30,40],"means":"class edges, one more than values"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":2,"default":["blue","orange"],"means":"series hues"},
+"max":{"type":"number","min":0,"default":0,"means":"scale top (0: auto)"},
+"step":{"type":"number","min":0,"default":0,"means":"tick step (0: auto)"},
+"yName":{"type":"string","maxLength":24,"default":"","means":"scale name"},
+"xName":{"type":"string","maxLength":24,"default":"","means":"axis name"},
+"labels":{"type":"boolean","default":false,"means":"values shown"},
+"shown":{"type":"integer","min":-1,"default":-1,"means":"bars risen (-1 all)"},
+"guide":{"type":"integer","min":-1,"default":-1,"means":"read line"},
+"tap":{"type":"enum","values":["none","bar","tick"],"default":"none","means":"picks"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"grow":{"means":"bars rise from the axis","args":{"to":{"type":"integer","min":0,"max":7,"means":"last bar risen"}}},
+"read":{"means":"dashed line, bar top to scale","args":{"index":{"type":"integer","min":0,"max":15,"required":true,"means":"bar"}}}
+},
+"variants":{
+"bar":{"purpose":"one series","params":["categories","values","hues","max","step","yName","xName","labels","shown","guide","tap"],"parts":["bar","value","tick","tick-label","category","axis","guide","name"],"counts":{"bar":"len(values)","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["grow","read"]},
+"double-bar":{"purpose":"two series side by side, a key","params":["categories","values","values2","series","max","step","yName","labels","shown","guide","tap"],"parts":["bar","value","tick","tick-label","category","key","axis","guide","name"],"counts":{"bar":"2 * len(values)","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["grow","read"]},
+"histogram":{"purpose":"touching bars over class intervals","params":["values","edges","hues","max","step","yName","xName","labels","shown","guide","tap"],"parts":["bar","value","tick","tick-label","category","axis","guide","name"],"counts":{"bar":"len(values)","tick":"16","category":"len(edges)"},"verbs":["pick"],"moves":["grow","read"]}
+},
+"rules":[
+{"id":"rule:chb-cats","variants":["bar","double-bar"],"test":"len(categories) == len(values)","message":"a value per category","fix":"Match the lists."},
+{"id":"rule:chb-two","variants":["double-bar"],"test":"len(values2) == len(values)","message":"a second value per category","fix":"Match the lists."},
+{"id":"rule:chb-edges","variants":["histogram"],"test":"len(edges) == len(values) + 1","message":"edges are one more than values","fix":"Add an edge."},
+{"id":"rule:chb-scale","test":"max == 0 || max >= max(values) && max >= max(values2) && (step == 0 || int(max / step * 1000 + 0.5) % 1000 == 0 && max / step <= 15)","message":"the scale holds every bar in whole steps (at most 15)","fix":"Raise max or change step."}
+],
+"serves":{"maths-model":["data-handling"],"visual-model":["bar-chart","double-bar-chart","histogram"],"idea":["read","compare","most"]},
+"examples":[
+{"title":"days of rain","variant":"bar","values":{"yName":"Days","labels":true}},
+{"title":"boys and girls","variant":"double-bar","values":{"categories":["Cricket","Football","Kabaddi","Chess"],"values":[12,8,5,6],"values2":[6,9,7,8],"yName":"Children"}},
+{"title":"heights","variant":"histogram","values":{"values":[3,8,12,5],"edges":[120,130,140,150,160],"xName":"Height (cm)","yName":"Children","hues":["teal"]}}
+]
+}

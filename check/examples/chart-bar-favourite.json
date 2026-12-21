@@ -1,0 +1,46 @@
+{
+  "ccr": 1,
+  "key": "chart-bar-favourite",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Which game do most children like?" },
+  "components": [
+    {
+      "id": "games",
+      "slot": "v1",
+      "type": "chart-bar",
+      "variant": "bar",
+      "values": {
+        "categories": ["Cricket", "Football", "Kabaddi", "Chess", "Kho-kho"],
+        "values": [14, 9, 6, 4, 8],
+        "max": 16,
+        "step": 2,
+        "yName": "Children",
+        "shown": 0,
+        "tap": "bar"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "rise",
+      "by": "app",
+      "line": "Each bar rises to the number of children who chose that game.",
+      "do": [ { "move": "grow", "target": { "id": "games" } } ]
+    },
+    {
+      "id": "most",
+      "by": "learner",
+      "line": "Tap the bar for the game most children like.",
+      "expect": { "verb": "pick", "on": { "id": "games", "part": "bar" }, "answer": { "index": 0 } },
+      "ladder": { "reply": "Look for the tallest bar.", "hints": ["Which bar reaches highest on the scale?"], "show": "auto" },
+      "right": { "line": "Yes. Cricket is tallest: 14 children chose it." }
+    }
+  ],
+  "claim": "The tallest bar shows the most, read on a scale that starts at 0."
+}

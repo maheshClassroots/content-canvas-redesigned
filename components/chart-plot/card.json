@@ -1,0 +1,46 @@
+{
+"type":"chart-plot","tier":"domain","status":"core",
+"purpose":"A chart of marks: a pictogram (a symbol stands for n), a dot plot, or a line graph on a scale from 0.",
+"notFor":["bars (use chart-bar)","parts of one whole (use chart-round)"],
+"info":["explanation"],
+"aliases":["variant:chart.pictogram","variant:chart.dot-plot","variant:chart.line"],
+"params":{
+"categories":{"type":"list","of":{"type":"string","maxLength":10},"minItems":2,"maxItems":8,"default":["Mon","Tue","Wed","Thu"],"means":"categories"},
+"values":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":8,"default":[6,10,4,8],"means":"values"},
+"per":{"type":"number","min":1,"max":1000,"default":2,"means":"one symbol stands for"},
+"symbol":{"type":"enum","values":["circle","square","star"],"default":"circle","means":"symbol"},
+"unit":{"type":"string","maxLength":12,"default":"","means":"key word, like books"},
+"data":{"type":"list","of":{"type":"number"},"minItems":1,"maxItems":30,"default":[2,3,3,4,4,4,5,6],"means":"one dot per value"},
+"min":{"type":"number","default":0,"means":"line start"},
+"max":{"type":"number","min":0,"default":0,"means":"line end or scale top (0: auto)"},
+"step":{"type":"number","min":0,"default":0,"means":"tick step (0: auto)"},
+"yName":{"type":"string","maxLength":24,"default":"","means":"scale name"},
+"xName":{"type":"string","maxLength":24,"default":"","means":"axis name"},
+"hue":{"type":"hue","means":"hue"},
+"shown":{"type":"integer","min":-1,"default":-1,"means":"rows, dots or points shown (-1 all)"},
+"tap":{"type":"enum","values":["none","row","tick","point"],"default":"none","means":"picks"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"stack":{"means":"symbols or dots come in one by one","args":{"to":{"type":"integer","min":0,"max":29,"means":"last row or dot"}}},
+"trace":{"means":"the line is drawn point to point","args":{}}
+},
+"variants":{
+"pictogram":{"purpose":"rows of symbols, a key","params":["categories","values","per","symbol","unit","hue","shown","tap"],"parts":["row","symbol","category","key"],"counts":{"row":"len(categories)","category":"len(categories)"},"verbs":["pick"],"moves":["stack"]},
+"dot-plot":{"purpose":"dots stacked over a number line","params":["data","min","max","step","xName","hue","shown","tap"],"parts":["dot","tick","tick-label","axis","name"],"counts":{"dot":"len(data)","tick":"31"},"verbs":["pick"],"moves":["stack"]},
+"line":{"purpose":"points joined, on a scale from 0","params":["categories","values","max","step","yName","xName","hue","shown","tap"],"parts":["point","segment","tick","tick-label","category","axis","name"],"counts":{"point":"len(values)","tick":"16","category":"len(categories)"},"verbs":["pick"],"moves":["trace"]}
+},
+"rules":[
+{"id":"rule:chp-cats","variants":["pictogram","line"],"test":"len(categories) == len(values)","message":"a value per category","fix":"Match the lists."},
+{"id":"rule:chp-half","variants":["pictogram"],"test":"len(categories) <= 6 && int(sum(values) * 2 / per * 1000 + 0.5) % 1000 == 0 && max(values) / per <= 12","message":"at most 6 rows of at most 12 symbols, each value whole or half symbols","fix":"Change per."},
+{"id":"rule:chp-tap","test":"tap == 'none' || variant == 'pictogram' && tap == 'row' || variant == 'dot-plot' && tap == 'tick' || variant == 'line' && (tap == 'tick' || tap == 'point')","message":"this chart takes another pick","fix":"pictogram row, dot-plot tick, line tick or point."},
+{"id":"rule:chp-dots","variants":["dot-plot"],"test":"min(data) >= min && (max == 0 || max >= max(data)) && (step == 0 && max(data) - min <= 30 || step > 0 && max(max, max(data)) - min <= 30 * step)","message":"the line holds every dot, at most 30 steps","fix":"Give min, max and step."},
+{"id":"rule:chp-scale","variants":["line"],"test":"max == 0 || max >= max(values)","message":"the scale holds every point","fix":"Raise max."}
+],
+"serves":{"maths-model":["data-handling"],"visual-model":["pictogram","dot-plot","line-graph"],"idea":["read","compare","most","change"]},
+"examples":[
+{"title":"books read","variant":"pictogram","values":{"categories":["Asha","Ravi","Meena"],"values":[8,5,6],"per":2,"unit":"books","hue":"teal"}},
+{"title":"goals scored","variant":"dot-plot","values":{"data":[0,1,1,2,2,2,3,4],"min":0,"max":5,"step":1,"xName":"Goals"}},
+{"title":"noon temperature","variant":"line","values":{"categories":["Mon","Tue","Wed","Thu","Fri"],"values":[28,31,30,34,32],"max":40,"step":5,"yName":"Degrees","hue":"orange"}}
+]
+}

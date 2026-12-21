@@ -1,0 +1,47 @@
+{
+  "ccr": 1,
+  "key": "chart-plot-pictogram",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Books read this month" },
+  "components": [
+    {
+      "id": "books",
+      "slot": "v1",
+      "type": "chart-plot",
+      "variant": "pictogram",
+      "hue": "teal",
+      "values": {
+        "categories": ["Asha", "Ravi", "Meena", "Kiran"],
+        "values": [8, 5, 10, 6],
+        "per": 2,
+        "symbol": "square",
+        "unit": "books",
+        "shown": 0,
+        "tap": "row"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "fill",
+      "by": "app",
+      "line": "Each square stands for 2 books. Half a square is 1 book.",
+      "do": [ { "move": "stack", "target": { "id": "books" } } ]
+    },
+    {
+      "id": "five",
+      "by": "learner",
+      "line": "Tap the child who read 5 books.",
+      "expect": { "verb": "pick", "on": { "id": "books", "part": "row" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Count 2 for each square and 1 for a half.", "hints": ["Two and a half squares make 2 + 2 + 1."], "show": "auto" },
+      "right": { "line": "Yes. Ravi has 2 squares and a half: 2 + 2 + 1 = 5 books." }
+    }
+  ],
+  "claim": "In a pictogram each symbol stands for the number in the key, and half a symbol for half of it."
+}

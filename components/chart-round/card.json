@@ -1,0 +1,33 @@
+{
+"type":"chart-round","tier":"domain","status":"core",
+"purpose":"A pie or donut chart: each slice is its share of the whole, named in a key.",
+"notFor":["amounts read on a scale (use chart-bar)","equal parts of a shape (use fraction)"],
+"info":["explanation"],
+"aliases":["variant:chart.pie","variant:chart.donut"],
+"params":{
+"categories":{"type":"list","of":{"type":"string","maxLength":12},"minItems":2,"maxItems":6,"default":["Walk","Bus","Cycle","Car"],"means":"slice names"},
+"values":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":6,"default":[12,8,6,4],"means":"slice amounts"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":6,"default":["blue","orange","pink","teal"],"means":"slice hues"},
+"show":{"type":"enum","values":["none","value","percent"],"default":"value","means":"key shows"},
+"centre":{"type":"string","maxLength":12,"default":"","means":"donut centre word"},
+"shown":{"type":"integer","min":-1,"default":-1,"means":"slices shown (-1 all)"},
+"tap":{"type":"enum","values":["none","slice"],"default":"none","means":"picks"}
+},
+"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"sector":{"means":"slices sweep round one after another","args":{"to":{"type":"integer","min":0,"max":5,"means":"last slice"}}}
+},
+"variants":{
+"pie":{"purpose":"slices of a circle","params":["categories","values","hues","show","shown","tap"],"parts":["slice","key"],"counts":{"slice":"len(values)","key":"len(values)"},"verbs":["pick"],"moves":["sector"]},
+"donut":{"purpose":"slices of a ring, a word in the centre","params":["categories","values","hues","show","centre","shown","tap"],"parts":["slice","key","centre"],"counts":{"slice":"len(values)","key":"len(values)"},"verbs":["pick"],"moves":["sector"]}
+},
+"rules":[
+{"id":"rule:chr-cats","test":"len(categories) == len(values) && sum(values) > 0","message":"a name per slice, some amount","fix":"Match the lists."}
+],
+"serves":{"maths-model":["data-handling"],"visual-model":["pie-chart","donut-chart"],"idea":["share","part-of-whole"]},
+"examples":[
+{"title":"how we come to school","variant":"pie"},
+{"title":"a day in hours","variant":"donut","values":{"categories":["Sleep","School","Play","Other"],"values":[8,6,3,7],"centre":"24 hours","show":"value"}},
+{"title":"in percent","variant":"pie","values":{"categories":["Rice","Wheat","Millet"],"values":[50,30,20],"show":"percent","hues":["teal","orange","violet"]}}
+]
+}

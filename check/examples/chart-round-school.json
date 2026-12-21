@@ -1,0 +1,44 @@
+{
+  "ccr": 1,
+  "key": "chart-round-school",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "How 20 children come to school" },
+  "components": [
+    {
+      "id": "pie",
+      "slot": "v1",
+      "type": "chart-round",
+      "variant": "pie",
+      "values": {
+        "categories": ["Walk", "Bus", "Cycle", "Car"],
+        "values": [10, 5, 3, 2],
+        "show": "value",
+        "shown": 0,
+        "tap": "slice"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "sweep",
+      "by": "app",
+      "line": "Each slice is as big as its share of the 20 children.",
+      "do": [ { "move": "sector", "target": { "id": "pie" } } ]
+    },
+    {
+      "id": "quarter",
+      "by": "learner",
+      "line": "Tap the slice that is one quarter of the class.",
+      "expect": { "verb": "pick", "on": { "id": "pie", "part": "slice" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "A quarter of 20 is 20 shared into 4 equal parts.", "hints": ["Find the slice for 5 children."], "show": "auto" },
+      "right": { "line": "Yes. Bus is 5 of 20, one quarter of the circle." }
+    }
+  ],
+  "claim": "In a pie chart each slice is its share of the whole circle."
+}
