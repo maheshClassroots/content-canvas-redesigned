@@ -1,0 +1,38 @@
+{
+  "ccr": 1,
+  "key": "equation-compare",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Judge without working it out: 17 grows by 2 to 19 and 38 stays, so the left side is less.",
+  "header": { "title": "Which sign goes between?" },
+  "components": [
+    {
+      "id": "eq",
+      "slot": "v1",
+      "type": "equation",
+      "preset": "compare-arcs",
+      "values": { "keys": true },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Both sides start with 38. Look at what changes.",
+      "do": [{ "move": "work", "target": { "id": "eq" } }]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Tap the sign that goes between.",
+      "expect": { "verb": "pick", "on": { "id": "eq", "part": "key" }, "answer": { "index": 0 } },
+      "ladder": { "reply": "The right side adds 2 more.", "hints": ["Adding more makes a side bigger."], "show": "auto" },
+      "right": { "line": "Yes. 38 + 17 is less than 38 + 19." }
+    }
+  ]
+}

@@ -16,6 +16,7 @@
       } },
     "pick": { "means": "tap one part", "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 },
       "by": {
+        "equation": { "part": "key", "answer": { "index": "index:key" }, "reach": [ { "test": "keys", "says": "the sign keys show only with keys: true" } ] },
         "unit-walk": { "part": "tick", "answer": { "index": "index:tick" }, "reach": [ { "test": "tap == 'pick'", "says": "the walk takes a pick only with tap: \"pick\"" } ] },
         "reference-compare": { "part": "card", "answer": { "index": "index:card" }, "reach": [ { "test": "tap == 'pick'", "says": "the cards take a pick only with tap: \"pick\"" } ] },
         "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
@@ -43,6 +44,9 @@
       } },
     "place": { "means": "put a point or a thing where it belongs", "answer": { "index": "index:tick", "value": "num" }, "example": { "value": "3/4" },
       "by": {
+        "venn": { "part": "region", "answer": { "index": "index:region" }, "bare": "index", "example": { "index": 3 } },
+        "graph": { "part": "point", "answer": { "x": "num", "y": "num", "value": "text" }, "example": { "x": 2, "y": 3 }, "reach": [ { "test": "tap == 'place'", "says": "the plane takes a place only with tap: \"place\"" } ] },
+        "transform": { "part": "node", "answer": { "index": "index:node" }, "bare": "index", "example": { "index": 0 } },
         "place-value": { "part": "column", "answer": { "index": "index:@", "digit": "text" }, "bare": "index", "example": { "index": 1 },
           "reach": [ { "test": "tap == 'place'", "says": "the places take cards only with tap: \"place\"" } ] },
         "compose": { "answer": { "index": "index:@" }, "bare": "index", "example": { "index": 0 }, "reach": [ { "test": "drag", "says": "a place needs drag: the part the learner moves" } ] },

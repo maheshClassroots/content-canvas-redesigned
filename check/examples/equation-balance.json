@@ -1,0 +1,52 @@
+{
+  "ccr": 1,
+  "key": "equation-balance",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Do the same to both sides and the equation stays balanced: 3x + 4 = 19 becomes 3x = 15, then x = 5.",
+  "header": { "title": "Solve it a step at a time" },
+  "components": [
+    {
+      "id": "eq",
+      "slot": "v1",
+      "type": "equation",
+      "preset": "solve",
+      "values": { "done": 1 },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "c1",
+      "type": "pad",
+      "variant": "keys",
+      "values": { "mode": "whole", "digits": 1, "answer": "5", "blank": "eq", "point": "up" },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "by": "app",
+      "line": "Take 4 from both sides.",
+      "do": [{ "move": "balance", "target": { "id": "eq" }, "args": { "op": "− 4" } }]
+    },
+    {
+      "id": "share",
+      "by": "app",
+      "line": "Now divide both sides by 3.",
+      "do": [{ "move": "balance", "target": { "id": "eq" }, "args": { "op": "÷ 3" } }]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "Key in x.",
+      "expect": { "verb": "key", "on": "keys", "answer": 5 },
+      "ladder": { "reply": "3 times what is 15?", "show": "auto" },
+      "right": { "line": "Yes, x is 5." }
+    }
+  ]
+}

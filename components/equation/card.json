@@ -1,0 +1,48 @@
+{
+"type":"equation","tier":"domain","status":"core",
+"purpose":"Two expressions facing each other: the sign decided, each side worked, solved a step at a time keeping balance, a letter replaced by its value.",
+"notFor":["column sums or long division (use working)","a sentence with one blank (use blank)","a pan balance picture (use compose)"],
+"info":["explanation"],
+"aliases":["type:equation"],
+"params":{
+"left":{"type":"string","maxLength":24,"default":"38 + 17","means":"compare: the left side; substitute: the expression (? is the blank)"},
+"right":{"type":"string","maxLength":24,"default":"38 + 19","means":"compare: the right side"},
+"sign":{"type":"enum","values":["?","=","<",">"],"default":"?","means":"compare: the sign between (? an open gap)"},
+"keys":{"type":"boolean","default":false,"means":"compare: the sign keys < = > to pick"},
+"under":{"type":"list","of":{"type":"string","maxLength":8},"maxItems":2,"default":[],"means":"compare: each side's value, written under it"},
+"arcs":{"type":"list","of":{"type":"string","maxLength":6},"maxItems":3,"default":[],"means":"compare: the change from the k-th number on the left to the k-th on the right"},
+"lines":{"type":"list","of":{"type":"string","maxLength":24},"minItems":2,"maxItems":5,"default":["3x + 4 = 19","3x = 15","x = ?"],"means":"balance: one line per step, aligned on the sign"},
+"ops":{"type":"list","of":{"type":"string","maxLength":6},"maxItems":4,"default":["− 4","÷ 3"],"means":"balance: the operation done to both sides between lines"},
+"letter":{"type":"string","maxLength":1,"default":"a","means":"substitute: the letter"},
+"number":{"type":"string","maxLength":5,"default":"4","means":"substitute: its value"},
+"done":{"type":"integer","min":0,"max":5,"default":0,"means":"compare: 1 arcs and values shown; balance, substitute: lines shown (0 all)"},
+"value":{"type":"string","maxLength":8,"default":"","means":"the answer keyed into the ?"},
+"hue":{"type":"hue","means":"arcs, values under, the tag"}
+},
+"moves":{
+"work":{"means":"compare: the change arcs draw, then each side's value writes in","args":{}},
+"decide":{"means":"compare: the sign writes into the gap","args":{"sign":{"type":"string","required":true,"means":"< = or >"}}},
+"balance":{"means":"balance: the same operation arcs on each side, then the next line writes in","args":{"op":{"type":"string","maxLength":6,"maths":true,"means":"the operation (default: ops)"}}},
+"substitute":{"means":"substitute: the value travels onto the letter; called again, the value is worked","args":{"letter":{"type":"string","maxLength":1,"means":"the letter"},"number":{"type":"string","maxLength":5,"means":"its value"}}}
+},
+"variants":{
+"compare":{"purpose":"two sides and the sign between; values under, change arcs, a blank that balances","params":["left","right","sign","keys","under","arcs","done","value","hue"],"parts":["side","sign","key","under","arc","letter","blank"],"counts":{"key":"3"},"verbs":["pick","key"],"moves":["work","decide"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:equation.compare"]},
+"balance":{"purpose":"solved one step at a time, the same done to both sides","params":["lines","ops","done","value","hue"],"parts":["line","arc","letter","blank"],"verbs":["key"],"moves":["balance"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:equation.solve"]},
+"substitute":{"purpose":"a letter replaced by its value, the expression worked","params":["left","letter","number","done","value","hue"],"parts":["line","tag","letter","blank"],"verbs":["key"],"moves":["substitute"],"states":["default","emphasis","attention","correct","wrong","disabled","muted"],"aliases":["variant:equation.substitution"]}
+},
+"rules":[
+{"id":"rule:eq-arcs","variants":["compare"],"test":"len(arcs) == 0 || len(under) == 0","message":"arcs judge without working; under works it out","fix":"Give arcs or under, not both."}
+],
+"serves":{"maths-model":["equation","expression"],"idea":["balance","substitution","compare-expressions"]},
+"presets":{
+"compare-arcs":{"variant":"compare","values":{"arcs":["same","+ 2"]}},
+"solve":{"variant":"balance","values":{}},
+"substitute":{"variant":"substitute","values":{"left":"3a + 5"}}
+},
+"examples":[
+{"title":"judge by the change, sign keys","preset":"compare-arcs","values":{"done":1,"keys":true}},
+{"title":"each side worked, sign decided","variant":"compare","values":{"left":"6 × 4","right":"30 − 5","under":["24","25"],"sign":"<","done":1}},
+{"title":"solved a step at a time","preset":"solve","values":{"done":2}},
+{"title":"3a + 5 when a is 4","preset":"substitute","values":{"done":2}}
+]
+}
