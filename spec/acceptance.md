@@ -50,6 +50,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | Id | Rule | Sev | Source |
 |---|---|---|---|
 | check:text-floor | Painted text is at least the micro size (12 board units) | error | I-SYS |
+| check:hit-reachable | The right answer to every tap, pick or choose step is given by a real pointer click on its target (where something else is drawn over it, if anywhere), and it reaches the runtime as that answer: nothing drawn on top swallows the tap | error | I-FND |
 | check:hit-target | Every learner target's hit area is at least the band's hit size in screen px (56 Early and Middle, 44 Upper and Senior), both dimensions | error | I-FND, D12 |
 | check:contrast-text | Text contrast at least 4.5:1 against what it is painted on | error | I-FND |
 | check:contrast-graphic | Meaningful graphic edges and fills at least 3:1 against their neighbour | error | I-FND |

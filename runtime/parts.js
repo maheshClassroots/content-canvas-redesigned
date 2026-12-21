@@ -75,6 +75,8 @@ export class Parts {
     const flag = tokens(n.dataset.flag);
     if (STATES.includes(state)) {
       n.dataset.state = state;
+      // a stepped-out control says so to assistive tech too (WCAG's disabled exemption needs it)
+      if (state === 'disabled') n.setAttribute('aria-disabled', 'true'); else n.removeAttribute('aria-disabled');
       if (state === 'default') { overlay.clear(); flag.clear(); delete n.dataset.ccrNoBadge; }
       if (state !== 'correct') flag.delete('revealed');
       if (!['default', 'muted'].includes(state)) overlay.delete('attention');

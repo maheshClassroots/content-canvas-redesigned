@@ -321,7 +321,13 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const coreSrc = fs.readFileSync(path.join(root, 'runtime/moves.js'), 'utf8');
   const coreMoves = new Set([...coreSrc.matchAll(/^M(?:\.([\w$]+)|\[['"]([\w-]+)['"]\])\s*=/gm)].map((m) => m[1] || m[2]));
   const withMore = new Set([...coreSrc.matchAll(/^M\.([\w$]+)\s*=\s*\{[^\n]*\n\s*more:/gm)].map((m) => m[1]));
-  const needMore = [...specMoves].some((id) => !coreMoves.has(id) || withMore.has(id));
+  // moves the runtime and the kept components play themselves ({ move: 'frame' } in verbs.js), not only the specs' moves
+  const played = new Set();
+  for (const f of [...fs.readdirSync(path.join(root, 'runtime')).map((x) => `runtime/${x}`), ...[...types].map((t) => `components/${t}/draw.js`)]) {
+    if (!f.endsWith('.js') || !exists(root, f)) continue;
+    for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\bmove:\s*['"]([\w-]+)['"]/g)) played.add(m[1]);
+  }
+  const needMore = [...specMoves, ...played].some((id) => !coreMoves.has(id) || withMore.has(id));
   const mods = new Map();
   const order = [];
   const visit = (key, stack = []) => {
@@ -345,7 +351,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const allHues = Object.keys(tokens.hues || {});
   const kept = { hues: new Set(['violet']), frames: new Set(), moves: new Set(specMoves), sounds: new Set() };
   // moves the move code itself reads (J.by.enter, spec('bounce', ...))
-  for (const m of code.matchAll(/J\.by\.([\w$]+)|J\.by\[['"]([\w-]+)['"]\]|\bspec\(\s*['"]([\w-]+)['"]/g)) kept.moves.add(m[1] || m[2] || m[3]);
+  for (const m of code.matchAll(/J\.by\.([\w$]+)|J\.by\[['"]([\w-]+)['"]\]|\bspec\(\s*['"]([\w-]+)['"]|\bmove:\s*['"]([\w-]+)['"]/g)) kept.moves.add(m[1] || m[2] || m[3] || m[4]);
   const moves = unprose({ ...movesJson, moves: (movesJson.moves || []).filter((m) => kept.moves.has(bare(m.id))) });
   delete moves.rules;
   // layout: the grammar's numbers the solver reads (frames, flows, kinds and presets stay behind: the specs are new form)

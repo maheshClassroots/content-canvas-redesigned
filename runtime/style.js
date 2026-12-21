@@ -209,6 +209,9 @@ const FIXED = `
 /* slot boxes and component hosts let taps through to what is drawn (packed slots may overlap an empty one) */
 .ccr-slot,.ccr-zone,.ccr-c{pointer-events:none}
 .ccr-c>*{pointer-events:auto}
+/* in a drawing only a learner target takes the pointer: a side, label or picture over a target never swallows its tap (check:hit-reachable) */
+.ccr-c svg :not([data-ccr-hit]):not([data-ccr-hit] *):not([data-ccr-grab]):not([data-ccr-grab] *){pointer-events:none}
+.ccr-c svg [data-ccr-hit]{pointer-events:all}
 .ccr-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible}
 [data-ccr-out]{visibility:hidden}
 [data-ccr-dropped]{display:none}

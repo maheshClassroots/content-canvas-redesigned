@@ -772,6 +772,7 @@ export async function runAll({ only } = {}) {
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     return [t('bundle builds', r.ok, r.error), t('bundle code under 256 KB (the font apart, T1)', r.ok && r.bytes.code < 262144, r.bytes && `${r.bytes.code} bytes`),
       t('bundle inlines the font, under 64 KB', r.ok && r.bytes.font > 30000 && r.bytes.font < 65536 && /data-ccr-font/.test(r.html) && !/fonts\.(googleapis|gstatic)/.test(r.html), r.bytes && `${r.bytes.font} bytes`),
+      t('bundle keeps the moves the runtime plays itself (show-it highlight, frame)', r.ok && /"id":"move:highlight"/.test(r.html) && /"id":"move:frame"/.test(r.html)),
       t('bundle has no fetch outside itself', r.ok && !/\bimport\s*\(\s*['"]\.|from\s*['"]\./.test(r.html))];
   });
   return groups;

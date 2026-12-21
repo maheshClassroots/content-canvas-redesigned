@@ -8,7 +8,7 @@ import { css as mathsCss, mathsInline, fraction } from '../maths-text/draw.js';
 export const css = `
 .ccr-blank-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.3em;margin:0;max-width:100%;
   font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-body);color:var(--ccr-ink)}
-.ccr-blank-line[data-size="statement"]{font-size:var(--ccr-type-statement);line-height:var(--ccr-line-statement)}
+.ccr-blank-line[data-size="statement"]{font-size:var(--ccr-type-statement);font-weight:var(--ccr-weight-statement);line-height:var(--ccr-line-statement);letter-spacing:var(--ccr-track-statement)}
 .ccr-blank-line[data-size="figure"]{font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);line-height:1.2;font-variant-numeric:tabular-nums}
 .ccr-blank-line .ccr-mt-blank[data-form="fraction"]{padding:0.08em 0.3em}
 .ccr-blank-line .ccr-mt-blank .ccr-frac{font-size:0.8em}

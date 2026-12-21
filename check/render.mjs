@@ -116,6 +116,20 @@ export async function render(spec, opts = {}) {
     return { p, ctx, bytes: () => bytes };
   }
 
+  // The right answer by a real pointer where a child would tap (check:hit-reachable): the centre of the target.
+  // A tap that never reaches the runtime is an error; the step is then answered through code so the run goes on.
+  async function giveRight(p, frame, theme, st) {
+    const pt = await p.evaluate(() => window.ccr.pointFor());
+    if (pt) {
+      await p.mouse.click(pt.x, pt.y);
+      const r = await p.evaluate(() => window.ccr.afterPointer());
+      if (r.acted && r.result === 'right') return r;
+      record({ check: 'check:hit-reachable', severity: 'error', path: pt.path, message: r.acted ? `a real tap on ${pt.path} gave "${r.result}", not the right answer` : `a real tap on ${pt.path} reached nothing (${pt.cover || 'something'} is drawn on top and takes it)`, fix: 'What is drawn over a target must let the pointer through (pointer-events: none), or route its tap to the target.' }, `${frame}/${theme}`);
+      if (r.acted) return r;
+    }
+    return p.evaluate(() => window.ccr.give('right'));
+  }
+
   async function check(p, frame, theme, label) {
     await p.evaluate(() => window.ccr.rest());
     const m = await p.evaluate(() => window.ccr.measure());
@@ -148,7 +162,7 @@ export async function render(spec, opts = {}) {
       let n = 1;
       for (const st of mnt.steps) {
         const b = await p.evaluate(() => window.ccr.begin());
-        if (b.waiting) await p.evaluate(() => window.ccr.give('right'));
+        if (b.waiting) await giveRight(p, frame, theme, st);
         await check(p, frame, theme, `${n++}-${st.id}`);
         if (frame === o.frames[0] && theme === o.themes[0]) (restStates.reduced ||= []).push(await p.evaluate(() => window.ccr.snapshot()));
       }
@@ -167,7 +181,7 @@ export async function render(spec, opts = {}) {
             done = r.done;
             await check(p, frame, theme, `ladder-${k++}-${st.id}-${r.rung || r.result}`);
           }
-          if (!done) { await p.evaluate(() => window.ccr.give('right')); await check(p, frame, theme, `ladder-${k++}-${st.id}-right`); }
+          if (!done) { await giveRight(p, frame, theme, st); await check(p, frame, theme, `ladder-${k++}-${st.id}-right`); }
         }
       }
       await ctx.close();

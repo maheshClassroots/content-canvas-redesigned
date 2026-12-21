@@ -15,6 +15,7 @@ export const css = chartCss + `
 .ccr-ch [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-chl{stroke:var(--h-base);stroke-width:4}
 .ccr-ch [data-part="point"]{transform-box:fill-box;transform-origin:50% 50%}
 .ccr-ch .ccr-chr{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width)}
+.ccr-ch [data-pick] > rect{pointer-events:all} /* a pick target takes the pointer whatever its look paints (fill none included) */
 .ccr-ch [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-chr{fill:var(--ccr-surface);fill-opacity:0;stroke:none}
 `;
 
@@ -67,7 +68,7 @@ export function draw(ctx) {
       for (let j = 0; j < whole + (half ? 1 : 0); j++) {
         const x = lw + S * j, part = j === whole;
         const sym = symbol(s, v.symbol, part ? 0 : x, part ? 0 : sy, S);
-        const m = s('g', { 'data-hide': i >= shown ? '' : null }, part ? s('svg', { x: fmt(x), y: fmt(sy), width: fmt(S / 2), height: fmt(S), overflow: 'hidden' }, sym) : sym);
+        const m = s('g', { 'data-hide': i >= shown ? '' : null, 'pointer-events': v.tap === 'row' ? 'none' : null }, part ? s('svg', { x: fmt(x), y: fmt(sy), width: fmt(S / 2), height: fmt(S), overflow: 'hidden' }, sym) : sym);
         ctx.part(m, { name: 'symbol', index: k, kind: 'figure', data: { index: k, row: i, half: part } });
         svg.append(m);
         marks.push({ el: m, row: i }); k++;
