@@ -44,7 +44,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "widgets/*/widget.json"))):
     widgets.append(w)
 
 TIER_ORDER = {"basic": 0, "domain": 1, "open": 2}
-TIER_NAME = {"basic": "Basic", "domain": "Maths model", "open": "Open slot"}
+TIER_NAME = {"basic": "Building block", "domain": "Maths model", "open": "Draw your own"}
 
 # ---------- sections ----------
 
@@ -181,7 +181,7 @@ def pic(name, alt):
     img = "img/%s-light.png" % name
     if os.path.exists(os.path.join(ROOT, "guide", img)):
         return '<img loading="lazy" src="%s" alt="%s">' % (img, e(alt))
-    return '<div class="nopic">no picture yet: run node bin/ccr.mjs guide</div>'
+    return '<div class="nopic">Picture coming soon</div>'
 
 
 def verbs_of(c):
@@ -196,37 +196,66 @@ def moves_of(c):
     return list(m.keys()) if isinstance(m, dict) else [bare(x.get("id", x)) if isinstance(x, dict) else bare(x) for x in m]
 
 
+NAMES = cat.get("names", {})
+
+
+def nice(t):
+    """A creator's name for a component: catalogue.json names, else its id in words."""
+    return NAMES.get(t) or t.replace("-", " ").capitalize()
+
+
+def sentence(x):
+    x = str(x or "").strip()
+    return x[:1].upper() + x[1:] if x else x
+
+
+def snippet(c, t):
+    x = (c.get("examples") or [{}])[0]
+    d = {"type": t}
+    if x.get("variant"): d["variant"] = x["variant"]
+    if x.get("preset"): d["preset"] = x["preset"]
+    if x.get("values"): d["values"] = x["values"]
+    return json.dumps(d, ensure_ascii=False)
+
+
 def card_html(c, group_name):
     t = bare(c["type"])
     variants = c.get("variants", {})
-    vs, ms = verbs_of(c), moves_of(c)
+    vs = verbs_of(c)
+    mv = c.get("moves") or {}
     rows = []
     for vid, v in variants.items():
         vimg = "img/c-%s--%s-light.png" % (t, vid)
-        thumb = ('<img loading="lazy" src="%s" alt="%s %s">' % (vimg, e(t), e(vid))) if os.path.exists(os.path.join(ROOT, "guide", vimg)) else ""
-        rows.append('<li>%s<div><b>%s</b><span>%s</span></div></li>' % (thumb, e(vid), e(v.get("purpose", ""))))
+        thumb = ('<img loading="lazy" src="%s" alt="%s, %s">' % (vimg, e(nice(t)), e(vid))) if os.path.exists(os.path.join(ROOT, "guide", vimg)) else ""
+        rows.append('<li>%s<div><b>%s</b><span>%s</span></div></li>' % (thumb, e(sentence(vid.replace("-", " "))), e(sentence(v.get("purpose", "")))))
+    uses = [x.get("title") for x in c.get("examples", []) if x.get("title")]
+    does = [sentence(verbs[v]["means"]) for v in vs if v in verbs and verbs[v].get("means")]
+    anims = ["<b>%s</b>: %s" % (e(k), e(m.get("means", ""))) for k, m in (mv.items() if isinstance(mv, dict) else [])]
     olds = sorted({bare(a) for v in variants.values() for a in v.get("aliases", []) if not bare(a).startswith(t + ".")}
                   | {bare(a) for a in c.get("aliases", []) if a.startswith("variant:")})
     nf = c.get("notFor") or []
-    ideas = (c.get("serves") or {}).get("maths-model") or []
+    ask = uses[0] if uses else (list(variants)[0] if variants else t)
+    li = lambda xs: "".join("<li>%s</li>" % x for x in xs)
     detail = (
-        '<details><summary>Use cases, variants and details</summary>'
-        '<ul class="vars">%s</ul>%s%s%s%s</details>'
-        % ("".join(rows),
-           ('<p class="meta"><b>Learner can</b> %s</p>' % e(", ".join(vs))) if vs else "",
-           ('<p class="meta"><b>Moves</b> %s</p>' % e(", ".join(ms))) if ms else "",
-           ('<p class="meta"><b>Not for</b> %s</p>' % e("; ".join(nf))) if nf else "",
-           ('<p class="meta"><b>Replaces</b> %s</p>' % e(", ".join(olds))) if olds else "")
+        '<details><summary>Ways to use it</summary>'
+        '%s<h5>Kinds</h5><ul class="vars">%s</ul>%s%s%s%s</details>'
+        % (('<h5>Use it for</h5><ul class="uses">%s</ul>' % li(e(sentence(u)) for u in uses)) if uses else "",
+           "".join(rows),
+           ('<h5>The learner can</h5><ul class="uses">%s</ul>' % li(e(d) for d in does)) if does else "",
+           ('<h5>Moves it can play</h5><ul class="uses">%s</ul>' % li(anims)) if anims else "",
+           ('<h5>Not the right choice for</h5><ul class="uses">%s</ul>' % li(e(sentence(x)) for x in nf)) if nf else "",
+           ('<p class="old">In the old catalogue: %s</p>' % e(", ".join(olds))) if olds else "")
     )
-    search = " ".join([t, c.get("purpose", ""), group_name, " ".join(variants), " ".join(ideas), " ".join(vs), " ".join(olds)]).lower()
+    search = " ".join([t, nice(t), c.get("purpose", ""), group_name, " ".join(variants), " ".join(uses), " ".join(does), " ".join(olds)]).lower()
+    status = c.get("status")
     return (
         '<article class="comp" data-tier="%s" data-name="%s"><div class="pic">%s</div><div class="body">'
-        '<div class="tagrow"><span class="nametag">%s</span><span class="tier t-%s">%s</span>%s<span class="chip">%s</span></div>'
-        '<p>%s</p><p class="meta"><b>%d variant%s</b> %s%s</p>%s</div></article>'
-        % (e(c["tier"]), e(search), pic("c-" + t, t + " example"), e(t), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
-           ('<span class="chip st-%s">%s</span>' % (e(c.get("status")), e(c.get("status")))) if c.get("status") and c.get("status") != "core" else "",
-           e(group_name), e(c.get("purpose", "")), len(variants), "" if len(variants) == 1 else "s", e(", ".join(variants)),
-           (" &middot; " + e(", ".join(ideas))) if ideas else "", detail)
+        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><code class="cid">%s</code><span class="tier t-%s">%s</span>%s</div>'
+        '<p class="teaches">%s</p><p>%s</p>'
+        '<p class="ask"><span>Ask for it</span>&ldquo;a %s %s&rdquo;</p><pre class="snip">%s</pre>%s</div></article>'
+        % (e(c["tier"]), e(search), pic("c-" + t, nice(t)), e(t), e(nice(t)), e(t), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
+           ('<span class="chip">%s</span>' % e(status)) if status and status != "core" else "",
+           e(group_name), e(c.get("purpose", "")), e(nice(t).lower()), e("showing " + ask if uses else ""), e(snippet(c, t)), detail)
     )
 
 
@@ -290,16 +319,22 @@ TYPE_STRAND = {bare(c["type"]): strand_of(c) for c in cards if c["tier"] == "dom
 
 def widget_html(w, ctx):
     types = sorted(widget_types(w))
-    holes = ", ".join(list((w.get("holes") or {}).keys()))
-    search = " ".join([w["_id"], w.get("purpose", ""), " ".join(types), holes, ctx]).lower()
+    holes = w.get("holes") or {}
+    need = [h for h, d in holes.items() if not (isinstance(d, dict) and d.get("optional"))]
+    opt = [h for h, d in holes.items() if isinstance(d, dict) and d.get("optional")]
+    m = lambda h: e(sentence((holes[h] or {}).get("means", h)) if isinstance(holes[h], dict) else h)
+    li = lambda xs: "".join("<li>%s</li>" % m(h) for h in xs)
+    search = " ".join([w["_id"], nice(w["_id"]), w.get("purpose", ""), " ".join(types), " ".join(holes), ctx]).lower()
     nf = w.get("notFor") or []
     return (
         '<article class="comp wid" data-tier="widget" data-name="%s"><div class="pic">%s</div><div class="body">'
-        '<div class="tagrow"><span class="nametag">%s</span><span class="tier t-widget">Widget</span></div><p>%s</p>'
-        '<p class="meta"><b>Uses</b> %s</p><details><summary>Use cases and holes</summary>'
-        '<p class="meta"><b>You fill</b> %s</p>%s</details></div></article>'
-        % (e(search), pic("w-" + w["_id"], w["_id"]), e(w["_id"]), e(w.get("purpose", "")), e(", ".join(types)), e(holes),
-           ('<p class="meta"><b>Not for</b> %s</p>' % e("; ".join(nf))) if nf else "")
+        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><code class="cid">%s</code><span class="tier t-widget">Ready-made lesson</span></div><p>%s</p>'
+        '<p class="meta">Built from %s</p><details><summary>What you provide</summary>'
+        '<ul class="uses">%s</ul>%s%s</details></div></article>'
+        % (e(search), pic("w-" + w["_id"], nice(w["_id"])), e(w["_id"]), e(nice(w["_id"])), e(w["_id"]), e(w.get("purpose", "")),
+           e(", ".join(nice(x).lower() for x in types)), li(need),
+           ('<h5>If you like</h5><ul class="uses">%s</ul>' % li(opt)) if opt else "",
+           ('<h5>Not the right choice for</h5><ul class="uses">%s</ul>' % "".join("<li>%s</li>" % e(sentence(x)) for x in nf)) if nf else "")
     )
 
 

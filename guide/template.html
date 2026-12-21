@@ -120,6 +120,11 @@ ul.chips code{flex:none}
 .comp details{margin-top:10px}.comp summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--v-base)}
 .vars{list-style:none;padding:0;margin:10px 0}.vars li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .vars img{width:96px;height:60px;object-fit:contain;background:var(--room);border-radius:8px;flex:none}.vars b{display:block}.vars span{color:var(--muted)}
+.comp h5{font-size:13px;margin:12px 0 4px;color:var(--ink)}.uses{margin:0;padding-left:18px;font-size:14px}.uses li{margin:2px 0}
+.teaches{font-size:12px!important;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ask{font-size:14px;background:var(--room);border-radius:10px;padding:8px 12px;margin-top:10px!important}.ask span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.cid{font-size:12px;color:var(--muted)}.snip{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:8px 10px;border-radius:8px;max-height:7em;overflow:auto}
+.old{font-size:12px;color:var(--muted);margin-top:10px!important}
 .tier{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:3px;margin-left:4px}
 .t-basic{background:var(--v-tint);color:var(--v-edge)}
 .t-domain{background:var(--t-tint);color:var(--t-base)}
@@ -333,7 +338,7 @@ figure{margin:0}
 <section id="components">
   <span class="eyebrow">Library</span>
   <h2>Maths models by strand</h2>
-  <p class="lede">Every model the library holds, grouped by the strand it teaches. Each card shows the model drawn by the runtime, its name tag, what it is for and, opened, each variant with its own picture, what the learner can do, its moves and what it replaces from the old catalogue. This list is built from the library itself: a new model appears here on the next build.</p>
+  <p class="lede">Every model the library holds, grouped by the strand it teaches. Find the picture that teaches your idea. Each card shows the model as learners will see it, its id, what it is for, and a spec snippet to paste and tune. Open <b>Ways to use it</b> for its kinds, what the learner can do with it and what it can show moving. New models appear here as soon as they join the library.</p>
   <div class="filters" role="group" aria-label="Find a component or widget">
     <input id="q" type="search" placeholder="Search everything: fraction, protractor, drag, G5..." aria-label="Search the library">
   </div>
@@ -344,14 +349,14 @@ figure{margin:0}
 <section id="blocks">
   <span class="eyebrow">Library</span>
   <h2>Building blocks</h2>
-  <p class="lede">The basic components every board is made from: text, answers and surfaces. They are locked; you choose them and fill them in.</p>
+  <p class="lede">The everyday pieces every screen is made from: words, answer buttons, keypads and frames. You choose them and fill them in; how they look is already decided.</p>
   <div id="blocks-list">{{BLOCKS}}</div>
 </section>
 
 <section id="widgets">
   <span class="eyebrow">Library</span>
   <h2>Widgets by chapter</h2>
-  <p class="lede">Whole teaching patterns: the steps are fixed and tested, you fill the holes. Each chapter lists the widgets that fit its strands, and a chapter's own kit widgets. Reach for these first.</p>
+  <p class="lede">Ready-made lessons: the steps are already worked out and tested, you only provide the numbers and words. Find your chapter and start here first. Open <b>What you provide</b> to see exactly what to give.</p>
   <div id="widgets-list">{{WIDGETS}}</div>
 </section>
 

@@ -368,7 +368,7 @@ async function libraryTests() {
     const noStrand = cardsAll.filter((c) => c.tier === 'domain' && !((c.serves || {})['maths-model'] || []).some((x) => tags.has(x))).map((c) => bare(c.type));
     const noGroup = cardsAll.filter((c) => c.tier === 'basic' && !grouped.has(bare(c.type))).map((c) => bare(c.type));
     const ids = [...cardsAll.map((c) => bare(c.type)), ...Object.values(lib.widgets).map((w) => bare(w.widget))];
-    const missing = ids.filter((id) => !page.includes(`<span class="nametag">${id}</span>`));
+    const missing = ids.filter((id) => !page.includes(`<span class="nametag" data-id="${id}">`));
     out.push(t('guide: every maths model has a strand', !noStrand.length, `no strand tag (guide/catalogue.json): ${noStrand.join(', ')}`));
     out.push(t('guide: every basic component has a group', !noGroup.length, `no group (guide/catalogue.json): ${noGroup.join(', ')}`));
     out.push(t('guide: lists every component and widget', !missing.length, `not on guide/index.html, run node bin/ccr.mjs guide: ${missing.join(', ')}`));
