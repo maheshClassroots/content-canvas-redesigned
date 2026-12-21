@@ -1,0 +1,46 @@
+{
+  "ccr": 1,
+  "key": "base-ten-exchange",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Ten ones make one ten, so 1 hundred, 2 tens and 12 ones is 132.",
+  "header": { "title": "Ten ones make a ten" },
+  "components": [
+    {
+      "id": "bt",
+      "slot": "v1",
+      "type": "base-ten",
+      "variant": "places",
+      "values": { "blocks": [1, 2, 12] },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "1 hundred, 2 tens and 12 ones.",
+      "do": [{ "move": "enter", "target": { "id": "bt" } }]
+    },
+    {
+      "id": "swap",
+      "by": "app",
+      "line": "Ten of the ones become one ten.",
+      "do": [{ "move": "exchange", "target": { "id": "bt" }, "args": { "at": 0 } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the place that grew.",
+      "expect": { "verb": "pick", "on": { "id": "bt", "part": "group" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Look for the place with one more block.", "show": "auto" },
+      "right": {
+        "line": "The tens: 3 tens and 2 ones, so 132.",
+        "do": [{ "move": "enter", "target": { "id": "bt", "part": "count", "index": 1 } }, { "move": "enter", "target": { "id": "bt", "part": "count", "index": 2 } }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "type": "base-ten", "tier": "domain", "status": "core",
+  "purpose": "Base-ten blocks for a number: thousand cubes, hundred flats, ten rods and unit cubes, grouped by place, exchanged ten for one.",
+  "notFor": ["digits in headed place columns (use place-value)", "loose counters or ten-frames (use counting)"],
+  "info": ["explanation"],
+  "aliases": ["type:base-ten", "variant:counting.base-ten"],
+  "params": {
+    "blocks": { "type": "list", "of": { "type": "integer", "min": 0, "max": 19 }, "minItems": 1, "maxItems": 4, "default": [1, 2, 3, 4], "means": "blocks in each place, highest place first, ones last (length: how many places show)" },
+    "heads": { "type": "boolean", "default": true, "means": "name each place over its group (Thousands, Hundreds, Tens, Ones)" }
+  },
+  "moves": { "exchange": { "means": "ten blocks of a place become one of the next place up; down: one block breaks into ten of the place below", "args": { "at": "the place exchanged (0: ones, 1: tens, 2: hundreds, 3: thousands)", "down": "true: break one block of place at into ten of the place below" } } },
+  "variants": {
+    "places": {
+      "purpose": "one group per place, thousands to ones, each block drawn at its size",
+      "params": ["blocks", "heads"],
+      "parts": ["thing", "group", "head", "count"],
+      "counts": { "thing": "sum(blocks)", "group": "len(blocks)", "head": "len(blocks)", "count": "len(blocks)" },
+      "verbs": ["pick", "count"],
+      "moves": ["exchange"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:base-ten.places"]
+    }
+  },
+  "rules": [
+    { "id": "rule:base-ten-room", "test": "sum(blocks) <= 40", "variants": ["places"], "message": "more than 40 blocks will not read as a number", "fix": "Exchange ten of a place for one of the next place first." }
+  ],
+  "serves": { "maths-model": ["place-value", "regrouping", "counting"], "visual-model": ["base-ten-blocks"], "idea": ["ten-for-one", "thousands"] },
+  "presets": {
+    "one-two-three-four": { "variant": "places", "values": { "blocks": [1, 2, 3, 4] } },
+    "twelve-ones": { "variant": "places", "values": { "blocks": [2, 12] } }
+  },
+  "examples": [
+    { "title": "1234 in blocks", "variant": "places", "values": { "blocks": [1, 2, 3, 4] } },
+    { "title": "3452, the thousands first", "variant": "places", "values": { "blocks": [3, 4, 5, 2] } },
+    { "title": "2 tens and 12 ones, ready to exchange", "variant": "places", "values": { "blocks": [2, 12] } },
+    { "title": "305 with no tens", "variant": "places", "values": { "blocks": [3, 0, 5], "heads": true } }
+  ]
+}

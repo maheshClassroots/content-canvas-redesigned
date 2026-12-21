@@ -1,6 +1,6 @@
 {
   "type": "counting", "tier": "domain", "status": "core",
-  "purpose": "Things to count: counters in rows, or a collection dealt into equal groups with what is left over.",
+  "purpose": "Things to count: counters in rows or ten-frames, or a collection dealt into equal groups with what is left over.",
   "notFor": ["fractions of one whole (use fraction)", "square and triangular numbers as dots (use dot-field)"],
   "info": ["explanation"],
   "aliases": ["type:counting", "type:collection"],
@@ -13,9 +13,10 @@
     "thing": { "type": "enum", "values": ["dot", "cookie", "plain"], "default": "dot", "means": "the skin of each thing" },
     "dealt": { "type": "boolean", "default": true, "means": "false: the things start scattered and the deal move (or the learner) deals them" },
     "shaded": { "type": "list", "of": "integer", "maxItems": 24, "means": "things drawn shaded at rest, by index" },
+    "frames": { "type": "list", "of": { "type": "integer", "min": 0, "max": 10 }, "maxItems": 4, "default": [7], "means": "counters in each 2 x 5 frame" },
     "want": { "type": "integer", "min": 0, "max": 24, "default": 0, "means": "pick: how many picks make one entry (0: each pick is judged)" }
   },
-  "moves": { "deal": { "means": "the scattered things travel one by one into their groups", "args": {} } },
+  "moves": { "deal": { "means": "the scattered things travel one by one into their groups", "args": {} }, "make-ten": { "means": "counters of the next frame travel to fill a frame to ten", "args": { "at": "the frame to fill (0: first)" } } },
   "variants": {
     "counters": {
       "purpose": "0 to 20 things in rows",
@@ -25,6 +26,16 @@
       "verbs": ["pick", "count"],
       "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
       "aliases": ["variant:counting.counters"]
+    },
+    "ten-frame": {
+      "purpose": "ten-frames filled in reading order, one frame per ten",
+      "params": ["frames", "want"],
+      "parts": ["thing", "frame", "count"],
+      "counts": { "thing": "sum(frames)", "frame": "len(frames)" },
+      "verbs": ["pick", "count"],
+      "moves": ["make-ten"],
+      "states": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"],
+      "aliases": ["variant:counting.ten-frame"]
     },
     "groups": {
       "purpose": "a collection dealt one by one into equal groups, leftovers ringed apart",
@@ -51,6 +62,7 @@
     { "title": "twelve cookies dealt into 3 groups", "variant": "groups", "values": { "groups": 3, "perGroup": 4, "thing": "cookie" } },
     { "title": "14 dealt into 4 groups, 2 left over", "variant": "groups", "values": { "groups": 4, "perGroup": 3, "left": 2, "thing": "dot" } },
     { "title": "seven counters, three shaded", "variant": "counters", "values": { "count": 7, "thing": "dot", "shaded": [0, 1, 2] } },
+    { "title": "8 and 5 in ten-frames", "variant": "ten-frame", "values": { "frames": [8, 5] } },
     { "title": "scattered, to be dealt", "variant": "groups", "values": { "groups": 2, "perGroup": 3, "thing": "plain", "dealt": false } }
   ]
 }

@@ -15,8 +15,12 @@
 //   deal  - (groups, not dealt) tap a scattered thing: the next one travels to the next group in turn;
 //           judged { dealt: true } when every group is full.
 // Moves: deal - the scattered things travel one by one into their groups (rings fade in first).
+// ten-frame: frames[f] counters in 2 x 5 frame f, filled in reading order (thing indexes run on across frames);
+//   frame 0 in the ones hue (blue, as place-value), later frames orange (support). Parts frame[f] (the grid).
+//   Move make-ten { at }: counters travel from the next frame into frame `at` until it holds ten (ctx.set).
 
 import { thing } from '../../packs/materials/things.js';
+import { kit } from '../../packs/motion/kit.js';
 
 export const css = `
 .ccr-cnt{width:100%;height:100%;overflow:visible}
@@ -30,6 +34,9 @@ export const css = `
 .ccr-cnt .ccr-cnt-hit{fill:var(--ccr-surface);fill-opacity:0;stroke:none;cursor:pointer}
 .ccr-cnt .ccr-cnt-ring{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 .ccr-cnt [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-cnt-ring{fill:none;stroke:var(--ccr-muted);stroke-width:1.5;stroke-dasharray:4 5}
+.ccr-cnt .ccr-cnt-frame{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width)}
+.ccr-cnt [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-cnt-frame{fill:var(--ccr-surface);stroke:var(--ccr-muted);stroke-width:2.5}
+.ccr-cnt .ccr-cnt-cells{fill:none;stroke:var(--ccr-muted);stroke-width:1.5;pointer-events:none}
 .ccr-cnt .ccr-cnt-label{fill:var(--ccr-muted);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);font-family:var(--ccr-font)}
 .ccr-cnt .ccr-cnt-count{fill:var(--h-base);stroke:none;font-size:var(--ccr-type-body);font-weight:var(--ccr-w-destination);font-family:var(--ccr-font);font-variant-numeric:tabular-nums}
 .ccr-cnt .ccr-cnt-num{fill:var(--ccr-ink);stroke:var(--ccr-surface);stroke-width:4;paint-order:stroke;font-weight:var(--ccr-w-destination);font-family:var(--ccr-font);pointer-events:none}
@@ -50,6 +57,8 @@ function rng(seed) {
  * group in columns, and the pitch shrinks (to 24 when nothing is tapped). The runtime's draw-time fit
  * scales whatever is still too big.
  */
+const frames = (v) => (Array.isArray(v.frames) && v.frames.length ? v.frames : [7]).map((x) => Math.max(0, Math.min(10, x | 0)));
+
 export function plan(variant, v, W, H, hit, asked = true) {
   const pMin = asked ? Math.max(hit + 6, 40) : 24;
   if (variant === 'counters') {
@@ -58,6 +67,27 @@ export function plan(variant, v, W, H, hit, asked = true) {
     const w = per * p, h = rows * p, x0 = (W - w) / 2 + p / 2, y0 = (H - COUNT_ROW - h) / 2 + p / 2;
     const things = Array.from({ length: n }, (_, i) => ({ index: i, group: -1, row: Math.floor(i / per), x: x0 + (i % per) * p, y: y0 + Math.floor(i / per) * p }));
     return { p, r: Math.min(p * 0.33, 34), things, rings: [], counts: [{ x: W / 2, y: y0 - p / 2 + h + 30, text: String(n) }], rest: null };
+  }
+  if (variant === 'ten-frame') {
+    const F = frames(v), n = F.length, gap = 28, vgap = 12;
+    let best = null;
+    for (let R = 1; R <= n; R++) {
+      const C = Math.ceil(n / R);
+      const c = Math.min(96, (W - 8 - (C - 1) * gap) / (5 * C), (H - 4 - R * COUNT_ROW - (R - 1) * vgap) / (2 * R));
+      if (!best || c > best.c) best = { R, C, c };
+    }
+    const { R, C } = best, c = Math.max(asked ? hit + 1 : 24, best.c);
+    const fw = 5 * c, fh = 2 * c, tw = C * fw + (C - 1) * gap, th = R * (fh + COUNT_ROW) + (R - 1) * vgap;
+    const x0 = (W - tw) / 2, y0 = Math.max(2, (H - th) / 2);
+    const rings = [], counts = [], things = [];
+    let idx = 0;
+    F.forEach((m, f) => {
+      const x = x0 + (f % C) * (fw + gap), y = y0 + Math.floor(f / C) * (fh + COUNT_ROW + vgap);
+      rings.push({ x, y, w: fw, h: fh, c });
+      counts.push({ x: x + fw / 2, y: y + fh + 30, text: String(m) });
+      for (let j = 0; j < m; j++) things.push({ index: idx++, group: f, row: Math.floor(j / 5), x: x + (j % 5) * c + c / 2, y: y + Math.floor(j / 5) * c + c / 2 });
+    });
+    return { p: c, r: Math.min(c * 0.36, 34), things, rings, counts, rest: null, cell: (f, j) => ({ x: rings[f].x + (j % 5) * c + c / 2, y: rings[f].y + Math.floor(j / 5) * c + c / 2 }) };
   }
   const G = v.groups, k = v.perGroup, L = v.left;
   const cells = G + (L ? 1 : 0);
@@ -154,7 +184,9 @@ export function draw(ctx) {
   const skin = v.thing || 'dot';
   const G = v.groups || 0;
   const name = { dot: 'dots', cookie: 'cookies', plain: 'things' }[skin];
-  svg.setAttribute('aria-label', variant === 'groups'
+  const TF = variant === 'ten-frame';
+  svg.setAttribute('aria-label', TF ? `${P.things.length} counters in ${P.rings.length} ten-frames`
+    : variant === 'groups'
     ? `${P.things.length} ${name} dealt into ${G} groups of ${v.perGroup}${v.left ? `, ${v.left} left over` : ''}`
     : `${v.count} ${name}`);
   let dealt = variant !== 'groups' || v.dealt !== false;
@@ -162,8 +194,12 @@ export function draw(ctx) {
 
   // rings first, under the things
   const rings = P.rings.map((b, g) => {
-    const node = s('g', {}, s('rect', { class: 'ccr-cnt-ring', x: b.x, y: b.y, width: b.w, height: b.h, rx: 16 }));
-    ctx.part(node, { name: 'group', index: g, kind: 'figure', data: { group: g } });
+    const node = TF
+      ? s('g', {}, s('rect', { class: 'ccr-cnt-frame', x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }),
+        s('path', { class: 'ccr-cnt-cells', d: [1, 2, 3, 4].map((i) => `M${(b.x + i * b.c).toFixed(1)} ${b.y.toFixed(1)}v${b.h.toFixed(1)}`).join('') + `M${b.x.toFixed(1)} ${(b.y + b.c).toFixed(1)}h${b.w.toFixed(1)}` }))
+      : s('g', {}, s('rect', { class: 'ccr-cnt-ring', x: b.x, y: b.y, width: b.w, height: b.h, rx: 16 }));
+    if (TF) node.style.setProperty('--p-radius', '6px');
+    ctx.part(node, { name: TF ? 'frame' : 'group', index: g, kind: 'figure', data: { group: g } });
     svg.append(node);
     return node;
   });
@@ -180,12 +216,13 @@ export function draw(ctx) {
   const ringsShown = (on) => { rings.forEach((n) => hidden(n, !on)); if (restNode) hidden(restNode, !on); };
   ringsShown(dealt);
 
-  const hs = Math.max(2 * P.r, Math.min(hit, P.p - 4));
+  const hs = TF ? P.p : Math.max(2 * P.r, Math.min(hit, P.p - 4));
   const things = P.things.map((t) => {
     const g = s('g', { transform: `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})`, 'data-skin': skin },
       s('rect', { class: 'ccr-cnt-hit', x: -hs / 2, y: -hs / 2, width: hs, height: hs }),
       ...thing(s, skin, P.r));
-    if (shaded.has(t.index)) g.dataset.shaded = '';
+    if (shaded.has(t.index) || TF) g.dataset.shaded = '';
+    if (TF) g.dataset.hue = t.group ? 'orange' : 'blue';
     g.addEventListener('click', () => ctx.act(mode(), { index: t.index }));
     ctx.part(g, { name: 'thing', index: t.index, kind: 'figure', hit: asked, data: { index: t.index, group: t.group, row: t.row } });
     if (!dealt) g.style.translate = `${(t.sx - t.x).toFixed(1)}px ${(t.sy - t.y).toFixed(1)}px`;
@@ -219,7 +256,7 @@ export function draw(ctx) {
   function pickOne(i) {
     const t = byIndex(i);
     if (!t) return { pending: true, value: {} };
-    if (variant === 'counters') {
+    if (variant !== 'groups') {
       if (picked.has(i)) { picked.delete(i); st(i, 'default'); } else { picked.add(i); st(i, 'selected'); }
       const value = { count: picked.size, indices: [...picked].sort((a, b) => a - b), index: i };
       if (v.want && picked.size < v.want) return { pending: true, value };
@@ -322,13 +359,41 @@ export function draw(ctx) {
       }
       if (verb === 'pick') {
         const want = v.want || (typeof answer === 'object' ? answer.count : answer) || 1;
-        return [{ indices: [...Array(want).keys()] }, { indices: [...Array(Math.min(v.count, want + 1)).keys()].reverse() }];
+        return [{ indices: [...Array(want).keys()] }, { indices: [...Array(Math.min(things.length, want + 1)).keys()].reverse() }];
       }
       if (verb === 'count') return [{ all: true }];
       if (verb === 'deal') return [{ all: true }];
       return [];
     },
     moves: {
+      // make-ten: the last counters of the next frame travel (and take this frame's hue) into frame `at` up to ten
+      'make-ten': async (args = {}) => {
+        if (!TF) return;
+        const F = frames(v), at = Math.max(0, Math.min(F.length - 2, Number(args.at ?? 0)));
+        const from = F.findIndex((m, f) => f > at && m > 0);
+        const n = from < 0 ? 0 : Math.min(10 - F[at], F[from]);
+        if (!n) return;
+        const end = F.slice(); end[at] += n; end[from] -= n;
+        const K = kit(ctx);
+        if (!K.reduced) {
+          const src = things.filter((t) => t.group === from).slice(-n);
+          const goal = things.find((t) => t.group === at);
+          const fill = goal ? getComputedStyle(goal.node.querySelector('.ccr-thing-face')).fill : null;
+          K.sound('sound:whoosh');
+          await Promise.all(src.map((t, j) => {
+            const to = P.cell(at, F[at] + j), face = t.node.querySelector('.ccr-thing-face');
+            const was = getComputedStyle(face).fill;
+            return Promise.all([
+              K.done(K.anim(t.node, [{ translate: '0px 0px' }, { translate: `${(to.x - t.x).toFixed(1)}px ${(to.y - t.y).toFixed(1)}px` }],
+                { duration: K.D('morph'), delay: j * K.D('stagger'), easing: K.E('move'), fill: 'forwards' })),
+              fill ? K.done(K.anim(face, [{ fill: was }, { fill }], { duration: K.D('morph'), delay: j * K.D('stagger'), easing: K.E('move'), fill: 'forwards' })) : null,
+            ]);
+          }));
+          K.sound('sound:drop');
+        }
+        v.frames = end;
+        ctx.set({ frames: end });
+      },
       deal: async () => {
         if (dealt) return;
         await showRings();

@@ -1,0 +1,46 @@
+{
+  "ccr": 1,
+  "key": "counting-ten-frame",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "8 and 5 make one ten and 3 more.",
+  "header": { "title": "Make a ten" },
+  "components": [
+    {
+      "id": "tf",
+      "slot": "v1",
+      "type": "counting",
+      "variant": "ten-frame",
+      "values": { "frames": [8, 5] },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "8 counters in one frame, 5 in the next.",
+      "do": [{ "move": "enter", "target": { "id": "tf" } }]
+    },
+    {
+      "id": "fill",
+      "by": "app",
+      "line": "Move 2 counters to fill the first frame.",
+      "do": [{ "move": "make-ten", "target": { "id": "tf" }, "args": { "at": 0 } }]
+    },
+    {
+      "id": "tap",
+      "by": "learner",
+      "line": "Tap each counter to count them all.",
+      "expect": { "verb": "count", "on": { "id": "tf", "part": "thing" }, "answer": { "count": 13 } },
+      "ladder": { "reply": "Tap every counter once.", "show": "auto" },
+      "right": {
+        "line": "One ten and 3 more: 13.",
+        "do": [{ "move": "enter", "target": { "id": "tf", "part": "count", "index": 0 } }, { "move": "enter", "target": { "id": "tf", "part": "count", "index": 1 } }]
+      }
+    }
+  ]
+}
