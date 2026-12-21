@@ -1,0 +1,44 @@
+{
+ "type":"container",
+ "tier":"domain",
+ "status":"core",
+ "purpose":"Liquid in a container scored into equal parts: a fraction or a capacity of a whole, filled and poured.",
+ "notFor":["reading a measuring scale in ml (use instrument)","equal parts of a strip or round (use fraction)"],
+ "info":["explanation"],
+ "aliases":["type:container"],
+ "params":{
+  "numerator":{"type":"integer","min":0,"max":48,"default":3,"means":"parts filled, in order"},
+  "denominator":{"type":"integer","min":1,"max":12,"default":4,"means":"parts per whole"},
+  "wholes":{"type":"integer","min":1,"max":4,"default":1,"means":"containers"},
+  "levels":{"type":"list","of":"integer","maxItems":4,"means":"parts in each, by place"},
+  "shadeable":{"type":"boolean","default":false,"means":"tap fills to a score"},
+  "pickParts":{"type":"boolean","default":false,"means":"tap picks a level"},
+  "marks":{"type":"boolean","default":false,"means":"scores named k/d"},
+  "labels":{"type":"boolean","default":false,"means":"each level under it"},
+  "label":{"type":"string","maxLength":12,"means":"under all, 5/4"},
+  "hue":{"type":"hue","means":"liquid hue"}
+ },
+ "states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+ "moves":{
+  "fill":{"means":"the level rises or falls","args":{"to":{"type":"integer","min":0,"max":48,"required":true,"means":"parts"},"in":{"type":"integer","min":0,"max":3,"means":"one container; else all in order"}}},
+  "pour":{"means":"liquid leaves one and rises in another, the total kept","args":{"from":{"type":"integer","min":0,"max":3,"required":true},"into":{"type":"integer","min":0,"max":3,"required":true},"parts":{"type":"integer","min":1,"max":12,"means":"default: all that fits"}}}
+ },
+ "variants":{
+  "bottle":{"purpose":"a bottle, neck up","params":["numerator","denominator","wholes","levels","shadeable","pickParts","marks","labels","label","hue"],"parts":["whole","piece","score","label"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["fill","pour"],"aliases":["variant:fraction.bottle"]},
+  "jug":{"purpose":"a jug with a handle","params":["numerator","denominator","wholes","levels","shadeable","pickParts","marks","labels","label","hue"],"parts":["whole","piece","score","label"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["fill","pour"]},
+  "glass":{"purpose":"an open glass","params":["numerator","denominator","wholes","levels","shadeable","pickParts","marks","labels","label","hue"],"parts":["whole","piece","score","label"],"counts":{"piece":"denominator * wholes"},"verbs":["shade","pick"],"moves":["fill","pour"]}
+ },
+ "rules":[
+  {"id":"rule:container-parts","test":"numerator <= denominator * wholes","message":"more filled than parts","fix":"Lower numerator or add a whole."},
+  {"id":"rule:container-tap","test":"!(shadeable && pickParts)","message":"one kind of tap","fix":"Use one."},
+  {"id":"rule:container-tap-size","test":"!(shadeable || pickParts) || denominator <= 4","message":"parts too thin to tap on a phone","fix":"4 parts at most when tapped."}
+ ],
+ "serves":{"maths-model":["part-whole","capacity"],"visual-model":["length"]},
+ "presets":{"five-quarters":{"variant":"bottle","values":{"numerator":5,"denominator":4,"wholes":2,"labels":true,"label":"5/4"}}},
+ "examples":[
+  {"title":"three quarters of a bottle","variant":"bottle","values":{"numerator":3,"denominator":4,"marks":true}},
+  {"title":"five quarters of a litre","variant":"bottle","values":{"numerator":5,"denominator":4,"wholes":2,"labels":true,"label":"5/4"}},
+  {"title":"two jugs to pour","variant":"jug","values":{"denominator":3,"wholes":2,"levels":[2,0],"labels":true}},
+  {"title":"a glass to fill","variant":"glass","values":{"numerator":0,"denominator":3,"shadeable":true,"marks":true}}
+ ]
+}

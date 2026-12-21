@@ -1,0 +1,35 @@
+{
+  "ccr": 1,
+  "key": "container-five-quarters",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "More than one litre" },
+  "claim": "Five quarters of a litre is one full litre and one quarter more.",
+  "components": [
+    {
+      "id": "jars",
+      "slot": "v1",
+      "type": "container",
+      "variant": "jug",
+      "values": { "numerator": 0, "denominator": 4, "wholes": 2, "shadeable": true },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    { "id": "look", "by": "app", "line": "Two one-litre jugs, each in four equal parts.", "do": [{ "move": "enter", "target": { "id": "jars" } }] },
+    { "id": "one", "by": "app", "line": "Four quarters fill one jug: one litre.", "do": [{ "move": "fill", "target": { "id": "jars" }, "args": { "to": 4 } }] },
+    {
+      "id": "more",
+      "by": "learner",
+      "line": "Fill to five quarters of a litre.",
+      "expect": { "verb": "shade", "on": "jars", "answer": { "count": 5 } },
+      "ladder": { "reply": "One jug is four quarters. Count one more.", "hints": ["Tap the first part of the second jug."], "show": "auto" },
+      "right": { "line": "Yes. One full litre and one quarter more." }
+    },
+    { "id": "keep", "by": "app", "line": "Pour one quarter across. Still five quarters.", "do": [{ "move": "pour", "target": { "id": "jars" }, "args": { "from": 0, "into": 1, "parts": 1 } }] }
+  ]
+}
