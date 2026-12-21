@@ -1,0 +1,38 @@
+{
+  "ccr": 1,
+  "key": "shape-polygon-cut",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Cut a rectangle on its diagonal" },
+  "components": [
+    {
+      "id": "fig",
+      "slot": "v1",
+      "type": "shape-polygon",
+      "variant": "cut",
+      "values": { "points": [[1, 1], [9, 1], [9, 6], [1, 6]], "cut": [[1, 1], [9, 6]], "tap": "piece" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Cut the rectangle from corner A to corner C, and pull the two pieces apart.",
+      "do": [{ "move": "cut", "target": { "id": "fig" } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the piece that has the corner B.",
+      "expect": { "verb": "pick", "on": { "id": "fig", "part": "piece" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "B was the bottom right corner.", "show": "auto" },
+      "right": { "line": "Yes. Both pieces are triangles, the same size." }
+    }
+  ],
+  "claim": "A diagonal cuts a rectangle into two equal triangles."
+}

@@ -1,0 +1,36 @@
+{
+"type":"shape-polygon",
+"tier":"domain",
+"status":"core",
+"purpose":"Plane polygons with no grid: a regular or irregular polygon with named vertices, a row of regular polygons, a shape cut along a line into two pieces that move apart.",
+"notFor":["a polygon on a grid (use graph)","equal-side ticks (use construction-mark)","a solid (use graph-solid)"],
+"info":["explanation"],
+"aliases":["type:shape-polygon"],
+"params":{
+"sides":{"type":"integer","min":3,"max":12,"default":5,"means":"sides of a regular polygon"},
+"points":{"type":"list","maxItems":12,"means":"vertices [x, y] for an irregular polygon (x 0-10, y 0-7, y up); overrides sides"},
+"names":{"type":"boolean","default":true,"means":"vertices named A, B, C.."},
+"face":{"type":"boolean","default":true,"means":"the inside tinted"},
+"row":{"type":"list","maxItems":6,"means":"polygon-row: the side counts, left to right"},
+"cut":{"type":"list","maxItems":2,"means":"cut-shape: two points [x, y] the cut runs through"},
+"apart":{"type":"boolean","default":false,"means":"cut-shape: the pieces drawn apart"},
+"tap":{"type":"enum","values":["none","side","vertex","piece"],"default":"none","means":"what a pick takes (row: a shape is a piece)"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"cut":{"means":"the cut is drawn, then the two pieces move apart along it","args":{}}
+},
+"variants":{
+"polygon":{"purpose":"a regular or irregular polygon, vertices named","params":["sides","points","names","face","tap","hue"],"parts":["side","vertex","label","face"],"verbs":["pick"],"aliases":["variant:shape-polygon.polygon","variant:figure.polygon","variant:figure.face"]},
+"row":{"purpose":"regular polygons in a row, each with its side count","params":["row","face","tap","hue"],"parts":["piece","label"],"verbs":["pick"],"aliases":["variant:shape-polygon.row","variant:figure.polygon-row"]},
+"cut":{"purpose":"a shape cut along a line into two pieces","params":["sides","points","cut","apart","names","tap","hue"],"parts":["piece","cut-line","vertex","label"],"verbs":["pick"],"moves":["cut"],"counts":{"piece":"2"},"aliases":["variant:shape-polygon.cut","variant:figure.cut-shape"]}
+},
+"serves":{"maths-model":["geometry","shape"],"visual-model":["polygon"],"idea":["polygon","regular","vertex","side","cut"]},
+"examples":[
+{"title":"regular pentagon ABCDE","variant":"polygon","values":{"sides":5}},
+{"title":"irregular quadrilateral","variant":"polygon","values":{"hue":"teal","points":[[1,1],[8,0.5],[9,5],[3,6.5]]}},
+{"title":"triangle to octagon","variant":"row","values":{"row":[3,4,5,6,8]}},
+{"title":"a rectangle cut on its diagonal","variant":"cut","values":{"points":[[1,1],[9,1],[9,6],[1,6]],"cut":[[1,1],[9,6]],"apart":true}}
+]
+}

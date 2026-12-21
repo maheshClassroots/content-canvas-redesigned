@@ -1,0 +1,43 @@
+{
+  "ccr": 1,
+  "key": "shape-line-ray",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "Segment, ray or line" },
+  "components": [
+    {
+      "id": "fig",
+      "slot": "v1",
+      "type": "shape-line",
+      "variant": "points",
+      "values": {
+        "points": [[0.5, 6.2], [4.5, 6.2], [0.5, 3.6], [4.5, 3.6], [0.5, 1], [4.5, 1]],
+        "lines": [[0, 1], [2, 3, "ray"], [4, 5, "line"]],
+        "shown": 0,
+        "tap": "line"
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "AB stops at both ends. The next one starts at C and never stops. The last goes on both ways.",
+      "do": [{ "move": "draw", "target": { "id": "fig" }, "args": { "count": 3 } }]
+    },
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Tap the one that has a start point but no end.",
+      "expect": { "verb": "pick", "on": { "id": "fig", "part": "line" }, "answer": { "index": 1 } },
+      "ladder": { "reply": "Look for one arrowhead and one dot at the other end.", "show": "auto" },
+      "right": { "line": "Yes. That is ray CD: it starts at C and goes on through D." }
+    }
+  ],
+  "claim": "A segment has two endpoints, a ray has one, a line has none."
+}

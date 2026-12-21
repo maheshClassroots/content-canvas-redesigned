@@ -1,0 +1,32 @@
+{
+"type":"shape-circle",
+"tier":"domain",
+"status":"core",
+"purpose":"A circle (or an ellipse) and its parts: the centre, a radius, a diameter, a chord, each named and pickable.",
+"notFor":["a circle on a grid (use graph)","a pie of fractions (use chart-round or fraction)"],
+"info":["explanation"],
+"aliases":["type:shape-circle"],
+"params":{
+"squash":{"type":"number","min":0.4,"max":1,"default":1,"means":"height over width (1 a circle, less an ellipse)"},
+"show":{"type":"list","maxItems":3,"means":"segments drawn, in order: radius, diameter, chord (default all three)"},
+"names":{"type":"boolean","default":true,"means":"O the centre, the ends lettered"},
+"words":{"type":"boolean","default":false,"means":"each segment named (radius, diameter, chord)"},
+"shown":{"type":"integer","min":-1,"max":3,"default":-1,"means":"segments drawn (-1 all); draw adds more"},
+"tap":{"type":"enum","values":["none","seg","centre"],"default":"none","means":"what a pick takes (seg k in show order)"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"draw":{"means":"the next segments are drawn out from their first end","args":{"count":{"type":"integer","min":0,"max":3,"means":"segments drawn after (default one more)"}}}
+},
+"variants":{
+"circle":{"purpose":"a circle with centre, radius, diameter, chord","params":["squash","show","names","words","shown","tap","hue"],"parts":["rim","centre","seg","label","word"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-circle.circle","variant:figure.circle"]},
+"ellipse":{"purpose":"an ellipse (squash under 1), its axes as diameters","params":["squash","show","names","words","shown","tap","hue"],"parts":["rim","centre","seg","label","word"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-circle.ellipse","variant:figure.ellipse"]}
+},
+"serves":{"maths-model":["geometry","circle"],"visual-model":["circle"],"idea":["centre","radius","diameter","chord"]},
+"examples":[
+{"title":"parts of a circle","variant":"circle","values":{"words":true}},
+{"title":"radius and diameter","variant":"circle","values":{"hue":"teal","show":["radius","diameter"]}},
+{"title":"an ellipse","variant":"ellipse","values":{"squash":0.6,"show":["diameter"]}}
+]
+}

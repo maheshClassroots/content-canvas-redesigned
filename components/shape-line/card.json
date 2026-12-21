@@ -1,0 +1,34 @@
+{
+"type":"shape-line",
+"tier":"domain",
+"status":"core",
+"purpose":"Named points and the straight things through them, no grid: a segment (two endpoints), a ray (one arrowhead), a line (two).",
+"notFor":["points on a grid (use graph)","equal-side ticks or angle arcs (use construction-mark)","an angle and its size (use shape-angle)"],
+"info":["explanation"],
+"aliases":["type:shape-line"],
+"params":{
+"points":{"type":"list","maxItems":8,"means":"points [x, y, name?], x 0-10, y 0-7, y up; named A, B.. by default"},
+"lines":{"type":"list","maxItems":6,"means":"[i, j, kind]: kind segment (default), ray (from i through j) or line"},
+"names":{"type":"boolean","default":true,"means":"names by the points"},
+"shown":{"type":"integer","min":-1,"max":6,"default":-1,"means":"lines drawn (-1 all); draw grows more"},
+"tap":{"type":"enum","values":["none","point","line"],"default":"none","means":"what a pick takes"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"draw":{"means":"the next lines grow out from their first point","args":{"count":{"type":"integer","min":0,"max":6,"means":"lines drawn after (default one more)"}}}
+},
+"variants":{
+"point":{"purpose":"one named point","params":["points","lines","names","shown","tap","hue"],"parts":["line","point","label"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-line.point","variant:figure.point"]},
+"points":{"purpose":"a set of named points to draw from","params":["points","lines","names","shown","tap","hue"],"parts":["line","point","label"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-line.points","variant:figure.points"]},
+"segment":{"purpose":"a segment between two named points","params":["points","lines","names","shown","tap","hue"],"parts":["line","point","label"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-line.segment","variant:figure.segment","variant:figure.edge"]},
+"ray":{"purpose":"a ray from a named point","params":["points","lines","names","shown","tap","hue"],"parts":["line","point","label"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-line.ray","variant:figure.ray"]},
+"line":{"purpose":"a line through two named points","params":["points","lines","names","shown","tap","hue"],"parts":["line","point","label"],"verbs":["pick"],"moves":["draw"],"aliases":["variant:shape-line.line","variant:figure.line"]}
+},
+"serves":{"maths-model":["geometry","shape"],"visual-model":["line","point"],"idea":["segment","ray","line","point"]},
+"examples":[
+{"title":"point P","variant":"point","values":{"points":[[5,3.5,"P"]]}},
+{"title":"segment, ray, line","variant":"points","values":{"points":[[1,6],[5,6],[1,3.5],[5,3.5],[1,1],[5,1]],"lines":[[0,1],[2,3,"ray"],[4,5,"line"]]}},
+{"title":"ray AB","variant":"ray","values":{"hue":"teal","points":[[2,2],[6,4.5]],"lines":[[0,1,"ray"]]}}
+]
+}

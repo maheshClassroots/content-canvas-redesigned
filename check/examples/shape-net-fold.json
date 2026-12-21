@@ -1,0 +1,38 @@
+{
+  "ccr": 1,
+  "key": "shape-net-fold",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "header": { "title": "A net folds into a cube" },
+  "components": [
+    {
+      "id": "net",
+      "slot": "v1",
+      "type": "shape-net",
+      "variant": "net",
+      "values": { "tap": "face" },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "find",
+      "by": "learner",
+      "line": "Six squares, one cube. Tap the face that will be the top.",
+      "expect": { "verb": "pick", "on": { "id": "net", "part": "face" }, "answer": { "index": 5 } },
+      "ladder": { "reply": "The top folds over on the back, the face above the base.", "show": "auto" },
+      "right": { "line": "Yes. Watch it fold." }
+    },
+    {
+      "id": "fold",
+      "by": "app",
+      "line": "Each flap turns up on its fold line, and the top closes the box.",
+      "do": [{ "move": "fold", "target": { "id": "net" } }]
+    }
+  ],
+  "claim": "The net of a cube is six squares that fold up into it."
+}

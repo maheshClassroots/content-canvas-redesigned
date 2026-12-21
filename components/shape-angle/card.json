@@ -1,0 +1,31 @@
+{
+"type":"shape-angle",
+"tier":"domain",
+"status":"core",
+"purpose":"One angle: two arms from a vertex, the turn between them, its size in degrees and its kind (acute, right, obtuse, straight, reflex).",
+"notFor":["angles marked inside a figure (use construction-mark)","a protractor reading (use instrument)"],
+"info":["explanation"],
+"aliases":["type:shape-angle"],
+"params":{
+"deg":{"type":"integer","min":1,"max":359,"default":50,"means":"the angle in degrees, measured anticlockwise from the right arm"},
+"names":{"type":"boolean","default":true,"means":"A on the turned arm, B the vertex, C on the first arm"},
+"size":{"type":"boolean","default":false,"means":"the size written by the arc"},
+"kind":{"type":"boolean","default":false,"means":"its kind written under the vertex"},
+"shown":{"type":"integer","min":0,"max":359,"default":0,"means":"the angle drawn while it opens (0: deg)"},
+"tap":{"type":"enum","values":["none","arm","vertex","angle"],"default":"none","means":"what a pick takes"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"open":{"means":"the turned arm sweeps round to a new size","args":{"deg":{"type":"integer","min":1,"max":359,"required":true,"means":"the size it ends at"}}}
+},
+"variants":{
+"angle":{"purpose":"arms, vertex and the turn (560 x 300; reflex 560 x 500)","params":["deg","names","size","kind","shown","tap","hue"],"parts":["arm","vertex","angle","label","size","kind"],"verbs":["pick"],"moves":["open"],"counts":{"arm":"2","vertex":"1","angle":"1"},"aliases":["variant:shape-angle.angle","variant:figure.angle"]}
+},
+"serves":{"maths-model":["geometry","angle"],"visual-model":["angle"],"idea":["acute","right","obtuse","straight","reflex","degree"]},
+"examples":[
+{"title":"acute, 50 degrees","variant":"angle","values":{"deg":50,"size":true,"kind":true}},
+{"title":"right angle ABC","variant":"angle","values":{"hue":"teal","deg":90,"kind":true}},
+{"title":"reflex, 250 degrees","variant":"angle","values":{"deg":250,"size":true,"kind":true}}
+]
+}

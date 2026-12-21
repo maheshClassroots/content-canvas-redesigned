@@ -1,0 +1,31 @@
+{
+"type":"shape-net",
+"tier":"domain",
+"status":"core",
+"purpose":"The net of a cube or cuboid, laid flat as a cross of six faces, that folds up into the solid.",
+"notFor":["a solid to pick faces on (use graph-solid)","a solid of unit cubes (use figure)"],
+"info":["explanation"],
+"aliases":["type:shape-net"],
+"params":{
+"length":{"type":"integer","min":1,"max":6,"default":2,"means":"across the base"},
+"width":{"type":"integer","min":1,"max":6,"default":2,"means":"down the base"},
+"height":{"type":"integer","min":1,"max":6,"default":2,"means":"the flaps that fold up"},
+"folded":{"type":"boolean","default":false,"means":"drawn folded up, as the solid"},
+"words":{"type":"boolean","default":false,"means":"faces named (base, top, front, back, left, right)"},
+"tap":{"type":"enum","values":["none","face"],"default":"none","means":"what a pick takes"},
+"hue":{"type":"hue","means":"hue"}
+},
+"states":["default","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],
+"moves":{
+"fold":{"means":"the flaps fold up on their hinges and the solid stands","args":{}}
+},
+"variants":{
+"net":{"purpose":"faces 0 base, 1 front, 2 right, 3 back, 4 left, 5 top (on the back)","params":["length","width","height","folded","words","tap","hue"],"parts":["face","hinge","word"],"verbs":["pick"],"moves":["fold"],"counts":{"face":"6"},"aliases":["variant:shape-net.net","variant:figure.net"]}
+},
+"serves":{"maths-model":["geometry","solid"],"visual-model":["net"],"idea":["net","face","fold","cube","cuboid"]},
+"examples":[
+{"title":"net of a cube","variant":"net","values":{}},
+{"title":"net of a cuboid 3 by 2 by 1","variant":"net","values":{"hue":"teal","length":3,"width":2,"height":1,"words":true}},
+{"title":"the cube folded","variant":"net","values":{"folded":true}}
+]
+}
