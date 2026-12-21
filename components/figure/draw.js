@@ -38,7 +38,7 @@ export const css = `
 .ccr-fig-board{position:relative;width:100%;height:100%}
 .ccr-fig-board>.ccr-fig{position:absolute;left:0;top:0}
 .ccr-fig-sum{position:absolute;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:0.45em;white-space:nowrap;
-  font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
+  font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:var(--ccr-w-destination);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
 .ccr-fig-sum[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
 .ccr-fig-chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);
   padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x)}

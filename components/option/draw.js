@@ -24,13 +24,16 @@ export const css = `
 .ccr-option[data-state="selected"] .ccr-option-letter{background:var(--h-base);color:var(--ccr-on-base)}
 .ccr-option:is([data-state="correct"],[data-flag~="revealed"]) .ccr-option-letter{background:var(--ccr-correct-mark);color:var(--ccr-on-base)}
 .ccr-option[data-state="wrong"] .ccr-option-letter{background:var(--ccr-wrong-mark);color:var(--ccr-on-base)}
+/* an answer set near its question's size (T2): words 600, numerals 700, and it always keeps its box */
+.ccr-options[data-near] .ccr-option-label{font-weight:var(--ccr-weight-near)}
+.ccr-options[data-near] .ccr-option-label :is(.ccr-frac,.ccr-mt-num,.ccr-mt-digit){font-weight:var(--ccr-weight-near-num)}
 ` + mathsCss; // stacked fractions in labels (V12)
 
 const LETTERS = 'ABCD';
 
 export function draw(ctx) {
-  const { options = [], surface = 'box', badge = 'none' } = ctx.values;
-  const group = ctx.h('div', { class: 'ccr-options', role: 'radiogroup', 'data-surface': surface });
+  const { options = [], surface = 'box', badge = 'none', near = false } = ctx.values;
+  const group = ctx.h('div', { class: 'ccr-options', role: 'radiogroup', 'data-surface': surface, 'data-near': near ? '' : null });
   ctx.part(group, { name: 'group', kind: 'surface', look: 'bare' });
   options.forEach((label, i) => {
     const choice = ctx.h('button', {

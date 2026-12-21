@@ -12,7 +12,7 @@ export const css = `
 .ccr-tape [data-part="bar"][data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-tape-bar{fill:var(--h-fill);stroke:var(--h-base);stroke-width:1.5;stroke-dasharray:none}
 .ccr-tape .ccr-tape-hit{fill:var(--ccr-surface);fill-opacity:0;stroke:none}
 .ccr-tape [data-pick]{cursor:pointer}
-.ccr-tape .ccr-tape-value{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-body);font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+.ccr-tape .ccr-tape-value{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-body);font-weight:var(--ccr-w-destination);font-variant-numeric:tabular-nums;pointer-events:none}
 .ccr-tape .ccr-tape-value[data-unknown]{fill:var(--ccr-ink)}
 .ccr-tape .ccr-tape-brace{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width);stroke-linecap:round;stroke-linejoin:round}
 .ccr-tape .ccr-tape-brace[data-state="default"]:not([data-overlay]):not([data-flag]){stroke:var(--ccr-body);stroke-width:2.5}

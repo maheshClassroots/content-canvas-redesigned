@@ -12,8 +12,8 @@ const FRAMES = { figure: [440, 300, 150, 30], wide: [760, 180, 100, 30] };
 
 export const css = `
 .ccr-nl{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
-.ccr-nl .ccr-ft{fill:currentColor;color:var(--ccr-ink);font-family:var(--ccr-font);font-weight:700}
-.ccr-nl .ccr-ft[data-big]{font-weight:800}
+.ccr-nl .ccr-ft{fill:currentColor;color:var(--ccr-ink);font-family:var(--ccr-font);font-weight:var(--ccr-w-control)}
+.ccr-nl .ccr-ft[data-big]{font-weight:var(--ccr-w-destination)}
 .ccr-nl .ccr-fbar{stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .ccr-nl :is(.ccr-na,.ccr-nk,.ccr-nh){fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ccr-board .ccr-nl .ccr-na[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-body);--p-width:2}
@@ -23,7 +23,7 @@ export const css = `
 .ccr-board .ccr-nl .ccr-nh[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:2.5}
 .ccr-nl .ccr-np[data-ghost]{opacity:0}
 .ccr-nl .ccr-nb{fill:var(--h-base)}
-.ccr-nl .ccr-nbt{fill:var(--ccr-on-base);font-family:var(--ccr-font);font-weight:800}
+.ccr-nl .ccr-nbt{fill:var(--ccr-on-base);font-family:var(--ccr-font);font-weight:var(--ccr-w-destination)}
 .ccr-nl-hit{position:absolute;cursor:pointer;touch-action:none;background:none;border:0;margin:0;padding:0}
 `;
 

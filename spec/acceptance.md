@@ -63,12 +63,18 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:reduced-motion | With reduced motion every step lands on the same end state | error | I-MOV |
 | check:fill | The rows the teaching content covers (drawn boxes merged, actions excluded) over the usable height, at the board's fullest step: content at least 55%; intro and section at most 60%, divider 40%, feedback 50% | error | I-LAY (L8) |
 | check:compose-apart | A composed part the learner acts on holds 3:1 against what it is drawn on (fill or edge), and copies of one part that share a fill keep an edge of 3:1 on it | error | SPEC D1, I-FND (V10) |
+| check:font-local | The board's text is the system's own Roboto (base/fonts), loaded in weights 500, 600, 700 and 800; no font comes from the network | error | T1 |
+| check:type-weight | Every text on the board is weight 500, 600, 700 or 800 | error | T2 |
+| check:type-role | Words sit at a ladder role's size and weight (title 36/800, statement 30/600, body 24/500, action 24/800, hero 48/800, label 16/700; early body 36/500; a near answer set 24/600); a number may shrink to fit its cell, never below 12 | error | T2 |
+| check:type-sizes | At most three principal sizes on one board; hero never with title, hero never with figure | error | T2 |
+| check:maths-only | Figure and micro sizes carry maths only, never words | error | T2 |
 | check:render | `check --render` ran the drawn checks (Playwright found); a render that cannot run is an error, never a pass | error | I-CHK |
 
 ## C. Library (test)
 
 | Id | Rule | Sev |
 |---|---|---|
+| check:type-rank | Every pair of prose roles on the ladder reads as two levels: under 1.5 times apart the bigger is heavier by 200 (or 100 with a colour step); at one size 300 apart; no bare font-weight in code; no font from a CDN | error |
 | check:card-shape | A card has type, tier, status, purpose, notFor, params, variants (purpose, params, parts, verbs, states), and is under 5 KB | error |
 | check:examples-draw | Every card example validates and draws with zero render errors | error |
 | check:domain-fits | Every domain card draws any in-bounds values inside its slot (`check/fit-test.mjs`: stack/one with header, e1 and footer; stack/one; across v1; beside v1; 988 and phone) | error |

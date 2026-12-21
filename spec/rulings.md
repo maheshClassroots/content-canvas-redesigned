@@ -8,7 +8,7 @@ These rulings settle questions the reference files left open. They are dated 17 
 |---|---|
 | V1 | **The supporting-referent role is orange,** as `role:support`, which replaces `role:attention`. Gold is only the "look now" signal (attention overlay, highlight), one per step. The claim card rests in the support role (orange) with its "?" badge. |
 | V2 | **Base hues are 8:** violet, blue, orange, teal, pink, grape, gold and azure. Cocoa and apple live in `packs/materials/hues.json`. |
-| V3 | **These keep the status quo's look:** superscripts at 0.7 and the cue weight at 600. |
+| V3 | **These keep the status quo's look:** superscripts at 0.7 and the cue weight at 600. *(Cue weight replaced by T2.)* |
 | V4 | **The light attention ring gets a deeper gold stop,** so it meets 3:1 against white. |
 | V5 | **The footer cue uses the cue size**, so it fits the footer box. |
 | V6 | **Frames:** 988 x 555, 776 x 437, and the phone check frame 667 x 375. |
@@ -17,8 +17,15 @@ These rulings settle questions the reference files left open. They are dated 17 
 | V9 | **Labels never fall past the board foot.** This fixes the status quo's cube-to-hexagon labels. |
 
 | V10 | **Which graphics count for the 3:1 floor** (`check:contrast-graphic`). It applies to graphics that carry meaning: state edges, verdict badges, the ring, figure parts a learner must tell apart (shaded vs unshaded, a point, an axis, a piece edge), and control faces that are the only sign something can be pressed. Rest tints and neutral group borders are grouping cues; the WCAG non-text exemption covers them, so they are not measured. |
-| V11 | **Option box:** use the component reference's geometry (radius 10, type 18/600). The visual reference's 16 and 16/800 are the raised look. |
+| V11 | **Option box:** use the component reference's geometry (radius 10, type 18/600; *type replaced by T2: 24/800*). The visual reference's 16 and 16/800 are the raised look. |
 | V12 | **Fractions in options and labels are drawn as stacked maths text,** not "1/3", whenever the maths-text component is available. |
+
+## Type (21 Dec 2026, the human; Content Canvas 2.5.0 section 04, journey_studio_mcpiser#905; contract in `spec/typography.md`)
+
+| # | Ruling |
+|---|---|
+| T1 | **The font ships with the system.** Roboto variable, Latin subset (37.5 KB, weights 100 to 900, SIL OFL 1.1) lives in `base/fonts/`; the runtime loads it from there, a bundle inlines it, and nothing comes from a font CDN. The board waits for it before measuring text. The bundle counts it apart from the 256 KB code budget, under its own 64 KB. |
+| T2 | **One ladder, the Canvas 2.5 type section.** Main roles title 36/800, statement 30/600, body 24/500, action 24/800 (an answer option or button label at body size); secondary hero 48/800, figure 44/800, numeral 24/800, label 16/700, micro 12/700. Weights 500, 600, 700, 800 only. Size and weight go together: under 1.5 times apart the bigger is heavier by 200, or 100 with a colour step; at one size 300 apart. Statement takes ink (the colour step over body). An answer set nearer its question's size than 1.5 times takes 600 words and 700 numerals and keeps its box (option `near`). Early band sentences are 36/1.2/500. Replaces V3's cue weight (cue is now body) and V11's 18/600 option type (options are 24/800); heading is title and caption is label, kept as aliases. |
 
 ## Motion and feedback
 

@@ -10,20 +10,20 @@ import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 export const css = `
 .ccr-callout{display:inline-flex;align-items:center;gap:0.375em;max-width:100%;margin:0;font:inherit;border:0;
   --p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);font-size:var(--ccr-type-label);line-height:1.35}
-.ccr-board .ccr-callout[data-kind="fact"]{outline-style:dotted;padding:0.19em 0.625em;font-weight:700;margin-bottom:var(--p-edge-h)}
+.ccr-board .ccr-callout[data-kind="fact"]{outline-style:dotted;padding:0.19em 0.625em;font-weight:var(--ccr-w-control);margin-bottom:var(--p-edge-h)}
 .ccr-callout[data-kind="fact"][data-tap]{appearance:none;-webkit-appearance:none;min-height:var(--ccr-hit);min-width:var(--ccr-hit);
   padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x);justify-content:center}
 .ccr-callout-pointer{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;padding-bottom:var(--ccr-space-tight)}
-.ccr-callout[data-kind="pointer"]{position:relative;padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x);font-weight:800;line-height:1.2}
+.ccr-callout[data-kind="pointer"]{position:relative;padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x);font-weight:var(--ccr-weight-label);line-height:1.2}
 .ccr-callout-tail{position:absolute;left:calc(var(--ccr-space-tight) * 2);top:100%;width:calc(var(--ccr-space-tight) * 1.25);
   height:calc(var(--ccr-space-tight) * 1.25);background:var(--p-fill);transform:translateY(-50%) rotate(45deg);pointer-events:none}
 .ccr-callout[data-kind="claim"]{position:relative;flex-direction:column;align-items:flex-start;gap:0.25em;text-align:left;
   --p-radius:var(--ccr-radius-media);padding:var(--ccr-pad-surface-y) var(--ccr-pad-surface-x);font-size:var(--ccr-type-body);
   font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-body);margin:var(--ccr-space-inner) var(--ccr-space-inner) 0 0}
-.ccr-callout-who{font-size:0.8em;font-weight:700;color:var(--ccr-muted)}
+.ccr-callout-who{font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:var(--ccr-line-label);color:var(--ccr-muted)}
 .ccr-callout-q{position:absolute;top:var(--ccr-size-badge-at);right:var(--ccr-size-badge-at);width:var(--ccr-size-badge);height:var(--ccr-size-badge);
   border-radius:var(--ccr-radius-circle);background:var(--h-base);color:var(--ccr-on-base);display:flex;align-items:center;justify-content:center;
-  font-size:var(--ccr-size-badge-glyph);font-weight:800;line-height:1}
+  font-size:var(--ccr-size-badge-glyph);font-weight:var(--ccr-w-destination);line-height:1}
 .ccr-callout-q::before{content:"?"}
 .ccr-callout:is([data-state="correct"],[data-state="wrong"],[data-state="muted"],[data-state="disabled"])>.ccr-callout-q{display:none}
 ` + mathsCss;

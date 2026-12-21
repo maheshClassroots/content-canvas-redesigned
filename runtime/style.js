@@ -80,8 +80,16 @@ function sharedVars(base) {
     if (r.track) v[`--ccr-track-${prefix}`] = r.track === '0' ? '0em' : r.track;
     if (r.ink) v[`--ccr-ink-${prefix}`] = `var(--ccr-${kebab(r.ink)})`;
   };
-  for (const [k, r] of Object.entries(ty.ladder || {})) role(k, r);
-  for (const [k, r] of Object.entries(ty.components || {})) role(`c-${kebab(k)}`, r);
+  // one ladder (T2): components, older role names and marks point at a ladder role (a name, or { of, ...overrides })
+  const L = ty.ladder || {};
+  const of = (r) => (typeof r === 'string' ? L[r] : r && r.of ? { ...L[r.of], ...r } : r);
+  for (const [k, r] of Object.entries(L)) role(k, r);
+  for (const [k, r] of Object.entries(ty.aliases || {})) if (of(r)) role(kebab(k), of(r));
+  for (const [k, r] of Object.entries(ty.components || {})) if (of(r)) role(`c-${kebab(k)}`, of(r));
+  for (const [k, r] of Object.entries(ty.marks || {})) if (r && r.size) role(`c-${kebab(k)}`, r);
+  for (const [k, w] of Object.entries(ty.weights || {})) v[`--ccr-w-${kebab(k)}`] = w; // content, option, control, destination
+  const near = ty.near || {};
+  if (near.words) { v['--ccr-weight-near'] = near.words; v['--ccr-weight-near-num'] = near.numerals || near.words; }
   if (ty.microFloor) v['--ccr-type-floor'] = px(ty.microFloor);
   if (ty.supScale) v['--ccr-sup-scale'] = ty.supScale;
   v['--ccr-hit'] = '52px'; // replaced per board on mount and resize
@@ -245,7 +253,7 @@ const FIXED = `
   bottom:calc(var(--ccr-ring-gap) * -1 - var(--p-edge-h, 0px));border-radius:calc(var(--p-radius, 0px) + var(--ccr-ring-gap));
   outline:var(--ccr-ring-w) solid var(--ccr-ring)}
 /* highlight run: gold tint, one at a time */
-.ccr-hl{background:var(--ccr-highlight);color:var(--ccr-highlight-ink);font-weight:800;border-radius:var(--ccr-radius-highlight);
+.ccr-hl{background:var(--ccr-highlight);color:var(--ccr-highlight-ink);font-weight:var(--ccr-w-destination);border-radius:var(--ccr-radius-highlight);
   padding:0 .32em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (prefers-reduced-motion:reduce){.ccr-board *{scroll-behavior:auto}}
 `;
@@ -258,7 +266,25 @@ export function buildCss(base) {
   return `/* ccr base stylesheet (built, never committed) */\n` +
     `.ccr-board,.ccr-page{${decl(shared)}${decl(light)}}\n` +
     `.ccr-board[data-theme="dark"],.ccr-page[data-theme="dark"]{${decl(dark)}}\n` +
-    hueRules(base) + matrixRules(base) + FIXED;
+    hueRules(base) + matrixRules(base) + typeRules(base) + FIXED;
+}
+
+// The early band's sentences (type.early) and the numerals in a near answer set (type.near).
+function typeRules(base) {
+  const ty = base.type || {};
+  const e = (ty.early || {}).sentence;
+  let css = '';
+  if (e) css += `.ccr-board[data-band="early"]{--ccr-type-body:${px(e.size)};--ccr-line-body:${e.line};--ccr-weight-body:${e.weight}}\n`;
+  return css;
+}
+
+/** The font face (base/type.json font, ruling T1): from the system's own file, never a CDN. src: a URL or a data: URL. */
+export function fontFace(base, src) {
+  const f = (base.type || {}).font;
+  if (!f || !src) return '';
+  const w = f.weights || [100, 900];
+  return `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${w[0]} ${w[1]};font-display:swap;` +
+    `src:url('${src}') format('woff2');${f.unicodeRange ? `unicode-range:${f.unicodeRange};` : ''}}\n`;
 }
 
 const injected = new WeakMap();
@@ -270,7 +296,10 @@ export function ensureStyle(base, doc = globalThis.document) {
   if (rec) return rec.el;
   const el = doc.createElement('style');
   el.id = 'ccr-base';
-  el.textContent = buildCss(base);
+  // the font: a bundle puts its own inlined face in the page (style[data-ccr-font]); otherwise the repo's file
+  const f = (base.type || {}).font;
+  const own = f && !doc.querySelector('style[data-ccr-font]') ? fontFace(base, new URL(`../base/${f.file}`, import.meta.url).href) : '';
+  el.textContent = own + buildCss(base);
   doc.head.appendChild(el);
   injected.set(doc, { el, types: new Set() });
   return el;

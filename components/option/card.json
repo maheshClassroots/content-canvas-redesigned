@@ -7,12 +7,17 @@
   "params": {
     "options": { "type": "list", "of": { "type": "string", "maxLength": 160 }, "minItems": 2, "maxItems": 4, "required": true, "means": "the answers, parallel in form; none is 'all' or 'none of the above'" },
     "surface": { "type": "enum", "values": ["box", "raised"], "default": "box", "means": "box (option card in a row, default) or raised (wide rows in a 2-column grid)" },
-    "badge": { "type": "enum", "values": ["none", "letter"], "default": "none", "means": "a letter badge, only where the learner names options in speech" }
+    "badge": { "type": "enum", "values": ["none", "letter"], "default": "none", "means": "a letter badge, only where the learner names options in speech"
+    },
+    "near": {
+      "type": "boolean",
+      "default": false,
+      "means": "the set is drawn nearer its question's size than 1.5 times (under a statement, not a title): words take 600 and numerals 700 (T2)" }
   },
   "variants": {
     "set": {
       "purpose": "one fair set of options, one width and one rest look",
-      "params": ["options", "surface", "badge"],
+      "params": ["options", "surface", "badge", "near"],
       "parts": ["choice", "label", "letter", "group"],
       "counts": { "choice": "len(options)", "label": "len(options)", "letter": "len(options)" },
       "verbs": ["choose"],

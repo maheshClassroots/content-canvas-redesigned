@@ -1,36 +1,241 @@
 {
-  "about": "Type ladder by role (tier 0). Sizes in board units. Rulings V3 (cue weight 600, superscripts 0.7) and V5 (the footer cue uses the cue size). modelText: the role a model's own words (labels, ticks, captions) land at after the model is scaled into its slot (the status quo draws them at label size, 16/700), never the micro floor. numeral: a number or fraction that names a model's stage or whole (dot-field stage labels, the label under a bar), the status quo's 24 px bold at 988 (22 board units, ruling 17 Dec).",
-  "families": { "text": "Roboto, 'Helvetica Neue', Arial, sans-serif", "variable": "'Times New Roman', Tinos, 'Liberation Serif', Georgia, serif" },
-  "weights": { "content": 500, "cue": 600, "control": 700, "destination": 800 },
+  "about": "Type (tier 0). Sizes in board units (the 924 x 519.75 board, scaled as one). Rulings T1 (the font ships with the system) and T2 (Content Canvas 2.5.0 section 04 Typography, journey_studio_mcpiser#905, 21 Dec 2026; replaces V3's cue weight and V11's 18/600 option). The full contract: spec/typography.md. One ladder: every text on a board is one of its roles; components and older role names point at a role (components, aliases) and never carry their own sizes. modelText: the role a model's own words land at after the model is scaled into its slot. numeral: a number that names a model's stage or whole.",
+  "font": {
+    "family": "Roboto",
+    "file": "fonts/roboto-latin-variable.woff2",
+    "weights": [
+      100,
+      900
+    ],
+    "licence": "SIL OFL 1.1",
+    "source": "Roboto v51, Latin-subset variable woff2 (roboto-min 0.2.0; md5 b7627e3c9663757d70121f2ad4c8d986)",
+    "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    "local": "loaded only from the system's own file, never a font CDN; a bundle inlines it"
+  },
+  "families": {
+    "text": "Roboto, 'Helvetica Neue', Arial, sans-serif",
+    "variable": "'Times New Roman', Tinos, 'Liberation Serif', Georgia, serif"
+  },
+  "weights": {
+    "content": 500,
+    "option": 600,
+    "control": 700,
+    "destination": 800
+  },
+  "weightsAllowed": [
+    500,
+    600,
+    700,
+    800
+  ],
   "ladder": {
-    "hero": { "size": 48, "weight": 800, "line": 1.05, "track": "-0.025em", "ink": "ink" },
-    "title": { "size": 36, "weight": 800, "line": 1.2, "track": "-0.015em", "ink": "ink" },
-    "heading": { "size": 36, "weight": 800, "line": 1.15, "track": "-0.01em", "ink": "ink" },
-    "statement": { "size": 30, "weight": 500, "line": 1.3, "track": "-0.01em", "ink": "body" },
-    "body": { "size": 24, "weight": 500, "line": 1.5, "track": "0", "ink": "body" },
-    "cue": { "size": 24, "weight": 600, "line": 1.35, "track": "0", "ink": "body" },
-    "label": { "size": 16, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" },
-    "numeral": { "size": 22, "weight": 700, "line": 1.25, "track": "0", "ink": "ink", "tabular": true },
-    "caption": { "size": 16, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" },
-    "figure": { "size": 44, "weight": 800, "line": 1.1, "track": "0", "ink": "ink", "tabular": true },
-    "micro": { "size": 12, "weight": 700, "line": 1.3, "track": "0", "ink": "muted" }
+    "title": {
+      "size": 36,
+      "weight": 800,
+      "line": 1.2,
+      "track": "-0.015em",
+      "ink": "ink",
+      "rank": "main",
+      "for": "the board's question"
+    },
+    "statement": {
+      "size": 30,
+      "weight": 600,
+      "line": 1.3,
+      "track": "-0.01em",
+      "ink": "ink",
+      "rank": "main",
+      "for": "Max's narrated line on the board"
+    },
+    "body": {
+      "size": 24,
+      "weight": 500,
+      "line": 1.5,
+      "track": "0",
+      "ink": "body",
+      "rank": "main",
+      "for": "sentences and list content"
+    },
+    "action": {
+      "size": 24,
+      "weight": 800,
+      "line": 1.3,
+      "track": "0",
+      "ink": "body",
+      "rank": "main",
+      "for": "an answer option or a button label at body size"
+    },
+    "hero": {
+      "size": 48,
+      "weight": 800,
+      "line": 1.05,
+      "track": "-0.025em",
+      "ink": "ink",
+      "rank": "secondary",
+      "for": "an opening or closing idea"
+    },
+    "figure": {
+      "size": 44,
+      "weight": 800,
+      "line": 1.1,
+      "track": "0",
+      "ink": "ink",
+      "tabular": true,
+      "rank": "secondary",
+      "maths": true,
+      "for": "a result or a live value"
+    },
+    "numeral": {
+      "size": 24,
+      "weight": 800,
+      "line": 1.25,
+      "track": "0",
+      "ink": "ink",
+      "tabular": true,
+      "rank": "secondary",
+      "maths": true,
+      "for": "a number that names a model's stage or whole"
+    },
+    "label": {
+      "size": 16,
+      "weight": 700,
+      "line": 1.3,
+      "track": "0",
+      "ink": "muted",
+      "rank": "secondary",
+      "for": "a control label, legend or caption"
+    },
+    "micro": {
+      "size": 12,
+      "weight": 700,
+      "line": 1.3,
+      "track": "0",
+      "ink": "muted",
+      "rank": "secondary",
+      "maths": true,
+      "for": "dense maths ticks only"
+    }
+  },
+  "near": {
+    "words": 600,
+    "numerals": 700,
+    "for": "an answer set drawn nearer its question's size than 1.5 times: its words take 600 and its numerals 700; it always keeps its box"
+  },
+  "aliases": {
+    "heading": "title",
+    "cue": "body",
+    "caption": "label"
   },
   "components": {
-    "button": { "size": 16, "weight": 800, "line": 1.3 },
-    "option": { "size": 18, "weight": 600, "line": 1.25 },
-    "optionRaised": { "size": 24, "weight": 500, "line": 1.5 },
-    "chip": { "size": 16, "weight": 700, "line": 1.3 },
-    "eyebrow": { "size": 13, "weight": 700, "line": 1.3, "track": "0.08em" },
-    "letter": { "size": 12, "weight": 700, "line": 1 },
-    "badge": { "size": 15, "weight": 800, "line": 1 },
-    "input": { "size": 44, "weight": 800, "line": 1.1 },
-    "key": { "size": 26, "weight": 800, "line": 1, "tabular": true }
+    "button": "action",
+    "option": "action",
+    "optionRaised": "action",
+    "chip": "label",
+    "eyebrow": {
+      "of": "label",
+      "track": "0.08em"
+    },
+    "input": "figure",
+    "key": {
+      "of": "action",
+      "tabular": true
+    }
   },
-  "principal": ["hero", "title", "body", "label"],
-  "mathsOnly": ["figure", "micro"],
+  "marks": {
+    "about": "glyphs inside a drawn mark (a badge, an option letter), sized to the mark, not text roles",
+    "letter": {
+      "size": 12,
+      "weight": 700,
+      "line": 1
+    },
+    "badge": {
+      "size": 15,
+      "weight": 800,
+      "line": 1
+    }
+  },
+  "principal": [
+    "title",
+    "statement",
+    "body",
+    "hero"
+  ],
+  "maxPrincipalSizes": 3,
+  "never": [
+    [
+      "hero",
+      "title"
+    ],
+    [
+      "hero",
+      "figure"
+    ]
+  ],
+  "mathsOnly": [
+    "figure",
+    "micro"
+  ],
   "microFloor": 12,
   "modelText": "label",
   "numeralText": "numeral",
   "supScale": 0.7,
-  "early": { "sentence": "title" }
+  "early": {
+    "sentence": {
+      "size": 36,
+      "line": 1.2,
+      "weight": 500
+    }
+  },
+  "rank": {
+    "about": "size and weight go together (measured stem of 'l', this font): neighbouring texts must read as different levels",
+    "far": 1.5,
+    "nearHeavier": 200,
+    "nearHeavierWithColour": 100,
+    "sameSize": 300,
+    "sameSizeWithCue": 200,
+    "stem": {
+      "24": [
+        3.04,
+        3.33,
+        3.64,
+        3.9
+      ],
+      "26": [
+        3.33,
+        3.61,
+        3.9,
+        4.22
+      ],
+      "28": [
+        3.57,
+        3.88,
+        4.23,
+        4.56
+      ],
+      "30": [
+        3.85,
+        4.21,
+        4.53,
+        4.87
+      ],
+      "32": [
+        4.14,
+        4.47,
+        4.83,
+        5.28
+      ],
+      "36": [
+        4.66,
+        5.05,
+        5.48,
+        5.89
+      ],
+      "44": [
+        5.64,
+        6.15,
+        6.66,
+        7.18
+      ]
+    }
+  }
 }

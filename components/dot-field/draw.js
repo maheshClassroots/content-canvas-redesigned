@@ -25,10 +25,10 @@ export const css = `
 .ccr-df [data-part="stage"]{cursor:pointer}
 .ccr-df [data-part="stage"] .ccr-df-dot[data-state="default"]:not([data-overlay]):not([data-flag]){fill:var(--h-base);stroke:none}
 .ccr-df .ccr-df-label{fill:var(--ccr-ink-numeral);stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-weight-numeral);font-variant-numeric:tabular-nums}
-.ccr-df .ccr-df-note{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:800;font-variant-numeric:tabular-nums}
+.ccr-df .ccr-df-note{fill:var(--ccr-ink);stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-w-destination);font-variant-numeric:tabular-nums}
 .ccr-df .ccr-df-blank{cursor:pointer}
 .ccr-board .ccr-df .ccr-df-blank[data-state="default"]:not([data-overlay]):not([data-flag]){fill:none;stroke-width:var(--ccr-stroke-emphasis);stroke-dasharray:var(--ccr-dash-ghost)}
-.ccr-df .ccr-df-count{fill:var(--h-text);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:800;font-variant-numeric:tabular-nums}
+.ccr-df .ccr-df-count{fill:var(--h-text);stroke:none;font-family:var(--ccr-font);font-size:var(--ccr-type-body);font-weight:var(--ccr-w-destination);font-variant-numeric:tabular-nums}
 `;
 
 const COUNT_H = 34; // one count line

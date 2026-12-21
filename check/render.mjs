@@ -108,6 +108,7 @@ export async function render(spec, opts = {}) {
     const p = await ctx.newPage();
     let bytes = 0;
     p.on('response', async (r) => { try { bytes += (await r.body()).length; } catch { /* ignore */ } });
+    p.on('request', (r) => { if (/fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny/.test(r.url())) record({ check: 'check:font-local', severity: 'error', path: 'network', message: `a font came from the network: ${r.url().slice(0, 80)}`, fix: 'The font ships in base/fonts; never load one from a CDN.' }, `${frame}/${theme}`); });
     p.on('pageerror', (e) => record({ check: 'check:runtime', severity: 'error', path: 'page', message: e.message, fix: 'Fix the runtime error.' }, `${frame}/${theme}`));
     p.on('console', (m) => { if (m.type() === 'error' && !/moves\.js|404/.test(m.text())) record({ check: 'check:runtime', severity: 'error', path: 'console', message: m.text(), fix: 'Fix the console error.' }, `${frame}/${theme}`); });
     await p.goto(`${url}/check/harness.html`);

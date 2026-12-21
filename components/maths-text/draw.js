@@ -13,7 +13,7 @@ export const css = `
 .ccr-mt-term{display:inline-flex;align-items:center;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);
   padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x);font-variant-numeric:tabular-nums}
 .ccr-mt[data-context] .ccr-mt-term{padding:0;letter-spacing:0.08em}
-.ccr-mt-op{font-weight:800;color:var(--p-text, var(--ccr-ink))}
+.ccr-mt-op{font-weight:var(--ccr-w-destination);color:var(--p-text, var(--ccr-ink))}
 .ccr-mt[data-context] .ccr-mt-op{margin:0 0.15em}
 .ccr-mt-dp{display:inline-block;width:0.2em;height:0.2em;border-radius:var(--ccr-radius-circle);background:var(--h-base);
   margin:0 0.06em;vertical-align:baseline}
@@ -22,7 +22,7 @@ export const css = `
   line-height:var(--ccr-line-figure);font-variant-numeric:tabular-nums;color:var(--p-text, var(--ccr-ink))}
 .ccr-mt-digit{display:inline-block;border-radius:0.16em;transition:margin var(--ccr-dur-enter) var(--ccr-ease-move)}
 .ccr-mt-digit[data-hl]{padding:0 0.12em;background:var(--ccr-highlight);color:var(--ccr-highlight-ink);margin:0 0.14em}
-.ccr-mt-f>.ccr-frac{font-size:var(--ccr-type-statement);font-weight:800}
+.ccr-mt-f>.ccr-frac{font-size:var(--ccr-type-statement);font-weight:var(--ccr-w-destination)}
 .ccr-mt-f[data-context]>.ccr-frac{font-size:var(--ccr-type-figure)}
 .ccr-mt-whole{font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);color:var(--p-text, var(--ccr-ink))}
 .ccr-mt-whole[data-small]{font-size:var(--ccr-type-statement)}
@@ -31,7 +31,7 @@ export const css = `
 .ccr-frac>span{display:block}
 .ccr-frac>.ccr-frac-bar{height:var(--ccr-stroke-fraction-bar);background:currentColor;margin:0.12em 0}
 .ccr-mt-blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;min-height:1.55em;padding:0 0.35em;
-  --p-radius:0.32em;border-radius:var(--p-radius);font-weight:800;line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
+  --p-radius:0.32em;border-radius:var(--p-radius);font-weight:var(--ccr-w-destination);line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
 .ccr-frac .ccr-mt-blank{margin:0.1em 0}
 `;
 

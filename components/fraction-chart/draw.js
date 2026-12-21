@@ -19,7 +19,7 @@ export const css = `
 .ccr-fc{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
 .ccr-fc .ccr-fcp{pointer-events:none}
 .ccr-fc .ccr-fco{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width);pointer-events:none}
-.ccr-fc .ccr-fct,.ccr-fc .ccr-fct text{fill:currentColor;stroke:none;font-family:var(--ccr-font);font-weight:700}
+.ccr-fc .ccr-fct,.ccr-fc .ccr-fct text{fill:currentColor;stroke:none;font-family:var(--ccr-font);font-weight:var(--ccr-w-control)}
 .ccr-board .ccr-fc .ccr-fct[data-state="default"]{color:var(--ccr-ink)}
 .ccr-fc .ccr-fcb{stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .ccr-fc .ccr-fcs{fill:none;stroke:var(--h-base);stroke-width:1.5;pointer-events:none}

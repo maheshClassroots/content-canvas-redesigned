@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expand } from '../runtime/expand.js';
 import { fromLayout } from '../runtime/resolve.js';
+import { fontFace } from '../runtime/style.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
@@ -366,6 +367,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const named = (l) => ['plain', 'part', 'option'].includes(l) || new RegExp(`['"\`]${l}['"\`]`).test(code + specText);
   if (isObj(states.matrix)) states.matrix = Object.fromEntries(Object.entries(states.matrix).map(([k, looks]) => [k, Object.fromEntries(Object.entries(looks).filter(([l]) => named(l)))]));
   const type = unprose(base.type || {});
+  delete type.rank; delete type.marks?.about; // the rank table is for checks, not the page
   const bands = unprose(base.bands || {});
   const { hues: _h, hueOrder: _o, roles: _r, infoHues: _i, families: _f, ...tokRest } = tokens;
   // moves.paint is left out: style.js defines each paint's --ccr-* var from the paint's own values when no hue does.
@@ -448,7 +450,11 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const core = `const __ccr = await (async () => {\n${coreBody}})();\n`;
   const template = fs.readFileSync(path.join(REPO, 'bundle/applet-template.html'), 'utf8');
   const title = boards.map((b) => b.key).filter(Boolean).join(', ') || 'ccr applet';
-  const html = template.replace('__CCR_TITLE__', () => title.replace(/[<&]/g, '')).replace('__CCR_CORE__', () => core);
+  // the font (T1): inlined once in the page, so it never comes from the network; counted apart from the code budget
+  const fontFile = type.font && path.join(root, 'base', type.font.file);
+  const fontCss = fontFile && fs.existsSync(fontFile) ? fontFace(base, `data:font/woff2;base64,${fs.readFileSync(fontFile).toString('base64')}`) : '';
+  const fontTag = fontCss ? `<style data-ccr-font>${fontCss}</style>` : '';
+  const html = template.replace('__CCR_TITLE__', () => title.replace(/[<&]/g, '')).replace('__CCR_FONT__', () => fontTag).replace('__CCR_CORE__', () => core);
   const moduleJs = `${core}export const specs = __ccr.specs;\nexport const Canvas = await __ccr.canvas();\nexport const mount = (host, spec = 0, opts) => Canvas.mount(host, typeof spec === 'number' ? specs[spec] : spec, opts);\nexport default Canvas;\n`;
 
   // --- bytes
@@ -462,6 +468,8 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const modules = Object.fromEntries(order.map((k) => [k, { js: enc(mods.get(k).body), source: mods.get(k).raw }]));
   const bytes = {
     total: enc(html),
+    font: enc(fontTag),
+    code: enc(html) - enc(fontTag),
     js: enc((/<script type="module">([\s\S]*)<\/script>/.exec(html) || [, ''])[1]) - enc(dataJs) - enc(specsJs),
     css: enc(pageCss),
     data: enc(dataJs),

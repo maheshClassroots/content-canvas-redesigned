@@ -86,9 +86,19 @@ export class Board {
     this.host.dispatchEvent(new this.doc.defaultView.CustomEvent(`ccr:${name}`, { detail: d }));
   }
 
+  /** Text is measured for layout, so the board waits for the font's four weights (type.json font, T1), at most 1.5 s. */
+  async fontsReady() {
+    const fonts = this.doc.fonts, f = (this.base.type || {}).font;
+    if (!fonts || !fonts.load || !f) return;
+    const ws = (this.base.type.weightsAllowed || [500, 800]);
+    const all = Promise.all(ws.map((w) => fonts.load(`${w} 24px '${f.family}'`))).catch(() => {});
+    await Promise.race([all, new Promise((r) => setTimeout(r, 1500))]);
+  }
+
   // ----- mount -----
   async mount() {
     ensureStyle(this.base, this.doc);
+    await this.fontsReady();
     const doc = this.doc;
     const G = (this.G = this.base.layout || {});
     this.spec = fromLayout(this.spec, G);

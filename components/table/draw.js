@@ -1,5 +1,5 @@
 // table - a small grid of values (at most 5 x 5), or key-value pairs as a two-column table.
-// White face, radius 16, a 2 outline ring, horizontal rules only. Head 16/800 on surface 2; body 24 centred, tabular.
+// White face, radius 16, a 2 outline ring, horizontal rules only. Head label 16/700 on surface 2 (T2); body 24 centred, tabular.
 // A "?" cell is a missing value (drawn as a blank); a sorted column's head takes emphasis.
 // Parts: table (the face), head (kind text), cell (kind text; index = row * columns + column; data { row, column, value }).
 
@@ -10,13 +10,13 @@ export const css = `
 .ccr-table-wrap{border-radius:var(--ccr-radius-media);box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--ccr-line2);padding:var(--ccr-stroke-border)}
 .ccr-table{border-collapse:collapse;margin:0;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
 .ccr-table th,.ccr-table td{padding:var(--ccr-pad-input-y) var(--ccr-space-block)}
-.ccr-table thead th{background:var(--ccr-surface2);font-size:var(--ccr-type-label);font-weight:800;line-height:var(--ccr-line-label);
+.ccr-table thead th{background:var(--ccr-surface2);font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:var(--ccr-line-label);
   color:var(--p-text, var(--ccr-body));text-align:center}
 .ccr-table tbody :is(td,th){font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:1.3;text-align:center;
   color:var(--p-text, var(--ccr-ink))}
 .ccr-table tbody tr+tr>*,.ccr-table thead+tbody tr:first-child>*{box-shadow:inset 0 var(--ccr-stroke-hairline) 0 0 var(--ccr-line)}
 .ccr-table td[data-num]{text-align:right}
-.ccr-table[data-kind="key-value"] tbody th{text-align:left;font-weight:700;color:var(--p-text, var(--ccr-body))}
+.ccr-table[data-kind="key-value"] tbody th{text-align:left;font-weight:var(--ccr-w-control);color:var(--p-text, var(--ccr-body))}
 .ccr-table .ccr-mt-blank{font-size:1em}
 ` + mathsCss;
 

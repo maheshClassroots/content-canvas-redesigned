@@ -617,6 +617,51 @@ async function hardeningTests() {
 
 // The open slot (compose): its grammar, parts, box and count (static), the router's way on, the seat prompt,
 // check:compose-apart's judgement, and the two proof boards drawn with zero errors (with Playwright).
+// type (base/type.json; rulings T1, T2; spec/typography.md)
+export function rankProblem(a, b, R) {
+  // a, b: { size, weight, ink }. Two texts that sit together must read as different levels.
+  const [big, small] = a.size >= b.size ? [a, b] : [b, a];
+  const ratio = big.size / small.size, dw = big.weight - small.weight, colour = big.ink !== small.ink;
+  if (big.size === small.size) {
+    const d = Math.abs(a.weight - b.weight);
+    return d >= R.sameSize ? null : `same size ${big.size}: weights ${a.weight} and ${b.weight} are ${d} apart; needs ${R.sameSize}`;
+  }
+  if (ratio >= R.far) return null;
+  if (dw >= R.nearHeavier || (dw >= R.nearHeavierWithColour && colour)) return null;
+  return `${big.size}/${big.weight} over ${small.size}/${small.weight} (${ratio.toFixed(2)}x apart): the bigger must be heavier by ${R.nearHeavier}, or ${R.nearHeavierWithColour} with a colour step`;
+}
+async function typeTests() {
+  const ty = readJSON(path.join(REPO, 'base', 'type.json')), L = ty.ladder, R = ty.rank, out = [];
+  const allowed = new Set(ty.weightsAllowed);
+  out.push(t('type: the font ships in base/fonts (T1)', fs.existsSync(path.join(REPO, 'base', ty.font.file)) && fs.statSync(path.join(REPO, 'base', ty.font.file)).size === 37520));
+  out.push(t('type: every role is 500, 600, 700 or 800', Object.values(L).every((r) => allowed.has(r.weight)) && Object.values(ty.weights).every((w) => allowed.has(w))));
+  const of = (r) => (typeof r === 'string' ? L[r] : r && r.of ? { ...L[r.of], ...r } : r);
+  out.push(t('type: components and aliases point at ladder roles', [...Object.values(ty.components), ...Object.values(ty.aliases)].every((r) => of(r) && of(r).size)));
+  // the rank rule on every pair of prose roles that may sit on one board (maths roles live in models; action and option are boxed)
+  const prose = Object.keys(L).filter((k) => !L[k].maths && k !== 'action');
+  const never = new Set((ty.never || []).map(([a, b]) => [a, b].sort().join('+')));
+  const bad = [];
+  for (let i = 0; i < prose.length; i++) for (let j = i + 1; j < prose.length; j++) {
+    const [a, b] = [prose[i], prose[j]];
+    if (never.has([a, b].sort().join('+'))) continue;
+    const p = rankProblem(L[a], L[b], R);
+    if (p) bad.push(`${a}/${b}: ${p}`);
+  }
+  out.push(t('type: every pair of prose roles reads as two levels (size and weight go together)', !bad.length, bad.join('; ')));
+  out.push(t('type: an action (option, button label) is two levels from body at the same size', !rankProblem(L.action, L.body, R)));
+  out.push(t('type: the rank rule refuses 32/600 beside 28/800', !!rankProblem({ size: 32, weight: 600, ink: 'ink' }, { size: 28, weight: 800, ink: 'ink' }, R)));
+  out.push(t('type: the rank rule refuses a 100 step alone (32/800 over 30/700)', !!rankProblem({ size: 32, weight: 800, ink: 'ink' }, { size: 30, weight: 700, ink: 'ink' }, R)));
+  out.push(t('type: options and buttons are at body size (T2)', of(ty.components.option).size === L.body.size && of(ty.components.button).size === L.body.size && of(ty.components.option).weight === 800));
+  out.push(t('type: early band sentences are 36/1.2/500', ty.early.sentence.size === 36 && ty.early.sentence.weight === 500));
+  // no weight of its own and no font from the network, anywhere in the code
+  const files = [...fs.readdirSync(path.join(REPO, 'components')).map((c) => path.join(REPO, 'components', c, 'draw.js')), ...fs.readdirSync(path.join(REPO, 'runtime')).map((f) => path.join(REPO, 'runtime', f))].filter((f) => f.endsWith('.js') && fs.existsSync(f));
+  const raw = files.filter((f) => /font-weight:\s*\d/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(REPO, f));
+  out.push(t('type: no bare font-weight in components or runtime (tokens only)', !raw.length, raw.join(', ')));
+  const cdn = [...files, path.join(REPO, 'bundle/applet-template.html'), path.join(REPO, 'player.html'), path.join(REPO, 'catalogue.html')].filter((f) => fs.existsSync(f) && /fonts\.(googleapis|gstatic)\.com/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(REPO, f));
+  out.push(t('type: no font from a CDN (check:font-local)', !cdn.length, cdn.join(', ')));
+  return out;
+}
+
 async function composeTests() {
   const out = [];
   const lib = await loadLib(REPO_ROOT);
@@ -701,9 +746,11 @@ export async function runAll({ only } = {}) {
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
   await add('hardening', hardeningTests);
   await add('compose', composeTests);
+  await add('type', typeTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
-    return [t('bundle builds', r.ok, r.error), t('bundle under 256 KB', r.ok && r.bytes.total < 262144, r.bytes && `${r.bytes.total} bytes`),
+    return [t('bundle builds', r.ok, r.error), t('bundle code under 256 KB (the font apart, T1)', r.ok && r.bytes.code < 262144, r.bytes && `${r.bytes.code} bytes`),
+      t('bundle inlines the font, under 64 KB', r.ok && r.bytes.font > 30000 && r.bytes.font < 65536 && /data-ccr-font/.test(r.html) && !/fonts\.(googleapis|gstatic)/.test(r.html), r.bytes && `${r.bytes.font} bytes`),
       t('bundle has no fetch outside itself', r.ok && !/\bimport\s*\(\s*['"]\.|from\s*['"]\./.test(r.html))];
   });
   return groups;

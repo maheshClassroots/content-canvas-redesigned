@@ -285,7 +285,71 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     }
   }
 
+  typeChecks(board, root, scale, add);
   return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page), fill, kind };
+}
+
+// --- type (base/type.json, rulings T1 and T2; spec/typography.md)
+// check:font-local   the font is the system's own Roboto, loaded in all four weights (never a CDN: render.mjs watches requests)
+// check:type-weight  every text is 500, 600, 700 or 800
+// check:type-role    words sit at a role's size and weight (a number may shrink to fit, never below 12)
+// check:type-sizes   at most three principal sizes on a board; hero never with title or figure
+// check:maths-only   figure and micro sizes carry maths, never words
+const WORDS = /[A-Za-z]{2,}/;
+export function typeChecks(board, root, scale, add) {
+  const ty = (board.base && board.base.type) || {};
+  const L = ty.ladder || {};
+  if (!Object.keys(L).length) return;
+  const doc = root.ownerDocument;
+  const f = ty.font;
+  if (f && doc.fonts && doc.fonts.check) {
+    const miss = (ty.weightsAllowed || []).filter((w) => !doc.fonts.check(`${w} 24px '${f.family}'`, 'Ab3'));
+    const real = [...doc.fonts].some((x) => x.family.replace(/['"]/g, '') === f.family && x.status === 'loaded');
+    if (miss.length || !real) add('font-local', 'board', `${f.family} is not loaded${miss.length ? ` (weights ${miss.join(', ')})` : ''}; text falls back to another font`, 'The font ships in base/fonts and a bundle inlines it; do not remove style[data-ccr-font] or block the file.');
+  }
+  const allowed = new Set(ty.weightsAllowed || [500, 600, 700, 800]);
+  const of = (r) => (typeof r === 'string' ? L[r] : r && r.of ? { ...L[r.of], ...r } : r);
+  const combos = new Set();
+  const put = (r) => { if (r && r.size) combos.add(`${r.size}/${r.weight}`); };
+  Object.values(L).forEach(put);
+  Object.values(ty.components || {}).map(of).forEach(put);
+  Object.values(ty.marks || {}).forEach(put);
+  const e = (ty.early || {}).sentence; if (e) put(e);
+  if (ty.near) put({ size: L.action ? L.action.size : 24, weight: ty.near.words }), put({ size: L.action ? L.action.size : 24, weight: ty.near.numerals });
+  const principal = new Map((ty.principal || []).map((k) => [L[k] && L[k].size, k]).filter(([z]) => z));
+  const mathsSizes = new Set((ty.mathsOnly || []).map((k) => L[k] && L[k].size).filter(Boolean));
+  const sizes = new Set();
+  const seen = new Set();
+  for (const t of textNodes(root)) {
+    const el = t.parentElement;
+    if (seen.has(el) || el.closest('.ccr-mark') || el.closest('[data-ccr-motion^="hint-"]')) continue;
+    seen.add(el);
+    const cs = getComputedStyle(el), w = Number(cs.fontWeight) || 400, txt = t.textContent.trim();
+    if (!allowed.has(w)) { add('type-weight', where(el), `text "${txt.slice(0, 30)}" is weight ${w}; only ${[...allowed].join(', ')}`, 'Use a role from base/type.json; never a weight of your own.'); continue; }
+    if (el instanceof SVGElement) continue; // a model's own words land at modelText after its scale (checked by text-floor)
+    const k = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth / scale : 1;
+    const size = Math.round(parseFloat(cs.fontSize) * k * 2) / 2;
+    if (!WORDS.test(txt)) continue; // a number fits its cell: any size from the floor up
+    if (k < 0.99 || k > 1.01) continue; // words in a fitted model are the model's own
+    const focal = w === (ty.weights || {}).destination && el.closest('[data-state="emphasis"], [data-overlay~="emphasis"], .ccr-hl'); // the one focal span (rule 5)
+    if (!combos.has(`${size}/${w}`) && !(focal && [...combos].some((c) => c.startsWith(`${size}/`)))) add('type-role', where(el), `words "${txt.slice(0, 30)}" are ${size}/${w}; that is no role on the ladder`, 'Use a ladder role (title 36/800, statement 30/600, body 24/500, action 24/800, label 16/700); words never shrink to fit.');
+    if (mathsSizes.has(size)) add('maths-only', where(el), `words "${txt.slice(0, 30)}" are at ${size}: figure and micro are for maths only`, 'Use body or label for words.');
+    if (principal.has(size)) sizes.add(size);
+  }
+  // a number at a principal size counts too (a hero number)
+  for (const el of root.querySelectorAll('*')) {
+    if (el instanceof SVGElement || isOut(el) || !el.childNodes.length) continue;
+    const direct = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!direct) continue;
+    const z = Math.round(parseFloat(getComputedStyle(el).fontSize) * 2) / 2;
+    if (principal.has(z) && (el.closest('[data-comp]') || {}).dataset) sizes.add(z);
+  }
+  const names = [...sizes].map((z) => principal.get(z) || z);
+  if (sizes.size > (ty.maxPrincipalSizes || 3)) add('type-sizes', 'board', `${sizes.size} principal sizes on one board (${names.join(', ')}); at most ${ty.maxPrincipalSizes || 3}`, 'Drop a size: fold a line into the body, or move a result into the model.');
+  for (const [a, b] of ty.never || []) {
+    const za = L[a] && L[a].size, zb = L[b] && L[b].size;
+    if (sizes.has(za) && sizes.has(zb)) add('type-sizes', 'board', `${a} and ${b} on one board`, `Use ${a} or ${b}, not both.`);
+  }
 }
 
 function hex(c) {

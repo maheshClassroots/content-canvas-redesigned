@@ -15,7 +15,7 @@ export const css = `
   background:var(--h-fill);color:var(--h-text);font-size:0.75em;font-weight:var(--ccr-weight-figure);line-height:1;font-variant-numeric:tabular-nums}
 .ccr-list[data-kind="numbered"] .ccr-list-disc,.ccr-list[data-kind="stepped"] .ccr-list-disc{font-size:var(--ccr-type-c-chip);width:1.75em;height:1.75em}
 .ccr-list-check{display:inline-flex;align-items:center;justify-content:center;width:1.17em;height:1.17em;border-radius:var(--ccr-radius-circle);
-  box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--ccr-body);color:var(--ccr-on-base);font-size:0.7em;font-weight:800;line-height:1}
+  box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--ccr-body);color:var(--ccr-on-base);font-size:0.7em;font-weight:var(--ccr-w-destination);line-height:1}
 .ccr-list-check[data-done]{background:var(--h-base);box-shadow:none}
 .ccr-list-text{min-width:0;overflow-wrap:break-word}
 ` + mathsCss;

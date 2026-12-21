@@ -28,7 +28,7 @@ export const css = `
 .ccr-story .ccr-st-trav[data-state="default"]:not([data-flag]){fill:none;stroke:var(--h-base);stroke-width:3;stroke-dasharray:8 5;stroke-linecap:round}
 .ccr-story .ccr-st-span{fill:none;stroke:var(--ccr-body);stroke-width:1.5;stroke-linecap:round}
 .ccr-story .ccr-st-text{fill:var(--ccr-body);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label)}
-.ccr-story .ccr-st-total{fill:var(--ccr-ink);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-story .ccr-st-total{fill:var(--ccr-ink);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-w-destination)}
 .ccr-story .ccr-st-veh[data-state="default"]:not([data-flag]) .ccr-st-body{fill:var(--h-fill);stroke:var(--h-base);stroke-width:2}
 .ccr-story .ccr-st-veh .ccr-st-body{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width)}
 .ccr-story .ccr-st-veh .ccr-st-win{fill:var(--ccr-surface);stroke:var(--h-base);stroke-width:1}
@@ -39,23 +39,23 @@ export const css = `
 .ccr-story .ccr-st-part[data-water][data-state="default"]:not([data-flag]){fill:var(--h-fill)}
 .ccr-story .ccr-st-surface{fill:none;stroke:var(--h-base);stroke-width:2.5}
 .ccr-story .ccr-st-brace{fill:none;stroke:var(--h-base);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.ccr-story .ccr-st-water{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-story .ccr-st-water{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-w-destination)}
 .ccr-story .ccr-st-boxbody[data-state="default"]:not([data-flag]){fill:var(--ccr-surface2);stroke:var(--ccr-ink);stroke-width:2.5}
 .ccr-story .ccr-st-holder{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width)}
 .ccr-story .ccr-st-holder[data-state="default"]:not([data-flag]){fill:var(--ccr-surface);stroke:var(--ccr-body);stroke-width:1.5}
 .ccr-story .ccr-st-holder[data-open][data-state="default"]:not([data-flag]){fill:var(--h-fill2);stroke:var(--h-edge);stroke-width:2.5}
 .ccr-story .ccr-thing-face{fill:var(--h-fill);stroke:var(--h-edge);stroke-width:1.5}
 .ccr-story .ccr-thing-mark{fill:var(--h-edge);stroke:none}
-.ccr-story .ccr-st-label{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-story .ccr-st-label{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-w-destination)}
 .ccr-story .ccr-st-namebg{fill:var(--h-fill);stroke:none}
-.ccr-story .ccr-st-name{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:800}
+.ccr-story .ccr-st-name{fill:var(--h-text);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-w-destination)}
 .ccr-stw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ccr-space-block);width:100%;height:100%;
   font-family:var(--ccr-font)}
-.ccr-stw-line{display:flex;align-items:center;justify-content:center;gap:0.4em;white-space:nowrap;font-size:var(--ccr-type-statement);font-weight:800;
+.ccr-stw-line{display:flex;align-items:center;justify-content:center;gap:0.4em;white-space:nowrap;font-size:var(--ccr-type-statement);font-weight:var(--ccr-w-destination);
   line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ccr-ink)}
 .ccr-stw-line[data-state="default"]:not([data-overlay]):not([data-flag]){background:none}
 .ccr-stw-term{display:inline-flex;align-items:center;--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);padding:0.12em 0.36em}
-.ccr-stw-op{font-weight:800;color:var(--ccr-ink)}
+.ccr-stw-op{font-weight:var(--ccr-w-destination);color:var(--ccr-ink)}
 .ccr-stw-answer{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;min-height:1.6em;padding:0 0.3em;
   --p-radius:0.3em;border-radius:var(--p-radius)}
 ` + mathsCss;

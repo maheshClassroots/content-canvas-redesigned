@@ -31,8 +31,8 @@ export const css = `
 .ccr-cnt .ccr-cnt-ring{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 .ccr-cnt [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-cnt-ring{fill:none;stroke:var(--ccr-muted);stroke-width:1.5;stroke-dasharray:4 5}
 .ccr-cnt .ccr-cnt-label{fill:var(--ccr-muted);stroke:none;font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);font-family:var(--ccr-font)}
-.ccr-cnt .ccr-cnt-count{fill:var(--h-base);stroke:none;font-size:var(--ccr-type-body);font-weight:800;font-family:var(--ccr-font);font-variant-numeric:tabular-nums}
-.ccr-cnt .ccr-cnt-num{fill:var(--ccr-ink);stroke:var(--ccr-surface);stroke-width:4;paint-order:stroke;font-weight:800;font-family:var(--ccr-font);pointer-events:none}
+.ccr-cnt .ccr-cnt-count{fill:var(--h-base);stroke:none;font-size:var(--ccr-type-body);font-weight:var(--ccr-w-destination);font-family:var(--ccr-font);font-variant-numeric:tabular-nums}
+.ccr-cnt .ccr-cnt-num{fill:var(--ccr-ink);stroke:var(--ccr-surface);stroke-width:4;paint-order:stroke;font-weight:var(--ccr-w-destination);font-family:var(--ccr-font);pointer-events:none}
 `;
 
 const PAD = 22; // ring padding round its things

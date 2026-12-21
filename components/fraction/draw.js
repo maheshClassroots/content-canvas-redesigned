@@ -23,8 +23,8 @@ export const css = `
 .ccr-frac .ccr-fgl[data-on]{stroke:var(--ccr-surface)}
 .ccr-frac[data-tap] .ccr-fp{cursor:pointer}
 .ccr-frac[data-tap] .ccr-fp:not([data-ccr-judged]):not([data-state="disabled"]){pointer-events:visible}
-.ccr-frac .ccr-ft{fill:currentColor;color:var(--ccr-ink);font-family:var(--ccr-font);font-weight:700}
-.ccr-frac .ccr-ft[data-big]{font-weight:800}
+.ccr-frac .ccr-ft{fill:currentColor;color:var(--ccr-ink);font-family:var(--ccr-font);font-weight:var(--ccr-w-control)}
+.ccr-frac .ccr-ft[data-big]{font-weight:var(--ccr-w-destination)}
 .ccr-frac .ccr-fbar{stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .ccr-board .ccr-frac .ccr-fp[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:1.5}
 .ccr-board .ccr-frac .ccr-fp[data-shaded="0"][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--ccr-surface)}
