@@ -1,0 +1,14 @@
+{
+  "ccr": 1, "widget": "place-and-read", "key": "place-and-read-which-place", "band": "middle",
+  "holes": {
+    "title": "Where does the 3 sit?",
+    "claim": "In 4305 the 3 sits in the hundreds place, so it stands for 3 hundreds.",
+    "number": "4305", "high": 3, "low": 0,
+    "at": 1,
+    "options": ["Thousands", "Hundreds", "Tens", "Ones"],
+    "right": 1,
+    "lines": { "look": "Here is 4305 in its places.", "ask": "Which place is the 3 in?", "right": "Yes, the 3 is in the hundreds place: 3 hundreds." },
+    "reply": "Count the places from the ones: ones, tens, then the next.",
+    "hints": ["Read the header over the 3."]
+  }
+}

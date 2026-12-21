@@ -1,0 +1,18 @@
+{
+  "ccr": 1, "widget": "column-sum", "key": "column-sum-subtract-borrow", "band": "middle",
+  "holes": {
+    "title": "Take away in columns",
+    "claim": "503 − 178 = 325: when a column is too small, borrow 1 from the next place.",
+    "rows": ["503", "178"],
+    "op": "subtract",
+    "worked": [
+      { "id": "ones", "line": "3 take away 8 will not go. Borrow across the 0: 13 take away 8 is 5." }
+    ],
+    "answer": "325",
+    "mode": "whole",
+    "digits": 3,
+    "lines": { "look": "503 take away 178, ones under ones.", "ask": "Finish the tens and hundreds. Key in the whole answer.", "right": "Yes, 503 take away 178 is 325." },
+    "reply": "The tens now hold 9: 9 take away 7.",
+    "hints": ["The hundreds now hold 4: 4 take away 1."]
+  }
+}

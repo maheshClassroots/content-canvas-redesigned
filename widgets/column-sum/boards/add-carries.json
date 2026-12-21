@@ -1,0 +1,19 @@
+{
+  "ccr": 1, "widget": "column-sum", "key": "column-sum-add-carries", "band": "middle",
+  "holes": {
+    "title": "Add in columns",
+    "claim": "347 + 185 = 532: each column that makes 10 or more carries 1 to the next.",
+    "rows": ["347", "185"],
+    "op": "add",
+    "worked": [
+      { "id": "ones", "line": "7 and 5 make 12. Write 2, carry 1 ten." },
+      { "id": "tens", "line": "1 and 4 and 8 make 13 tens. Write 3, carry 1 hundred." }
+    ],
+    "answer": "532",
+    "mode": "whole",
+    "digits": 3,
+    "lines": { "look": "347 and 185, ones under ones.", "ask": "Finish the hundreds. Key in the whole answer.", "right": "Yes, 347 and 185 make 532." },
+    "reply": "Add the hundreds: 1 and 3 and 1.",
+    "hints": ["The hundreds make 5."]
+  }
+}

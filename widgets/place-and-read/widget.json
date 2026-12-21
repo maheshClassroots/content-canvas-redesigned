@@ -1,0 +1,57 @@
+{
+  "widget": "place-and-read", "tier": "widget", "status": "core",
+  "purpose": "A number in its place-value chart and one question on one digit: which place it is in (option cards) or the value it stands for (keyed on a pad).",
+  "notFor": ["a digit card put into its place (use place-value.chart with tap place on its own board)", "regrouping ten into one (place-value regroup)", "a sum worked in columns (use column-sum)"],
+  "aliases": ["widget:place-and-read", "widget:place-value-question"],
+  "holes": {
+    "title": { "means": "a short header over the chart", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "number": { "means": "the number in the chart, like 4305 or 52.75 (its digits must fit high to low)", "kind": "string", "maxLength": 14 },
+    "high": { "means": "the highest place, a power of ten (3: thousands)", "kind": "integer", "min": 0, "max": 8 },
+    "low": { "means": "the lowest place (-2: hundredths); below 0 draws the point", "kind": "integer", "min": -3, "max": 0 },
+    "system": { "means": "place names: international or indian", "kind": "enum", "values": ["international", "indian"], "optional": true },
+    "head": { "means": "headers: names, short or values", "kind": "enum", "values": ["names", "short", "values"], "optional": true },
+    "at": { "means": "the column of the digit asked, counted from the highest place (0); it is lit while the question is asked", "kind": "integer", "min": 0, "max": 11 },
+    "options": { "means": "which place: 2 to 4 option cards, parallel in form (the place names)", "kind": "list", "of": "string", "min": 2, "max": 4, "optional": true },
+    "right": { "means": "with options: the index of the right option, from 0", "kind": "integer", "min": 0, "max": 3, "optional": true },
+    "entry": { "means": "the value of the digit: a pad; mode whole | decimal, answer (\"300\", \"0.07\"), lead (the words before the box, \"\" for none), digits (most digits)", "kind": "object", "keys": ["mode", "answer", "lead", "digits"], "optional": true },
+    "lines": { "means": "what the tutor says: look (the chart appears), ask, right", "kind": "object", "keys": ["look", "ask", "right"] },
+    "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+  },
+  "atLeastOne": [ { "holes": ["options", "entry"], "means": "the question needs option cards (which place) or an entry (the value)" } ],
+  "template": {
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "id": "chart", "slot": "v1", "type": "place-value", "variant": "chart", "role": "explanation", "focus": true,
+        "values": { "number": { "$hole": "number" }, "high": { "$hole": "high" }, "low": { "$hole": "low" }, "system": { "$hole": "system" }, "head": { "$hole": "head" } } },
+      { "$if": "options", "id": "answers", "slot": "footer", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } },
+      { "$if": "entry", "id": "keys", "slot": "e1", "type": "pad", "variant": "keys", "role": "instruction",
+        "values": { "mode": { "$hole": "entry.mode" }, "digits": { "$hole": "entry.digits" }, "answer": { "$hole": "entry.answer" }, "blank": "answer", "point": "up" } },
+      { "$if": "entry", "id": "answer", "slot": "c1", "type": "blank", "variant": "slot", "role": "instruction",
+        "values": { "lead": { "$hole": "entry.lead" }, "form": "whole", "size": "figure" } }
+    ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": [ { "move": "enter", "target": { "id": "chart" } } ] },
+      { "$if": "options", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "do": [ { "state": "emphasis", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } }, { "state": "attention", "target": { "id": "chart", "part": "column", "index": { "$hole": "at" } } } ],
+        "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [
+          { "state": "correct", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } },
+          { "move": "exit", "target": { "id": "answers" } } ] } },
+      { "$if": "entry", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "do": [ { "state": "emphasis", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } }, { "state": "attention", "target": { "id": "chart", "part": "column", "index": { "$hole": "at" } } } ],
+        "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "entry.answer" } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [
+          { "state": "correct", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } },
+          { "move": "exit", "target": { "id": "keys" } } ] } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["the chart fills the model slot; options or the pad in the footer", "the asked digit and its place are lit as the question is asked", "on right the digit turns correct and the cards or the pad leave"]
+}

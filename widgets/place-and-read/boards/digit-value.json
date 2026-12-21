@@ -1,0 +1,13 @@
+{
+  "ccr": 1, "widget": "place-and-read", "key": "place-and-read-digit-value", "band": "middle",
+  "holes": {
+    "title": "What is the 7 worth?",
+    "claim": "In 52.375 the 7 is in the hundredths place, so it is worth 0.07.",
+    "number": "52.375", "high": 1, "low": -3, "head": "values",
+    "at": 3,
+    "entry": { "mode": "decimal", "answer": "0.07", "lead": "", "digits": 3 },
+    "lines": { "look": "Here is 52.375 in its places.", "ask": "What is the 7 worth? Key in its value.", "right": "Yes, 7 hundredths: 0.07." },
+    "reply": "Read the header over the 7.",
+    "hints": ["The 7 is in the hundredths place: 7 of 0.01."]
+  }
+}

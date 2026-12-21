@@ -1,0 +1,13 @@
+{
+  "ccr": 1, "widget": "zoom-to-place", "key": "zoom-to-place-hundredths", "band": "middle",
+  "holes": {
+    "title": "Find 3.47",
+    "claim": "3.47 lies between 3.4 and 3.5: open that tenth into ten hundredths and it is the seventh.",
+    "number": "3.47", "min": 3, "max": 4, "lit": -2,
+    "look": "From 3 to 4 in ten equal parts: each part is one tenth.",
+    "zoom": { "line": "Which tenth holds 3.47? Tap that part to open it.", "part": 4,
+      "reply": "3.47 is more than 3.4 and less than 3.5.", "hints": ["Find 3.4 on the line."],
+      "right": "Yes, between 3.4 and 3.5. Watch it open into ten hundredths." },
+    "place": { "line": "Now put the point on 3.47.", "reply": "Count seven hundredths from 3.4.", "hints": ["Each small part is one hundredth."], "right": "Yes. 3.47 is seven hundredths past 3.4." }
+  }
+}

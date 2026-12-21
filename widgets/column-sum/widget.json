@@ -1,0 +1,43 @@
+{
+  "widget": "column-sum", "tier": "widget", "status": "core",
+  "purpose": "A sum worked in columns: the app works the first columns with their carries or borrows, then the learner keys the whole answer on a pad into the ? under the line.",
+  "notFor": ["lines of working, one change per line (use working.lines on its own board)", "long division (working.division)", "a sum asked about a picture (use question-and-answer)"],
+  "aliases": ["widget:column-sum", "widget:column-add", "widget:column-subtract"],
+  "holes": {
+    "title": { "means": "a short header over the sum", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "rows": { "means": "the numbers, top to bottom, places aligned on the point (subtract and multiply: two rows, times by one digit)", "kind": "list", "of": "string", "min": 2, "max": 4 },
+    "op": { "means": "the operation", "kind": "enum", "values": ["add", "subtract", "multiply"] },
+    "worked": { "means": "the columns the app works first, ones first, each { id, line }; one carry move per entry. The places left are the ones the learner fills", "kind": "list", "max": 7, "optional": true },
+    "answer": { "means": "the whole answer as the learner keys it (\"532\", \"16.15\")", "kind": "string", "maxLength": 8 },
+    "mode": { "means": "the pad: whole, or decimal (a point key)", "kind": "enum", "values": ["whole", "decimal"] },
+    "digits": { "means": "most digits the pad lets in; at least the answer's digits", "kind": "integer", "min": 1, "max": 6 },
+    "hue": { "means": "the carries' hue (a hue name)", "kind": "string", "maxLength": 12, "optional": true },
+    "lines": { "means": "what the tutor says: look (the sum appears), ask (key the answer), right", "kind": "object", "keys": ["look", "ask", "right"] },
+    "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+  },
+  "template": {
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "id": "work", "slot": "v1", "type": "working", "variant": "column", "role": "explanation", "focus": true,
+        "values": { "rows": { "$hole": "rows" }, "op": { "$hole": "op" }, "hue": { "$hole": "hue" } } },
+      { "id": "keys", "slot": "c1", "type": "pad", "variant": "keys", "role": "instruction",
+        "values": { "mode": { "$hole": "mode" }, "digits": { "$hole": "digits" }, "answer": { "$hole": "answer" }, "blank": "work", "point": "left" } }
+    ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": [ { "move": "enter", "target": { "id": "work" } } ] },
+      { "$each": "worked", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" },
+        "do": [ { "move": "carry", "target": { "id": "work" } } ] },
+      { "id": "enter", "by": "learner", "line": { "$hole": "lines.ask" },
+        "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "answer" } },
+        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [ { "move": "exit", "target": { "id": "keys" } } ] } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["the sum fills the model slot, the pad sits beside it pointing at the ?", "the app works columns ones first; each carry or borrow travels to the next column", "the learner keys the whole answer; it is judged as its digits fill; on right the pad leaves"]
+}

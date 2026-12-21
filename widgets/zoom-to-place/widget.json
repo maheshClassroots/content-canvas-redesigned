@@ -1,0 +1,41 @@
+{
+  "widget": "zoom-to-place", "tier": "widget", "status": "core",
+  "purpose": "Find a decimal on a zoom line: the learner picks the part that holds it, the part opens into ten, then the learner places the point on it.",
+  "notFor": ["a point read off one plain line (use question-and-answer with number-line)", "a number's digits in their places (use place-and-read)"],
+  "aliases": ["widget:zoom-to-place", "widget:decimal-zoom"],
+  "holes": {
+    "title": { "means": "a short header over the lines", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "number": { "means": "the decimal to find, as written at the top and as the place answer (\"3.47\")", "kind": "string", "maxLength": 8 },
+    "min": { "means": "the start range: the first line's left end", "kind": "number", "min": -100, "max": 100 },
+    "max": { "means": "its right end; max - min is 10, 1, 0.1 or 0.01", "kind": "number", "min": -100, "max": 100 },
+    "lit": { "means": "the lit digit of number, by power (-2: hundredths): the place the last line counts in", "kind": "integer", "min": -3, "max": 0, "optional": true },
+    "hue": { "means": "the marks' hue (a hue name)", "kind": "string", "maxLength": 12, "optional": true },
+    "look": { "means": "the line the tutor says as the first line comes in", "kind": "string", "maxLength": 160 },
+    "zoom": { "means": "the learner pick that opens a part: { line, part (0 to 9: the part of the first line that holds the number), reply, hints, right (said as the part opens) }", "kind": "object", "keys": ["line", "part", "reply", "hints", "right"], "optional": ["hints"] },
+    "place": { "means": "the last step: { line (put the point on it), reply, hints, right }", "kind": "object", "keys": ["line", "reply", "hints", "right"], "optional": ["hints"] }
+  },
+  "template": {
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "id": "zoom", "slot": "v1", "type": "zoom-line", "variant": "stack", "role": "explanation", "focus": true,
+        "values": { "min": { "$hole": "min" }, "max": { "$hole": "max" }, "plan": 2, "number": { "$hole": "number" }, "lit": { "$hole": "lit" }, "hue": { "$hole": "hue" }, "tap": "pick" } }
+    ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "look" }, "do": [ { "move": "enter", "target": { "id": "zoom" } } ] },
+      { "id": "open", "by": "learner", "line": { "$hole": "zoom.line" },
+        "expect": { "verb": "pick", "on": { "id": "zoom", "part": "piece" }, "answer": { "index": { "$hole": "zoom.part" } } },
+        "ladder": { "reply": { "$hole": "zoom.reply" }, "hints": { "$hole": "zoom.hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "zoom.right" }, "do": [ { "move": "zoom", "target": { "id": "zoom" }, "args": { "part": { "$hole": "zoom.part" }, "tap": "place" } } ] } },
+      { "id": "place", "by": "learner", "line": { "$hole": "place.line" },
+        "expect": { "verb": "place", "on": "zoom", "answer": { "value": { "$hole": "number" } } },
+        "ladder": { "reply": { "$hole": "place.reply" }, "hints": { "$hole": "place.hints" }, "show": "auto" },
+        "right": { "line": { "$hole": "place.right" } } }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["two lines planned so nothing shrinks as the part opens", "the zoom opens only on the learner's right pick; the line above fades", "the point is placed on the last line and judged on the number"]
+}

@@ -1,0 +1,13 @@
+{
+  "ccr": 1, "widget": "zoom-to-place", "key": "zoom-to-place-thousandths", "band": "middle",
+  "holes": {
+    "title": "Find 2.356",
+    "claim": "2.356 is between 2.35 and 2.36: open that hundredth into thousandths and it is the sixth.",
+    "number": "2.356", "min": 2.3, "max": 2.4, "lit": -3, "hue": "teal",
+    "look": "From 2.3 to 2.4 in ten equal parts: each part is one hundredth.",
+    "zoom": { "line": "Which hundredth holds 2.356? Tap it to open it.", "part": 5,
+      "reply": "2.356 is more than 2.35 and less than 2.36.", "hints": ["Find 2.35 on the line."],
+      "right": "Yes, from 2.35 to 2.36. It opens into thousandths." },
+    "place": { "line": "Now put the point on 2.356.", "reply": "Count six thousandths from 2.35.", "hints": ["Each small part is one thousandth."], "right": "Yes. 2.356 is six thousandths past 2.35." }
+  }
+}
