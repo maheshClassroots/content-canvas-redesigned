@@ -45,11 +45,11 @@
    "title": "Attention goes on the next control, the whole choice group or the stage object;",
    "rule": "never on a single answer option, never on a judged element.",
    "test": "The attention target is not an option child and its state is not correct or wrong.",
-   "status": "partly",
+   "status": "checked",
    "checks": [
     "check:gold-one"
    ],
-   "note": "attention on a single option is not caught; ruling S3 change pending"
+   "note": "ruling S3: the whole asked component or choice group at the ask, never one part; released at the verdict"
   },
   {
    "id": "rule:6",
@@ -76,9 +76,9 @@
    "title": "A wrong mark stays until the question is solved; a correct mark until the stage changes.",
    "rule": "",
    "test": "A wrong state never clears while the item is unsolved.",
-   "status": "partly",
+   "status": "construction",
    "checks": [],
-   "note": "kept until solved; clearing at solved (S4) pending"
+   "note": "ruling S4: the runtime clears the question's wrong marks when it is solved (ui-test)"
   },
   {
    "id": "rule:9",
@@ -112,11 +112,11 @@
    "title": "Resolve colour in a fixed order",
    "rule": "judgement, then ledger binding, then neutral ink. Never recolour context to make emphasis.",
    "test": "Unbound text is neutral ink.",
-   "status": "partly",
+   "status": "checked",
    "checks": [
     "check:context-quiet"
    ],
-   "note": "context turns teal by default until V13 lands"
+   "note": "ruling V13: context has no info hue, so it stays neutral ink"
   },
   {
    "id": "rule:13",
@@ -314,9 +314,10 @@
    "status": "partly",
    "checks": [
     "check:zone-role",
-    "check:footer-echo"
+    "check:footer-echo",
+    "check:printed-question"
    ],
-   "note": "footer line count and 'never the question' (L11) by eye"
+   "note": "footer line count by eye; a printed question is a phrase or expression (L11, checked)"
   },
   {
    "id": "rule:32",

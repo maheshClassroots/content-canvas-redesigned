@@ -127,6 +127,9 @@ export class Verbs {
       if (judgedRec && b.judgedIn(judgedRec) === 'slot') b.parts.outcome(judgedRec, right ? 'correct' : 'wrong', tref);
       else b.setState(tref, right ? 'correct' : 'wrong');
       for (const n of b.targets(tref)) n.dataset.ccrJudged = '';
+      // ruling S4 (chapter 06 judge()): wrong marks stay until the question is solved, then clear; the correct mark stays
+      if (right) for (const w of live.wrongs || []) this.clearWrong(w, tref);
+      else (live.wrongs ||= []).push(tref);
     }
     if (rec && rec.api.judged) rec.api.judged({ right, target: tref, value: out.value });
     b.emit('judged', { id, step: step.id, value: out.value, result: r.result, right, tries: r.tries });
@@ -186,6 +189,16 @@ export class Verbs {
       else await b.runActs([el === 'figure' ? { move: 'frame', form: 'answer', quiet: true, target: tref } : { move: 'highlight', target: tref }]);
     }
     b.emit('shown', { id: step.id, answer });
+  }
+
+  /** Take one kept wrong mark off (S4), unless that target has since been judged right. */
+  clearWrong(tref, rightRef) {
+    const b = this.board;
+    const rec = b.comps.get(tref.id);
+    if (!rec) return;
+    if (b.judgedIn(rec) === 'slot') { if (!rightRef || rightRef.id !== tref.id) b.parts.outcome(rec, null, tref); return; }
+    const parts = tref.part !== undefined ? b.parts.find(tref) : b.parts.all(tref.id).filter((p) => p.name === b.rootPart(rec));
+    for (const p of parts) if (p.node.dataset.state === 'wrong') { b.parts.paint(p, 'default'); delete p.node.dataset.ccrJudged; }
   }
 
   finish(live) {

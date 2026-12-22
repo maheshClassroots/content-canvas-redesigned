@@ -162,6 +162,18 @@ async function fixtureTests() {
     out.push(t(`bad ${f} -> ${want}`, errs.some((e) => e.check === want) && shaped, errs.map((e) => e.check).join(', ') || 'no errors'));
   }
   out.push(t('pointer under 10 KB', JSON.stringify(pointer(lib)).length < 10240));
+  // rulings 22 Dec 2026
+  const base = readJSON(path.join(FIX, 'bad', 'footer-echo.json'));
+  const withFooter = (cue) => ({ ...base, footer: { cue } });
+  const pq = (sp) => validate(sp, lib).filter((e) => e.check === 'check:printed-question');
+  out.push(t('L11: a short printed question phrase passes', pq(withFooter('Which part is shaded?')).length === 0));
+  out.push(t('L11: a question expression passes', pq(withFooter('4 - 1 = ?')).length === 0));
+  out.push(t('L11: a long printed question warns', pq(withFooter('Can you shade three of the four equal parts of this roti?')).some((e) => e.severity === 'warn')));
+  out.push(t('L11: printing Max\'s question is an error', pq({ ...withFooter('x'), header: { title: 'Shade three quarters?' }, steps: base.steps.map((st) => st.id === 'shade' ? { ...st, line: 'Shade three quarters?' } : st) }).some((e) => e.severity === 'error')));
+  const ring = (target) => ({ ...base, footer: { cue: 'Shade.' }, steps: base.steps.map((st) => st.id === 'shade' ? { ...st, do: [{ move: 'ring', target }] } : st) });
+  const go = (sp) => validate(sp, lib).filter((e) => e.check === 'check:gold-one');
+  out.push(t('S3: the ring may sit on the whole asked component at the ask', go(ring({ id: 'roti' })).length === 0, go(ring({ id: 'roti' })).map((e) => e.message).join('; ')));
+  out.push(t('S3: never on one part of the asked component', go(ring({ id: 'roti', part: 'piece', index: 0 })).length > 0));
   return { out, lib };
 }
 
@@ -804,6 +816,8 @@ async function designTests() {
   out.push(t('use: every preset has useWhen and readingOrder', Object.keys(layout.presets).every((k) => use.presets[k] && use.presets[k].useWhen && use.presets[k].readingOrder)));
   const badPat = pats.patterns.filter((p) => !layout.presets[p.preset] || !/^(alias|settings|nearest)$/.test(p.fit) || (p.fit !== 'alias' && !p.note)).map((p) => p.id);
   out.push(t('patterns: 96 CC patterns, each with a real preset and a note when not an alias', pats.patterns.length === 96 && badPat.length === 0, badPat.join(', ')));
+  const tok = readJSON(path.join(REPO, 'base', 'tokens.json'));
+  out.push(t('V13: context is neutral ink (no context hue)', !(tok.infoHues || {}).context));
   const T = await import('../mcp/tools.mjs');
   const el = (await T.design('elements', { root: REPO })).variants;
   out.push(t('design elements: tap pill tappable, text pill read-only, surface by look, a model by its parts', el['pill.tap'].affordance === 'tappable' && el['pill.text'].affordance === 'read-only' && /^by-look/.test(el['surface.block'].affordance) && /^model-verb/.test(el['fraction.bar'].affordance) && !!el['option.set'].useWhen));

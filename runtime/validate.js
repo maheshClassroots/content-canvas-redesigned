@@ -443,13 +443,15 @@ export function validate(spec, lib = {}) {
         }
         if (a.flag !== undefined && !FLAGS.includes(a.flag)) add('id-defined', `${ap}.flag`, `flag "${a.flag}" is not defined`, `Use one of: ${FLAGS.join(', ')}.`);
       }
-      if (gold(a)) phase.gold.push({ ap, id: t && t.ref.id });
+      if (gold(a)) phase.gold.push({ ap, id: t && t.ref.id, part: t && t.ref.part });
     });
   }
 
   function goldPhase(phase, judgedId) {
     if (phase.gold.length > 1) add('gold-one', phase.gold[1].ap, `${phase.gold.length} attention (gold) things in one step`, 'Keep one "look here" per step; use emphasis for the rest.');
-    for (const g of phase.gold) if (judgedId && g.id === judgedId) add('gold-one', g.ap, `attention on "${judgedId}", the thing being judged`, 'Point gold at something else, or drop it; the verdict marks the judged thing.');
+    // ruling S3: at the ask, gold may sit on the asked component or its whole choice group (released at the verdict),
+    // never on one part of it: one option, one cell, one judged part
+    for (const g of phase.gold) if (judgedId && g.id === judgedId && g.part !== undefined) add('gold-one', g.ap, `attention on one part ("${g.part}") of "${judgedId}", the thing being judged`, 'Put the ring on the whole asked component or choice group, or drop it; never on a single option or judged part.');
   }
 
   steps.forEach((s, i) => {
@@ -696,6 +698,23 @@ export function validate(spec, lib = {}) {
     walk(s.do, `$.steps[${i}].do`, s.line);
     if (isObj(s.right)) walk(s.right.do, `$.steps[${i}].right.do`, s.right.line);
   });
+
+  // --- check:printed-question (ruling L11): a printed question is a short phrase or a question expression, never Max's sentence
+  const QMAX = 8;
+  const isExpr = (q) => /\d/.test(q) && /[=+\-×÷<>]|\\(times|div)/.test(q);
+  const printedQ = (v, path) => {
+    if (typeof v === 'string') {
+      const q = v.trim();
+      if (!q.endsWith('?') || isExpr(q)) return;
+      const words = (q.match(/\p{L}+/gu) || []).length;
+      if (lines.some((l) => same(q, l))) add('printed-question', path, 'the printed question repeats Max\'s line', 'Max speaks the question; print it only as a short phrase or a question expression (40 - 15 = ?).');
+      else if (words > QMAX) add('printed-question', path, `a printed question of ${words} words`, `Print a phrase of ${QMAX} words at most, or a question expression (40 - 15 = ?); Max speaks the full question.`, 'warn');
+    } else if (Array.isArray(v)) v.forEach((x, j) => printedQ(x, `${path}[${j}]`));
+    else if (isObj(v)) for (const [k, x] of Object.entries(v)) if (!['id', 'type', 'slot', 'hue', 'role'].includes(k)) printedQ(x, `${path}.${k}`);
+  };
+  printedQ(spec.header, '$.header');
+  printedQ(spec.footer, '$.footer');
+  (Array.isArray(spec.components) ? spec.components : []).forEach((c, i) => { if (isObj(c) && /^(text|callout)$/.test(bare(c.type || ''))) printedQ(c.values, `$.components[${i}].values`); });
 
   // --- check:reading-load (warn): re-read words, elements, visible steps and one passage by band (L9)
   const band = lib.bands && lib.bands[spec.band];
