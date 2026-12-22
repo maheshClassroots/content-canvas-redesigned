@@ -47,6 +47,11 @@ export class Verbs {
   arm(rec) {
     for (const n of this.board.el.querySelectorAll('[data-ccr-armed]')) delete n.dataset.ccrArmed;
     if (rec && rec.el) rec.el.dataset.ccrArmed = '';
+    // a component that keeps its own input (a pad) hears when it is asked and when the asking ends (right, or show-it)
+    const prev = this.armedRec;
+    this.armedRec = rec || null;
+    if (prev && prev !== rec && prev.api && prev.api.armed) prev.api.armed(false);
+    if (rec && rec.api && rec.api.armed) rec.api.armed(true);
   }
 
   /** act(componentId, verb, detail) -> the judgement, or null when nothing is open for it. */

@@ -119,10 +119,16 @@ export function draw(ctx) {
   const sync = () => { if (!st.done) live(cur().length > 0); };
   const keyParts = mode === 'decimal' ? ['digit', 'decimal', 'remove', 'put'] : ['digit', 'remove', 'put'];
   const close = () => { st.done = true; for (const p of keyParts) ctx.state({ part: p }, 'disabled'); };
+  // a pad a learner step asks for takes keys only while that step is open (the runtime's armed mark); before it
+  // and after it (right, or the answer shown) its keys rest disabled. A pad nobody asks for (a gallery) stays live.
+  const gated = (ctx.asked || []).length > 0;
+  const armedNow = () => !gated || !!ctx.el.closest('[data-ccr-armed]');
+  const rest = (on) => { for (const p of keyParts.filter((k) => k !== 'remove' && k !== 'put')) ctx.state({ part: p }, on ? 'default' : 'disabled'); if (on) sync(); else live(false); };
   live(false);
+  if (!armedNow()) rest(false);
 
   function press(k) {
-    if (st.done) return;
+    if (st.done || !armedNow()) return;
     if (/^\d$/.test(k) || k === '.') {
       if (st.fresh) { st.boxes = st.boxes.map(() => ''); st.at = 0; st.fresh = false; }
       let c = cur();
@@ -164,6 +170,8 @@ export function draw(ctx) {
         return { value: asValue(s), target: field() };
       },
     },
+    // asked: keys wake; the asking ended: keys rest (a solved pad stays closed)
+    armed: (on) => { if (gated && !st.done) rest(on); },
     judged: ({ right, target }) => {
       st.fresh = true;
       // the linked blank hears its verdict; an expression with more blanks keeps the pad open for the next one

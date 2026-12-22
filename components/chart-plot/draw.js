@@ -56,8 +56,13 @@ export function draw(ctx) {
     let k = 0;
     cats.forEach((c, i) => {
       const y = 4 + rowH * i, sy = y + (rowH - S) / 2;
-      const g = s('g', { 'data-pick': v.tap === 'row' ? '' : null },
-        s('rect', { class: 'ccr-chr', x: fmt(lw - t * 0.4), y: fmt(y + rowH / 2 - Math.max(rowH, v.tap === 'row' ? hitM : 0) / 2), width: fmt(VW - lw + t * 0.4 - 4), height: fmt(Math.max(rowH, v.tap === 'row' ? hitM * 1.04 : 0)), rx: 8 }));
+      // a pickable row keeps the full, equal width (options look alike); a read-only row's band (a frame lands on it)
+      // hugs its label and its pictures, so a framed row reads as that row and nothing past it
+      const pick = v.tap === 'row';
+      const rx0 = pick ? lw - t * 0.4 : lw - t - String(c).length * t * 0.6 - t * 0.5;
+      const rx1 = pick ? VW - 4 : lw + S * Math.ceil(counts[i] - 0.25 + 1e-9) - (counts[i] % 1 > 0.25 ? S / 2 : 0) + t * 0.5;
+      const g = s('g', { 'data-pick': pick ? '' : null },
+        s('rect', { class: 'ccr-chr', x: fmt(rx0), y: fmt(y + rowH / 2 - Math.max(rowH, pick ? hitM : 0) / 2), width: fmt(rx1 - rx0), height: fmt(Math.max(rowH, pick ? hitM * 1.04 : 0)), rx: 8 }));
       if (v.tap === 'row') g.addEventListener('click', () => ctx.act('pick', { index: i }));
       ctx.part(g, { name: 'row', index: i, kind: 'figure', hit: v.tap === 'row', data: { index: i, value: vals[i] } });
       svg.append(g);
@@ -69,6 +74,8 @@ export function draw(ctx) {
         const x = lw + S * j, part = j === whole;
         const sym = symbol(s, v.symbol, part ? 0 : x, part ? 0 : sy, S);
         const m = s('g', { 'data-hide': i >= shown ? '' : null, 'pointer-events': v.tap === 'row' ? 'none' : null }, part ? s('svg', { x: fmt(x), y: fmt(sy), width: fmt(S / 2), height: fmt(S), overflow: 'hidden' }, sym) : sym);
+        // the half's own box (notes, rings and marks sit on the half, not on the whole it is cut from)
+        if (part) m.append(s('rect', { 'data-ccr-box': '', x: fmt(x), y: fmt(sy), width: fmt(S / 2), height: fmt(S), fill: 'none', stroke: 'none' }));
         ctx.part(m, { name: 'symbol', index: k, kind: 'figure', data: { index: k, row: i, half: part } });
         svg.append(m);
         marks.push({ el: m, row: i }); k++;

@@ -102,10 +102,14 @@ const key = async (k) => { await page.click(`[data-comp=keys] [data-key="${k}"]`
 const blankStates = () => page.evaluate(() => [...document.querySelectorAll('[data-comp=eq] .ccr-mt-blank')].map((n) => `${n.textContent.replace(/[^\d?]/g, '')}:${n.dataset.state || ''}${/emphasis/.test(n.dataset.overlay || '') ? '+emphasis' : ''}`).join(' '));
 await key('1'); await key('2'); await key('put');
 const mid = await blankStates();
-const open = await page.evaluate(() => !document.querySelector('[data-comp=keys] [data-key="3"]').matches('[data-state="disabled"]'));
+const keyOpen = () => page.evaluate(() => !document.querySelector('[data-comp=keys] [data-key="3"]').matches('[data-state="disabled"]'));
+const between = await keyOpen();
+await page.click('[data-comp=keys] [data-key="4"]', { force: true }).catch(() => {}); // a press between questions is ignored
+const ignored = await blankStates();
 await toLearner();
+const open = await keyOpen();
 await key('3'); await key('put');
 const end = await blankStates();
-console.log('two blanks:', mid, '| pad open for the second:', open, '| end:', end);
-if (!/^12:correct \?:default\+emphasis$/.test(mid) || !open || !/^12:correct 3:correct$/.test(end)) { console.log('FAIL two blanks: the pad fills them in order'); process.exitCode = 1; }
+console.log('two blanks:', mid, '| keys between questions:', between ? 'open' : 'locked', '| press between ignored:', ignored === mid, '| open when asked:', open, '| end:', end);
+if (!/^12:correct \?:default\+emphasis$/.test(mid) || between || ignored !== mid || !open || !/^12:correct 3:correct$/.test(end)) { console.log('FAIL two blanks: the pad fills them in order'); process.exitCode = 1; }
 await browser.close(); srv.close();

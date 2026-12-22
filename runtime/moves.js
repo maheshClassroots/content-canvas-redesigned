@@ -150,7 +150,9 @@ function ink(r) {
 }
 // a node's box in board units, from the layers' origin
 function bx(r, el) {
-  const o = lay(r).o.getBoundingClientRect(), b = el.getBoundingClientRect(), s = r.scale;
+  // a part can name the box it stands for (a half symbol drawn by clipping a whole one): [data-ccr-box] inside it
+  const k = (el.querySelector && el.querySelector(':scope > [data-ccr-box]')) || el;
+  const o = lay(r).o.getBoundingClientRect(), b = k.getBoundingClientRect(), s = r.scale;
   return { x: (b.left - o.left) / s, y: (b.top - o.top) / s, w: b.width / s, h: b.height / s };
 }
 // board units -> the node's own translate units
