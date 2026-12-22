@@ -451,3 +451,133 @@ for k, val in {
 with open(os.path.join(ROOT, "guide", "index.html"), "w") as f:
     f.write(PAGE)
 print("guide/index.html written:", len(PAGE), "bytes")
+
+
+# ---------- guide/kits.html: the chapter kits, from kits/registry.json and the kit folders ----------
+
+def kits_page():
+    reg_path = os.path.join(ROOT, "kits", "registry.json")
+    reg = load("kits/registry.json") if os.path.exists(reg_path) else {"chapters": {}}
+    style = PAGE_TEMPLATE.split("<style>", 1)[1].split("</style>", 1)[0]
+    chs = sorted(reg["chapters"].items(), key=lambda kv: (str(kv[1].get("curriculum")), str(kv[1].get("grade")), kv[0]))
+
+    def kpic(name, alt):
+        img = "img/%s-light.png" % name
+        if os.path.exists(os.path.join(ROOT, "guide", img)):
+            return ('<img loading="lazy" data-pic="%s" src="%s" alt="%s">' % (e(name), img, e(alt)))
+        return '<div class="nopic">Picture coming soon</div>'
+
+    def play(path):
+        return '<a class="play" href="../player.html?spec=%s">Play</a>' % e(path)
+
+    def holes_html(w):
+        holes = w.get("holes") or {}
+        rows = []
+        for h, d in holes.items():
+            d = d if isinstance(d, dict) else {}
+            rows.append("<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>" % (
+                e(h), e(sentence(d.get("means", ""))), "if you like" if d.get("optional") else "needed"))
+        return '<table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody>%s</tbody></table>' % "".join(rows)
+
+    nav, body = [], []
+    for code, ch in chs:
+        k = load("kits/%s/kit.json" % code)
+        nav.append('<a href="#%s"><code>%s</code> %s<small>%s · %s</small></a>' % (
+            e(code), e(code), e(ch.get("title", "")), e(str(ch.get("grade", ""))), e(", ".join(x for x in [ch.get("thread"), ch.get("strand")] if x))))
+        cards = []
+        for name, info in ch["widgets"].items():
+            w = load("kits/%s/%s/widget.json" % (code, name))
+            presets = []
+            for p in info["presets"]:
+                path = "kits/%s/%s/presets/%s.json" % (code, name, p)
+                presets.append('<figure class="kp">%s<figcaption><b>%s</b> %s</figcaption></figure>' % (
+                    kpic("k-%s-%s-%s" % (code, name, p), "%s, %s" % (name, p)), e(p), play(path)))
+            cards.append(
+                '<article class="kit" id="%s"><div class="tagrow"><span class="nametag" data-id="%s">%s</span>'
+                '<code class="cid">%s</code><span class="tier t-%s">%s · version %s</span>%s</div>'
+                '<p>%s</p>%s<div class="kps">%s</div>'
+                '<details><summary>What you provide</summary>%s</details></article>'
+                % (e(code + "-" + name), e(code + "/" + name), e(nice(name)), e(info["id"]), e(info["status"]),
+                   e("Ready" if info["status"] == "core" else "In the lab"), e(info["version"]),
+                   '<span class="own">draws its own picture</span>' if info.get("picture") else "",
+                   e(w.get("purpose", "")),
+                   ('<p class="meta">From %s</p>' % e(info["from"])) if info.get("from") else "",
+                   "".join(presets), holes_html(w)))
+        boards = []
+        for b, bi in (ch.get("boards") or {}).items():
+            path = "kits/%s/presets/%s.json" % (code, b)
+            boards.append('<figure class="kp">%s<figcaption><b>%s</b> on <code>%s</code> %s</figcaption></figure>' % (
+                kpic("k-%s-%s" % (code, b), b), e(nice(b)), e(bi["widget"]), play(path)))
+        body.append(
+            '<section class="chapter" id="%s"><span class="eyebrow">%s · %s · %s</span><h2>%s</h2>'
+            '<p class="lede">%s</p><h3>Kit widgets</h3>%s%s</section>'
+            % (e(code), e(str(ch.get("curriculum", "")).upper()), e(str(ch.get("grade", ""))), e(code), e(ch.get("title", "")),
+               e(k.get("about", "")), "".join(cards),
+               ('<h3>Boards on shared widgets</h3><div class="kps">%s</div>' % "".join(boards)) if boards else ""))
+
+    extra = """
+.chapter{padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.eyebrow{display:block;color:var(--v-base);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.lede{max-width:820px}
+.kit{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 24px;margin:18px 0}
+.kit .tagrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nametag{font-weight:800;color:var(--ink);font-size:20px}
+.cid{font-size:13px}
+.tier{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--v-tint);color:var(--v-edge)}
+.tier.t-lab{background:var(--gold-tint);color:var(--ink)}
+.own{font-size:12px;font-weight:700;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px}
+.kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:12px 0}
+.kp{margin:0}
+.kp img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.kp figcaption{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
+.play{margin-left:auto;font-weight:800;text-decoration:none;background:var(--v-base);color:var(--surface);padding:4px 14px;border-radius:999px}
+table.holes{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+table.holes td,table.holes th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+nav.side a small{display:block;color:var(--muted);font-size:12px}
+.nopic{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:12px}
+"""
+    n_w = sum(len(ch["widgets"]) for _, ch in chs)
+    return ("""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Canvas - chapter kits</title>
+<style>%s%s</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Chapters">
+  <div class="brand"><span>Content Canvas</span>Chapter kits</div>
+  <button class="tool" id="theme" type="button">Dark theme</button>
+  <a href="index.html">&larr; Guide for creators</a>
+  <div class="grp">Chapters</div>
+  %s
+</nav>
+<main>
+<section class="chapter" id="about"><span class="eyebrow">Chapter kits</span><h2>Widgets named for a chapter</h2>
+<p class="lede">%d chapter%s, %d kit widget%s. A chapter kit is a set of ready-made boards for one chapter. Name one by its id in a board spec,
+<code>"widget": "kit:CHAPTER/name"</code>, and fill its holes; or start from a preset. Kits are never picked automatically.
+Each shipped applet records the kit versions it used. Made from <code>kits/registry.json</code> by <code>node bin/ccr.mjs guide</code>.</p></section>
+%s
+</main>
+</div>
+<script>
+const b = document.getElementById('theme');
+const set = (t) => { document.documentElement.dataset.theme = t; b.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
+  document.querySelectorAll('img[data-pic]').forEach((i) => { i.src = 'img/' + i.dataset.pic + '-' + t + '.png'; });
+  document.querySelectorAll('a.play').forEach((a) => { a.href = a.href.replace(/&theme=dark$/, '') + (t === 'dark' ? '&theme=dark' : ''); }); };
+b.onclick = () => set(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+if (matchMedia('(prefers-color-scheme: dark)').matches) set('dark');
+</script>
+</body>
+</html>
+""" % (style, extra, "\n  ".join(nav), len(chs), "" if len(chs) == 1 else "s", n_w, "" if n_w == 1 else "s", "\n".join(body)))
+
+
+PAGE_TEMPLATE = open(os.path.join(ROOT, "guide", "template.html")).read()
+KITS = kits_page()
+with open(os.path.join(ROOT, "guide", "kits.html"), "w") as f:
+    f.write(KITS)
+print("guide/kits.html written:", len(KITS), "bytes")

@@ -2,7 +2,8 @@
 // A picture is drawn when it is missing or older than the files it shows (card.json, draw.js,
 // widget.json, a board); ALL=1 draws every picture again.
 //   one per component (its first example, light and dark), one per variant (light),
-//   one per widget (its first reference board, light and dark), and the guide's example boards.
+//   one per widget (its first reference board, light and dark), the guide's example boards, and every chapter kit
+//   board (kits/<CHAPTER>/<name>/presets/*.json and kits/<CHAPTER>/presets/*.json, light and dark) for guide/kits.html.
 // Run through `node bin/ccr.mjs guide`, which then rebuilds guide/index.html.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { pathToFileURL, fileURLToPath } from 'node:url';
 
@@ -13,7 +14,7 @@ const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; 
 const stale = (name, sources) => ALL || mtime(path.join(OUT, `${name}.png`)) < Math.max(...sources.map(mtime));
 
 const jobs = [];
-const add = (name, spec, themes, sources) => { for (const th of themes) if (stale(`${name}-${th}`, sources)) jobs.push({ name, spec, th }); };
+const add = (name, spec, themes, sources, end = false) => { for (const th of themes) if (stale(`${name}-${th}`, sources)) jobs.push({ name, spec, th, end }); };
 const board = (key, comp, kind) => ({ ccr: 1, key, band: 'middle', ...(kind ? { kind } : {}), frame: 'stack', flow: 'one', components: [comp], steps: [] });
 
 for (const type of fs.readdirSync(path.join(ROOT, 'components'))) {
@@ -34,6 +35,15 @@ for (const w of fs.readdirSync(path.join(ROOT, 'widgets'))) {
   const d = path.join(ROOT, 'widgets', w, 'boards'), f = fs.existsSync(d) && fs.readdirSync(d).filter((x) => x.endsWith('.json')).sort()[0];
   if (f) add(`w-${w}`, JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), ['light', 'dark'], [path.join(d, f), path.join(ROOT, 'widgets', w, 'widget.json')]);
 }
+// chapter kits: every preset, named k-<CHAPTER>-<widget or board>-<preset>, played to its end
+const { kitPresets } = await import(pathToFileURL(path.join(ROOT, 'tools/specs.mjs')).href);
+for (const kp of kitPresets(ROOT)) {
+  const f = path.join(ROOT, kp.path), spec = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const own = kp.widget.includes('/'); // a kit widget's preset (else a chapter board on a shared widget)
+  const name = own ? `k-${kp.widget.replace('/', '-')}-${kp.name}` : `k-${kp.chapter}-${kp.name}`;
+  const wdir = own ? path.join(ROOT, 'kits', kp.widget) : path.join(ROOT, 'widgets', kp.widget);
+  add(name, spec, ['light', 'dark'], [f, ...['widget.json', 'card.json', 'draw.js'].map((x) => path.join(wdir, x))], true);
+}
 const sample = path.join(ROOT, 'guide/sample-board.json');
 add('b-name-the-part', JSON.parse(fs.readFileSync(sample, 'utf8')), ['light', 'dark'], [sample]);
 for (const k of ['ask-pick', 'compose-balance-tip', 'story-tank', 'fraction-compare', 'number-line-hops', 'tape-missing-part']) {
@@ -48,10 +58,11 @@ const srv = createServer(); await new Promise((r) => srv.listen(0, '127.0.0.1', 
 const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 988, height: 555 }, deviceScaleFactor: 1 });
 await page.goto(`http://127.0.0.1:${srv.address().port}/check/harness.html`); await page.waitForFunction(() => window.ccrReady === true);
 let ok = 0; const failed = [];
-for (const { name, spec, th } of jobs) {
+for (const { name, spec, th, end } of jobs) {
   try {
     await page.evaluate(([s, t]) => window.ccr.mount(s, { frame: '988', theme: t }), [spec, th]);
-    await page.evaluate(async () => { const n = (window.__board.spec.steps || []).length; for (let i = 0; i < n; i++) { const r = await window.ccr.begin(); if (r.waiting) break; } await window.ccr.rest(); });
+    // a kit board plays to its end (learner steps answered right); the others stop at their first ask
+    await page.evaluate(async (toEnd) => { const n = (window.__board.spec.steps || []).length; for (let i = 0; i < n; i++) { const r = await window.ccr.begin(); if (r.waiting) { if (!toEnd) break; const g = await window.ccr.give('right'); if (!g || g.none) break; } } await window.ccr.rest(); }, end);
     await page.waitForTimeout(150);
     await ((await page.$('.ccr-board')) || page).screenshot({ path: path.join(OUT, `${name}-${th}.png`) });
     ok++;

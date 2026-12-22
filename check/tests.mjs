@@ -384,6 +384,12 @@ async function libraryTests() {
     out.push(t('guide: every maths model has a strand', !noStrand.length, `no strand tag (guide/catalogue.json): ${noStrand.join(', ')}`));
     out.push(t('guide: every basic component has a group', !noGroup.length, `no group (guide/catalogue.json): ${noGroup.join(', ')}`));
     out.push(t('guide: lists every component and widget', !missing.length, `not on guide/index.html, run node bin/ccr.mjs guide: ${missing.join(', ')}`));
+    // the chapter kits page lists every kit widget (guide/kits.html, made from kits/registry.json)
+    const kitIds = Object.values(lib.widgets).filter((w) => w.tier === 'kit').map((w) => bare(w.widget));
+    let kitsPage = '';
+    try { kitsPage = fs.readFileSync(path.join(REPO, 'guide', 'kits.html'), 'utf8'); } catch { /* not built */ }
+    const kitMissing = kitIds.filter((id) => !kitsPage.includes(`<span class="nametag" data-id="${id}">`));
+    out.push(t('guide: the chapter kits page lists every kit widget', !kitMissing.length, `not on guide/kits.html, run node bin/ccr.mjs guide: ${kitMissing.join(', ')}`));
   }
   return out;
 }

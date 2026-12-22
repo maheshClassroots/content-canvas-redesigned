@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Canvas - chapter kits</title>
+<style>
+@font-face{font-family:Roboto;src:url(../base/fonts/roboto-latin-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --room:#F8F5FE;--page:#FBFAF7;--surface:#FFFFFF;--line:#E9ECEF;--line2:#CED4DA;
+  --ink:#212529;--body:#495057;--muted:#626975;
+  --v-tint:#F4F2FE;--v-fill:#E7CFFF;--v-base:#5E33B2;--v-edge:#472885;
+  --b-base:#1374C3;--o-base:#AE5C12;--o-tint:#FFF1E6;--t-base:#137F7A;--t-tint:#D5F7F4;
+  --ok:#00721B;--ok-tint:#D3F7D3;--no:#B3261E;--no-tint:#FDE7E7;--gold:#A58A07;--gold-tint:#FFF0BA;
+  --shadow:0 10px 24px -12px rgba(70,46,146,.30);
+}
+html[data-theme=dark]{
+  --room:#1A1626;--page:#15121F;--surface:#221D31;--line:#2E2840;--line2:#433B5A;
+  --ink:#F1EEF8;--body:#CFC9DD;--muted:#A69FB8;
+  --v-tint:#2A2142;--v-fill:#3B2C63;--v-base:#B296FD;--v-edge:#CDB9FF;
+  --b-base:#63B0FC;--o-base:#F88A2F;--o-tint:#3A2515;--t-base:#1BC3BC;--t-tint:#033633;
+  --ok:#68C36D;--ok-tint:#193C1B;--no:#FF8A80;--no-tint:#3E1B1B;--gold:#DCBC33;--gold-tint:#382D00;
+  --shadow:0 18px 44px rgba(0,0,0,.40);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room);color:var(--body);font:500 17px/1.55 Roboto,system-ui,sans-serif}
+a{color:var(--v-base)}
+code{font:600 .88em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--v-edge);background:var(--v-tint);padding:1px 6px;border-radius:6px}
+pre{margin:0;background:#1d1830;color:#EDE6FF;border-radius:16px;padding:18px 20px;overflow:auto;font:500 13.5px/1.6 ui-monospace,Menlo,monospace}
+pre .c{color:#9C93B8}
+h1,h2,h3,h4{color:var(--ink);margin:0}
+h2{font-size:36px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+h3{font-size:24px;font-weight:800;margin:36px 0 12px}
+h4{font-size:19px;font-weight:800}
+small{color:var(--muted);font-size:13px;font-weight:600}
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;padding:28px 18px;overflow:auto}
+nav.side .brand{font-weight:800;color:var(--ink);font-size:17px;line-height:1.25;margin-bottom:22px}
+nav.side .brand span{display:block;color:var(--v-base);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+nav.side a{display:block;color:var(--body);text-decoration:none;font-weight:600;font-size:15px;padding:7px 12px;border-radius:10px}
+nav.side a:hover,nav.side a.on{background:var(--v-tint);color:var(--v-edge)}
+nav.side .grp{margin:16px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+main{padding:28px 40px 120px;min-width:0}
+section{padding:56px 0 8px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;padding-top:12px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--v-base);margin-bottom:10px}
+.lede{font-size:20px;max-width:760px;margin:14px 0 0}
+.hero{background:var(--surface);border-radius:24px;padding:48px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.hero h1 em{font-style:normal;color:var(--v-base)}
+.hero img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.stats div{font-size:13px;font-weight:700;color:var(--muted)}
+.stats b{display:block;font-size:30px;color:var(--ink);font-weight:800}
+.tool{margin:0 0 18px 12px;background:var(--surface);border:2px solid var(--line2);border-bottom-width:4px;color:var(--ink);font:700 14px Roboto,sans-serif;padding:8px 14px;border-radius:12px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.box{background:var(--surface);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+.box p{margin:6px 0 0}
+.box.do{border-top:5px solid var(--ok)}
+.box.dont{border-top:5px solid var(--no)}
+.box ul{margin:8px 0 0;padding-left:20px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.steps .box{position:relative;padding-top:54px}
+.steps .box:before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:24px;width:28px;height:28px;border-radius:50%;background:var(--v-base);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ladder{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.rung{display:grid;grid-template-columns:56px 1fr auto;gap:18px;align-items:center;background:var(--surface);border-radius:16px;padding:16px 22px;box-shadow:var(--shadow)}
+.rung .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+.rung p{margin:2px 0 0}
+.rung .who{font-size:13px;font-weight:700;color:var(--muted);text-align:right}
+.hue{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hname b{color:var(--ink);text-transform:capitalize;font-size:17px;margin-right:8px}
+.hname small{display:block}
+.ramp{display:flex;border-radius:10px;overflow:hidden;height:38px}
+.ramp i{flex:1}
+.hues-head{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--v-tint);color:var(--v-edge);vertical-align:2px}
+.tag.gold{background:var(--gold-tint);color:var(--ink)}
+table{border-collapse:collapse;width:100%;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+td:first-child{white-space:nowrap}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+td.spec{color:var(--ink);white-space:nowrap;width:55%}
+.verdicts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.verdicts span{padding:10px 16px;border-radius:12px;font-weight:700}
+ul.states{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+ul.states li{display:flex;gap:12px;align-items:center}
+.st{min-width:104px;text-align:center;padding:8px 10px;border-radius:10px;font-weight:700;font-size:14px;border:2px solid var(--line2);background:var(--surface);color:var(--ink)}
+.st-selected{border-color:var(--b-base);color:var(--b-base)}
+.st-correct{border-color:var(--ok);background:var(--ok-tint);color:var(--ok)}
+.st-wrong{border-color:var(--no);background:var(--no-tint);color:var(--no)}
+.st-muted{opacity:.55}
+.st-disabled{border-style:dashed;color:var(--muted)}
+.st-emphasis{border-color:var(--v-base);background:var(--v-fill);color:var(--v-edge)}
+.st-attention{outline:3px solid var(--gold);outline-offset:4px}
+ul.chips{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 18px}
+ul.chips li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+ul.chips code{flex:none}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 18px}
+.filters button{font:700 14px Roboto,sans-serif;padding:8px 16px;border-radius:999px;border:2px solid var(--line2);background:var(--surface);color:var(--body);cursor:pointer}
+.filters button.on{background:var(--v-base);border-color:var(--v-base);color:#fff}
+.filters input{flex:1;min-width:200px;font:500 15px Roboto,sans-serif;padding:9px 14px;border-radius:12px;border:2px solid var(--line2);background:var(--surface);color:var(--ink)}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.comp{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.comp .pic{background:var(--room);aspect-ratio:16/10;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.comp .pic img{width:100%;height:100%;object-fit:contain}
+.comp .nopic{color:var(--muted);font-weight:700}
+.comp .body{padding:16px 20px 20px}
+.comp p{margin:6px 0 0;font-size:15px}
+.comp .nf{color:var(--muted);font-size:14px}
+.comp .meta{font-size:13px;color:var(--muted);margin-top:10px}
+.comp .meta b{color:var(--body)}
+.group{margin:34px 0 8px}.group h3{font-size:22px;margin:0}.group h3 small{color:var(--muted);font-weight:600;font-size:15px;margin-left:6px}
+.gabout{color:var(--muted);margin:4px 0 14px}
+.strandtoc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.strandtoc a{font:700 14px Roboto,sans-serif;padding:7px 14px;border-radius:999px;border:2px solid var(--line2);color:var(--body);text-decoration:none}.strandtoc a small{color:var(--muted);margin-left:4px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nametag{font:800 17px Roboto,sans-serif;color:var(--ink);margin-right:4px}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--room);color:var(--body)}
+.t-widget{background:var(--room);color:var(--body)}
+.comp details{margin-top:10px}.comp summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--v-base)}
+.vars{list-style:none;padding:0;margin:10px 0}.vars li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.vars img{width:96px;height:60px;object-fit:contain;background:var(--room);border-radius:8px;flex:none}.vars b{display:block}.vars span{color:var(--muted)}
+.comp h5{font-size:13px;margin:12px 0 4px;color:var(--ink)}.uses{margin:0;padding-left:18px;font-size:14px}.uses li{margin:2px 0}
+.teaches{font-size:12px!important;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ask{font-size:14px;background:var(--room);border-radius:10px;padding:8px 12px;margin-top:10px!important}.ask span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.cid{font-size:12px;color:var(--muted)}.snip{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:8px 10px;border-radius:8px;max-height:7em;overflow:auto}
+.old{font-size:12px;color:var(--muted);margin-top:10px!important}
+.hier{list-style:none;counter-reset:h;padding:0;margin:14px 0 24px}.hier li{counter-increment:h;display:grid;grid-template-columns:44px 170px 1fr;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.hier li::before{content:counter(h);font-weight:800;color:var(--v-base)}.hier b{color:var(--ink)}.hier span{color:var(--body)}
+.terms{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin:10px 0 0}.terms dt{font-weight:800;color:var(--ink)}.terms dd{margin:0;color:var(--body)}
+.boardmap{aspect-ratio:16/9;border:2px solid var(--line2);border-radius:14px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:10px;background:var(--surface)}.boardmap .z,.boardmap .v,.boardmap .e{border-radius:10px;padding:8px 12px;font-weight:800;color:var(--ink)}.boardmap small{display:block;font-weight:500;color:var(--muted);font-size:12px}.hz{background:var(--room)}.fz{background:var(--room)}.vz{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;padding:0!important}.vz .v{background:color-mix(in srgb,var(--v-base) 14%,transparent)}.vz .e{background:var(--room)}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:12px 0 20px}.mv{background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}.mv{position:relative}.mv .stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--room)}.mv iframe{position:absolute;left:0;top:0;width:1012px;height:706px;border:0;transform-origin:0 0;pointer-events:none}.replay{position:absolute;top:8px;right:8px;font:700 12px Roboto,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--body);cursor:pointer}.mv div{padding:10px 14px}.mv code{font-weight:800}.mv span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+@media (max-width:980px){.hier li{grid-template-columns:30px 1fr}.hier span{grid-column:2}.terms{grid-template-columns:1fr}}
+.tier{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:3px;margin-left:4px}
+.t-basic{background:var(--v-tint);color:var(--v-edge)}
+.t-domain{background:var(--t-tint);color:var(--t-base)}
+.t-open{background:var(--o-tint);color:var(--o-base)}
+.boards{display:grid;gap:26px}
+.board .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.board img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.board figcaption{margin-top:10px;font-size:15px}
+.board figcaption b{color:var(--ink);margin-right:6px}
+figure{margin:0}
+.hints{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+.hint img{width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff}
+.hint figcaption{font-size:13px;font-weight:700;margin-top:4px}
+.note{background:var(--gold-tint);color:var(--ink);border-radius:14px;padding:14px 18px;margin-top:18px;font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.flow img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.flow figcaption{font-size:13px;font-weight:700;margin-top:6px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.side{display:none}.hero,.grid2,.grid3,.steps,.flow{grid-template-columns:1fr}main{padding:20px}.hue,.hues-head{grid-template-columns:1fr}}
+.dec h4{margin:0 0 4px}.dec .why{color:var(--muted,#5b5b6b);font-size:15px}.dec .src{font-size:13px;color:var(--muted,#5b5b6b);margin-top:8px}
+.stage{margin-top:28px}.stage h3{font-size:24px;margin:0 0 4px}h4.sub{margin:18px 0 8px}
+table.dt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 16px}table.dt th,table.dt td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line,#ddd)}
+.vars .when{display:block;margin-top:4px}.vars .when i{font-style:normal;font-weight:700}.vars .aff{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--surface2,#eee)}
+tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-child(3){font-weight:700}
+
+.chapter{padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.eyebrow{display:block;color:var(--v-base);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.lede{max-width:820px}
+.kit{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 24px;margin:18px 0}
+.kit .tagrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nametag{font-weight:800;color:var(--ink);font-size:20px}
+.cid{font-size:13px}
+.tier{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--v-tint);color:var(--v-edge)}
+.tier.t-lab{background:var(--gold-tint);color:var(--ink)}
+.own{font-size:12px;font-weight:700;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px}
+.kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:12px 0}
+.kp{margin:0}
+.kp img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.kp figcaption{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
+.play{margin-left:auto;font-weight:800;text-decoration:none;background:var(--v-base);color:var(--surface);padding:4px 14px;border-radius:999px}
+table.holes{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+table.holes td,table.holes th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+nav.side a small{display:block;color:var(--muted);font-size:12px}
+.nopic{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:12px}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Chapters">
+  <div class="brand"><span>Content Canvas</span>Chapter kits</div>
+  <button class="tool" id="theme" type="button">Dark theme</button>
+  <a href="index.html">&larr; Guide for creators</a>
+  <div class="grp">Chapters</div>
+  <a href="#CBG06P1C01"><code>CBG06P1C01</code> Patterns in Mathematics (CBSE Grade 6, algebra, patterns)<small>G6 · algebra, patterns</small></a>
+</nav>
+<main>
+<section class="chapter" id="about"><span class="eyebrow">Chapter kits</span><h2>Widgets named for a chapter</h2>
+<p class="lede">1 chapter, 4 kit widgets. A chapter kit is a set of ready-made boards for one chapter. Name one by its id in a board spec,
+<code>"widget": "kit:CHAPTER/name"</code>, and fill its holes; or start from a preset. Kits are never picked automatically.
+Each shipped applet records the kit versions it used. Made from <code>kits/registry.json</code> by <code>node bin/ccr.mjs guide</code>.</p></section>
+<section class="chapter" id="CBG06P1C01"><span class="eyebrow">CBSE · G6 · CBG06P1C01</span><h2>Patterns in Mathematics (CBSE Grade 6, algebra, patterns)</h2><p class="lede">Patterns in Mathematics. Kit widgets in the chapter&#x27;s order: figure-row, picture-table, virahanka-spiral, cube-to-hexagon (each from the Content Canvas 2.5.0 chapter kit of the same name). The chapter&#x27;s boards on the shared widgets sequence-strip and growing-picture sit in presets/.</p><h3>Kit widgets</h3><article class="kit" id="CBG06P1C01-figure-row"><div class="tagrow"><span class="nametag" data-id="CBG06P1C01/figure-row">Figure row</span><code class="cid">kit:CBG06P1C01/figure-row</code><span class="tier t-lab">In the lab · version 1</span><span class="own">draws its own picture</span></div><p>Each figure gives a number: a row of figures over the sequence strip, figure k over box k, each drawn or built up, its count travelling into its box and the step written on the arc. Polygons (sides = corners), complete graphs (the new point joins all before it), the Koch snowflake (each side becomes 4), copy and join (two copies of the last).</p><p class="meta">From Content Canvas 2.5.0 chapter kit figure-row (reference/kits/CBG06P1C01), absorbed 22 Dec 2026</p><div class="kps"><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-figure-row-complete-graphs" src="img/k-CBG06P1C01-figure-row-complete-graphs-light.png" alt="figure-row, complete-graphs"><figcaption><b>complete-graphs</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/figure-row/presets/complete-graphs.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-figure-row-doubling" src="img/k-CBG06P1C01-figure-row-doubling-light.png" alt="figure-row, doubling"><figcaption><b>doubling</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/figure-row/presets/doubling.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-figure-row-koch" src="img/k-CBG06P1C01-figure-row-koch-light.png" alt="figure-row, koch"><figcaption><b>koch</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/figure-row/presets/koch.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-figure-row-polygons" src="img/k-CBG06P1C01-figure-row-polygons-light.png" alt="figure-row, polygons"><figcaption><b>polygons</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/figure-row/presets/polygons.json">Play</a></figcaption></figure></div><details><summary>What you provide</summary><table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody><tr><td><code>claim</code></td><td>The one sentence the board shows (the question: what sequence do they make?)</td><td>needed</td></tr><tr><td><code>picture</code></td><td>The row of figures, none drawn at rest (shown 0, told 0, figures = boxes); the kind is its variant</td><td>needed</td></tr><tr><td><code>totals</code></td><td>Each figure&#x27;s number, in order; the strip&#x27;s boxes wait blank</td><td>needed</td></tr><tr><td><code>boxes</code></td><td>How many figures, and boxes in the strip</td><td>needed</td></tr><tr><td><code>op</code></td><td>The step on the arcs: + (polygons, complete graphs) or x (koch, copy and join)</td><td>needed</td></tr><tr><td><code>start</code></td><td>Figure 1: { draw, walk?, drop } lines; walk (polygons) walks round it before its count; the learner&#x27;s ask { line, reply, right } is askWalk (polygons: before the walk) or ask (before the drop), typed into box 1</td><td>if you like</td></tr><tr><td><code>stages</code></td><td>Figures 2 onward, each { at (from 1), value, bump? { id, line } (koch: one side close up), draw { id, line }, walk? { id, line } (polygons), askFirst? / askWalk? / ask? { id, line, reply, right } (the learner&#x27;s ask before the bump or copy / before the walk / before the drop: one place per kind, on every stage or none), drop { id, line } }</td><td>needed</td></tr><tr><td><code>asks</code></td><td>True when the learner counts figures into their boxes (the old byLearner count): the board becomes a try; give the asks in start and stages</td><td>if you like</td></tr><tr><td><code>first</code></td><td>Figure 1&#x27;s number (what goes into box 1)</td><td>needed</td></tr><tr><td><code>result</code></td><td>The figures and their numbers: what sequence they make</td><td>needed</td></tr></tbody></table></details></article><article class="kit" id="CBG06P1C01-picture-table"><div class="tagrow"><span class="nametag" data-id="CBG06P1C01/picture-table">Picture table</span><code class="cid">kit:CBG06P1C01/picture-table</code><span class="tier t-lab">In the lab · version 1</span><span class="own">draws its own picture</span></div><p>The book&#x27;s Table 1: every number sequence has a picture. Row by row the pictures, their numbers, then the name; or one row comes forward, grows picture by picture with its new part in gold, and its numbers go onto a strip with the steps between them.</p><p class="meta">From Content Canvas 2.5.0 chapter kit picture-table (reference/kits/CBG06P1C01), rebuilt 22 Dec 2026 from its rendered steps</p><div class="kps"><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-picture-table-forward" src="img/k-CBG06P1C01-picture-table-forward-light.png" alt="picture-table, forward"><figcaption><b>forward</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/picture-table/presets/forward.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-picture-table-table" src="img/k-CBG06P1C01-picture-table-table-light.png" alt="picture-table, table"><figcaption><b>table</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/picture-table/presets/table.json">Play</a></figcaption></figure></div><details><summary>What you provide</summary><table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody><tr><td><code>title</code></td><td>A short header</td><td>if you like</td></tr><tr><td><code>claim</code></td><td>The one sentence the board shows</td><td>needed</td></tr><tr><td><code>table</code></td><td>The table: { rows (sequences, top to bottom), pictures (3 to 5), focus (the row that comes forward, from 0) }</td><td>needed</td></tr><tr><td><code>setup</code></td><td>Said as the empty board is set out (the whole-table idea)</td><td>if you like</td></tr><tr><td><code>rows</code></td><td>Each row coming in: { id, line, row (from 0) }, top to bottom</td><td>needed</td></tr><tr><td><code>forward</code></td><td>Said as the focus row comes forward and the others grey</td><td>if you like</td></tr><tr><td><code>grows</code></td><td>Each picture of the focus row growing: { id, line, k (from 1) }</td><td>if you like</td></tr><tr><td><code>strip</code></td><td>The focus row&#x27;s numbers, as they go onto the strip, e.g. [1, 3, 6, 10, 15]</td><td>if you like</td></tr><tr><td><code>last</code></td><td>With strip: the index of the last number (lit gold at the end)</td><td>if you like</td></tr><tr><td><code>toStrip</code></td><td>With strip: said as the numbers drop onto it</td><td>if you like</td></tr><tr><td><code>steps</code></td><td>With strip: said as the steps between the numbers are drawn</td><td>if you like</td></tr></tbody></table></details></article><article class="kit" id="CBG06P1C01-virahanka-spiral"><div class="tagrow"><span class="nametag" data-id="CBG06P1C01/virahanka-spiral">Virahanka spiral</span><code class="cid">kit:CBG06P1C01/virahanka-spiral</code><span class="tier t-lab">In the lab · version 1</span><span class="own">draws its own picture</span></div><p>Virahanka&#x27;s numbers as squares: each new square&#x27;s side is the sum of the two before, laid on the long side; a quarter circle in each makes the spiral; then each side is shown as a sum, and the numbers close in their strip.</p><p class="meta">From Content Canvas 2.5.0 chapter kit virahanka-spiral (reference/kits/CBG06P1C01, ST1J1 p.3), rebuilt 22 Dec 2026 from its rendered steps</p><div class="kps"><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-virahanka-spiral-six" src="img/k-CBG06P1C01-virahanka-spiral-six-light.png" alt="virahanka-spiral, six"><figcaption><b>six</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/virahanka-spiral/presets/six.json">Play</a></figcaption></figure></div><details><summary>What you provide</summary><table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody><tr><td><code>claim</code></td><td>The one sentence the board shows</td><td>needed</td></tr><tr><td><code>count</code></td><td>How many squares (4 to 8): one entry in squares and asks together per square</td><td>needed</td></tr><tr><td><code>squares</code></td><td>The squares the app lays, in order from the first: { id, line } each</td><td>needed</td></tr><tr><td><code>asks</code></td><td>Then the squares the learner gives the side of, in order: { id, at (from 0), line, value, reply, right }; the right answer lays it</td><td>if you like</td></tr><tr><td><code>sums</code></td><td>After the spiral: each side shown as the sum of the two before: { id, at (from 0, 2 up), line }</td><td>needed</td></tr><tr><td><code>lines</code></td><td>What the tutor says at the fixed steps</td><td>needed</td></tr><tr><td><code>title</code></td><td>The strip card&#x27;s title at the end</td><td>if you like</td></tr></tbody></table></details></article><article class="kit" id="CBG06P1C01-cube-to-hexagon"><div class="tagrow"><span class="nametag" data-id="CBG06P1C01/cube-to-hexagon">Cube to hexagon</span><code class="cid">kit:CBG06P1C01/cube-to-hexagon</code><span class="tier t-core">Ready · version 1</span></div><p>A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges, faces), is summed, travels to a hexagon of dots, and is peeled to leave the cube before; the strip of cubes closes on n x n x n = the last cube + a hexagonal number.</p><p class="meta">From Content Canvas 2.5.0 chapter kit cube-to-hexagon (reference/kits/CBG06P1C01), absorbed 18 Dec 2026</p><div class="kps"><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-cube-to-hexagon-side-4" src="img/k-CBG06P1C01-cube-to-hexagon-side-4-light.png" alt="cube-to-hexagon, side-4"><figcaption><b>side-4</b> <a class="play" href="../player.html?spec=kits/CBG06P1C01/cube-to-hexagon/presets/side-4.json">Play</a></figcaption></figure></div><details><summary>What you provide</summary><table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody><tr><td><code>claim</code></td><td>The one sentence the board shows</td><td>needed</td></tr><tr><td><code>figure</code></td><td>The cube beside its hexagon (side 3 to 5) as the whole board (board: true), nothing lit or filled at rest; it draws the sum line and the strip of cubes 1, 8, 27, ... with the hexagonal steps on the arcs, the last box blank until the close; the chapter pack&#x27;s preset</td><td>needed</td></tr><tr><td><code>last</code></td><td>The index of the strip&#x27;s last box (the cube built here: side - 1)</td><td>needed</td></tr><tr><td><code>sum</code></td><td>The sum line of the shell, as hued chips (1 + 9 + 27 = 37)</td><td>needed</td></tr><tr><td><code>close</code></td><td>The closing line (64 = 27 + 37)</td><td>needed</td></tr><tr><td><code>peeled</code></td><td>The two captions once the shell is taken away (27 cubes left, 37 dots)</td><td>needed</td></tr><tr><td><code>lines</code></td><td>What the tutor says at each fixed step</td><td>needed</td></tr></tbody></table></details></article><h3>Boards on shared widgets</h3><div class="kps"><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-growing-picture-squares-as-dots" src="img/k-CBG06P1C01-growing-picture-squares-as-dots-light.png" alt="growing-picture-squares-as-dots"><figcaption><b>Growing picture squares as dots</b> on <code>widget:growing-picture</code> <a class="play" href="../player.html?spec=kits/CBG06P1C01/presets/growing-picture-squares-as-dots.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-sequence-strip-odd-numbers" src="img/k-CBG06P1C01-sequence-strip-odd-numbers-light.png" alt="sequence-strip-odd-numbers"><figcaption><b>Sequence strip odd numbers</b> on <code>widget:sequence-strip</code> <a class="play" href="../player.html?spec=kits/CBG06P1C01/presets/sequence-strip-odd-numbers.json">Play</a></figcaption></figure><figure class="kp"><img loading="lazy" data-pic="k-CBG06P1C01-sequence-strip-rule-on-the-steps" src="img/k-CBG06P1C01-sequence-strip-rule-on-the-steps-light.png" alt="sequence-strip-rule-on-the-steps"><figcaption><b>Sequence strip rule on the steps</b> on <code>widget:sequence-strip</code> <a class="play" href="../player.html?spec=kits/CBG06P1C01/presets/sequence-strip-rule-on-the-steps.json">Play</a></figcaption></figure></div></section>
+</main>
+</div>
+<script>
+const b = document.getElementById('theme');
+const set = (t) => { document.documentElement.dataset.theme = t; b.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
+  document.querySelectorAll('img[data-pic]').forEach((i) => { i.src = 'img/' + i.dataset.pic + '-' + t + '.png'; });
+  document.querySelectorAll('a.play').forEach((a) => { a.href = a.href.replace(/&theme=dark$/, '') + (t === 'dark' ? '&theme=dark' : ''); }); };
+b.onclick = () => set(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+if (matchMedia('(prefers-color-scheme: dark)').matches) set('dark');
+</script>
+</body>
+</html>
