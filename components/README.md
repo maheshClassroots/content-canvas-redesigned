@@ -81,7 +81,7 @@ Check a component with `node check/render.mjs <a spec using it> --out <dir>` and
 ## Domain chart and the widget tier: fraction-chart; question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon
 
 - **fraction-chart.rows**: rows of one bar each (parts, shaded, hue, label, cut); parts `row` (figure), `piece`, `label`. It owns the moves `split` (a knife on the scores, then the shading fades in) and `lay` (pieces travel from row `from` and shade row `onto`); both write their end values into `ctx.values`, so a reduced-motion run rests the same. `shown` hides the later rows (data-ccr-out) until an `enter`.
-- **Widgets** are templates with holes (`widgets/<name>/widget.json`); each keeps reference boards in `boards/`. The kit sequences (sequence-strip, growing-picture, cube-to-hexagon) take their presets from `packs/chapters/CBG06P1C01/presets/`; boards and `bench/rebuild/*.json` are copies of those presets.
+- **Widgets** are templates with holes (`widgets/<name>/widget.json`); each keeps reference boards in `boards/`. A chapter's boards on these widgets live in its kit, `kits/<CHAPTER>/presets/` (sequence-strip and growing-picture for CBG06P1C01). **Chapter kit widgets** (`kits/<CHAPTER>/<name>/`, e.g. CBG06P1C01/cube-to-hexagon) are named by a person and never routed; see `kits/README.md`.
 - Runtime and base edits (small, additive):
   - `runtime/expand.js`: `{ "$each": "<list hole>", "$group": [ ... ] }` emits several items per entry (a grow, count, drop step per picture).
   - `runtime/board.js` runAct: `args.to` may be a target ref; its nodes join the targets and `args.to` becomes the first node, so `carry` goes from a source to a target (a refused ref fails with check:part-exists).

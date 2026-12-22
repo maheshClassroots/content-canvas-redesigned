@@ -1,7 +1,9 @@
 {
-  "widget": "cube-to-hexagon",
-  "tier": "widget",
+  "widget": "CBG06P1C01/cube-to-hexagon",
+  "tier": "kit",
   "status": "core",
+  "version": 1,
+  "from": "Content Canvas 2.5.0 chapter kit cube-to-hexagon (reference/kits/CBG06P1C01), absorbed 18 Dec 2026",
   "purpose": "A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges, faces), is summed, travels to a hexagon of dots, and is peeled to leave the cube before; the strip of cubes closes on n x n x n = the last cube + a hexagonal number.",
   "notFor": [
     "a growing picture of dots (use growing-picture)",
@@ -279,6 +281,5 @@
     "the sum line under the pictures, the strip of cubes under it",
     "the last strip box blank until the close",
     "labels never fall past the board foot (V9)"
-  ],
-  "pack": "packs/chapters/CBG06P1C01 holds the preset (side 4)"
+  ]
 }

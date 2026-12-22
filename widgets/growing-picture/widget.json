@@ -64,5 +64,5 @@
   "events": ["event:act"],
   "rules": ["check:gold-one", "check:hole"],
   "fixed": ["one picture grows in place: grow (old part grey, the new part in dot by dot, gold, its count; the arc draws), count (the count flies into the running sum), drop (the total flies into its box)", "only the new part is gold (with its arc: the reviewed exception)", "one strip box lit at a time", "the result: the picture at rest, then every stage in a row, named, the closing sum written on"],
-  "pack": "packs/chapters/CBG06P1C01 holds the preset (squares as dots)"
+  "chapters": "kits/CBG06P1C01/presets holds this chapter's boards (squares as dots)"
 }

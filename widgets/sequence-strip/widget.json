@@ -63,5 +63,5 @@
   "events": ["event:act", "event:judged", "event:rung"],
   "rules": ["check:gold-one", "check:ladder-ends", "check:hole"],
   "fixed": ["the order: setup, the spread (list presets), rule, steps on their arcs, tests, learner fills, app fills, the rule makes the next term, result", "arcs violet; the gold passes along one box at a time", "a box is drawn only when its number comes; blanks are dashed until written", "a learner's answer is keyed in the blank it fills and judged on the number"],
-  "pack": "packs/chapters/CBG06P1C01 holds the presets (odd numbers, rule on the steps)"
+  "chapters": "kits/CBG06P1C01/presets holds this chapter's boards (odd numbers, rule on the steps)"
 }

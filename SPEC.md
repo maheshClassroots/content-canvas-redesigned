@@ -41,7 +41,7 @@ Nothing is built yet. §9 lists the decisions needed before building starts.
 
 **Profiles** sit beside the tiers. `learn` is the base. `practice` overrides a small named set: tap-target size, cue timing, Check, revealed-on-figures. The base never mentions a consumer.
 
-**Packs** live outside the base: materials (food, paper), chapter packs (kit moves, presets, sequences, provenance), and consumer overlays (Books).
+**Packs** live outside the base: materials (food, paper) and consumer overlays (Books). **Chapter kits** (`kits/<CHAPTER>/`, rulings K1-K6) hold a chapter's named widgets, their own pictures and presets.
 
 ---
 

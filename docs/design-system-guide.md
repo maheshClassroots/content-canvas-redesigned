@@ -15,9 +15,10 @@ ccr (Content Canvas redesigned) is a design system for maths learning applets. A
 | 0 Base | tokens (colour, 8 hues, spacing, radii), type ladder, bands (hit size, reading load), state matrix, layout grammar, moves, sounds, verb answer shapes, interaction hints | `base/*.json` (9 files) | 22 moves, 20 sounds, 17 verbs | change nothing |
 | 1 Basic components | surface, text, button, option, pill, blank, pad, slider, target, arrange, card-turn, ... | `components/<type>/` | 19 | set values within bounds |
 | 2 Domain components | fraction, fraction-chart, number-line, counting, tape, sequence, dot-field, figure, story | `components/<type>/` | 9 | set values within bounds, a preset, a hue |
-| 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon | `widgets/<id>/` | 6 | fill holes only; the steps are fixed |
+| 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture (cube-to-hexagon is now a chapter kit widget) | `widgets/<id>/` | 5 | fill holes only; the steps are fixed |
 | 4 Open slot | a seat's own drawing, sealed and checked | promised in SPEC D1 | **not built** (a label only) | - |
-| Packs | materials (roti, chapati, paper; cocoa and apple hues), one chapter pack (CBG06P1C01), motion kit | `packs/` | | choose a preset |
+| Packs | materials (roti, chapati, paper; cocoa and apple hues), motion kit | `packs/` | | |
+| Chapter kits | named widgets per chapter (CBG06P1C01: cube-to-hexagon, and its boards on sequence-strip and growing-picture); registry generated | `kits/` | | choose a preset |
 | Profiles | Learn (base) and Practice (holds answers until Check) | `profiles/` | 2 | choose one |
 
 ## 3. How it works on its own

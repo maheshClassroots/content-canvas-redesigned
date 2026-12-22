@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-import { widgetBoards } from './specs.mjs';
+import { widgetBoards, kitPresets } from './specs.mjs';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
@@ -44,8 +44,10 @@ export function createServer() {
         try { files = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }
         return { name, boards: files.map((f) => `${dir}/${f}`) };
       });
-      const wb = listing('widgets', 'widget.json').flatMap((w) => widgetBoards(w, ROOT)); // own boards + chapter-pack presets
+      const wb = listing('widgets', 'widget.json').flatMap((w) => widgetBoards(w, ROOT)); // own boards + chapter-kit presets
       groups.splice(1, 0, { name: 'Widget boards', boards: wb });
+      // every chapter kit's boards (kit widgets' presets and the chapter's boards on shared widgets)
+      groups.splice(2, 0, { name: 'Chapter kits', boards: kitPresets(ROOT).map((k) => k.path) });
       return send(res, 200, JSON.stringify({ groups }), MIME['.json']);
     }
     if (p === '/api/widgets') return send(res, 200, JSON.stringify({ widgets: listing('widgets', 'widget.json') }), MIME['.json']);

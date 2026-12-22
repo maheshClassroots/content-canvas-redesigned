@@ -21,7 +21,7 @@ components/<type>/   card.json, draw.js, README.md (optional), test.json (exampl
 widgets/<id>/        widget.json, boards/*.json (reference holes)
 profiles/            learn.json, practice.json
 packs/materials/     material drawings (food, paper) as pattern modules
-packs/chapters/<code>/  presets, sequences and kit moves for one chapter; chapter.json
+kits/<CHAPTER>/         a chapter kit: kit.json, one folder per kit widget (widget.json, optional card.json + draw.js, presets/), presets/ for the chapter's boards on shared widgets; kits/registry.json (generated)
 router/              rules.json, route.js
 check/               static.js (wraps runtime/validate), render.mjs (Playwright), harness.html, checks.json
 mcp/                 server.mjs (stdio MCP, no dependencies), tools.mjs (shared by the server and the CLI)

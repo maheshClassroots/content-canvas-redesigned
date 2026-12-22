@@ -1,5 +1,5 @@
 {
-  "ccr": 1, "widget": "cube-to-hexagon", "key": "cube-to-hexagon-side-4", "band": "upper",
+  "ccr": 1, "widget": "kit:CBG06P1C01/cube-to-hexagon", "key": "cube-to-hexagon-side-4", "band": "upper",
   "holes": {
     "claim": "A 4 × 4 × 4 cube seen from its corner shows a shell of 1 + 9 + 27 = 37 cubes, a hexagonal number, so 64 = 27 + 37.",
     "figure": { "type": "figure", "variant": "corner", "values": { "side": 4, "captions": ["64 cubes", "37 dots"], "board": true } },

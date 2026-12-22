@@ -1,0 +1,87 @@
+{
+  "kit": "CBG06P1C01",
+  "title": "Patterns in Mathematics (CBSE Grade 6, algebra, patterns)",
+  "curriculum": "cbse",
+  "grade": "G6",
+  "thread": "algebra",
+  "strand": "patterns",
+  "about": "Patterns in Mathematics. Kit widget cube-to-hexagon (its own sequence on the shared figure.corner); the chapter's boards on the shared widgets sequence-strip and growing-picture sit in presets/. The other three status-quo kits (figure-row, picture-table, virahanka-spiral) are still to come.",
+  "widgets": [
+    "cube-to-hexagon"
+  ],
+  "notes": {
+    "sequences": {
+      "sequence-strip": {
+        "widget": "widget:sequence-strip",
+        "component": "sequence.strip",
+        "sequence": [
+          "setup (list presets: the plain list)",
+          "find-pattern (list presets: the list spreads into boxes)",
+          "your-rule (rule presets: blank slots; the rule is written as the first test begins)",
+          "arcs: one per step, the gold on its term",
+          "tests: the rule tried on each step",
+          "asks: the learner keys the next term in its blank",
+          "fills: the app writes the next term",
+          "makes: the rule makes the next step and term",
+          "result"
+        ],
+        "learner": "Learners answer: put the kit's questions in the asks hole (value, reply), before the fills they precede.",
+        "presets": {
+          "odd-numbers": {
+            "idea": "add",
+            "status-quo": "Odd numbers 1, 3, 5, 7",
+            "file": "presets/sequence-strip-odd-numbers.json"
+          },
+          "rule-on-the-steps": {
+            "idea": "rule",
+            "status-quo": "Test a rule on the steps",
+            "file": "presets/sequence-strip-rule-on-the-steps.json"
+          }
+        }
+      },
+      "growing-picture": {
+        "widget": "widget:growing-picture",
+        "component": "dot-field.growing",
+        "sequence": [
+          "picture-1",
+          "drop-1",
+          "per picture k: grow-k, count-k, drop-k",
+          "result",
+          "squares",
+          "what-it-shows"
+        ],
+        "presets": {
+          "squares-as-dots": {
+            "idea": "squares",
+            "status-quo": "Square numbers as dots 1, 4, 9, 16, 25",
+            "file": "presets/growing-picture-squares-as-dots.json"
+          }
+        }
+      },
+      "cube-to-hexagon": {
+        "widget": "kit:CBG06P1C01/cube-to-hexagon",
+        "component": "figure.corner",
+        "sequence": [
+          "cube",
+          "corner",
+          "edges",
+          "faces",
+          "sum",
+          "travel",
+          "peel",
+          "close"
+        ],
+        "presets": {
+          "side-4": {
+            "idea": "shell",
+            "status-quo": "A cube from its corner (side 4)",
+            "file": "cube-to-hexagon/presets/side-4.json"
+          }
+        }
+      }
+    },
+    "moves": "Kit-only moves: none (sequence.strip owns spread, for list presets). Every step is a base move (enter, exit, highlight, carry), a state, or a set of the component's values. The status quo's own travel curve and bounce are not kept: the base curve plays (an open question for the chapter look).",
+    "look": "The chapter look (status-quo TOKEN-PROPOSALS) is not carried as overrides: terms rest violet, the one new thing gold (highlight), old parts muted (V8 keeps muted text at 4.5:1).",
+    "provenance": "Content from bench/targets.json (status quo content_canvas at c16b8849, kit page with I show). Learner questions from the same targets are not in these presets (they follow the status-quo captures, all by the app)."
+  }
+}

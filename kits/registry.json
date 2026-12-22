@@ -1,4 +1,45 @@
 {
   "about": "Chapter kits: widgets a person names for a chapter, never routed. Made by node bin/ccr.mjs kits from kits/<CHAPTER>/; do not edit by hand.",
-  "chapters": {}
+  "chapters": {
+    "CBG06P1C01": {
+      "title": "Patterns in Mathematics (CBSE Grade 6, algebra, patterns)",
+      "curriculum": "cbse",
+      "grade": "G6",
+      "thread": "algebra",
+      "strand": "patterns",
+      "widgets": {
+        "cube-to-hexagon": {
+          "id": "kit:CBG06P1C01/cube-to-hexagon",
+          "line": "A kit sequence on a cube seen from its corner",
+          "status": "core",
+          "version": 1,
+          "holes": [
+            "claim",
+            "figure",
+            "last",
+            "sum",
+            "close",
+            "peeled",
+            "lines"
+          ],
+          "presets": [
+            "side-4"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit cube-to-hexagon (reference/kits/CBG06P1C01), absorbed 18 Dec 2026"
+        }
+      },
+      "boards": {
+        "growing-picture-squares-as-dots": {
+          "widget": "widget:growing-picture"
+        },
+        "sequence-strip-odd-numbers": {
+          "widget": "widget:sequence-strip"
+        },
+        "sequence-strip-rule-on-the-steps": {
+          "widget": "widget:sequence-strip"
+        }
+      }
+    }
+  }
 }

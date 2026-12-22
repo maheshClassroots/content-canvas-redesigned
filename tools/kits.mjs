@@ -5,6 +5,8 @@
 //   <name>/widget.json          a widget (tier "kit", id "<CHAPTER>/<name>", version, status lab | core, purpose, holes, template)
 //   <name>/card.json, draw.js   the kit's own picture, when it draws one (type "<CHAPTER>/<name>", kit "<CHAPTER>")
 //   <name>/presets/*.json       finished instances: the book's numbers and lines (also the widget's reference boards)
+//   presets/*.json              the chapter's boards on shared widgets (widgets/<id>), e.g. its sequence-strip boards
+// "presets" is the one folder name in a chapter that is not a kit widget.
 // The registry holds what a person or a seat needs to steer: per chapter, per widget its id, one line, status,
 // version, hole names, presets and whether it draws its own picture. ccr kits writes it; ccr kits --check says if it is stale.
 import fs from 'node:fs';
@@ -16,6 +18,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const json = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const dirs = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort(); } catch { return []; } };
 const has = (p) => fs.existsSync(p);
+const widgetDirs = (d) => dirs(d).filter((n) => n !== 'presets');
+const jsonFiles = (d) => { try { return fs.readdirSync(d).filter((f) => f.endsWith('.json')).sort(); } catch { return []; } };
 const line = (s) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); const i = t.search(/[.:](\s|$)/); return (i > 12 ? t.slice(0, i) : t).slice(0, 140); };
 
 /** registry(root) -> { about, chapters: { CODE: { title, curriculum, grade, thread, strand, widgets: { name: {...} } } } } */
@@ -26,7 +30,7 @@ export function registry(root = ROOT) {
     if (!has(kf)) continue;
     const k = json(kf);
     const widgets = {};
-    const names = [...(k.widgets || []), ...dirs(path.join(root, 'kits', ch)).filter((n) => !(k.widgets || []).includes(n))];
+    const names = [...(k.widgets || []), ...widgetDirs(path.join(root, 'kits', ch)).filter((n) => !(k.widgets || []).includes(n))];
     for (const name of names) {
       const d = path.join(root, 'kits', ch, name);
       if (!has(path.join(d, 'widget.json'))) continue;
@@ -38,7 +42,10 @@ export function registry(root = ROOT) {
         ...(w.from ? { from: w.from } : {}),
       };
     }
-    out.chapters[ch] = { title: k.title, curriculum: k.curriculum, grade: k.grade, ...(k.thread ? { thread: k.thread } : {}), ...(k.strand ? { strand: k.strand } : {}), widgets };
+    // the chapter's boards on shared widgets: name -> the widget it fills
+    const boards = {};
+    for (const f of jsonFiles(path.join(root, 'kits', ch, 'presets'))) boards[f.replace(/\.json$/, '')] = { widget: `widget:${String(json(path.join(root, 'kits', ch, 'presets', f)).widget || '').replace(/^widget:/, '')}` };
+    out.chapters[ch] = { title: k.title, curriculum: k.curriculum, grade: k.grade, ...(k.thread ? { thread: k.thread } : {}), ...(k.strand ? { strand: k.strand } : {}), widgets, ...(Object.keys(boards).length ? { boards } : {}) };
   }
   return out;
 }
@@ -56,7 +63,11 @@ export function checkKits(root = ROOT) {
     try { k = json(kf); } catch (e) { bad.push(`kits/${ch}/kit.json: ${e.message}`); continue; }
     if (k.kit !== ch) bad.push(`kits/${ch}/kit.json: kit is "${k.kit}", not the folder name`);
     for (const f of ['title', 'curriculum', 'grade', 'about']) if (!k[f]) bad.push(`kits/${ch}/kit.json: no ${f}`);
-    const folders = dirs(path.join(root, 'kits', ch));
+    const folders = widgetDirs(path.join(root, 'kits', ch));
+    for (const f of jsonFiles(path.join(root, 'kits', ch, 'presets'))) {
+      const w = String(json(path.join(root, 'kits', ch, 'presets', f)).widget || '').replace(/^widget:/, '');
+      if (!w || w.includes('/') || !has(path.join(root, 'widgets', w, 'widget.json'))) bad.push(`kits/${ch}/presets/${f}: widget "${w}" is not a shared widget (a kit widget's boards go in its own presets/)`);
+    }
     for (const n of k.widgets || []) if (!folders.includes(n)) bad.push(`kits/${ch}/kit.json: lists "${n}", which has no folder`);
     for (const n of folders) if (!(k.widgets || []).includes(n)) bad.push(`kits/${ch}/${n}: not listed in kit.json widgets`);
     for (const name of folders) {

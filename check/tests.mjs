@@ -13,7 +13,7 @@ import { route } from '../router/route.js';
 import { answerEntry, matchAnswer } from '../runtime/resolve.js';
 import { answerForms } from '../runtime/validate.js';
 import { plan, solve } from '../runtime/layout.js';
-import { widgetBoards, packPresets, kitPresets } from '../tools/specs.mjs';
+import { widgetBoards, kitPresets } from '../tools/specs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = REPO;
@@ -336,19 +336,19 @@ async function libraryTests() {
   let wdirs = [];
   try { wdirs = fs.readdirSync(path.join(REPO, 'widgets')).sort(); } catch { /* none */ }
   for (const w of wdirs) {
-    // the widget's own boards and its chapter-pack presets (the one copy of each: tools/specs.mjs)
+    // the widget's own boards and its chapter-kit presets (the one copy of each: tools/specs.mjs)
     for (const f of widgetBoards(w, REPO)) {
       const errs = validate(readJSON(path.join(REPO, f)), lib).filter((e) => e.severity !== 'warn');
       out.push(t(`widget board ${w}: ${f}`, !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
     }
   }
-  // check:one-copy: a chapter-pack preset is the only copy of its board; no widget board or bench rebuild repeats its key
+  // check:one-copy: a chapter-kit preset is the only copy of its board; no widget board or bench rebuild repeats its key
   {
-    const keys = new Map(packPresets(REPO).filter((p) => p.key).map((p) => [p.key, p.path]));
+    const keys = new Map(kitPresets(REPO).filter((p) => p.key).map((p) => [p.key, p.path]));
     const others = [...wdirs.flatMap((w) => widgetBoards(w, REPO).filter((f) => f.startsWith('widgets/'))),
       ...(fs.existsSync(path.join(REPO, 'bench', 'rebuild')) ? fs.readdirSync(path.join(REPO, 'bench', 'rebuild')).filter((f) => f.endsWith('.json')).map((f) => `bench/rebuild/${f}`) : [])];
     const dup = others.filter((f) => { const k = (readJSON(path.join(REPO, f)) || {}).key; return k && keys.has(k); }).map((f) => `${f} repeats ${keys.get(readJSON(path.join(REPO, f)).key)}`);
-    out.push(t('one-copy: pack presets are not copied', !dup.length, dup.join('; ')));
+    out.push(t('one-copy: kit presets are not copied', !dup.length, dup.join('; ')));
   }
   const bench = path.join(REPO, 'bench', 'rebuild');
   if (fs.existsSync(bench)) {
@@ -376,10 +376,10 @@ async function libraryTests() {
     const page = fs.existsSync(path.join(REPO, 'guide/index.html')) ? fs.readFileSync(path.join(REPO, 'guide/index.html'), 'utf8') : '';
     const tags = new Set(gcat.strands.flatMap((s) => s.tags));
     const grouped = new Set(gcat.basicGroups.flatMap((g) => g.components));
-    const cardsAll = Object.values(lib.cards);
+    const cardsAll = Object.values(lib.cards).filter((c) => !c.kit); // chapter kit pictures have their own checks (kits group)
     const noStrand = cardsAll.filter((c) => c.tier === 'domain' && !((c.serves || {})['maths-model'] || []).some((x) => tags.has(x))).map((c) => bare(c.type));
     const noGroup = cardsAll.filter((c) => c.tier === 'basic' && !grouped.has(bare(c.type))).map((c) => bare(c.type));
-    const ids = [...cardsAll.map((c) => bare(c.type)), ...Object.values(lib.widgets).map((w) => bare(w.widget))];
+    const ids = [...cardsAll.map((c) => bare(c.type)), ...Object.values(lib.widgets).filter((w) => w.tier !== 'kit').map((w) => bare(w.widget))]; // kits: the guide's Chapter Kits page
     const missing = ids.filter((id) => !page.includes(`<span class="nametag" data-id="${id}">`));
     out.push(t('guide: every maths model has a strand', !noStrand.length, `no strand tag (guide/catalogue.json): ${noStrand.join(', ')}`));
     out.push(t('guide: every basic component has a group', !noGroup.length, `no group (guide/catalogue.json): ${noGroup.join(', ')}`));
