@@ -3,7 +3,7 @@
 "tier":"domain",
 "status":"core",
 "purpose":"A geometry tool at work: protractor on an angle, compass on a ruler, set-square sliding on a ruler.",
-"notFor":["a length or amount read off a scale (use instrument)","a shape to name or measure (use figure)"],
+"notFor":["a length or amount read off a scale (use instrument)","a shape to name or measure (use shape-polygon)"],
 "info":["explanation"],
 "aliases":["type:geo-tool"],
 "params":{

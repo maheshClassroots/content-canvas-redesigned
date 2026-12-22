@@ -1,7 +1,7 @@
 {
 "type":"place-value","tier":"domain","status":"core",
 "purpose":"A number's places as headed columns: digits or counters, a point after the ones, Indian or international names.",
-"notFor":["a written sum worked in columns (use table)","things to count with no places (use counting)"],
+"notFor":["a written sum worked in columns (use working)","things to count with no places (use counting)"],
 "info":["explanation"],
 "aliases":["type:place-value","type:place-value-chart","type:place-value-table"],
 "params":{

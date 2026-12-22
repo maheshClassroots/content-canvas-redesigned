@@ -3,7 +3,7 @@
 "tier":"domain",
 "status":"core",
 "purpose":"A simple solid drawn obliquely (cube, cuboid, prism, pyramid, cylinder): faces, edges and vertices to pick.",
-"notFor":["points on a grid (use graph)","a solid unfolded (use figure)"],
+"notFor":["points on a grid (use graph)","a solid unfolded (use shape-net)"],
 "info":["explanation"],
 "aliases":["variant:graph.solid"],
 "params":{

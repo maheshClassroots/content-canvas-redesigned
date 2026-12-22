@@ -5,6 +5,8 @@
 
 const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints'];
+// Authoring guidance (ruling D1): read by the guide, the MCP server and the CLI; never by the runtime or a bundle.
+const DESIGN_FILES = ['design', 'rules', 'patterns', 'use'];
 
 import { bare } from './resolve.js';
 
@@ -81,6 +83,7 @@ export function shapeLib(raw = {}) {
     verbs: byId(base.verbs, 'verbs'),
     hues: shapeHues(base.tokens),
     rules: raw.rules,
+    design: raw.design || {},
   };
 }
 
@@ -106,13 +109,18 @@ export async function loadLib(root) {
     const j = read(path.join(root, 'base', f + '.json'));
     if (j !== undefined) base[f] = j;
   }
+  const design = {};
+  for (const f of DESIGN_FILES) {
+    const j = read(path.join(root, 'base', f + '.json'));
+    if (j !== undefined) design[f] = j;
+  }
   const cards = dirs('components').map((d) => read(path.join(root, 'components', d, 'card.json'))).filter(Boolean);
   const widgets = dirs('widgets').map((d) => read(path.join(root, 'widgets', d, 'widget.json'))).filter(Boolean);
   let profiles;
   for (const f of files('profiles')) (profiles ||= {})[f.replace(/\.json$/, '')] = read(path.join(root, 'profiles', f));
   const pkg = read(path.join(root, 'package.json'));
   const rules = read(path.join(root, 'router', 'rules.json'));
-  return shapeLib({ base, cards, widgets, profiles, rules, version: pkg && pkg.version });
+  return shapeLib({ base, cards, widgets, profiles, rules, design, version: pkg && pkg.version });
 }
 
 // the first clause of a purpose (up to its first colon or full stop), cut on a word at n
@@ -140,7 +148,9 @@ export function pointer(lib) {
   }));
   return {
     version: lib.version,
-    how: 'Widget first: route { widget, object }. Else route a need. Then schema, fill, check.',
+    how: 'Plan first: canvas://design/plan. Widget first: route { widget, object }. Else route a need. Then schema, fill, check, check --render, and look at every picture.',
+    grammar: 'tint = read-only; border + edge = tappable; solid face + deep edge = do this now; gold ring = look now (one); verdict border + badge = judged; grey = not available',
+    design: 'canvas://design/{plan|layout|elements|states|colour}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
     widgets, components,
     layout: lib.layout ? { frames: Object.keys(lib.layout.frames || {}), flows: Object.keys(lib.layout.flows || {}), slots: 'header, footer, v1-v4, e1-e4, c1-c4, relation', kinds: Object.keys(lib.layout.kinds || {}), presets: Object.keys(lib.presets || {}), read: 'canvas://base/layout' } : undefined,
   };

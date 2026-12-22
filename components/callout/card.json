@@ -16,7 +16,7 @@
       "parts": ["fact"],
       "verbs": ["tap"],
       "element": "surface", "states": ["default", "emphasis", "muted", "disabled", "attention"],
-      "aliases": ["variant:callout.fact", "variant:content.fact", "variant:content.key-idea", "variant:content.definition", "variant:content.note"]
+      "aliases": ["variant:callout.fact", "variant:content.fact"]
     },
     "pointer": {
       "purpose": "a pop-up label in the base hue with a tail pointing down at what it marks",

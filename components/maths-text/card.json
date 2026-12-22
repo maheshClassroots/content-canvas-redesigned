@@ -37,7 +37,7 @@
       "counts": { "digit": "len(number)" },
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "selected", "disabled", "complete"],
-      "aliases": ["variant:maths-text.digits", "variant:content.digits", "variant:content.numeral"]
+      "aliases": ["variant:maths-text.digits", "variant:content.digits"]
     }
   },
   "rules": [

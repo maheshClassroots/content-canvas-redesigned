@@ -1,0 +1,1186 @@
+{
+ "about": "When to use each variant and each layout preset (ruling D1), so an author picks by the job, not the look. variants: type.variant -> useWhen (one sentence) and lookAlikes (ids an author may confuse it with). presets: useWhen and readingOrder. Read and affordance (derived from verbs) by `ccr design elements` and canvas://design/elements.",
+ "version": "0.1.0",
+ "presets": {
+  "stage": {
+   "useWhen": "One model or visual carries the idea and the learner looks at it, or answers on its own parts (S01, S03); a result label under it.",
+   "readingOrder": "model, then its label or result"
+  },
+  "pair": {
+   "useWhen": "Two models of the same quantity, or two compared, side by side at one unit size; the relation (=, <, >) between them, or none for two read side by side (S06).",
+   "readingOrder": "left model, relation, right model, then the caption naming the relation"
+  },
+  "row": {
+   "useWhen": "A row of 2 to 4 pictures or models, each its own choice or case, a lettered option under each if needed (S04, S05).",
+   "readingOrder": "left to right, then the controls under them"
+  },
+  "cases": {
+   "useWhen": "2 to 4 cases or steps that share one start line, read top to bottom (equal, less, more; a re-cut three times).",
+   "readingOrder": "top to bottom from the shared start"
+  },
+  "beside": {
+   "useWhen": "The model must stay in view while its explanation, readout or working is read for a long time; the model holds one full-height column.",
+   "readingOrder": "model column, then the explanation column top to bottom"
+  },
+  "readout": {
+   "useWhen": "The learner changes a model with a control (slider, counter, toggle) and watches one readout.",
+   "readingOrder": "model, control, readout"
+  },
+  "ask": {
+   "useWhen": "The learner must read something to answer (a number to enter, a word to choose); the stem is a phrase or a question expression (L11), the answer area under the model.",
+   "readingOrder": "model, stem phrase or expression, answer area"
+  },
+  "working": {
+   "useWhen": "The working itself is the visual: lines each born from the line above (L01), or a multi-part problem with givens on top and a knowns rail (L02).",
+   "readingOrder": "top line down; knowns rail last"
+  },
+  "scene": {
+   "useWhen": "A word problem with an object: the object built as the story is told, the clue under it, the working beside (W01).",
+   "readingOrder": "scene, clue, working"
+  },
+  "page": {
+   "useWhen": "A words-only structural board: title with prose, a list, a table or a definition; no explanatory visual.",
+   "readingOrder": "title, then the body top to bottom"
+  },
+  "recap": {
+   "useWhen": "What was learned: a ticked list, neutral completion marks, one action.",
+   "readingOrder": "title, list, action"
+  },
+  "feedback": {
+   "useWhen": "After judgement: the verdict, the kept wrong attempt beside the right one, why, and retry or show.",
+   "readingOrder": "verdict, attempts, why, action"
+  }
+ },
+ "variants": {
+  "area-model.array": {
+   "useWhen": "Grades 2 to 4 first meeting multiplication as rows times columns, or area as unit squares counted; tiles or dots in equal rows. Cutting the rectangle to multiply wants split.",
+   "lookAlikes": [
+    "counting.groups",
+    "dot-field.square",
+    "area-model.split"
+   ]
+  },
+  "area-model.partial": {
+   "useWhen": "Two-digit multiplication, grades 4 to 6: a grid split by place on both sides (20 + 3 by 10 + 4), each cell a partial product, bridging to column working.",
+   "lookAlikes": [
+    "area-model.split",
+    "working"
+   ]
+  },
+  "area-model.split": {
+   "useWhen": "Distributive property, grades 3 to 5: one rectangle cut after a column (7 x 13 as 7 x 10 + 7 x 3). Both factors split by place want partial.",
+   "lookAlikes": [
+    "area-model.partial",
+    "area-model.array"
+   ]
+  },
+  "area-model.tenths": {
+   "useWhen": "Decimal times decimal, grades 5 to 7: tenths shaded across and tenths down a 10 by 10 grid, the overlap being the product in hundredths (0.3 x 0.4 = 0.12).",
+   "lookAlikes": [
+    "fraction.grid",
+    "area-model.partial"
+   ]
+  },
+  "arrange.set": {
+   "useWhen": "The learner places, sorts, orders or matches several things into places (bins, a sequence, pairs); use target for one tap on a picture, option for one choice.",
+   "lookAlikes": [
+    "option.set",
+    "target.layer",
+    "pill.tap"
+   ]
+  },
+  "base-ten.places": {
+   "useWhen": "Grades 1 to 4 building a number from thousand, hundred, ten and one blocks, or exchanging ten for one when regrouping. Digits in headed columns want place-value.",
+   "lookAlikes": [
+    "place-value",
+    "counting.ten-frame"
+   ]
+  },
+  "blank.slot": {
+   "useWhen": "The answer is a missing value inside a line or expression (a ?), filled by the pad or a dropped pill; one blank in emphasis at a time.",
+   "lookAlikes": [
+    "input.box",
+    "pad.keys"
+   ]
+  },
+  "button.action": {
+   "useWhen": "The learner does a learning action now: check, reveal, retry, replay, flip, or a maths operation such as +; never to give an answer (use option) or to navigate.",
+   "lookAlikes": [
+    "pill.tap",
+    "surface.block"
+   ]
+  },
+  "callout.claim": {
+   "useWhen": "Someone's claim the learner will judge true or false, held in the support role with its ? until judged; usually inside the claim-and-judge widget.",
+   "lookAlikes": [
+    "surface.block",
+    "text.line"
+   ]
+  },
+  "callout.fact": {
+   "useWhen": "A short fact the current line needs (1 km = 1000 m, a known value) as an aside beside it, gone when the line is done; not a definition (text aside) and not working.",
+   "lookAlikes": [
+    "text.line",
+    "callout.pointer"
+   ]
+  },
+  "callout.pointer": {
+   "useWhen": "Naming one part of a model or picture with a tail pointing at it (1 of 4 parts); words only, never a sentence of explanation.",
+   "lookAlikes": [
+    "pill.text",
+    "callout.fact"
+   ]
+  },
+  "card-turn.flip": {
+   "useWhen": "Two faces of one idea the learner turns between (a fraction and its picture, a term and its meaning); recall, not judging.",
+   "lookAlikes": [
+    "card-turn.reveal",
+    "surface.block"
+   ]
+  },
+  "card-turn.reveal": {
+   "useWhen": "An answer kept under a cover that the learner lifts only after committing to their own answer; self-check, not a judged choice.",
+   "lookAlikes": [
+    "card-turn.flip",
+    "option.set"
+   ]
+  },
+  "chart-bar.bar": {
+   "useWhen": "Reading or comparing one set of counts by category on a scale from 0 (most, least, how many more), grades 2 to 6. Two groups per category want double-bar.",
+   "lookAlikes": [
+    "chart-plot.pictogram",
+    "chart-bar.double-bar",
+    "tape"
+   ]
+  },
+  "chart-bar.double-bar": {
+   "useWhen": "Comparing two groups across the same categories with a key (boys and girls each day), grades 4 to 7. Parts that add to a total that matters want chart-stat stacked.",
+   "lookAlikes": [
+    "chart-stat.stacked",
+    "chart-bar.bar"
+   ]
+  },
+  "chart-bar.histogram": {
+   "useWhen": "Grouped continuous data in class intervals (heights 140 to 150 cm), bars touching, grades 7 to 10. Separate categories want bar; median and spread want chart-spread box-plot.",
+   "lookAlikes": [
+    "chart-bar.bar",
+    "chart-spread.box-plot"
+   ]
+  },
+  "chart-plot.dot-plot": {
+   "useWhen": "A small set of values stacked as dots over a number line to see the mode, clusters and gaps, grades 5 to 8. Quartiles and spread want chart-spread box-plot.",
+   "lookAlikes": [
+    "chart-spread.box-plot",
+    "chart-bar.histogram"
+   ]
+  },
+  "chart-plot.line": {
+   "useWhen": "Change over time joined point to point (temperature each hour), grades 5 to 8. Running totals want chart-stat cumulative; the amount under the line shaded wants chart-stat area.",
+   "lookAlikes": [
+    "chart-stat.area",
+    "chart-stat.cumulative",
+    "chart-spread.scatter"
+   ]
+  },
+  "chart-plot.pictogram": {
+   "useWhen": "Early data handling, grades 1 to 4: rows of symbols with a key, one symbol standing for n, half symbols included. Values read off a scale want chart-bar.",
+   "lookAlikes": [
+    "chart-bar.bar",
+    "tally"
+   ]
+  },
+  "chart-round.donut": {
+   "useWhen": "Shares of one whole, as for pie, when a word or total belongs in the centre (Total 30); two to six slices. Without a centre label pie reads more simply.",
+   "lookAlikes": [
+    "chart-round.pie",
+    "chart-stat.stacked"
+   ]
+  },
+  "chart-round.pie": {
+   "useWhen": "Each category's share of one whole (how a class travels to school), grades 6 to 8, two to six slices. Exact amounts to compare want chart-bar.",
+   "lookAlikes": [
+    "chart-round.donut",
+    "chart-bar.bar",
+    "fraction.circle"
+   ]
+  },
+  "chart-spread.box-plot": {
+   "useWhen": "Grades 8 to 10 summarising data by its five numbers (min, quartiles, median, max), or comparing two groups' spread with a second plot. Individual values want chart-plot dot-plot.",
+   "lookAlikes": [
+    "chart-plot.dot-plot",
+    "chart-bar.histogram"
+   ]
+  },
+  "chart-spread.scatter": {
+   "useWhen": "Grades 8 to 10 asking whether two measures go together (height and arm span): paired points with an optional trend line. One measure changing over time wants chart-plot line.",
+   "lookAlikes": [
+    "chart-plot.line",
+    "graph.point"
+   ]
+  },
+  "chart-stat.area": {
+   "useWhen": "A quantity over time where the filled region under the line shows it building up or falling away, grades 7 to 10. A plain trend reads better on chart-plot line.",
+   "lookAlikes": [
+    "chart-plot.line",
+    "chart-stat.cumulative"
+   ]
+  },
+  "chart-stat.cumulative": {
+   "useWhen": "Running totals joined point to point, or a cumulative frequency curve read for the median and quartiles, grades 9 to 10. Each period's own value wants chart-plot line.",
+   "lookAlikes": [
+    "chart-plot.line",
+    "chart-stat.area"
+   ]
+  },
+  "chart-stat.stacked": {
+   "useWhen": "Totals made of two or three parts per category (boys plus girls each day) where the parts and the total both matter. Groups compared side by side want chart-bar double-bar.",
+   "lookAlikes": [
+    "chart-bar.double-bar",
+    "chart-round.pie"
+   ]
+  },
+  "compose.model": {
+   "useWhen": "Only when route refuses because no ccr model draws the idea, such as a Koch curve or square spiral; compose its named parts in one box.",
+   "lookAlikes": []
+  },
+  "construction-mark.angle-arcs": {
+   "useWhen": "Angles in a figure named by an arc and a size (angle sum of a triangle, the missing angle), grades 6 to 9. One lone angle to classify wants shape-angle.",
+   "lookAlikes": [
+    "shape-angle",
+    "construction-mark.equal-arcs",
+    "geo-tool.protractor"
+   ]
+  },
+  "construction-mark.dimension": {
+   "useWhen": "A side's length written on a dimension line, for perimeter, area or a scale drawing, grades 4 to 9. A length the learner reads off a ruler wants instrument ruler.",
+   "lookAlikes": [
+    "instrument.ruler",
+    "construction-mark.side-ticks"
+   ]
+  },
+  "construction-mark.equal-arcs": {
+   "useWhen": "Showing which angles are equal by matching arcs (base angles of an isosceles triangle, vertically opposite angles), grades 6 to 9. Angles named with their size want angle-arcs.",
+   "lookAlikes": [
+    "construction-mark.angle-arcs",
+    "construction-mark.side-ticks"
+   ]
+  },
+  "construction-mark.parallel": {
+   "useWhen": "Showing parallel sides by chevrons (parallelogram, trapezium, a transversal across parallels), grades 6 to 9. Drawing a parallel through a point wants geo-tool set-square.",
+   "lookAlikes": [
+    "geo-tool.set-square",
+    "shape-line"
+   ]
+  },
+  "construction-mark.right-angle": {
+   "useWhen": "Marking perpendicular sides with the right-angle square (right triangles, rectangles, heights), grades 5 to 9. Measuring an angle's size wants geo-tool protractor; one angle classified wants shape-angle.",
+   "lookAlikes": [
+    "shape-angle",
+    "geo-tool.set-square"
+   ]
+  },
+  "construction-mark.side-ticks": {
+   "useWhen": "Showing or asking which sides are equal by tick marks (isosceles triangle, rhombus, congruent figures), grades 5 to 9. Equal angles want equal-arcs; a written length wants dimension.",
+   "lookAlikes": [
+    "construction-mark.equal-arcs",
+    "construction-mark.dimension",
+    "shape-polygon"
+   ]
+  },
+  "container.bottle": {
+   "useWhen": "A fraction or improper fraction as liquid in scored bottles (5/4 as two bottles), grades 3 to 5, in a drink story. Jug or glass when the story names one.",
+   "lookAlikes": [
+    "container.jug",
+    "fraction.bar",
+    "instrument.jug"
+   ]
+  },
+  "container.glass": {
+   "useWhen": "A fraction of a glass of water or milk filled or poured, grades 3 to 5, when the story names a glass. Parts with no vessel want fraction bar.",
+   "lookAlikes": [
+    "container.jug",
+    "fraction.bar"
+   ]
+  },
+  "container.jug": {
+   "useWhen": "A fraction of a jug filled or poured, grades 3 to 5, when the story names a jug. Reading millilitres off a printed scale wants instrument jug instead.",
+   "lookAlikes": [
+    "instrument.jug",
+    "container.bottle",
+    "container.glass"
+   ]
+  },
+  "counter.step": {
+   "useWhen": "The learner steps a whole number up or down by one (how many groups, how many parts) and the value matters more than a position on a scale; for a range, use slider.",
+   "lookAlikes": [
+    "slider.plain",
+    "pad.keys"
+   ]
+  },
+  "counting.counters": {
+   "useWhen": "Grades 1 to 2 counting up to 20 things one by one, or picking a given number of them, in rows. Numbers seen against ten read better on ten-frame.",
+   "lookAlikes": [
+    "counting.ten-frame",
+    "dice.faces",
+    "fraction.set"
+   ]
+  },
+  "counting.groups": {
+   "useWhen": "Grades 2 to 4 sharing or grouping: a collection dealt one by one into equal groups, the remainder ringed apart, at most 24 things. Rows times columns wants area-model array.",
+   "lookAlikes": [
+    "area-model.array",
+    "fraction.set",
+    "number-bond.bond"
+   ]
+  },
+  "counting.ten-frame": {
+   "useWhen": "Grades 1 to 2 seeing a number against ten (7 is 3 short of 10), making ten, and teen numbers as a full frame plus ones. Past 20, use base-ten.",
+   "lookAlikes": [
+    "counting.counters",
+    "base-ten.places"
+   ]
+  },
+  "dice.faces": {
+   "useWhen": "Early grades knowing 1 to 6 at a glance by dot pattern, or adding two or three dice. Up to 20 loose things to count want counting counters.",
+   "lookAlikes": [
+    "counting.counters",
+    "counting.ten-frame"
+   ]
+  },
+  "dot-field.growing": {
+   "useWhen": "A dot pattern growing stage by stage, each new part marked, so the learner finds the rule or the next term, grades 4 to 7. Numbers only want sequence.",
+   "lookAlikes": [
+    "sequence",
+    "sequence-rows",
+    "dot-field.square"
+   ]
+  },
+  "dot-field.square": {
+   "useWhen": "Square numbers as an n by n square of dots, each new L the next odd number, grades 5 to 7. Several stages side by side want growing.",
+   "lookAlikes": [
+    "area-model.array",
+    "dot-field.growing"
+   ]
+  },
+  "dot-field.triangle": {
+   "useWhen": "Triangular numbers as left-aligned rows of 1, 2, 3 dots, or two triangles side by side, grades 5 to 7. Stages with new parts marked want growing.",
+   "lookAlikes": [
+    "dot-field.growing",
+    "dot-field.square"
+   ]
+  },
+  "equation.balance": {
+   "useWhen": "Solving a linear equation a step at a time, the same done to both sides, grades 6 to 9. A pan-balance picture wants compose; evaluating wants substitute.",
+   "lookAlikes": [
+    "equation.substitute",
+    "working",
+    "compose"
+   ]
+  },
+  "equation.compare": {
+   "useWhen": "Deciding <, = or > between two expressions by reasoning about the change (38 + 17 vs 38 + 19), grades 2 to 6. Solving for a letter wants balance.",
+   "lookAlikes": [
+    "equation.balance",
+    "blank",
+    "maths-text"
+   ]
+  },
+  "equation.substitute": {
+   "useWhen": "Evaluating an expression by putting in the letter's value (3a + 5 when a = 4) and working it out, grades 6 to 8. Finding the unknown's value wants balance.",
+   "lookAlikes": [
+    "equation.balance",
+    "working"
+   ]
+  },
+  "figure.corner": {
+   "useWhen": "Enrichment, grades 7 to 9: a cube's visible shell is a hexagonal number, so cube numbers are sums of hexagonal ones; cube and hexagon side by side at one pitch.",
+   "lookAlikes": [
+    "figure.cubes",
+    "figure.hexagon"
+   ]
+  },
+  "figure.cubes": {
+   "useWhen": "Cube numbers as unit cubes in corner view, corners, edges and faces lit or the shell peeled, grades 6 to 8. Faces and vertices of a solid want graph-solid.",
+   "lookAlikes": [
+    "graph-solid.cuboid",
+    "figure.corner"
+   ]
+  },
+  "figure.hexagon": {
+   "useWhen": "Centred hexagonal numbers as dots (1, 7, 19, 37) built ring by ring, grades 6 to 8. Square or triangular numbers want dot-field; the link to cubes wants corner.",
+   "lookAlikes": [
+    "dot-field.triangle",
+    "figure.corner"
+   ]
+  },
+  "fill-whole.strip": {
+   "useWhen": "Grades 3 to 5: how many unit fractions fill one whole (four quarters), or a half and two quarters, laid until full. Counting on past one wants unit-walk.",
+   "lookAlikes": [
+    "unit-walk",
+    "fraction.bar",
+    "fraction-chart.rows"
+   ]
+  },
+  "focus-frame.frame": {
+   "useWhen": "Marking what is being worked on now, a line or part of the working, so it stands apart; not grouping (surface group) and not a verdict.",
+   "lookAlikes": [
+    "surface.block"
+   ]
+  },
+  "fraction-chart.rows": {
+   "useWhen": "Comparing fractions or finding equivalents, grades 3 to 6: rows of different unit pieces, each one whole long, lined up. The router picks it for compare and equivalent asks.",
+   "lookAlikes": [
+    "fraction.bar",
+    "multiplier-pair.pair",
+    "reference-compare"
+   ]
+  },
+  "fraction.bar": {
+   "useWhen": "The default fraction model, grades 2 to 6: a strip in equal parts, shaded or picked, several wholes for improper fractions. Round foods want circle; comparing two fractions wants fraction-chart.",
+   "lookAlikes": [
+    "fraction-chart.rows",
+    "tape",
+    "fill-whole.strip"
+   ]
+  },
+  "fraction.circle": {
+   "useWhen": "A round whole (roti, pizza, cake) in 2, 3, 4, 5, 6, 8, 10 or 12 equal parts, grades 1 to 4. The router refuses other counts; use bar.",
+   "lookAlikes": [
+    "fraction.bar",
+    "chart-round.pie"
+   ]
+  },
+  "fraction.grid": {
+   "useWhen": "Hundredths, decimals and per cent as cells of a 10 by 10 grid, or rows and columns, grades 4 to 7. Decimal times decimal wants area-model tenths.",
+   "lookAlikes": [
+    "area-model.tenths",
+    "place-value"
+   ]
+  },
+  "fraction.set": {
+   "useWhen": "A fraction of a collection of 1 to 12 things (3 of 4 apples are red), grades 2 to 5. Sharing into equal groups with a remainder wants counting groups.",
+   "lookAlikes": [
+    "counting.groups",
+    "counting.counters"
+   ]
+  },
+  "fraction.shape": {
+   "useWhen": "Parts of a non-standard shape given as paths (a triangle in thirds), grades 2 to 5, often judging whether the parts are equal. Strips and rounds want bar or circle.",
+   "lookAlikes": [
+    "fraction.bar",
+    "shape-polygon"
+   ]
+  },
+  "geo-tool.compass": {
+   "useWhen": "Constructing a circle or an arc with a radius taken off a ruler, grades 6 to 8. Naming the radius, diameter and chord of a drawn circle wants shape-circle.",
+   "lookAlikes": [
+    "shape-circle",
+    "instrument.ruler"
+   ]
+  },
+  "geo-tool.protractor": {
+   "useWhen": "Measuring or drawing an angle with a protractor, choosing the scale whose 0 sits on the base arm, grades 5 to 7. Classifying an angle without measuring wants shape-angle.",
+   "lookAlikes": [
+    "shape-angle",
+    "construction-mark.angle-arcs"
+   ]
+  },
+  "geo-tool.set-square": {
+   "useWhen": "Constructing a perpendicular or a parallel through a point by sliding a set-square along a ruler, grades 6 to 8. Only marking lines as parallel wants construction-mark parallel.",
+   "lookAlikes": [
+    "construction-mark.parallel",
+    "construction-mark.right-angle"
+   ]
+  },
+  "graph-solid.cuboid": {
+   "useWhen": "Faces, edges and vertices of a cube or cuboid to count or pick, or edges labelled for volume, grades 3 to 8. Its unfolded net wants shape-net.",
+   "lookAlikes": [
+    "shape-net",
+    "figure.cubes"
+   ]
+  },
+  "graph-solid.cylinder": {
+   "useWhen": "A cylinder's flat faces, curved face and edges, grades 3 to 8; it has no vertices, so never ask for one. Flat-faced solids want cuboid, prism or pyramid.",
+   "lookAlikes": [
+    "graph-solid.cuboid",
+    "shape-circle"
+   ]
+  },
+  "graph-solid.prism": {
+   "useWhen": "Faces, edges and vertices of a triangular prism (5, 9, 6), or comparing it with a cuboid or pyramid, grades 4 to 8.",
+   "lookAlikes": [
+    "graph-solid.pyramid",
+    "graph-solid.cuboid"
+   ]
+  },
+  "graph-solid.pyramid": {
+   "useWhen": "Faces, edges and vertices of a square-based pyramid (5, 8, 5), or checking faces plus vertices minus edges is 2, grades 4 to 8.",
+   "lookAlikes": [
+    "graph-solid.prism",
+    "graph-solid.cuboid"
+   ]
+  },
+  "graph.plane": {
+   "useWhen": "An empty coordinate grid where the learner taps to plot a given point, grades 5 to 8. Points already drawn, to read or name, want point.",
+   "lookAlikes": [
+    "graph.point",
+    "target"
+   ]
+  },
+  "graph.point": {
+   "useWhen": "Reading or naming the coordinates of drawn points, with guide lines to the axes, negative quadrants included, grades 5 to 8. Joining points wants segment or shape.",
+   "lookAlikes": [
+    "graph.plane",
+    "graph.segment",
+    "shape-line"
+   ]
+  },
+  "graph.segment": {
+   "useWhen": "Points joined into segments or whole lines on the grid (a line through A and B, horizontal and vertical lines), grades 6 to 9. A closed figure wants shape.",
+   "lookAlikes": [
+    "graph.shape",
+    "shape-line"
+   ]
+  },
+  "graph.shape": {
+   "useWhen": "A polygon from its vertices on the grid, for side lengths, perimeter, area or naming it, grades 6 to 9. A shape and its image under a move wants transform.",
+   "lookAlikes": [
+    "transform",
+    "shape-polygon"
+   ]
+  },
+  "input.box": {
+   "useWhen": "A short typed answer (a number or one word, with a unit after it) where a keyboard is expected; on a tablet board prefer blank with the pad.",
+   "lookAlikes": [
+    "blank.slot",
+    "pad.keys"
+   ]
+  },
+  "instrument.clock": {
+   "useWhen": "Telling time on an analogue clock from the hour and minute hands, grades 1 to 4, the learner reading or picking the time shown.",
+   "lookAlikes": []
+  },
+  "instrument.jug": {
+   "useWhen": "Reading the level in a measuring jug in ml or litres between numbered ticks, grades 2 to 5. Liquid as a fraction of a whole wants container.",
+   "lookAlikes": [
+    "container.jug",
+    "instrument.scale"
+   ]
+  },
+  "instrument.ruler": {
+   "useWhen": "Measuring a length in cm and mm by reading where an object ends on a ruler, or placing a mark, grades 2 to 5. Drawing a construction wants geo-tool.",
+   "lookAlikes": [
+    "number-line",
+    "geo-tool.compass",
+    "construction-mark.dimension"
+   ]
+  },
+  "instrument.scale": {
+   "useWhen": "Reading mass in kg or g from a dial scale's pointer, including between numbered ticks, grades 2 to 5. A value placed on a straight line wants number-line.",
+   "lookAlikes": [
+    "instrument.jug",
+    "number-line"
+   ]
+  },
+  "list.rows": {
+   "useWhen": "Short parallel points, steps or what is done so far, 1 to 5 rows, read as context or instruction; for labelled values in columns use table.",
+   "lookAlikes": [
+    "table.grid",
+    "text.line"
+   ]
+  },
+  "maths-text.digits": {
+   "useWhen": "A number whose one digit's place matters now: the digit stands out in gold while the number reads as one.",
+   "lookAlikes": [
+    "place-value",
+    "text.line"
+   ]
+  },
+  "maths-text.expression": {
+   "useWhen": "A formula or calculation written in a line, terms as pills and operators in ink, read as explanation or as the board's context expression.",
+   "lookAlikes": [
+    "text.line",
+    "equation"
+   ]
+  },
+  "maths-text.fraction": {
+   "useWhen": "A fraction or mixed number written as notation with a true bar, wherever a fraction is named in words or labels; the picture of a fraction is the fraction model.",
+   "lookAlikes": [
+    "fraction",
+    "text.line"
+   ]
+  },
+  "media.picture": {
+   "useWhen": "A picture that sets the scene or shows the real object, as context only; anything whose quantity changes, is named by part or is judged must be a model.",
+   "lookAlikes": [
+    "story",
+    "figure"
+   ]
+  },
+  "multiplier-pair.pair": {
+   "useWhen": "Equivalent fractions by multiplying top and bottom by the same number (2/5 = 6/15), bars proving the same length, grades 4 to 6. Several equivalents at once want fraction-chart.",
+   "lookAlikes": [
+    "fraction-chart.rows",
+    "fraction.bar"
+   ]
+  },
+  "number-bond.bond": {
+   "useWhen": "Grades 1 to 3 part-part-whole for addition and subtraction facts (10 is 6 and 4), a missing whole or part keyed in. Word problems with bar lengths want tape.",
+   "lookAlikes": [
+    "tape",
+    "counting.groups"
+   ]
+  },
+  "number-line-span.power": {
+   "useWhen": "Powers of a base as equal rungs (1, 10, 100, 1000), each rung times the base, for exponents, grades 6 to 9. Equal steps of one want number-line.",
+   "lookAlikes": [
+    "number-line",
+    "zoom-line"
+   ]
+  },
+  "number-line-span.region": {
+   "useWhen": "Inequalities and intervals on a line (x > 3, -2 <= x < 5), open or closed ends, or a ray, grades 7 to 10. Single points want number-line.",
+   "lookAlikes": [
+    "number-line"
+   ]
+  },
+  "number-line.parts": {
+   "useWhen": "Grade 5 up, a fraction or mixed number as a point, each whole cut in equal parts, 12 parts at most; below grade 5 show the fraction with fraction.bar.",
+   "lookAlikes": [
+    "unit-walk.line",
+    "number-line.wide",
+    "fraction.bar"
+   ]
+  },
+  "number-line.point": {
+   "useWhen": "Whole numbers or integers as positions: counting on, hops for adding or subtracting, rounding to a ten, negatives; the learner places or picks a point. For fractions use parts.",
+   "lookAlikes": [
+    "number-line.parts",
+    "number-line-span.region",
+    "zoom-line.stack"
+   ]
+  },
+  "number-line.wide": {
+   "useWhen": "Same line as point or parts in a short, full-width strip, for ranges up to 24 parts or when a model or option row sits below.",
+   "lookAlikes": [
+    "number-line.parts",
+    "number-line.point",
+    "zoom-line.stack"
+   ]
+  },
+  "option.set": {
+   "useWhen": "The learner chooses one of 2 to 4 answers to a question Max asks; equal style and width, diagnostic wrong answers, the right one's position varied across a phase.",
+   "lookAlikes": [
+    "pill.tap",
+    "arrange.set",
+    "target.layer"
+   ]
+  },
+  "pad.keys": {
+   "useWhen": "The learner enters a whole number, decimal or fraction on screen keys, with the blank it fills; the default way to ask for a number on a tablet.",
+   "lookAlikes": [
+    "input.box",
+    "counter.step"
+   ]
+  },
+  "pill.tap": {
+   "useWhen": "A word, term or value the learner taps, chooses or drags; one of 2 to 4 answers to a question is an option instead, and an action is a button.",
+   "lookAlikes": [
+    "option.set",
+    "pill.text",
+    "button.action"
+   ]
+  },
+  "pill.text": {
+   "useWhen": "A word, term or value named on the board, read-only, tinted to tie it to its referent; the moment the learner taps or drags it, it is a tap pill.",
+   "lookAlikes": [
+    "pill.tap",
+    "callout.pointer",
+    "text.line"
+   ]
+  },
+  "place-value.chart": {
+   "useWhen": "One number read or built by place: digits or counters in headed columns, regrouping ones into tens, Indian or international periods, decimals; the learner picks or places digits.",
+   "lookAlikes": [
+    "place-value.table",
+    "maths-text.digits",
+    "counting.ten-frame"
+   ]
+  },
+  "place-value.shift": {
+   "useWhen": "Multiplying or dividing by 10, 100 or 1000: digits slide a place along arcs while the columns stay still, so the learner sees the point never moves.",
+   "lookAlikes": [
+    "place-value.chart",
+    "zoom-line.stack"
+   ]
+  },
+  "place-value.table": {
+   "useWhen": "Several numbers lined up by place, one per row, to compare or order them, or to read the same digit across rows; use chart when one number is built.",
+   "lookAlikes": [
+    "place-value.chart",
+    "table.grid",
+    "working.column"
+   ]
+  },
+  "reference-compare.rows": {
+   "useWhen": "Grade 5 up, two fractions with unlike denominators compared by their distance from 0, 1/2 or 1, each on its own line; for one common denominator use fraction-chart.",
+   "lookAlikes": [
+    "fraction-chart.rows",
+    "number-line.parts",
+    "unit-walk.line"
+   ]
+  },
+  "sequence-rows.sums": {
+   "useWhen": "Adding up a sequence term by term, such as odd numbers summing to squares: each line adds the next term, totals dropping into a row the learner fills.",
+   "lookAlikes": [
+    "sequence.strip",
+    "working.lines"
+   ]
+  },
+  "sequence-rows.table": {
+   "useWhen": "Two to four growing patterns side by side, each row a sequence of dot pictures with the new part marked; the learner picks the row that fits a rule.",
+   "lookAlikes": [
+    "dot-field.growing",
+    "sequence.strip"
+   ]
+  },
+  "sequence.strip": {
+   "useWhen": "A number pattern read as terms in a row: find the step, test a rule, fill the next terms; arcs show each step. For pictures that grow use dot-field.growing.",
+   "lookAlikes": [
+    "sequence-rows.sums",
+    "number-line.point",
+    "dot-field.growing"
+   ]
+  },
+  "shape-angle.angle": {
+   "useWhen": "One angle on its own: naming it acute, right, obtuse, straight or reflex, or reading its turn in degrees. For angles inside a figure use construction-mark.angle-arcs.",
+   "lookAlikes": [
+    "construction-mark.angle-arcs",
+    "instrument",
+    "shape-line.ray"
+   ]
+  },
+  "shape-circle.circle": {
+   "useWhen": "Naming the parts of a circle, centre, radius, diameter and chord, or showing a diameter is two radii; the learner taps the part named.",
+   "lookAlikes": [
+    "shape-circle.ellipse",
+    "fraction.circle",
+    "chart-round.pie"
+   ]
+  },
+  "shape-circle.ellipse": {
+   "useWhen": "Contrasting a circle with an oval: its two axes differ, so not every line through the middle is the same length; use circle for parts of a true circle.",
+   "lookAlikes": [
+    "shape-circle.circle"
+   ]
+  },
+  "shape-line.line": {
+   "useWhen": "A line through two named points going on both ways, told apart from a ray and a segment, or two lines meeting or not meeting.",
+   "lookAlikes": [
+    "shape-line.ray",
+    "shape-line.segment",
+    "graph.plane"
+   ]
+  },
+  "shape-line.point": {
+   "useWhen": "Introducing a point as a named position with no size, the first idea before segments, rays and lines; the learner taps the point named.",
+   "lookAlikes": [
+    "shape-line.points",
+    "graph.point"
+   ]
+  },
+  "shape-line.points": {
+   "useWhen": "Several named points to choose from, such as which three are in a line or which two make segment AB, before anything is drawn between them.",
+   "lookAlikes": [
+    "shape-line.point",
+    "shape-line.segment",
+    "graph.plane"
+   ]
+  },
+  "shape-line.ray": {
+   "useWhen": "A ray from a named start point going on one way, telling a ray from a segment or a line, or the arm of an angle before its size matters.",
+   "lookAlikes": [
+    "shape-line.segment",
+    "shape-line.line",
+    "shape-angle.angle"
+   ]
+  },
+  "shape-line.segment": {
+   "useWhen": "A piece of line with two endpoints, named AB, set against a ray and a line, or measured; no grid. On a coordinate grid use graph.segment.",
+   "lookAlikes": [
+    "shape-line.ray",
+    "shape-line.line",
+    "graph.segment"
+   ]
+  },
+  "shape-net.net": {
+   "useWhen": "Grade 5 up, a cube or cuboid laid flat as six faces and folded up, or which face lands opposite another; for faces on a drawn solid use graph-solid.",
+   "lookAlikes": [
+    "graph-solid.cuboid",
+    "figure.cubes",
+    "sheet.rolled"
+   ]
+  },
+  "shape-polygon.cut": {
+   "useWhen": "A shape cut along one line into two pieces that move apart, to see the new shapes made or that area is kept when pieces rearrange.",
+   "lookAlikes": [
+    "sheet.flat",
+    "fraction.shape",
+    "transform.fit"
+   ]
+  },
+  "shape-polygon.polygon": {
+   "useWhen": "One plane shape with named vertices: counting sides and vertices, regular against irregular, naming it ABCD; no grid. For equal-side ticks use construction-mark.side-ticks.",
+   "lookAlikes": [
+    "graph.shape",
+    "construction-mark.side-ticks",
+    "shape-polygon.row"
+   ]
+  },
+  "shape-polygon.row": {
+   "useWhen": "Naming polygons by side count across a set, triangle to octagon, or spotting the odd one out; each shape carries its count and the learner picks one.",
+   "lookAlikes": [
+    "shape-polygon.polygon",
+    "option"
+   ]
+  },
+  "sheet.flat": {
+   "useWhen": "Folding a paper in half, across or on a diagonal, to show halves match or find a line of symmetry; the learner picks the crease. For named fractions use fraction.",
+   "lookAlikes": [
+    "fraction.shape",
+    "shape-polygon.cut",
+    "transform.reflection"
+   ]
+  },
+  "sheet.grid": {
+   "useWhen": "Area by counting centimetre squares and perimeter by walking the edge of a coloured shape on squared paper; for a product as rows and columns use area-model.array.",
+   "lookAlikes": [
+    "area-model.array",
+    "fraction.grid",
+    "graph.shape"
+   ]
+  },
+  "sheet.rolled": {
+   "useWhen": "Rolling a rectangle into a tube so its width becomes the round edge, linking a cylinder's curved surface to a rectangle and circumference.",
+   "lookAlikes": [
+    "shape-net.net",
+    "graph-solid.cylinder"
+   ]
+  },
+  "sheet.strip": {
+   "useWhen": "A paper strip folded in half again and again, up to three times, to make halves, quarters and eighths, then opened to count the parts.",
+   "lookAlikes": [
+    "fraction.bar",
+    "fraction-chart.rows",
+    "sheet.flat"
+   ]
+  },
+  "slider.counter": {
+   "useWhen": "A continuous range where the exact current value must be read and nothing else on the board shows it; a value bubble rides the thumb.",
+   "lookAlikes": [
+    "slider.plain",
+    "counter.step"
+   ]
+  },
+  "slider.labels": {
+   "useWhen": "The value moves in equal labelled steps and the learner must read each stop's value on the track itself.",
+   "lookAlikes": [
+    "slider.markers",
+    "slider.counter"
+   ]
+  },
+  "slider.markers": {
+   "useWhen": "The value moves in equal steps (up to 12) and the steps matter, but their values are read from the model, not under the track.",
+   "lookAlikes": [
+    "slider.labels",
+    "slider.plain"
+   ]
+  },
+  "slider.markers-counter": {
+   "useWhen": "Equal steps whose current value must be read in a bubble because the model does not show it; never with labels too.",
+   "lookAlikes": [
+    "slider.markers",
+    "slider.counter"
+   ]
+  },
+  "slider.plain": {
+   "useWhen": "The learner sets a value along a continuous range and watches a model change; the model shows the value, so no counter is needed.",
+   "lookAlikes": [
+    "slider.markers",
+    "counter.step"
+   ]
+  },
+  "slider.track": {
+   "useWhen": "A slider inside a model or readout that already names it, so no label is shown; the track alone sets the value.",
+   "lookAlikes": [
+    "slider.plain"
+   ]
+  },
+  "story.box": {
+   "useWhen": "Things packed equally in boxes or bags: open one holder to see how many each, then find the total or a fraction of the things.",
+   "lookAlikes": [
+    "counting.groups",
+    "fraction.set",
+    "tape.part-whole"
+   ]
+  },
+  "story.road": {
+   "useWhen": "A journey word problem, part of a road travelled as a fraction, distance left or the total from a part; keep the road in the story before moving to tape.",
+   "lookAlikes": [
+    "tape.part-whole",
+    "number-line.parts",
+    "unit-walk.line"
+   ]
+  },
+  "story.tank": {
+   "useWhen": "A capacity word problem: a tank in equal parts filled to some of them, how full, how much more, or the total from a part.",
+   "lookAlikes": [
+    "instrument.jug",
+    "fraction.bar",
+    "tape.part-whole"
+   ]
+  },
+  "story.working": {
+   "useWhen": "The short working beside a story scene, terms in boxes tied to the road, tank or box; for working with no scene use working.lines.",
+   "lookAlikes": [
+    "working.lines",
+    "blank.slot"
+   ]
+  },
+  "structure-ladder.decision": {
+   "useWhen": "Sorting by yes-or-no questions asked in order, such as naming a quadrilateral or a number type, at most four questions; for choices that multiply use structure-tree.choice.",
+   "lookAlikes": [
+    "structure-tree.choice",
+    "venn.nested"
+   ]
+  },
+  "structure-pairs.fan": {
+   "useWhen": "Every member of one set joined to every member of the other, to count all pairs as a product; for the same pairs laid out as cells use sample-space.",
+   "lookAlikes": [
+    "structure-pairs.sample-space",
+    "structure-tree.choice"
+   ]
+  },
+  "structure-pairs.mapping": {
+   "useWhen": "A relation or function as arrows from one set to another, such as number to its double, or spotting a member with two arrows.",
+   "lookAlikes": [
+    "structure-pairs.fan",
+    "table.grid",
+    "arrange"
+   ]
+  },
+  "structure-pairs.sample-space": {
+   "useWhen": "Two events crossed in a grid, like two dice or a coin and spinner, one cell per outcome, to count outcomes or find a probability; 6 by 6 at most.",
+   "lookAlikes": [
+    "structure-tree.probability",
+    "table.grid",
+    "structure-pairs.fan"
+   ]
+  },
+  "structure-tree.choice": {
+   "useWhen": "Listing all outcomes of choices made one after another, such as shirt then trousers, each path a leaf; for two sets crossed as a grid use structure-pairs.sample-space.",
+   "lookAlikes": [
+    "structure-pairs.sample-space",
+    "structure-tree.probability",
+    "structure-pairs.fan"
+   ]
+  },
+  "structure-tree.factor": {
+   "useWhen": "Prime factorisation: a number split into factor pairs until every branch ends in a ringed prime, then read off as a product; the learner keys a missing factor.",
+   "lookAlikes": [
+    "structure-tree.choice",
+    "number-bond.bond",
+    "multiplier-pair"
+   ]
+  },
+  "structure-tree.probability": {
+   "useWhen": "Upper grades, chances along each branch of choices one after another, multiplied along a path; use choice when only counting outcomes.",
+   "lookAlikes": [
+    "structure-tree.choice",
+    "structure-pairs.sample-space"
+   ]
+  },
+  "surface.block": {
+   "useWhen": "A tint behind words for structure or a moment's focus; kind group holds related things as one block, card a subject acted on whole, tappable a region the learner taps. Tap steps need kind tappable or card.",
+   "lookAlikes": [
+    "pill.text",
+    "focus-frame.frame",
+    "callout.fact"
+   ]
+  },
+  "switches.cards": {
+   "useWhen": "The locker puzzle: person k flips every kth card, and the cards left open are the square numbers because they have an odd count of factors.",
+   "lookAlikes": [
+    "table.grid",
+    "toggle.switch",
+    "dot-field.square"
+   ]
+  },
+  "table.grid": {
+   "useWhen": "Labelled values in rows and columns (up to 5 by 5) read as context or data, including key-value pairs; for a chart of the same data use a chart model.",
+   "lookAlikes": [
+    "list.rows",
+    "chart-bar"
+   ]
+  },
+  "tally.marks": {
+   "useWhen": "Recording a count as it happens in data handling, early grades, grouped in fives so the total is counted in fives; for a tally per category use table.",
+   "lookAlikes": [
+    "counting.counters",
+    "table.grid",
+    "chart-bar"
+   ]
+  },
+  "tape.comparison": {
+   "useWhen": "A how-many-more or how-many-fewer word problem: two tapes on one scale, the brace on the difference; use part-whole when there is one whole.",
+   "lookAlikes": [
+    "tape.part-whole",
+    "chart-bar",
+    "fraction-chart.rows"
+   ]
+  },
+  "tape.double-scale": {
+   "useWhen": "Percentages of an amount: per cent above and the amount below on the same marks, to find 25% of 80 or the whole from a percent.",
+   "lookAlikes": [
+    "tape.part-whole",
+    "fraction.grid",
+    "number-line.wide"
+   ]
+  },
+  "tape.part-whole": {
+   "useWhen": "A word problem with a whole and parts, one unknown: missing part or total shown by a brace; use story when the problem's own object teaches better.",
+   "lookAlikes": [
+    "story.road",
+    "fraction.bar",
+    "number-bond.bond"
+   ]
+  },
+  "target.layer": {
+   "useWhen": "The learner taps or picks places on a picture or model that has no parts of its own to act on; if the model has parts, use the model's own verb.",
+   "lookAlikes": [
+    "option.set",
+    "arrange.set"
+   ]
+  },
+  "text.line": {
+   "useWhen": "Words at one role: heading for context, statement for Max's line on the board, body or cue, caption under a picture, aside for a definition, key idea, note or warning.",
+   "lookAlikes": [
+    "pill.text",
+    "callout.fact",
+    "maths-text.expression"
+   ]
+  },
+  "toggle.switch": {
+   "useWhen": "The learner turns one named property on or off and watches the model change (show the grid, show the labels); judged in its outcome slot if asked.",
+   "lookAlikes": [
+    "switches",
+    "button.action"
+   ]
+  },
+  "transform.dilation": {
+   "useWhen": "Upper grades, enlarging or shrinking a shape from a centre by a scale factor, rays through matching corners; side lengths scale, angles stay.",
+   "lookAlikes": [
+    "transform.translation",
+    "graph.shape"
+   ]
+  },
+  "transform.fit": {
+   "useWhen": "Showing a shape carried exactly onto a dashed target to prove two shapes congruent, with no named move to judge; use the move variants when the learner judges.",
+   "lookAlikes": [
+    "transform.translation",
+    "shape-polygon.cut"
+   ]
+  },
+  "transform.reflection": {
+   "useWhen": "Reflecting a shape in a dashed mirror line on a grid, or choosing its true image among decoys; for folding paper to find symmetry use sheet.flat.",
+   "lookAlikes": [
+    "sheet.flat",
+    "transform.rotation",
+    "transform.translation"
+   ]
+  },
+  "transform.rotation": {
+   "useWhen": "Turning a shape about a centre by a quarter, half or three-quarter turn on a grid, with the arc of turn shown; picks the image among decoys.",
+   "lookAlikes": [
+    "transform.reflection",
+    "shape-angle.angle"
+   ]
+  },
+  "transform.translation": {
+   "useWhen": "Sliding a shape on a grid by an arrow, so many squares across and up, every point moving the same way; the learner picks or places the image.",
+   "lookAlikes": [
+    "transform.reflection",
+    "transform.fit"
+   ]
+  },
+  "unit-walk.line": {
+   "useWhen": "Grade 5 up, counting on in unit fractions, 1/4, 2/4, 3/4, 4/4, 5/4, as hops past one whole into mixed numbers; for a single point use number-line.parts.",
+   "lookAlikes": [
+    "number-line.parts",
+    "unit-walk.strip",
+    "fill-whole.strip"
+   ]
+  },
+  "unit-walk.strip": {
+   "useWhen": "Same count as line but as unit pieces laid end to end, each named 1/d, for learners still moving from pieces to points; use fill-whole to stop at one.",
+   "lookAlikes": [
+    "fill-whole.strip",
+    "unit-walk.line",
+    "fraction-chart.rows"
+   ]
+  },
+  "venn.disjoint": {
+   "useWhen": "Sorting into sets that share nothing, such as odd and even, so the learner sees no item can sit in both; use overlap when some can.",
+   "lookAlikes": [
+    "venn.overlap",
+    "arrange"
+   ]
+  },
+  "venn.nested": {
+   "useWhen": "Sets inside sets, such as squares within rectangles within quadrilaterals, or naturals within wholes within integers; up to four levels.",
+   "lookAlikes": [
+    "venn.overlap",
+    "structure-ladder.decision"
+   ]
+  },
+  "venn.overlap": {
+   "useWhen": "Sorting numbers or shapes into two or three crossing sets, such as multiples of 2 and of 3, where the shared region carries the idea, common factors included.",
+   "lookAlikes": [
+    "venn.disjoint",
+    "arrange",
+    "structure-ladder.decision"
+   ]
+  },
+  "working.column": {
+   "useWhen": "Column addition, subtraction or times a one-digit number with places lined up and carries or borrows marked; past two digits the router prefers this. The learner keys the answer.",
+   "lookAlikes": [
+    "place-value.table",
+    "working.lines",
+    "area-model.partial"
+   ]
+  },
+  "working.division": {
+   "useWhen": "Long division in the standard layout, quotient above, each subtract and bring-down step in turn; for sharing objects into groups use counting.groups.",
+   "lookAlikes": [
+    "working.column",
+    "counting.groups",
+    "structure-tree.factor"
+   ]
+  },
+  "working.lines": {
+   "useWhen": "Solving step by step, one change per line, such as simplifying an expression or an equation, earlier lines muted; for one line with one blank use blank.",
+   "lookAlikes": [
+    "blank.slot",
+    "story.working",
+    "maths-text.expression"
+   ]
+  },
+  "zoom-line.stack": {
+   "useWhen": "Locating a decimal to one, two or three places by opening a tenth into ten hundredths, line below line; for whole numbers on a line use number-line.",
+   "lookAlikes": [
+    "number-line.wide",
+    "place-value.chart"
+   ]
+  }
+ }
+}

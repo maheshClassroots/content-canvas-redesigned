@@ -27,6 +27,10 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, variant: { type: 'string', description: 'optional: only this variant of a component type' } }, required: ['id'] } },
   { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true also runs the drawn checks (Playwright, every frame and theme): a drawn error fails the check, and a missing browser is an error.',
     inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' } }, required: ['spec'] } },
+  { name: 'design', description: 'The why and when behind each choice, by stage in design order: plan, layout (presets, the 96 layout patterns), elements (every variant: jobs, read-only or tappable, use it when, look-alikes), states, colour. No stage: the stages. Read each stage before choosing.',
+    inputSchema: { type: 'object', properties: { stage: { enum: ['plan', 'layout', 'elements', 'states', 'colour'] } }, additionalProperties: false } },
+  { name: 'rules', description: 'The 38 visual rules, each marked construction, checked, partly, by-eye or pending. byEye: true keeps the ones no check fully covers: answer them by looking at the drawn board before calling it done.',
+    inputSchema: { type: 'object', properties: { byEye: { type: 'boolean' } }, additionalProperties: false } },
   { name: 'bundle', description: 'Build the minimal runtime and data for a set of specs, with byte counts.',
     inputSchema: { type: 'object', properties: { specs: { type: 'array', items: { type: 'object' } }, out: { type: 'string' } }, required: ['specs'] } },
 ];
@@ -37,6 +41,8 @@ async function callTool(name, args = {}) {
     case 'route': return T.route(args.need);
     case 'schema': return T.schema(args.id, { variant: args.variant });
     case 'check': return T.check(args.spec, { render: !!args.render });
+    case 'design': return T.design(args.stage);
+    case 'rules': return T.rules({ byEye: !!args.byEye });
     case 'bundle': return T.bundle(args.specs, { out: args.out });
     default: return null;
   }
@@ -50,7 +56,11 @@ function baseFiles() {
 
 async function listResources() {
   const L = await T.lib();
-  const r = [{ uri: 'canvas://pointer', name: 'pointer', description: 'The short list: widgets, components, the layout grammar (frames, flows, presets). Read this first.', mimeType: 'application/json' }];
+  const r = [{ uri: 'canvas://pointer', name: 'pointer', description: 'The short list: widgets, components, the layout grammar (frames, flows, presets). Read this first.', mimeType: 'application/json' },
+    { uri: 'canvas://design', name: 'design', description: 'The design stages in order (plan, layout, elements, states, colour): the why and when of each choice.', mimeType: 'application/json' },
+    { uri: 'canvas://rules', name: 'rules', description: 'The 38 visual rules and which are checked.', mimeType: 'application/json' },
+    { uri: 'canvas://rules/by-eye', name: 'rules/by-eye', description: 'The rules no check fully covers: answer them by looking.', mimeType: 'application/json' }];
+  for (const s of ['plan', 'layout', 'elements', 'states', 'colour']) r.push({ uri: `canvas://design/${s}`, name: `design/${s}`, mimeType: 'application/json' });
   for (const f of baseFiles()) r.push({ uri: `canvas://base/${f}`, name: `base/${f}`, mimeType: 'application/json' });
   for (const [id, c] of Object.entries(L.cards)) r.push({ uri: `canvas://card/${id}`, name: `card/${id}`, description: c.purpose, mimeType: 'application/json' });
   for (const [id, w] of Object.entries(L.widgets)) r.push({ uri: `canvas://widget/${id}`, name: `widget/${id}`, description: w.purpose, mimeType: 'application/json' });
@@ -73,9 +83,12 @@ async function readResource(uri) {
   if (kind === 'pointer') body = await T.pointer();
   else if (kind === 'card') body = L.cards[(id || '').replace(/^type:/, '')];
   else if (kind === 'widget') body = L.widgets[(id || '').replace(/^widget:/, '')];
-  else if (kind === 'base') body = L.base[(id || '').replace(/\.json$/, '')];
+  else if (kind === 'base') { const f = (id || '').replace(/\.json$/, ''); body = L.base[f] !== undefined ? L.base[f] : (L.design || {})[f]; }
+  else if (kind === 'design') body = await T.design(id);
+  else if (kind === 'rules') body = await T.rules({ byEye: id === 'by-eye' });
   else if (kind === 'check') body = T.checks()[id && id.startsWith('check:') ? id : `check:${id}`];
   if (body === undefined) return null;
+  if (body && body.error) return null;
   const text = kind === 'pointer' || kind === 'check' ? json({ version: L.version, ...body }) : json(body);
   return { contents: [{ uri, mimeType: 'application/json', text }] };
 }
@@ -88,6 +101,7 @@ const PROMPTS = [
 ];
 
 const STEPS = [
+  '0. Plan before any JSON: read design (canvas://design/plan) and write a brief: the claim, the one focus, what Max says and what the learner does at each ask, model or picture. Then at each stage read its design guidance before choosing: layout (pattern and preset), elements (which variant; read-only or tappable), states (the state per step, one look-now signal, the ladder), colour (roles, learning groups in the phase ledger.json, hues apart).',
   '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
   '2. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
   '2b. Compose only when route refuses with "compose" (no model in the library draws the idea: a balance, a clock face, an area model of a product). Use compose.model: shapes in a box, parts named once ({ name, kind }), a hue and look per shape, no colour or size. Steps name the parts (tap, pick, shade, place with drag); a hint plays a system gesture on them (args.gesture). Motion: values.timelines (move, turn, scale, fade, hue at a pace) played by the move play { timeline }. Paint beyond kind, hue and look: weight, tone, pattern. Only if none of that can draw it: raw { svg, css }, which check refuses until a reviewer signs review { by, on } after looking at the PNGs. A composed board needs a look review: render it (check --render) and look at every PNG in both themes before it ships.',
@@ -95,6 +109,7 @@ const STEPS = [
   '3b. Never state the answer in a line or text before the learner gives it; hints and the right line may.',
   '4. Call check on the spec. Fix every error with its "fix" and check again until ok is true.',
   '5. Never write style, colour, size, timing or motion code. The open slot is the only free drawing, and it is checked too.',
+  '6. ok from check is not done. Run check with render: true, open every picture it writes (each step, light and dark), and answer each rule from rules { byEye: true } that the board touches. Report the brief, the choices and why, the by-eye answers, and anything ccr could not do with the design rule it breaks.',
 ];
 
 function getPrompt(name, args = {}) {
@@ -104,7 +119,7 @@ function getPrompt(name, args = {}) {
   }
   if (name === 'build-phase') {
     const ph = args.phase ? `\nThe phase: ${args.phase}` : '';
-    const extra = '6. One board per idea. Keep each learning group in the same hue on every board. Use one model for one quantity across the phase.';
+    const extra = '7. One board per idea. Keep each learning group in the same hue on every board. Use one model for one quantity across the phase.';
     return { description: PROMPTS[1].description, messages: [{ role: 'user', content: { type: 'text', text: `Build a phase of Content Canvas boards, one board at a time, with the canvas tools.${ph}\nFor each board:\n${STEPS.join('\n')}\n${extra}` } }] };
   }
   return null;
@@ -125,7 +140,7 @@ export async function handle(msg) {
         return ok(id, { protocolVersion: PROTOCOL,
           capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
           serverInfo: { name: 'content-canvas-redesigned', version: T.version() },
-          instructions: 'Content Canvas: route first, fill holes, schema for exact fields, check until ok. Never write style. Start at canvas://pointer.' });
+          instructions: 'Content Canvas: plan with design (plan, layout, elements, states, colour) before choosing; route first, fill holes, schema for exact fields, check until ok, then check with render, look at every picture and answer rules { byEye }. Never write style. Start at canvas://pointer.' });
       case 'notifications/initialized': case 'notifications/cancelled': return null;
       case 'ping': return ok(id, {});
       case 'tools/list': return ok(id, { tools: TOOLS });

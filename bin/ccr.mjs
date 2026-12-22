@@ -16,7 +16,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr pointer | design [plan|layout|elements|states|colour] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
@@ -30,6 +30,8 @@ async function main() {
       return process.exit(a.status || m.status || b.status || 0);
     }
     case 'pointer': return print(await T.pointer());
+    case 'design': return print(await T.design(pos[0]));
+    case 'rules': return print(await T.rules({ byEye: flags.includes('--by-eye') }));
     case 'find': return print(await T.find(arg(pos[0])));
     case 'route': return print(await T.route(arg(pos[0])));
     case 'schema': return print(await T.schema(pos[0] || 'board', { variant: pos[1] }));

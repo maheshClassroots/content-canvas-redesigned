@@ -49,7 +49,7 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     expect('ping', (await call('ping', {})).result);
     const list = await call('tools/list', {});
     const names = list.result.tools.map((t) => t.name).sort().join(',');
-    expect('tools/list has 5 tools', names === 'bundle,check,find,route,schema', names);
+    expect('tools/list has 7 tools', names === 'bundle,check,design,find,route,rules,schema', names);
     expect('every tool has an inputSchema', list.result.tools.every((t) => t.inputSchema && t.inputSchema.type === 'object'));
 
     const f = await tool('find', { model: 'part-whole' });
@@ -76,7 +76,19 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     expect('resources/read check', chk.result && JSON.parse(chk.result.contents[0].text).severity === 'error');
     const missing = await call('resources/read', { uri: 'canvas://card/nope' });
     expect('missing resource is an error', missing.error);
+    const ds = await tool('design', {});
+    expect('design lists the five stages in order', ds.order && ds.order.join(',') === 'plan,layout,elements,states,colour', JSON.stringify(ds).slice(0, 200));
+    const de = await call('resources/read', { uri: 'canvas://design/elements' });
+    const dej = JSON.parse(de.result.contents[0].text);
+    const dv = Object.values(dej.variants || {});
+    expect('design/elements gives every variant of the library its affordance', dv.length > 0 && dv.every((v) => /^(read-only|tappable|by-look|model-verb)/.test(v.affordance)), JSON.stringify(dv[0]));
+    const dl = await tool('design', { stage: 'layout' });
+    expect('design layout carries presets and the 96 patterns', dl.presets.pair.useWhen && dl.patterns.list.length === 96);
+    const rb = await call('resources/read', { uri: 'canvas://rules/by-eye' });
+    const rbj = JSON.parse(rb.result.contents[0].text);
+    expect('rules/by-eye leaves out the checked and constructed rules', rbj.count > 0 && rbj.rules.every((x) => !/^(checked|construction)$/.test(x.status)));
     const rl = await call('resources/list', {});
+    expect('resources/list has the design stages', rl.result.resources.some((x) => x.uri === 'canvas://design/colour'));
     expect('resources/list', rl.result.resources.some((x) => x.uri === 'canvas://widget/question-and-answer'));
     const rt = await call('resources/templates/list', {});
     expect('resources/templates/list', rt.result.resourceTemplates.length === 4);

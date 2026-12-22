@@ -27,6 +27,7 @@ async function load(root) {
   const L = await loadLib(root);
   L.version = version();
   if (!L.rules) { try { L.rules = JSON.parse(fs.readFileSync(path.join(REPO, 'router', 'rules.json'), 'utf8')); } catch { L.rules = {}; } }
+  if (!L.design || !L.design.design) L.design = (await loadLib(REPO)).design || {};
   return L;
 }
 export async function lib(root = ROOT) { return load(root); }
@@ -357,4 +358,50 @@ export async function expand(instance, { root = ROOT } = {}) {
   if (!w) return { version: L.version, error: `widget "${(instance || {}).widget}" is not defined`, widgets: Object.keys(L.widgets) };
   const { spec, errors } = tryExpand(w, instance);
   return { version: L.version, ...(errors.length ? { errors } : { board: spec }) };
+}
+
+// ---------- design guidance (ruling D1): base/design.json, rules.json, patterns.json, use.json
+
+/** How a variant takes the learner's act: read-only, tappable, by-look (surface) or model-verb (a model's own parts). */
+export function affordance(card, variantId) {
+  const v = (card.variants || {})[variantId] || {};
+  if (!(v.verbs || []).length) return 'read-only';
+  if (v.elementByLook || bare(card.type) === 'surface') return 'by-look: tappable only with kind tappable or card; other kinds draw no hit area';
+  return card.tier === 'basic' ? 'tappable' : 'model-verb: its parts take the act when a learner step asks';
+}
+
+/** design(stage?) -> the stages, or one stage's decisions with what it needs to choose (presets and patterns for layout, variant use for elements). */
+export async function design(stage, { root = ROOT } = {}) {
+  const L = await load(root);
+  const D = L.design || {};
+  const d = D.design;
+  if (!d) return { version: L.version, error: 'no base/design.json' };
+  const stages = d.stages.map((s) => ({ ...s, decisions: d.decisions.filter((x) => x.stage === s.id).length, read: `canvas://design/${s.id}` }));
+  if (!stage) return { version: L.version, about: d.about, order: stages.map((s) => s.id), stages, byEye: 'canvas://rules/by-eye' };
+  const st = stages.find((s) => s.id === stage);
+  if (!st) return { version: L.version, error: `no stage "${stage}"`, stages: stages.map((s) => s.id) };
+  const out = { version: L.version, stage: st, decisions: d.decisions.filter((x) => x.stage === stage) };
+  const use = D.use || {};
+  if (stage === 'layout') {
+    out.presets = Object.fromEntries(Object.entries(L.presets || {}).map(([k, p]) => [k, { intent: p.intent, frame: p.frame, flow: p.flow, ...((use.presets || {})[k] || {}) }]));
+    if (D.patterns) out.patterns = { voiceLedFirst: D.patterns.voiceLedFirst, list: D.patterns.patterns.map((p) => ({ id: p.id, name: p.name, readingOrder: p.readingOrder, preset: p.preset, fit: p.fit, ...(p.note ? { note: p.note } : {}) })) };
+  }
+  if (stage === 'elements') {
+    out.variants = {};
+    for (const c of Object.values(L.cards)) for (const vid of Object.keys(c.variants || {})) {
+      const id = `${bare(c.type)}.${vid}`;
+      const u = (use.variants || {})[id] || {};
+      out.variants[id] = { tier: c.tier, jobs: c.info, affordance: affordance(c, vid), purpose: c.variants[vid].purpose, ...(u.useWhen ? { useWhen: u.useWhen } : {}), ...(u.lookAlikes && u.lookAlikes.length ? { lookAlikes: u.lookAlikes } : {}), notFor: c.notFor };
+    }
+  }
+  return out;
+}
+
+/** rules({ byEye }) -> the 38 visual rules; byEye keeps those no check fully covers (partly, by-eye, pending). */
+export async function rules({ byEye = false, root = ROOT } = {}) {
+  const L = await load(root);
+  const r = (L.design || {}).rules;
+  if (!r) return { version: L.version, error: 'no base/rules.json' };
+  const list = byEye ? r.rules.filter((x) => !/^(construction|checked)$/.test(x.status)) : r.rules;
+  return { version: L.version, about: r.about, count: list.length, rules: list };
 }

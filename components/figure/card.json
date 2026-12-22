@@ -1,7 +1,7 @@
 {
   "type": "figure", "tier": "domain", "status": "core",
   "purpose": "A cube of unit cubes seen from its corner, a hexagon of dots, or both side by side at one pitch.",
-  "notFor": ["area (use area-array)", "a plain polygon (use shape)", "counting objects (use counting)"],
+  "notFor": ["area (use area-model)", "a polygon (use shape-polygon)", "counting objects (use counting)"],
   "info": ["explanation"],
   "aliases": ["type:figure", "type:cube-to-hexagon"],
   "params": {

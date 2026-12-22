@@ -148,6 +148,11 @@ figure{margin:0}
 .flow img{width:100%;border-radius:12px;border:1px solid var(--line)}
 .flow figcaption{font-size:13px;font-weight:700;margin-top:6px}
 @media (max-width:980px){.layout{grid-template-columns:1fr}nav.side{display:none}.hero,.grid2,.grid3,.steps,.flow{grid-template-columns:1fr}main{padding:20px}.hue,.hues-head{grid-template-columns:1fr}}
+.dec h4{margin:0 0 4px}.dec .why{color:var(--muted,#5b5b6b);font-size:15px}.dec .src{font-size:13px;color:var(--muted,#5b5b6b);margin-top:8px}
+.stage{margin-top:28px}.stage h3{font-size:24px;margin:0 0 4px}h4.sub{margin:18px 0 8px}
+table.dt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 16px}table.dt th,table.dt td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line,#ddd)}
+.vars .when{display:block;margin-top:4px}.vars .when i{font-style:normal;font-weight:700}.vars .aff{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--surface2,#eee)}
+tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-child(3){font-weight:700}
 </style>
 </head>
 <body>
@@ -159,6 +164,7 @@ figure{margin:0}
   <a href="#welcome">Welcome</a>
   <a href="#how">How you build</a>
   <a href="#ladder">Choosing what to use</a>
+  <a href="#design">Designing a board</a>
   <div class="grp">Foundations</div>
   <a href="#colour">Colour</a>
   <a href="#type">Type</a>
@@ -179,6 +185,7 @@ figure{margin:0}
   <a href="#motion">Motion moves</a>
   <div class="grp">Reference</div>
   <a href="#rules">Rules the checks keep</a>
+  <a href="#rules-status">Checked or by eye</a>
   <a href="#cheatsheet">Cheat sheet</a>
 </nav>
 <main>
@@ -255,6 +262,13 @@ figure{margin:0}
     <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Your own SVG and CSS inside a composed model, for what the menus cannot say. Allowed only with a signed review.</p></div><div class="who">Needs review</div></div>
   </div>
   <p class="note">The router walks this ladder for you. When it refuses, it says why and points to the next rung.</p>
+</section>
+
+<section id="design">
+  <span class="eyebrow">Start</span>
+  <h2>Designing a board</h2>
+  <p class="lede">The tools stop most visual mistakes. These are the reasons behind each choice: what to ask, what to pick, and why, in the order a designer works. Each comes from Content Canvas 2.5.0's guidance and says how it is checked.</p>
+  {{DESIGN}}
 </section>
 
 <section id="colour">
@@ -516,6 +530,13 @@ figure{margin:0}
       <li>Reduced motion lands on the same end state.</li>
     </ul></div>
   </div>
+</section>
+
+<section id="rules-status">
+  <span class="eyebrow">Reference</span>
+  <h2>Checked or by eye</h2>
+  <p class="lede">The 38 visual rules. {{N_BYEYE}} of them no check fully covers: look for them on the drawn board, in both themes, before calling a board done.</p>
+  {{RULES_STATUS}}
 </section>
 
 <section id="cheatsheet">

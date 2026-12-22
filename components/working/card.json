@@ -1,7 +1,7 @@
 {
 "type":"working","tier":"domain","status":"core",
 "purpose":"Written working: column arithmetic, lines of working one change per line, long division; the answer is a ? the learner keys.",
-"notFor":["one line with one blank (use blank)","a bar model (use tape)","a number shown as place-value digits (use maths-text)"],
+"notFor":["one line with one blank (use blank)","a bar model (use tape)","a number shown as place-value digits (use place-value)"],
 "info":["explanation"],
 "aliases":["type:working","type:arithmetic"],
 "params":{

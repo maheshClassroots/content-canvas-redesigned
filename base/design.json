@@ -366,11 +366,12 @@
    "id": "design:element.pad",
    "stage": "elements",
    "ask": "How does the learner enter a number?",
-   "rule": "With a pad, never a keyboard field: a child at a tablet has no keyboard. Learn judges what the pad puts in as it lands (no Check); Practice keeps Check. The pad opens as the line that asks starts.",
+   "rule": "With a pad by default: a child at a tablet has no keyboard. A typed box (input) only where a keyboard is expected or a short word is the answer. Learn judges what the pad puts in as it lands (no Check); Practice keeps Check. The pad opens as the line that asks starts.",
    "why": "Typing on a tablet is slow and error-prone for children; the pad keeps the answer in reach.",
    "ids": [
     "pad.keys",
-    "blank.slot"
+    "blank.slot",
+    "input.box"
    ],
    "check": "by-eye",
    "source": "CC 2.5.0 ch 7 Number pad, Fraction pad"

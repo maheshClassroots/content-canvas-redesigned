@@ -1,0 +1,881 @@
+{
+ "about": "The 96 Content Canvas 2.5.0 layout patterns (chapter 3 Layout catalogue, canvas-contract layouts) and the ccr preset that builds each. fit: alias (the preset is this pattern), settings (the preset with the settings in note), nearest (the closest preset; note says what is lost). Keep the pattern's reading order. Read by the guide, canvas://patterns and `ccr design layout`.",
+ "version": "0.1.0",
+ "voiceLedFirst": [
+  "S01",
+  "S02",
+  "S03",
+  "S04",
+  "S05",
+  "S06",
+  "L01",
+  "L02",
+  "W01"
+ ],
+ "patterns": [
+  {
+   "id": "T01",
+   "name": "Title",
+   "split": "Centred",
+   "readingOrder": "MASCOT → TITLE(hero) → SUB",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T02",
+   "name": "Title + artefact",
+   "split": "Centred",
+   "readingOrder": "MASCOT → TITLE(hero) → SUB → FORMULA/DIAGRAM",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T03",
+   "name": "Title over media",
+   "split": "Full",
+   "readingOrder": "MEDIA[bleed] + TITLE(hero) on opaque local surface",
+   "preset": "page",
+   "fit": "nearest",
+   "note": "no full-bleed media under a title; use media plus title"
+  },
+  {
+   "id": "T04",
+   "name": "Section divider",
+   "split": "Centred",
+   "readingOrder": "CALLOUT → label numeral → TITLE",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T05",
+   "name": "Closing",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST(ticked) → BADGE row → ACTION",
+   "preset": "recap",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T06",
+   "name": "Objectives",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST(numbered ×3) → ACTION(secondary)",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T07",
+   "name": "Single statement",
+   "split": "Centred",
+   "readingOrder": "TITLE only, ≤12 words",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "T08",
+   "name": "Quote",
+   "split": "Centred",
+   "readingOrder": "MEDIA[circle] → BODY(36/500) → CAPTION",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E01",
+   "name": "Title + prose",
+   "split": "Centred",
+   "readingOrder": "TITLE → BODY",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E02",
+   "name": "Title + list",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E03",
+   "name": "Checklist",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST(check)",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E04",
+   "name": "Steps horizontal",
+   "split": "Thirds",
+   "readingOrder": "TITLE → 3× (BADGE + BODY)",
+   "preset": "cases",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E05",
+   "name": "Steps vertical",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST(stepped)",
+   "preset": "cases",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E06",
+   "name": "Two-column compare",
+   "split": "Half",
+   "readingOrder": "TITLE → 2× card(TITLE + LIST)",
+   "preset": "pair",
+   "fit": "nearest",
+   "note": "two cards of lists compared: surfaces cannot hold lists, so two lists across with headings"
+  },
+  {
+   "id": "E07",
+   "name": "Do vs don't",
+   "split": "Half",
+   "readingOrder": "As E06 with neutral comparison panels (outcome colours only after judgement)",
+   "preset": "pair",
+   "fit": "nearest",
+   "note": "as E06; outcome colours only after judgement"
+  },
+  {
+   "id": "E08",
+   "name": "Key-value",
+   "split": "Centred",
+   "readingOrder": "TITLE → table(2 col)",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E09",
+   "name": "Definition + example",
+   "split": "Centred",
+   "readingOrder": "TITLE → tint(definition) → card(example)",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "E10",
+   "name": "Term grid",
+   "split": "Quarters",
+   "readingOrder": "TITLE → 4× (BADGE + label + BODY)",
+   "preset": "row",
+   "fit": "nearest",
+   "note": "4 term cards: pills or text across, no badge"
+  },
+  {
+   "id": "E11",
+   "name": "Prose + callout",
+   "split": "Major-left",
+   "readingOrder": "TITLE → BODY ‖ CALLOUT",
+   "preset": "beside",
+   "fit": "settings",
+   "note": "prose in the major column, one callout in the other"
+  },
+  {
+   "id": "E12",
+   "name": "Table board",
+   "split": "Full",
+   "readingOrder": "TITLE → table",
+   "preset": "page",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M01",
+   "name": "Media left",
+   "split": "Half",
+   "readingOrder": "MEDIA[standard] ‖ TITLE + BODY",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M02",
+   "name": "Media right",
+   "split": "Half",
+   "readingOrder": "TITLE + BODY ‖ MEDIA[standard]",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M03",
+   "name": "Media + caption",
+   "split": "Centred",
+   "readingOrder": "TITLE → MEDIA[wide] → CAPTION",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one media as v1, caption as e1"
+  },
+  {
+   "id": "M04",
+   "name": "Media pair",
+   "split": "Half",
+   "readingOrder": "TITLE → 2× MEDIA[standard] + CAPTION",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M05",
+   "name": "Media trio",
+   "split": "Thirds",
+   "readingOrder": "TITLE → 3× MEDIA[square] + CAPTION",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M06",
+   "name": "Media quad",
+   "split": "Quarters",
+   "readingOrder": "TITLE → 4× MEDIA[square]",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M07",
+   "name": "Media grid 2×2",
+   "split": "Half",
+   "readingOrder": "4× MEDIA[square] with inset labels",
+   "preset": "row",
+   "fit": "nearest",
+   "note": "4 media across, labels under rather than inset"
+  },
+  {
+   "id": "M08",
+   "name": "Full bleed",
+   "split": "Full",
+   "readingOrder": "MEDIA[bleed] + CAPTION band",
+   "preset": "stage",
+   "fit": "nearest",
+   "note": "no full bleed: media as v1 with a caption"
+  },
+  {
+   "id": "M09",
+   "name": "Portrait + text",
+   "split": "Major-right",
+   "readingOrder": "MEDIA[portrait] ‖ TITLE + BODY",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M10",
+   "name": "Media + list",
+   "split": "Major-right",
+   "readingOrder": "MEDIA[square] ‖ TITLE + LIST",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "M11",
+   "name": "Before / after",
+   "split": "Half",
+   "readingOrder": "2× MEDIA[standard] with pill labels",
+   "preset": "pair",
+   "fit": "settings",
+   "note": "two media across, each with a pill label"
+  },
+  {
+   "id": "M12",
+   "name": "Annotated media",
+   "split": "Full",
+   "readingOrder": "MEDIA[wide] + numbered hotspots + legend",
+   "preset": "stage",
+   "fit": "nearest",
+   "note": "numbered hotspots and a legend are not built; one pointer callout per board"
+  },
+  {
+   "id": "D01",
+   "name": "Diagram + legend",
+   "split": "Major-left",
+   "readingOrder": "DIAGRAM ‖ legend keys",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D02",
+   "name": "Diagram + formula",
+   "split": "Half",
+   "readingOrder": "DIAGRAM ‖ FORMULA + variable legend",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D03",
+   "name": "Diagram compare",
+   "split": "Half",
+   "readingOrder": "2× DIAGRAM with pill labels, relation glyph between",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D04",
+   "name": "Diagram + callouts",
+   "split": "Full",
+   "readingOrder": "DIAGRAM centred + numbered callouts pinned",
+   "preset": "stage",
+   "fit": "nearest",
+   "note": "numbered pinned callouts are not built; one pointer callout per board"
+  },
+  {
+   "id": "D05",
+   "name": "Formula focus",
+   "split": "Centred",
+   "readingOrder": "TITLE → FORMULA(figure) → CAPTION",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one maths-text expression at the figure step as v1, caption as e1"
+  },
+  {
+   "id": "D06",
+   "name": "Derivation",
+   "split": "Centred",
+   "readingOrder": "TITLE → rows of FORMULA, changed term accented",
+   "preset": "cases",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D07",
+   "name": "Number line",
+   "split": "Full",
+   "readingOrder": "TITLE → number line → CAPTION",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D08",
+   "name": "Coordinate plane",
+   "split": "Centred",
+   "readingOrder": "TITLE → plane + plotted data",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one graph as v1"
+  },
+  {
+   "id": "D09",
+   "name": "Plane + readout",
+   "split": "Major-left",
+   "readingOrder": "plane ‖ value cards",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D10",
+   "name": "Construction steps",
+   "split": "Thirds",
+   "readingOrder": "TITLE → 3× DIAGRAM showing progressive construction",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D11",
+   "name": "Shape family",
+   "split": "Quarters",
+   "readingOrder": "TITLE → 4× DIAGRAM + label",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D12",
+   "name": "Proof two-column",
+   "split": "Half",
+   "readingOrder": "TITLE → statements ‖ reasons table",
+   "preset": "page",
+   "fit": "nearest",
+   "note": "statements and reasons as one table"
+  },
+  {
+   "id": "D13",
+   "name": "Column arithmetic",
+   "split": "Centred",
+   "readingOrder": "TITLE → component contract stack → CAPTION",
+   "preset": "working",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D14",
+   "name": "Working + model",
+   "split": "Half",
+   "readingOrder": "component contract step stack ‖ the module's model (Part 3B)",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D15",
+   "name": "Solid + net",
+   "split": "Half",
+   "readingOrder": "component contract solid ‖ its unfolded net, faces labelled alike",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D16",
+   "name": "Transformation",
+   "split": "Half",
+   "readingOrder": "pre-image ‖ image, mapping arrows across the gutter (component contract)",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D17",
+   "name": "Congruence pair",
+   "split": "Half",
+   "readingOrder": "2× figure with component contract marks + correspondence statement below",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D18",
+   "name": "Model bridge",
+   "split": "Half",
+   "readingOrder": "2× model of the SAME quantity + the equality between them (component contract)",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "D19",
+   "name": "Structure diagram",
+   "split": "Centred",
+   "readingOrder": "TITLE → factor / probability tree (component contract)",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one structure-tree as v1"
+  },
+  {
+   "id": "D20",
+   "name": "Instrument read",
+   "split": "Major-left",
+   "readingOrder": "component contract instrument ‖ TITLE + reading",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G01",
+   "name": "Chart full",
+   "split": "Full",
+   "readingOrder": "TITLE → CHART → CAPTION",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G02",
+   "name": "Chart + readout",
+   "split": "Major-left",
+   "readingOrder": "CHART ‖ value cards",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G03",
+   "name": "Chart + prose",
+   "split": "Half",
+   "readingOrder": "CHART ‖ TITLE + BODY",
+   "preset": "beside",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G04",
+   "name": "Chart pair",
+   "split": "Half",
+   "readingOrder": "TITLE → 2× CHART with labels",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G05",
+   "name": "Stat row",
+   "split": "Quarters",
+   "readingOrder": "TITLE → 4× (figure + label)",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "G06",
+   "name": "Pictograph",
+   "split": "Full",
+   "readingOrder": "TITLE → glyph rows + key",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one chart-plot pictogram as v1, its key drawn by the model"
+  },
+  {
+   "id": "G07",
+   "name": "Table + chart",
+   "split": "Half",
+   "readingOrder": "frequency table ‖ its chart, same category order both sides",
+   "preset": "beside",
+   "fit": "settings",
+   "note": "table in one column, its chart in the other, same category order"
+  },
+  {
+   "id": "G08",
+   "name": "Distribution",
+   "split": "Full",
+   "readingOrder": "TITLE → line plot or box plot over one component contract axis",
+   "preset": "stage",
+   "fit": "settings",
+   "note": "one chart-plot dot plot or chart-spread as v1"
+  },
+  {
+   "id": "W01",
+   "name": "Word problem - model",
+   "split": "Half",
+   "readingOrder": "MODEL, the story's scene built as it is told: the object, its known part, the unknown as a label on it (= ?) → CALLOUT, the clue as a fact card on the scene, under the object ‖ BODY, the working; its found value fills the label that asked (no printed question, no Given or To find card)",
+   "preset": "scene",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "W02",
+   "name": "Word problem - working",
+   "split": "Half",
+   "readingOrder": "STEM ‖ component contract/component contract working → boxed answer",
+   "preset": "working",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "W03",
+   "name": "Word problem - stacked",
+   "split": "Centred",
+   "readingOrder": "STEM → MODEL → boxed answer + unit",
+   "preset": "scene",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "P01",
+   "name": "Practice - options",
+   "split": "Centred",
+   "readingOrder": "STEM, the working with = ? where the answer goes → option row, unlettered option cards under it with no panel behind them, judged on the tap (no Check)",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "P02",
+   "name": "Practice - entry",
+   "split": "Centred",
+   "readingOrder": "STEM → answer box + unit (component contract) → CHECK",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "P03",
+   "name": "Practice - on a model",
+   "split": "Half",
+   "readingOrder": "MODEL ‖ STEM + answer box",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "P04",
+   "name": "Practice - drag",
+   "split": "Full",
+   "readingOrder": "STEM → drop zones → token tray",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "C01",
+   "name": "Challenge",
+   "split": "Centred",
+   "readingOrder": "STEM, with = ? where the answer goes → workspace, the act judged as it completes → HINT (no Check)",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "name": "Challenge - multi-part",
+   "split": "Centred",
+   "readingOrder": "STEM → (a)(b)(c) rows, each with its own answer box",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "P05",
+   "name": "Question on its model",
+   "split": "Centred",
+   "readingOrder": "MODEL, the picture the question is about → STEM, the working with = ? where the answer goes → option row, unlettered option cards under it, judged on the tap; the picked value travels into the ? (no Check)",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "R01",
+   "name": "Recall",
+   "split": "Centred",
+   "readingOrder": "TITLE → prior model at muted → one question",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I01",
+   "name": "Slider + shape",
+   "split": "Centred",
+   "readingOrder": "TITLE → DIAGRAM → CONTROL(slider) + single readout",
+   "preset": "readout",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I02",
+   "name": "Slider + chart",
+   "split": "Half",
+   "readingOrder": "CHART ‖ CONTROL + readout",
+   "preset": "readout",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I03",
+   "name": "Slider pair",
+   "split": "Centred",
+   "readingOrder": "DIAGRAM → 2× CONTROL, one single readout each",
+   "preset": "readout",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I04",
+   "name": "MCQ",
+   "split": "Centred",
+   "readingOrder": "TITLE(the stem, with = ? where the answer goes) → LIST(unlettered option cards, judged on the tap; no Check)",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I05",
+   "name": "MCQ with media",
+   "split": "Half",
+   "readingOrder": "TITLE → 4× MEDIA[square] options → ACTION",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I06",
+   "name": "Numeric input",
+   "split": "Centred",
+   "readingOrder": "TITLE → CONTROL(input) + unit → ACTION",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I07",
+   "name": "Match pairs",
+   "split": "Half",
+   "readingOrder": "TITLE → 2 columns of rows + connectors",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I08",
+   "name": "Sort / order",
+   "split": "Centred",
+   "readingOrder": "TITLE → draggable rows",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I09",
+   "name": "Drag to bins",
+   "split": "Half",
+   "readingOrder": "TITLE → tokens ‖ 2-3 drop zones",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I10",
+   "name": "Tap the shape",
+   "split": "Full",
+   "readingOrder": "TITLE → DIAGRAM with tappable regions",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I11",
+   "name": "Plot the point",
+   "split": "Centred",
+   "readingOrder": "TITLE → plane, tap to place",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "I12",
+   "name": "Build the formula",
+   "split": "Centred",
+   "readingOrder": "TITLE → FORMULA with empty slots + token tray",
+   "preset": "ask",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "F01",
+   "name": "Answer reveal",
+   "split": "Centred",
+   "readingOrder": "state band → answer(figure) → BODY → ACTION",
+   "preset": "feedback",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "F02",
+   "name": "Worked solution",
+   "split": "Centred",
+   "readingOrder": "TITLE → LIST(stepped: FORMULA + reason)",
+   "preset": "cases",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "F03",
+   "name": "Hint reveal",
+   "split": "Centred",
+   "readingOrder": "The origin board with the hint panel expanded",
+   "preset": "feedback",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "F04",
+   "name": "Objective earned",
+   "split": "Centred",
+   "readingOrder": "Ticked LIST + neutral completion markers",
+   "preset": "recap",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "F05",
+   "name": "Misconception",
+   "split": "Centred",
+   "readingOrder": "neutral misconception comparison → explanation → correct reasoning → ACTION",
+   "preset": "cases",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S01",
+   "name": "Stage - one model",
+   "split": "Centred",
+   "readingOrder": "MODEL centred → result LABEL (voice-led: no on-screen stem)",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S02",
+   "name": "Stage - two models",
+   "split": "Centred",
+   "readingOrder": "2× MODEL with a relation slot between → result LABELs (voice-led: no on-screen stem)",
+   "preset": "pair",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S03",
+   "name": "Stage - answer on the model",
+   "split": "Centred",
+   "readingOrder": "MODEL with tappable parts as the answer surface, each marked data-cc-option → result LABEL (voice-led: no on-screen stem)",
+   "preset": "stage",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S04",
+   "name": "Stage - three pictures",
+   "split": "Centred",
+   "readingOrder": "3× MODEL, a picture each → 3× CONTROL, its lettered option under it → result LABEL (voice-led: no on-screen stem)",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S05",
+   "name": "Stage - four pictures",
+   "split": "Centred",
+   "readingOrder": "4× MODEL, a picture each → 4× CONTROL, its lettered option under it → result LABEL (voice-led: no on-screen stem)",
+   "preset": "row",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "S06",
+   "name": "Stage - two models, close",
+   "split": "Centred",
+   "readingOrder": "2× MODEL → result LABELs (voice-led: no on-screen stem)",
+   "preset": "pair",
+   "fit": "settings",
+   "note": "two models across with no relation slot (370 wide each)"
+  },
+  {
+   "id": "L01",
+   "name": "Lines of working",
+   "split": "Full",
+   "readingOrder": "working · expression, equation or column: lines born from the line above (voice-led: no on-screen stem)",
+   "preset": "working",
+   "fit": "alias",
+   "note": ""
+  },
+  {
+   "id": "L02",
+   "name": "Multi-step problem",
+   "split": "Major-left",
+   "readingOrder": "NUDGE (≤6 words) + GIVENS → working ‖ KNOWNS rail (voice-led: the tutor says the problem; only for a multi-part problem whose parts have no object to live on, where a word problem with an object opens as its scene)",
+   "preset": "working",
+   "fit": "alias",
+   "note": ""
+  }
+ ]
+}

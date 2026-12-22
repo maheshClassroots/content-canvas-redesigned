@@ -23,8 +23,8 @@
   {
    "id": "rule:3",
    "title": "Pressability is geometry, never hue.",
-   "rule": "-> No rule depends on blue to mean \"can press\". Each control draws a border or an edge.",
-   "test": "",
+   "rule": "",
+   "test": "No rule depends on blue to mean \"can press\". Each control draws a border or an edge.",
    "status": "construction",
    "checks": [],
    "note": ""
@@ -74,8 +74,8 @@
   {
    "id": "rule:8",
    "title": "A wrong mark stays until the question is solved; a correct mark until the stage changes.",
-   "rule": "-> A wrong state never clears while the item is unsolved.",
-   "test": "",
+   "rule": "",
+   "test": "A wrong state never clears while the item is unsolved.",
    "status": "partly",
    "checks": [],
    "note": "kept until solved; clearing at solved (S4) pending"
@@ -187,8 +187,8 @@
   {
    "id": "rule:20",
    "title": "A grouping container is opaque and lighter than what it groups.",
-   "rule": "-> The group fill's L is higher than its children's fill L.",
-   "test": "",
+   "rule": "",
+   "test": "The group fill's L is higher than its children's fill L.",
    "status": "by-eye",
    "checks": [],
    "note": ""
@@ -265,8 +265,8 @@
   {
    "id": "rule:27",
    "title": "Nothing is drawn under micro (12 bu) after scaling into its slot.",
-   "rule": "-> Render measure.",
-   "test": "",
+   "rule": "",
+   "test": "Render measure.",
    "status": "checked",
    "checks": [
     "check:text-floor"
@@ -288,8 +288,8 @@
   {
    "id": "rule:29",
    "title": "Fit by cutting or splitting, never by shrinking type or clipping.",
-   "rule": "-> No overflow on either axis at both frames, and no clip.",
-   "test": "",
+   "rule": "",
+   "test": "No overflow on either axis at both frames, and no clip.",
    "status": "checked",
    "checks": [
     "check:fit",
@@ -373,8 +373,8 @@
   {
    "id": "rule:37",
    "title": "One callout per board; lists at most 5 rows; tables at most 5 columns and 5 rows (D15), with horizontal rules only.",
-   "rule": "-> Counts.",
-   "test": "",
+   "rule": "",
+   "test": "Counts.",
    "status": "partly",
    "checks": [
     "check:density",
@@ -385,8 +385,8 @@
   {
    "id": "rule:38",
    "title": "Dark mode changes the palette only, never layout or meaning.",
-   "rule": "-> The layout diff between themes is empty.",
-   "test": "",
+   "rule": "",
+   "test": "The layout diff between themes is empty.",
    "status": "by-eye",
    "checks": [],
    "note": "no theme layout diff"

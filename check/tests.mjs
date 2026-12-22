@@ -751,7 +751,7 @@ async function composeTests() {
 }
 
 // Design guidance (ruling D1): base/design.json and base/rules.json name only real ids, checks and rules.
-function designTests() {
+async function designTests() {
   const out = [];
   const design = readJSON(path.join(REPO, 'base', 'design.json'));
   const rules = readJSON(path.join(REPO, 'base', 'rules.json'));
@@ -792,6 +792,23 @@ function designTests() {
   out.push(t('design: every rule number it cites exists', badRules.length === 0, badRules.join('; ')));
   out.push(t('rules: 38 rules, each with a status', rules.rules.length === 38 && rules.rules.every((r) => /^(construction|checked|partly|by-eye|pending:[a-z-]+)$/.test(r.status))));
   out.push(t('rules: a checked rule names its checks', rules.rules.filter((r) => r.status === 'checked').every((r) => r.checks.length > 0)));
+  const use = readJSON(path.join(REPO, 'base', 'use.json'));
+  const pats = readJSON(path.join(REPO, 'base', 'patterns.json'));
+  const allVariants = Object.values(cards).flatMap((c) => Object.keys(c.variants || {}).map((v) => `${bare(c.type)}.${v}`));
+  const missingUse = allVariants.filter((v) => !(use.variants[v] && use.variants[v].useWhen));
+  out.push(t('use: every variant has a useWhen', missingUse.length === 0, missingUse.join(', ')));
+  const extraUse = Object.keys(use.variants).filter((v) => !allVariants.includes(v));
+  out.push(t('use: no useWhen for a variant that does not exist', extraUse.length === 0, extraUse.join(', ')));
+  const badLook = Object.entries(use.variants).flatMap(([k, u]) => (u.lookAlikes || []).filter((i) => !resolves(i)).map((i) => `${k}: ${i}`));
+  out.push(t('use: every look-alike exists', badLook.length === 0, badLook.join('; ')));
+  out.push(t('use: every preset has useWhen and readingOrder', Object.keys(layout.presets).every((k) => use.presets[k] && use.presets[k].useWhen && use.presets[k].readingOrder)));
+  const badPat = pats.patterns.filter((p) => !layout.presets[p.preset] || !/^(alias|settings|nearest)$/.test(p.fit) || (p.fit !== 'alias' && !p.note)).map((p) => p.id);
+  out.push(t('patterns: 96 CC patterns, each with a real preset and a note when not an alias', pats.patterns.length === 96 && badPat.length === 0, badPat.join(', ')));
+  const T = await import('../mcp/tools.mjs');
+  const el = (await T.design('elements', { root: REPO })).variants;
+  out.push(t('design elements: tap pill tappable, text pill read-only, surface by look, a model by its parts', el['pill.tap'].affordance === 'tappable' && el['pill.text'].affordance === 'read-only' && /^by-look/.test(el['surface.block'].affordance) && /^model-verb/.test(el['fraction.bar'].affordance) && !!el['option.set'].useWhen));
+  const badNotFor = Object.values(cards).flatMap((c) => (c.notFor || []).flatMap((n) => [...n.matchAll(/\(use ([a-z][a-z-]*(?:\.[a-z-]+)?)\)/g)].map((m) => m[1]).filter((x) => !resolves(x)).map((x) => `${bare(c.type)}: use ${x}`)));
+  out.push(t('cards: every "use x" in notFor names a real component', badNotFor.length === 0, badNotFor.join('; ')));
   return out;
 }
 

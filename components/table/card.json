@@ -4,7 +4,7 @@
  "status": "core",
  "purpose": "A small grid of values (5 x 5 at most), or key-value pairs as a two-column table.",
  "notFor": [
-  "a data chart (use chart)",
+  "a data chart (use chart-bar)",
   "working that changes line by line (use working)",
   "short rows of words (use list)"
  ],
@@ -89,7 +89,7 @@
    "aliases": [
     "variant:table.grid",
     "variant:table.key-value"
-   , "variant:content.table"]
+   , "variant:content.table", "variant:content.key-value"]
   }
  },
  "rules": [

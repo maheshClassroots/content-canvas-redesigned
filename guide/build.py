@@ -31,6 +31,10 @@ states = load("base/states.json")
 moves = load("base/moves.json")["moves"]
 verbs = load("base/verbs.json")["verbs"]
 hints = load("base/hints.json")["acts"]
+design = load("base/design.json")
+vrules = load("base/rules.json")["rules"]
+patterns = load("base/patterns.json")
+use = load("base/use.json")
 
 cards = []
 for f in sorted(glob.glob(os.path.join(ROOT, "components/*/card.json"))):
@@ -234,7 +238,15 @@ def card_html(c, group_name):
     for vid, v in variants.items():
         vimg = "img/c-%s--%s-light.png" % (t, vid)
         thumb = ('<img loading="lazy" src="%s" alt="%s, %s">' % (vimg, e(nice(t)), e(vid))) if os.path.exists(os.path.join(ROOT, "guide", vimg)) else ""
-        rows.append('<li>%s<div><b>%s</b><span>%s</span></div></li>' % (thumb, e(sentence(vid.replace("-", " "))), e(sentence(v.get("purpose", "")))))
+        u = use["variants"].get("%s.%s" % (t, vid), {})
+        tap = "takes a tap" if v.get("verbs") else "read-only"
+        if t == "surface" and v.get("verbs"):
+            tap = "takes a tap only as kind tappable or card"
+        elif v.get("verbs") and c["tier"] != "basic":
+            tap = "the learner acts on its parts"
+        rows.append('<li>%s<div><b>%s</b><span>%s</span>%s<span class="aff">%s</span></div></li>' % (
+            thumb, e(sentence(vid.replace("-", " "))), e(sentence(v.get("purpose", ""))),
+            ('<span class="when"><i>Use it when</i> %s</span>' % e(u["useWhen"])) if u.get("useWhen") else "", e(tap)))
     uses = [x.get("title") for x in c.get("examples", []) if x.get("title")]
     does = [sentence(verbs[v]["means"]) for v in vs if v in verbs and verbs[v].get("means")]
     anims = ["<b>%s</b>: %s" % (e(k), e(m.get("means", ""))) for k, m in (mv.items() if isinstance(mv, dict) else [])]
@@ -384,6 +396,38 @@ def boards():
     return "\n".join(out)
 
 
+def design_html():
+    out = []
+    for st in design["stages"]:
+        items = []
+        for d in [x for x in design["decisions"] if x["stage"] == st["id"]]:
+            chk = d["check"]
+            items.append('<div class="box dec"><h4>%s</h4><p>%s</p><p class="why">%s</p><p class="src">%s &middot; %s</p></div>'
+                         % (e(d["ask"]), e(d["rule"]), e(d["why"]), e("Checked by " + chk if chk.startswith("check:") else ("Look for it on the drawn board" if "by-eye" in chk else chk)), e(d["source"])))
+        extra = ""
+        if st["id"] == "layout":
+            rows = "".join('<tr><td><b>%s</b></td><td>%s</td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>' % (
+                e(k), e(u["useWhen"]), e(u["readingOrder"]), e(k), "") for k, u in use["presets"].items())
+            prow = "".join('<tr><td><b>%s</b> %s</td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>' % (
+                e(p["id"]), e(p["name"]), e(p["readingOrder"]), e(p["preset"]), e((p["fit"] + ": " + p["note"]) if p.get("note") else p["fit"])) for p in patterns["patterns"])
+            extra = ('<h4 class="sub">Presets: when to use each</h4><table class="dt"><tr><th>Preset</th><th>Use it when</th><th>Reading order</th><th>id</th><th></th></tr>%s</table>'
+                     '<details><summary>All %d Content Canvas layout patterns and the preset that builds each (voice-led first: %s)</summary>'
+                     '<table class="dt"><tr><th>Pattern</th><th>Reading order</th><th>Preset</th><th>Fit</th></tr>%s</table></details>'
+                     % (rows, len(patterns["patterns"]), e(", ".join(patterns["voiceLedFirst"])), prow))
+        out.append('<div class="stage" id="d-%s"><h3>%s</h3><p>%s</p>%s<div class="grid2">%s</div></div>' % (e(st["id"]), e(st["name"]), e(st["about"]), extra, "".join(items)))
+    return "\n".join(out)
+
+
+def rules_status_html():
+    label = {"construction": "Cannot be broken", "checked": "Checked", "partly": "Partly checked: look too", "by-eye": "By eye", "pending": "By eye (a check is planned)"}
+    rows = []
+    for r in vrules:
+        k = r["status"].split(":")[0]
+        rows.append('<tr class="st-%s"><td>%s</td><td><b>%s</b> %s</td><td>%s</td><td>%s</td></tr>' % (
+            e(k), e(r["id"].split(":")[1]), e(r["title"]), e(r["rule"]), e(label[k]), e(", ".join(r["checks"]) + ((" (" + r["note"] + ")") if r["note"] else ""))))
+    return '<table class="dt"><tr><th>#</th><th>Rule</th><th>Status</th><th>Checks</th></tr>%s</table>' % "".join(rows)
+
+
 prim, sysm = move_rows()
 MODELS, STRAND_TOC = models_by_strand()
 n_basic = sum(1 for c in cards if c["tier"] == "basic")
@@ -392,7 +436,7 @@ v = tokens["hues"]["violet"]["light"]
 
 PAGE = open(os.path.join(ROOT, "guide", "template.html")).read()
 for k, val in {
-    "HUES": hue_rows(), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
+    "HUES": hue_rows(), "DESIGN": design_html(), "RULES_STATUS": rules_status_html(), "N_BYEYE": str(sum(1 for r in vrules if r["status"] not in ("construction", "checked"))), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
     "MOVES_PRIM": prim, "MOVES_SYS": sysm, "VERBS": verb_rows(), "HINTS": hint_rows(),
     "MODELS": MODELS, "STRAND_TOC": STRAND_TOC, "BLOCKS": blocks_by_group(), "WIDGETS": widgets_by_chapter(), "BOARDS": boards(),
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),

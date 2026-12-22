@@ -3,7 +3,7 @@
   "tier": "domain",
   "status": "core",
   "purpose": "Countable dots: a square or triangular number, or a growing picture of stages (each the last plus a new part).",
-  "notFor": ["area tiles (use area-array)", "a plain count of objects (use counting)", "a number sequence in boxes (use sequence)"],
+  "notFor": ["area tiles (use area-model)", "a plain count of objects (use counting)", "a number sequence in boxes (use sequence)"],
   "info": ["explanation"],
   "aliases": ["type:dot-field", "type:growing-picture"],
   "params": {
