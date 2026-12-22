@@ -14,6 +14,7 @@ const page = await browser.newPage({ viewport: { width: 988, height: 555 } });
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await page.goto(`${url}/check/harness.html`);
 await page.waitForFunction(() => window.ccrReady === true);
+const SHOTS = path.join(ROOT, 'check/out/ui'); fs.mkdirSync(SHOTS, { recursive: true });
 const spec = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'check/examples', n + '.json'), 'utf8'));
 const log = [];
 const events = () => page.evaluate(() => { const b = window.__board; const out = window.__ev || []; window.__ev = []; return out; });
@@ -46,7 +47,7 @@ await page.evaluate(() => window.ccr.rest());
 console.log('keys 2/4 -> bin0', await events());
 await dragTo('[data-part=item][data-index="3"]', '[data-part=slot][data-index="0"]');
 console.log('drag 3/6 -> bin0', await events(), 'live?', await page.evaluate(() => !!window.__board.verbs.live));
-await page.screenshot({ path: '/Users/mahesh/Documents/mahesh/build Journey/tmp/ccr-render/ui-arrange.png' });
+await page.screenshot({ path: path.join(SHOTS, 'ui-arrange.png') });
 
 // counter: start 1, answer 4: + + (held), - (judged wrong), + + + (right)
 await mount('counter'); await toLearner();
@@ -78,7 +79,7 @@ console.log('tap', await events()); await toLearner();
 await page.click('.ccr-target-hit >> nth=0'); await page.evaluate(() => window.ccr.rest());
 await page.click('.ccr-target-hit >> nth=1'); await page.evaluate(() => window.ccr.rest());
 console.log('target', await events());
-await page.screenshot({ path: '/Users/mahesh/Documents/mahesh/build Journey/tmp/ccr-render/ui-target.png' });
+await page.screenshot({ path: path.join(SHOTS, 'ui-target.png') });
 await mount('card-turn'); await toLearner(); await page.click('[data-part=card]'); await page.evaluate(() => window.ccr.rest());
 console.log('card', await events(), await page.getAttribute('[data-part=card]', 'data-side'));
 await browser.close(); srv.close();

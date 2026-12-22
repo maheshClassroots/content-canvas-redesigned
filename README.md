@@ -1,6 +1,6 @@
 # Content Canvas redesigned (ccr)
 
-A design system for maths learning applets, rebuilt from scratch. It took only the **intent** of the current Content Canvas (journey_studio_mcpiser, 2.5.0), never its code. Why and how: [CHARTER.md](CHARTER.md). The spec and its decisions: [SPEC.md](SPEC.md).
+A design system for maths learning applets, rebuilt from scratch. It took only the **intent** of the current Content Canvas (journey_studio_mcpiser, 2.5.0), never its code. Why and how: [CHARTER.md](CHARTER.md). The spec and its decisions: [SPEC.md](SPEC.md). Using it from a relay seat on another machine: [HANDOFF.md](HANDOFF.md).
 
 ## Tiers
 

@@ -1,6 +1,6 @@
 # Content Canvas redesigned - charter
 
-Local experiment, started 17 Dec 2026. Not on GitHub. Nothing here changes the relay, journey-kit, Books or the current Content Canvas.
+Experiment, started 17 Dec 2026. Private on GitHub since 22 Dec 2026 (maheshClassroots/content-canvas-redesigned), so seats on other machines can use it. Nothing here changes the relay, journey-kit, Books or the current Content Canvas.
 
 ## Why
 
