@@ -52,6 +52,7 @@ The drawn checks need Playwright, found through `NODE_PATH`; see `check/render.m
 
 | Path | Holds |
 |---|---|
+| `kits/` | chapter kits: ready-made boards named for one chapter, and `registry.json` (generated); how to use and grow them: [HANDOFF.md](HANDOFF.md#chapter-kits) |
 | `spec/` | architecture (binding), acceptance, rulings, visual, component and motion references |
 | `study/` | the intent studies the rebuild came from |
 | `taxonomy/` | the map from old id kinds to new; old ids live on as `aliases` |

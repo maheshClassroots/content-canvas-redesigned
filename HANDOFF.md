@@ -1,7 +1,7 @@
 # Handoff: using ccr as an alternative design system next to the relay
 
 For a fresh Claude Code session, on another machine, that already has a relay seat
-(buildjourneyrelay). Written 22 Dec 2026. Hyphens only.
+(buildjourneyrelay). Written 22 Dec 2026; chapter kits added the same day. Hyphens only.
 
 ## What this is
 
@@ -78,11 +78,73 @@ Set the same `NODE_PATH` in the `ccr` MCP entry's shell line so `check` with `re
 | 5. Drawn check | `check { spec, render: true }` | `ccr check spec.json --render` |
 | 6. One applet page | `bundle { specs, out }` | `ccr bundle spec.json --out a.html` |
 
+When the human names a chapter kit ("use CBG06P1C01 virahanka-spiral"), skip steps 1 and 2's
+routing: the kit is the choice. See **Chapter kits** below.
+
 Fix every error with the `fix` it gives. The prompts `build-board` and `build-phase` walk the same
 steps. Play the page in both themes (`?theme=dark`) before calling it done.
 
 To look around: `node tools/serve.mjs`, then `/catalogue.html`, `/library.html`, `/guide/` and
 `/player.html?spec=...`.
+
+## Chapter kits
+
+A **chapter kit** is a set of ready-made boards for one chapter, kept in `kits/<CHAPTER>/`. Each kit
+widget has an id like `kit:CBG06P1C01/virahanka-spiral`, a version, holes to fill, and presets (the
+book's own numbers and lines). Kits are **named by a person and never picked by routing**. The rules
+are rulings K1-K6 in [spec/rulings.md](spec/rulings.md); the folder format is in
+[kits/README.md](kits/README.md); see them all at `/guide/kits.html`.
+
+Today: CBG06P1C01 (Grade 6, Patterns) with figure-row, picture-table, virahanka-spiral and
+cube-to-hexagon, plus the chapter's boards on the shared sequence-strip and growing-picture.
+
+### Using a kit in a journey (a build seat)
+
+| Step | MCP tool | CLI |
+|---|---|---|
+| 1. What the chapter has | `find { chapter: "CBG06P1C01" }`, or read `kits/registry.json` | `ccr find '{"chapter":"CBG06P1C01"}'` |
+| 2. Its holes | `schema { id: "kit:CBG06P1C01/virahanka-spiral" }` | `ccr schema kit:CBG06P1C01/virahanka-spiral` |
+| 3. Write the spec | start from a preset in `kits/CBG06P1C01/<name>/presets/`, change the words and numbers | a JSON file in your journey folder |
+| 4-6. Check, draw, bundle | as in the build loop | as in the build loop |
+
+```json
+{ "ccr": 1, "widget": "kit:CBG06P1C01/virahanka-spiral", "key": "my-board", "band": "middle", "holes": { "...": "from schema" } }
+```
+
+A build seat fills holes only. It never edits a kit folder: if a kit cannot do what the board
+needs, write it in your journey's `friction` notes. The bundled applet records the ccr version and
+each kit version it used (`<meta name="ccr-build">`); keep that page as shipped, since a shipped
+applet never changes.
+
+### Growing the library (a design-system session, not a build seat)
+
+Kit code (`draw.js`) is written in a design-system session working in this repo, never by a build
+seat. The work for each new chapter kit:
+
+1. **Start from a real need.** A journey build shows what the chapter needs that the shared
+   library cannot draw or sequence.
+2. **Sort each piece.** Ask: would another chapter use this?
+   - Yes, a picture: a new shared component or variant in `components/`.
+   - Yes, a sequence: a shared widget in `widgets/`.
+   - No: a kit widget in `kits/<CHAPTER>/<name>/`, with its own `card.json` + `draw.js` only when no
+     shared component can draw it.
+   - The chapter's numbers and lines: presets.
+3. **Capture the reference first** when there is an old kit or a book page: every step at rest, light
+   and dark. Build from the rendered look, never by copying old code (CHARTER.md).
+4. **Build the folder** (kits/README.md): `widget.json` with `version: 1` and `status: "lab"`,
+   presets, list it in `kit.json` `widgets`, then `node bin/ccr.mjs kits` to write the registry.
+5. **Check it:** `node bin/ccr.mjs test` (the kit rules, every preset, style tokens),
+   `node check/render.mjs <preset> --out check/out/<name>` on every preset (0 errors), and a
+   side-by-side page against the reference that a human reviews.
+6. **Guide:** `node bin/ccr.mjs guide` (needs Playwright) draws the kit's pictures and rebuilds
+   `/guide/kits.html`.
+7. **Ship:** commit locally; the human reviews the comparison pages and the kits page; then push or
+   open a PR. Raise `version` on any change after an applet using it has shipped.
+8. **Promote:** when a second chapter needs a kit's picture or sequence, move it to `components/`
+   or `widgets/`, keep the kit id as an alias, and change `status` to `"core"`.
+
+A kit name is unique across chapters. Independent kits of one chapter can be built in parallel,
+each in its own folder; one session then lists them in `kit.json`, writes the registry and commits.
 
 ## Known gaps (from the 21 Dec trial against the relay)
 
@@ -91,6 +153,11 @@ To look around: `node tools/serve.mjs`, then `/catalogue.html`, `/library.html`,
 - Static and drawn checks can disagree; `check:answer-hidden` has a false positive.
 - `ccr guide` rewrites `guide/index.html` in the repo: do not commit that from a build session.
 - No host contract yet (autoplay, ready signal, packaging in the relay).
+- Kits (22 Dec): the pad points at the middle of a figure, not the open box it fills; a whole
+  component cannot stay hidden (without keeping its space) until its step; `check:focus-largest`
+  warns on every board with a picture over a number strip.
+- Only one chapter's kits so far (CBG06P1C01). The other old kit chapters (CBG04P1C05, CBG08P1C01,
+  CBG08P1C02, CBG08P2C01) are not brought in.
 
 Report anything else you hit in `friction` notes in your journey folder, so it can be fixed here.
 
