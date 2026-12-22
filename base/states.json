@@ -23,9 +23,9 @@
     "control": ["default", "selected", "correct", "wrong", "muted", "disabled", "emphasis", "attention", "revealed", "complete"]
   },
   "badges": {
-    "correct":  { "fill": "correct.mark", "glyph": "✓" },
-    "wrong":    { "fill": "wrong.mark", "glyph": "✕" },
-    "complete": { "fill": "base", "glyph": "✓" }
+    "correct":  { "fill": "correct.mark", "icon": "tick" },
+    "wrong":    { "fill": "wrong.mark", "icon": "cross" },
+    "complete": { "fill": "base", "icon": "tick" }
   },
   "inert": ["disabled", "complete", "revealed"],
   "matrix": {
@@ -180,26 +180,26 @@
         "complete": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "edge"], "badge": "complete" }
       },
       "option": {
-        "default":  { "fill": "surface", "text": "ink", "border": [2, "line2"], "edge": [1, "line2"] },
+        "default":  { "fill": "surface", "text": "ink", "border": [2, "line2"], "edge": [5, "line2"] },
         "hover":    { "fill": "surface2" },
-        "selected": { "fill": "fill", "text": "text", "border": [3, "base"], "edge": [0, "line2"] },
-        "muted":    { "fill": "surface", "text": "muted", "border": [2, "muted"], "edge": [1, "muted"] },
-        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "selected": { "fill": "surface", "text": "ink", "border": [3, "select"], "edge": [0, "line2"] },
+        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [5, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [5, "line2"] },
         "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "line2"], "badge": "correct" },
         "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "line2"], "badge": "wrong" },
         "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "line2"], "badge": "correct" },
-        "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
+        "complete": { "fill": "surface", "text": "ink", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
       },
       "option-raised": {
-        "default":  { "fill": "surface", "text": "body", "border": [2, "line2"], "edge": [1, "line2"] },
-        "hover":    { "fill": "fill" },
-        "selected": { "fill": "optionSelectedFace", "text": "body", "border": [3, "base"], "edge": [0, "line2"] },
-        "muted":    { "fill": "surface2", "text": "muted", "edge": [1, "line2"] },
-        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [1, "line2"] },
+        "default":  { "fill": "surface", "text": "body", "border": [2, "line2"], "edge": [5, "line2"] },
+        "hover":    { "fill": "surface2" },
+        "selected": { "fill": "surface", "text": "body", "border": [3, "select"], "edge": [0, "line2"] },
+        "muted":    { "fill": "surface2", "text": "muted", "border": [2, "line2"], "edge": [5, "line2"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"], "edge": [5, "line2"] },
         "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "edge": [0, "line2"], "badge": "correct" },
         "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "edge": [0, "line2"], "badge": "wrong" },
         "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "edge": [0, "line2"], "badge": "correct" },
-        "complete": { "fill": "fill", "text": "text", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
+        "complete": { "fill": "surface", "text": "body", "border": [2, "base"], "edge": [0, "line2"], "badge": "complete" }
       },
       "pill": {
         "default":  { "fill": "optionSelectedFace", "text": "text", "border": [2, "fill2"], "edge": [5, "fill2"] },

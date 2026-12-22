@@ -1455,7 +1455,7 @@
     "attrs": {
      "data-highlight": "on, held until released"
     },
-    "paint": "highlight-tint behind (HTML: background + 4 bu spread; SVG: a rounded rect behind), text in highlight-ink"
+    "paint": "highlight-tint as the thing's own fill: a painted face (surface, pill, card, option) takes the tint and keeps its border and edge; bare words get the tint behind them (background + 4 bu spread); SVG: a rounded rect behind; text in highlight-ink"
    },
    "reducedMotion": "tint on and off at once",
    "gold": true,

@@ -7,14 +7,14 @@ import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 
 export const css = `
 .ccr-options{display:flex;gap:var(--ccr-space-block);width:100%;justify-content:center;align-items:stretch;
-  --p-radius:var(--ccr-radius-option);border-radius:var(--p-radius);padding-bottom:var(--ccr-edge-option)}
+  --p-radius:var(--ccr-radius-option);border-radius:var(--p-radius);padding-bottom:var(--ccr-edge-button)}
 .ccr-options[data-surface="raised"]{display:grid;grid-template-columns:1fr 1fr;gap:var(--ccr-space-inner)}
 .ccr-option{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;position:relative;
   flex:1 1 0;min-width:0;max-width:var(--ccr-size-option-w);min-height:max(var(--ccr-size-option-min-h), var(--ccr-hit));
-  padding:var(--ccr-pad-option-y) var(--ccr-pad-option-x);--p-radius:var(--ccr-radius-option);border-radius:var(--p-radius);
+  padding:var(--ccr-pad-option-y) var(--ccr-pad-option-x);--p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);
   display:flex;align-items:center;justify-content:center;gap:var(--ccr-space-tight);text-align:center}
 .ccr-options[data-surface="raised"] .ccr-option{max-width:none;min-height:max(var(--ccr-size-option-raised-min-h), var(--ccr-hit));
-  padding:var(--ccr-pad-option-raised-y) var(--ccr-pad-option-raised-x);--p-radius:var(--ccr-radius-control);justify-content:flex-start;text-align:left}
+  padding:var(--ccr-pad-option-raised-y) var(--ccr-pad-option-raised-x);--p-radius:var(--ccr-radius-chip);justify-content:flex-start;text-align:left}
 .ccr-option-label{color:inherit;font-size:var(--ccr-type-c-option);font-weight:var(--ccr-weight-c-option);line-height:var(--ccr-line-c-option);
   overflow-wrap:break-word;min-width:0}
 .ccr-options[data-surface="raised"] .ccr-option-label{font-size:var(--ccr-type-c-option-raised);font-weight:var(--ccr-weight-c-option-raised);

@@ -65,6 +65,12 @@ function sharedVars(base) {
   for (const [k, val] of Object.entries(t.dash || {})) v[`--ccr-dash-${kebab(k)}`] = val;
   for (const [k, [y, x]] of Object.entries(t.pads || {})) { v[`--ccr-pad-${kebab(k)}-y`] = px(y); v[`--ccr-pad-${kebab(k)}-x`] = px(x); }
   for (const [k, val] of Object.entries(t.opacity || {})) if (typeof val === 'number') v[`--ccr-opacity-${kebab(k)}`] = val;
+  // icons (base/icons.json): one stroke, one thickness, as CSS masks drawn in currentColor
+  const ic = base.icons || {};
+  for (const [k, val] of Object.entries(ic.icons || {})) {
+    const g = ic.grid || 20, svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${g} ${g}'><path d='${val.d}' fill='none' stroke='black' stroke-width='${ic.stroke || 2.6}' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+    v[`--ccr-icon-${kebab(k)}`] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
   const m = t.motion || {};
   for (const [k, val] of Object.entries(m.durations || {})) v[`--ccr-dur-${kebab(k)}`] = `${val}ms`;
   for (const [k, val] of Object.entries(m.easings || {})) v[`--ccr-ease-${kebab(k)}`] = val;
@@ -233,7 +239,7 @@ const FIXED = `
 .ccr-board [data-cc-kind="text"][data-state]:not([data-state="default"]),.ccr-board [data-cc-kind="text"][data-overlay~="emphasis"]{color:var(--p-text)}
 .ccr-board [data-cc-kind="text"][data-overlay~="emphasis"]{font-weight:var(--p-weight)}
 .ccr-board [data-cc-kind="text"][data-state="selected"]{outline-offset:var(--ccr-space-tight);border-radius:var(--ccr-radius-shape)}
-.ccr-board [data-cc-kind="text"][data-flag~="complete"]::before{content:"\\2713\\00a0"}
+.ccr-board [data-cc-kind="text"][data-flag~="complete"]::before{content:"";display:inline-block;width:0.8em;height:0.8em;margin-right:0.3em;vertical-align:-0.05em;background:currentColor;-webkit-mask:var(--ccr-icon-tick) center/contain no-repeat;mask:var(--ccr-icon-tick) center/contain no-repeat}
 /* paint: figures (SVG) */
 .ccr-board [data-cc-kind="figure"]{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 /* verdict badge */
@@ -241,6 +247,11 @@ const FIXED = `
   border-radius:50%;color:var(--ccr-on-base);font:800 var(--ccr-mark-glyph)/1 var(--ccr-font);display:flex;align-items:center;justify-content:center;
   pointer-events:none;z-index:2}
 .ccr-mark[data-mark="complete"]{background:var(--h-base)}
+/* icons (base/icons.json): <span class="ccr-icon" data-icon="tick"> or a ::before naming --ccr-i */
+.ccr-icon{display:inline-block;flex:none;width:1em;height:1em;background:currentColor;-webkit-mask:var(--ccr-i) center/contain no-repeat;mask:var(--ccr-i) center/contain no-repeat}
+[data-icon="tick"]{--ccr-i:var(--ccr-icon-tick)}[data-icon="cross"]{--ccr-i:var(--ccr-icon-cross)}[data-icon="plus"]{--ccr-i:var(--ccr-icon-plus)}[data-icon="minus"]{--ccr-i:var(--ccr-icon-minus)}
+.ccr-mark::before{content:"";width:62%;height:62%;background:currentColor;-webkit-mask:var(--ccr-i) center/contain no-repeat;mask:var(--ccr-i) center/contain no-repeat}
+.ccr-mark[data-mark="correct"],.ccr-mark[data-mark="complete"]{--ccr-i:var(--ccr-icon-tick)}.ccr-mark[data-mark="wrong"]{--ccr-i:var(--ccr-icon-cross)}
 /* attention ring: 3 wide at a 4 gap, round the face and its edge */
 .ccr-ring{position:absolute;left:calc(var(--ccr-ring-gap) * -1);top:calc(var(--ccr-ring-gap) * -1);right:calc(var(--ccr-ring-gap) * -1);
   bottom:calc(var(--ccr-ring-gap) * -1 - var(--p-edge-h, 0px));border-radius:calc(var(--p-radius, 0px) + var(--ccr-ring-gap));

@@ -1,0 +1,12 @@
+{
+  "$schema": "ccr/icons/1",
+  "about": "Every icon ccr draws, in one place. Each is a single round-capped stroke of one thickness on a 20 x 20 grid, drawn in the colour of the text around it (currentColor). Components and the runtime never draw their own: they name an icon here (the pad's put-in and remove keys, the verdict badges and the outcome slot, the counter's keys, a checklist tick, a completed line of text). The tick is the only tick.",
+  "grid": 20,
+  "stroke": 2.6,
+  "icons": {
+    "tick":  { "d": "M4 10.5 L8.5 15 L16 5.5", "use": "right, done: verdict badges (correct, complete), the outcome slot, the pad's put-in key, a checklist item, a completed line" },
+    "cross": { "d": "M5 5 L15 15 M15 5 L5 15", "use": "not yet: the wrong badge and outcome; the pad's remove key" },
+    "plus":  { "d": "M10 4 L10 16 M4 10 L16 10", "use": "one more: the counter's up key" },
+    "minus": { "d": "M4 10 L16 10", "use": "one less: the counter's down key" }
+  }
+}

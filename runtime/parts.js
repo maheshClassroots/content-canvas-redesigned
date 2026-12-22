@@ -118,7 +118,6 @@ export class Parts {
   syncMarks(rec) {
     const n = rec.node;
     const badge = this.badgeOf(rec);
-    const glyphs = (this.board.base.states || {}).badges || {};
     const attention = (n.dataset.overlay || '').includes('attention');
     if (isSvg(n)) return this.syncSvgOverlay(rec, badge, attention);
     let mark = n.querySelector(':scope > .ccr-mark');
@@ -131,7 +130,7 @@ export class Parts {
         n.appendChild(mark);
       }
       mark.dataset.mark = badge;
-      mark.textContent = (glyphs[badge] || {}).glyph || '';
+      mark.textContent = '';
       n.setAttribute('aria-description', badge === 'wrong' ? 'not yet' : badge === 'complete' ? 'done' : 'right');
     } else if (mark) { mark.remove(); n.removeAttribute('aria-description'); }
     let ring = n.querySelector(':scope > .ccr-ring');
@@ -157,7 +156,7 @@ export class Parts {
       layer.appendChild(o.mark);
     }
     if (o.mark) {
-      if (badge) { o.mark.dataset.mark = badge; o.mark.textContent = (((this.board.base.states || {}).badges || {})[badge] || {}).glyph || ''; }
+      if (badge) { o.mark.dataset.mark = badge; o.mark.textContent = ''; }
       else { o.mark.remove(); delete o.mark; }
     }
     if (attention && !o.ring) {
@@ -239,7 +238,7 @@ export class Parts {
     }
     o.tref = tref;
     o.el.dataset.mark = result;
-    o.el.textContent = ((((this.board.base.states || {}).badges || {})[result]) || {}).glyph || '';
+    o.el.textContent = '';
     root.setAttribute('aria-description', result === 'wrong' ? 'not yet' : 'right');
     this.placeOutcome(o);
   }

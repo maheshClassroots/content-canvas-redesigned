@@ -10,10 +10,7 @@ export const css = `
   --p-radius:var(--ccr-radius-control);border-radius:var(--p-radius);margin-bottom:var(--p-edge-h);
   width:max(var(--ccr-size-button-min), var(--ccr-hit));height:max(var(--ccr-size-button-min), var(--ccr-hit))}
 .ccr-counter[data-held] .ccr-counter-key[data-state="default"]{--p-fill:var(--ccr-surface)}
-.ccr-counter-glyph{position:relative;width:calc(var(--ccr-space-block) * 1.1);height:calc(var(--ccr-stroke-border) * 2);
-  border-radius:var(--ccr-stroke-border);background:currentColor}
-.ccr-counter-glyph[data-plus]::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--ccr-stroke-border) * 2);
-  height:calc(var(--ccr-space-block) * 1.1);translate:-50% -50%;border-radius:var(--ccr-stroke-border);background:currentColor}
+.ccr-counter-glyph{width:calc(var(--ccr-space-block) * 1.3);height:calc(var(--ccr-space-block) * 1.3)}
 .ccr-counter-value{display:inline-flex;align-items:center;justify-content:center;--p-radius:var(--ccr-radius-shape);border-radius:var(--p-radius);
   min-width:calc(var(--ccr-size-button-min) * 1.5);height:calc(var(--ccr-size-button-min) * 1.125);padding:0 var(--ccr-space-inner);
   font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);line-height:var(--ccr-line-figure);font-variant-numeric:tabular-nums}
@@ -29,7 +26,7 @@ export function draw(ctx) {
   ctx.part(group, { name: 'group', kind: 'surface', look: held ? 'group' : 'bare' });
   const key = (name, by) => {
     const b = ctx.h('button', { class: 'ccr-counter-key', type: 'button', 'aria-label': by < 0 ? 'one less' : 'one more' },
-      ctx.h('span', { class: 'ccr-counter-glyph', 'data-plus': by > 0 || null, 'aria-hidden': 'true' }));
+      ctx.h('span', { class: 'ccr-icon ccr-counter-glyph', 'data-icon': by > 0 ? 'plus' : 'minus', 'aria-hidden': 'true' }));
     ctx.part(b, { name, kind: 'control', look: 'button-secondary', hit: true, data: { by } });
     b.addEventListener('click', async () => {
       const r = await ctx.act('step', { by });

@@ -323,15 +323,27 @@ M.flash = {
   p: (t, a, r) => flash(t, a, r, a.stressed),
   e: (t, a, r) => r.board.querySelectorAll('[data-ccr-motion=flash-tint],[data-ccr-motion=ring-once]').forEach((n) => t.includes(n._for) && n.remove()),
 };
+// A highlight tints the thing itself. A painted face (a surface, a pill, a card, an option) takes the gold tint
+// as its own fill and keeps its border and edge; only words with no face of their own get a tint behind them.
+const PAINTED = ':is([data-cc-kind="surface"],[data-cc-kind="control"]):not(svg *)';
+const hasFace = (n) => n.matches?.(PAINTED) && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(n).backgroundColor);
+function faceOf(el) {
+  if (isS(el) || el.matches(PAINTED) || el.matches('[data-cc-kind]')) return el;
+  const all = [...el.querySelectorAll(PAINTED)].filter(hasFace);
+  const top = all.filter((n) => !all.some((m) => m !== n && m.contains(n)));
+  return top.length === 1 ? top[0] : el; // one face: tint it; several (a set of options): tint the whole
+}
 M.highlight = {
   ms: (a) => (a.stressed && !isRel(a) ? D('pulse') : D('enter')),
   async p(t, a, r) {
     const off = isRel(a), tint = col(r, 'highlight-tint'), j = [];
+    t = t.map(faceOf);
     for (const el of t) {
       if (isS(el)) { if (off && !tied(el.parentNode, 'highlight', el)) continue; // releasing what was never lit: nothing to fade
         const n = behind(el, 'highlight'); n.style.fill = tint; j.push(an(r, n, [{ opacity: +off }, { opacity: +!off }], D('enter'), 'ease')); continue; }
       if (off && !el.hasAttribute('data-ccr-was')) continue;
       const cs = getComputedStyle(el), now = { backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow === 'none' ? '0 0 0 0px transparent' : cs.boxShadow, color: cs.color };
+      if (el.matches(PAINTED)) { j.push(an(r, el, [{ backgroundColor: cs.backgroundColor, color: cs.color }, off ? { backgroundColor: el.style.backgroundColor || getComputedStyle(el).getPropertyValue('--p-fill'), color: getComputedStyle(el).getPropertyValue('--p-text') } : { backgroundColor: tint, color: col(r, 'highlight-ink') }], D('enter'), 'ease')); continue; }
       j.push(an(r, el, [now, off ? { backgroundColor: 'transparent', boxShadow: '0 0 0 0px transparent', color: getComputedStyle(el.parentElement).color } : { backgroundColor: tint, boxShadow: `0 0 0 4px ${tint}`, color: col(r, 'highlight-ink') }], D('enter'), 'ease'));
     }
     if (a.stressed && !off) j.push(ringOnce(t, r));
@@ -339,6 +351,7 @@ M.highlight = {
   },
   e(t, a, r) {
     const off = isRel(a);
+    t = t.map(faceOf);
     for (const el of t) {
       const s = el.style;
       if (isS(el)) {
@@ -350,7 +363,8 @@ M.highlight = {
         Object.assign(s, { backgroundColor: w.bg || '', boxShadow: w.sh || '', color: w.co || '', borderRadius: w.ra || '' }); el.removeAttribute('data-ccr-was');
       } else {
         if (!el.hasAttribute('data-ccr-was')) el.setAttribute('data-ccr-was', JSON.stringify({ bg: s.backgroundColor, sh: s.boxShadow, co: s.color, ra: s.borderRadius }));
-        Object.assign(s, { backgroundColor: pt(r, 'highlight-tint'), boxShadow: `0 0 0 4px ${pt(r, 'highlight-tint')}`, color: pt(r, 'highlight-ink'), borderRadius: '6px' });
+        if (el.matches(PAINTED)) Object.assign(s, { backgroundColor: pt(r, 'highlight-tint'), color: pt(r, 'highlight-ink') });
+        else Object.assign(s, { backgroundColor: pt(r, 'highlight-tint'), boxShadow: `0 0 0 4px ${pt(r, 'highlight-tint')}`, color: pt(r, 'highlight-ink'), borderRadius: '6px' });
       }
       off ? el.removeAttribute('data-highlight') : el.setAttribute('data-highlight', 'on');
     }

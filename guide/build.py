@@ -429,6 +429,251 @@ def rules_status_html():
     return '<table class="dt"><tr><th>#</th><th>Rule</th><th>Status</th><th>Checks</th></tr>%s</table>' % "".join(rows)
 
 
+
+# ---------- the three chapters drawn from the runtime: layout, states, building blocks ----------
+
+LAY = load("guide/layouts.json") if os.path.exists(os.path.join(ROOT, "guide/layouts.json")) else {"presets": [], "skeletons": []}
+DEM = load("guide/demos.json") if os.path.exists(os.path.join(ROOT, "guide/demos.json")) else {"stateMeta": {}, "demos": []}
+LJ = load("base/layout.json")
+ZONE_OF = lambda slot: "h" if slot == "header" else ("f" if slot == "footer" or slot[0] == "c" else "v")
+SLOT_WORD = {"header": "header context", "footer": "footer", "relation": "relation"}
+
+
+def slot_word(s):
+    if s in SLOT_WORD:
+        return SLOT_WORD[s]
+    return {"v": "visual", "e": "explanation", "c": "control"}[s[0]] + (" " + s[1:] if s[1:] != "1" else "")
+
+
+def layout_svg(L, title):
+    W, H = L["board"]
+    out = ['<svg viewBox="0 0 %d %d" role="img" aria-label="%s">' % (W, round(H), e(title)),
+           '<rect class="lb" x="1" y="1" width="%d" height="%d" rx="18"/>' % (W - 2, round(H) - 2)]
+    for b in L["boxes"]:
+        x, y, w, h = b["box"]
+        z = ZONE_OF(b["slot"])
+        out.append('<rect class="lz lz-%s" x="%d" y="%d" width="%d" height="%d" rx="10"/>' % (z, x, y, w, h))
+        if b["slot"][0] == "v":
+            out.append('<rect class="lp" x="%d" y="%d" width="%d" height="%d" rx="8"/>' % (x + w * .14, y + h * .2, w * .72, h * .6))
+        else:
+            for i in range(2 if h > 60 else 1):
+                ww = w * (.7 if i == 0 else .45)
+                out.append('<rect class="lp" x="%d" y="%d" width="%d" height="11" rx="5"/>' % (x + (w - ww) / 2, y + h / 2 - 14 + i * 20 + (7 if h <= 60 else 0), ww))
+        if w >= 120:
+            out.append('<text class="ls" x="%d" y="%d">%s</text>' % (x + 50, y + 34, e(b["slot"])))
+        out.append('<circle class="ln" cx="%d" cy="%d" r="20"/><text class="lnn" x="%d" y="%d">%d</text>' % (x + 24, y + 24, x + 24, y + 32, b["n"]))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def reading(L):
+    return ", ".join(slot_word(b["slot"]) for b in L["boxes"])
+
+
+def layout_page():
+    zones = LJ["zones"]
+    share = {"header": "At most %d units, about a fifth of the board" % LJ["headerMax"],
+             "vis": "The main region: at least %d%% of the usable height on a content board" % round(LJ["visMin"] * 100),
+             "footer": "One line, two at most; never the spoken line"}
+    holds = {"header": "A title, a statement, the step, or an anchor that stays (anchor: true).",
+             "vis": "Visual slots v1 to v4 (the model, the focus), their explanations e1 to e4, a control under each (c1 to c4), and the relation between two compared visuals.",
+             "footer": "What supports the explanation now: a cue, a printed question as a phrase, choices, a pad, recall cards, Check."}
+    z_rows = "".join('<tr><td><b>%s</b><br><small>%s</small></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+        e(k), e(v["info"]), e(v["means"]), e(holds.get(k, "")), e(share.get(k, ""))) for k, v in zones.items())
+    sk = LAY["skeletons"]
+    fig = lambda L, cap: '<figure class="lay">%s<figcaption><b>%s</b><span>Reading order: %s.</span></figcaption></figure>' % (layout_svg(L, cap), e(cap), e(reading(L)))
+    skel = "".join(fig(L, L["caption"]) for L in sk if L["flow"] == "one" and L["frame"] == "stack" and not L["frameSettings"])
+    beside = "".join(fig(L, L["caption"]) for L in sk if L["frame"] == "beside" or L["frameSettings"].get("header") or L["frameSettings"].get("mirror"))
+    flows = "".join(fig(L, L["caption"]) for L in sk if L["flow"] != "one")
+    pres = "".join(
+        '<figure class="lay">%s<figcaption><b>%s</b> <code>preset: "%s"</code><span>%s</span><span>%s, %s. Reading order: %s.%s</span></figcaption></figure>' % (
+            layout_svg(L, L["id"]), e(L["id"]), e(L["id"]), e(L["intent"]), e(L["frame"]), e(L["flow"]), e(reading(L)),
+            (" Covers %d older layout ids." % L["aliases"]) if L.get("aliases") else "") for L in LAY["presets"])
+    kinds = LJ["kinds"]
+    fill_rows = "".join('<tr><td><b>%s</b></td><td>%s to %s%%</td><td>%s</td></tr>' % (
+        e(k), round(v["fill"][0] * 100), round(v["fill"][1] * 100),
+        e(", ".join("%s %d%%" % (m, round(f * 100)) for m, f in (v.get("flat") or {}).items()) or "-")) for k, v in kinds.items())
+    legend = '<div class="lleg"><span class="lk lk-h"></span>Header context<span class="lk lk-v"></span>Visualisation and explanation<span class="lk lk-f"></span>Footer and controls<span class="lnum">1</span>Reading order</div>'
+    return """
+  <span class="eyebrow">Layout &amp; fit</span>
+  <h2>A fixed board. A measured fit.</h2>
+  <p class="lede">Every board is drawn in one coordinate space, %d x %s board units, and scaled whole to its frame. You never place a box: you name a frame, a flow and a slot for each component, and <code>runtime/layout.js</code> solves every box. Every diagram below is that solver's own answer.</p>
+  <h3>Three zones: header context, visualisation and explanation, footer</h3>
+  <p>A board is built top to bottom in three zones, read in this order. The zones are roles, not panels: they are drawn by position and spacing, with no frames between them. A zone exists only when something belongs in it, and a dropped zone gives its room to the visualisation.</p>
+  <table class="dt"><tr><th>Zone</th><th>Job</th><th>Holds</th><th>Share of the height</th></tr>%s</table>
+  %s
+  <h3>Two skeletons</h3>
+  <p>The frame is the board's skeleton. <b>stack</b> puts the header on top, the visualisation in the middle band and the footer at the bottom. <b>beside</b> gives the model a full-height column (<code>split: "major"</code> 60%%, or <code>"half"</code>), its explanation the other. <code>mirror: true</code> swaps the sides; <code>header: "column"</code> turns the header into a persistent anchor column on the left.</p>
+  <div class="lays">%s%s</div>
+  <h3>Flows: how the visualisation holds its items</h3>
+  <p><b>one</b> model with its explanation (under, or beside with <code>flowSettings.explain: "beside"</code>); <b>across</b> 2 to 4 items in a row at one unit size, a relation between two, a control under each; <b>down</b> 2 to 4 cases read from one start line, each explanation beside its visual.</p>
+  <div class="lays">%s</div>
+  <h3>Slots, from board to part</h3>
+  <ol class="hier">
+    <li><b>Board</b><span>One screen of a lesson, drawn at 988 x 555 and 776 x 437, checked on a phone at 667 x 375. One idea, one claim.</span></li>
+    <li><b>Frame</b><span>The skeleton: stack or beside.</span></li>
+    <li><b>Zone</b><span>Header, visualisation, footer: one job each.</span></li>
+    <li><b>Flow</b><span>one, across or down: how the visualisation holds its items.</span></li>
+    <li><b>Slot</b><span><code>header</code>, <code>v1</code>-<code>v4</code> (visuals), <code>e1</code>-<code>e4</code> (their explanations), <code>c1</code>-<code>c4</code> (controls), <code>relation</code>, <code>footer</code>. Each vK, eK, cK and relation holds one component; header and footer hold several.</span></li>
+    <li><b>Component</b><span>The piece itself. Mark the one the board is about <code>focus: true</code>.</span></li>
+    <li><b>Part</b><span>A named piece inside a component. Steps, states and moves point at parts.</span></li>
+  </ol>
+  <h3>Zones over the narration</h3>
+  <p>The zones arrive in reading order as Max speaks, on one board with no cuts: the header first, so the learner knows what the visual is about; then the visualisation, built step by step; the footer only when its cue is spoken. A later state arrives by a move, never by a new board. An anchor (<code>anchor: true</code>) keeps its place, size and colour until its beat ends, and nothing glides after a step comes to rest.</p>
+  <h3>Layout catalogue</h3>
+  <p>A preset names a whole layout in one word: frame, flow, settings and which slot each role takes. Write <code>"preset": "pair"</code> and the slots follow. Each preset also maps the older layout ids (S01, D03, M04 and the rest), so an older board loads unchanged.</p>
+  <div class="lays">%s</div>
+  <h3>Fill and reading load</h3>
+  <p>The focus model fills its room: a content board's fullest step uses at least the share of the usable height below, so a model never floats small in an empty board. A one-line model (a number line, a strip, an expression) has a lower floor: it cannot fill a tall room honestly. Words per board, items and steps in view are set by the band.</p>
+  <table class="dt"><tr><th>Board kind</th><th>Fill of the usable height</th><th>One-line models</th></tr>%s</table>
+  <h3>Fit without shrinking the rules</h3>
+  <div class="grid3">
+    <div class="box"><h4>Type never steps down</h4><p>Each component is drawn at its least box, the one it gets when everything it shares the board with is in view, so type never shrinks as zones come and go. Numbers may shrink to fit a cell, down to 12; words never shrink.</p></div>
+    <div class="box"><h4>A model always fits its slot</h4><p>A maths model that runs past its slot is scaled whole until it fits; its words shrink with it, and the text floor and hit size are still measured on the result.</p></div>
+    <div class="box"><h4>Touch is sized on screen</h4><p>Hit areas are set by the band in screen pixels after the board's scale, so a tap target never falls below the band's size on a phone.</p></div>
+  </div>
+""" % (LJ["board"]["width"], LJ["board"]["height"], z_rows, legend, skel, beside, flows, pres, fill_rows)
+
+
+ST_SAYS = {
+    "default": ("Functional", "You can use this", "Its tint, border and edge", "nothing (the rest state)"),
+    "emphasis": ("Functional", "Enabled, and the one to use now", "Brighter: the face steps up one stop, its border takes the colour stop", '<code>state: "emphasis"</code>'),
+    "muted": ("Functional", "Enabled, not the one now", "Grey face and edge, dark label, still readable and pressable", '<code>state: "muted"</code>'),
+    "selected": ("Functional", "You chose this", "The selection blue border; the edge is spent", "the learner, or <code>state</code>"),
+    "disabled": ("Functional", "Not available now", "Pale neutral face, faint label; no hover or press", '<code>state: "disabled"</code>'),
+    "attention": ("Learning", "Look here, do this next", "The element as it rests, a gold ring a uniform gap out, pulsing twice; one per step", '<code>state: "attention"</code>, a hint'),
+    "complete": ("Learning", "Done, seen, counted", "Its light tint, a border and a tick in its own colour stop; inert", '<code>state: "complete"</code>'),
+    "correct": ("Learning", "Right", "Light green tint, green border, a tick; no edge", "the verdict (judge)"),
+    "wrong": ("Learning", "Not yet", "Light red tint, red border, a cross; kept until solved", "the verdict (judge)"),
+    "revealed": ("Learning", "This was the answer", "Correct with a dashed edge, on the answer the learner did not pick", "show-it, at the end of the ladder"),
+    "highlight": ("Learning", "This one is the idea, now", "The gold tint as its own fill (a face keeps its border and edge); bare words get the tint behind them. Released when Max moves on", '<code>move: "highlight"</code> (a move, not a state)'),
+}
+EL_NAME = {"group": "Container · group", "surface": "Surface", "card": "Card", "figure": "Image · figure", "tap-pill": "Tap pill", "option": "Answer option",
+           "field": "Field · blank", "pad": "Pad", "button": "Button", "slider": "Slider", "counter": "Counter", "text": "Text"}
+
+
+def dimg(d, w=None):
+    return '<img loading="lazy" src="img/d-%s-light.png" alt="%s"%s>' % (e(d["id"]), e(d["caption"]), ' style="max-width:%dpx"' % w if w else "")
+
+
+def states_page():
+    rows = "".join('<tr><td>%s</td><td><span class="st st-%s">%s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+        e(v[0]), e(k), e(k), e(v[1]), e(v[2]), v[3]) for k, v in ST_SAYS.items())
+    by = {}
+    for d in DEM["demos"]:
+        by.setdefault(d["set"], []).append(d)
+    els = []
+    for el, m in DEM["stateMeta"].items():
+        ds = {d["caption"].split(" ")[0]: d for d in by.get("state-" + el, [])}
+        cell = lambda name, d: '<figure class="sc">%s<figcaption>%s</figcaption></figure>' % (dimg(d), e(name))
+        func = [cell(s, ds[s]) for s in dict.fromkeys(["default"] + m["functional"]) if s in ds]
+        if "tappable" in ds:
+            func.append(cell("tappable (border + edge)", ds["tappable"]))
+        learn = [cell(s, ds[s]) for s in m["learning"] if s in ds] + ([cell("highlight (move)", ds["highlight"])] if "highlight" in ds else [])
+        conds = [c for c in m["conditions"] if not c.startswith("tappable")]
+        judged = {"self": "judged on itself (tick or cross on its corner)", "slot": "judged in its outcome slot, never painted green or red itself", "none": "never judged"}[m["judged"]]
+        els.append('<div class="elrow"><div class="elhead"><h4>%s</h4><p>%s</p><small>Drawn with <code>%s</code>. It is %s.%s</small></div>'
+                   '<div class="fold"><span class="foldname">Functional</span><div class="strip">%s</div></div>'
+                   '<div class="fold"><span class="foldname">Learning</span><div class="strip">%s</div></div></div>' % (
+                       e(EL_NAME.get(el, el)), e(m["about"]), e(m["comp"]), e(judged),
+                       (" Conditions: %s." % e("; ".join(conds))) if conds else "", "".join(func), "".join(learn)))
+    return """
+  <span class="eyebrow">States</span>
+  <h2>Eleven names. No improvised treatments.</h2>
+  <p class="lede">Components never paint their own states. A step sets a state on a part, and the runtime paints it the same way on every element, in both themes. An element takes only the states chapter 06 lists for it; any other is refused by the check before a board is drawn.</p>
+  <h3>The states playbook: two folds</h3>
+  <p>Functional states say what the learner can do with an element. Learning states pair an element with a mark to carry a teaching moment: a ring, a tick or cross on its corner, a border in a judged hue, a gold tint. A functional state never carries a learning meaning, and a learning state never changes what the learner can do, except that a judged answer is settled. Interaction conditions (hover, pressed, dragged) are drawn by the runtime as the learner acts, only on the component a learner step is asking for.</p>
+  <table class="dt"><tr><th>Fold</th><th>State</th><th>Says</th><th>Drawn as</th><th>Set by</th></tr>%s</table>
+  <h3>States by element</h3>
+  <p>Every picture below is the runtime drawing one component with one state set on it (<code>board.setState</code>), cropped. The attention ring is held still here; on a board it pulses twice.</p>
+  <div class="els">%s</div>
+""" % (rows, "".join(els))
+
+
+BLOCK_SETS = [
+    ("b-surfaces", "Surfaces", "A tint layered under visual elements: the foundation layer for highlight, structure and grouping. Read-only on its own; a surface that can be tapped (<code>kind: \"tappable\"</code>) gains a border and an edge. A group (<code>kind: \"group\"</code>) takes a lighter tint, close to the background, so it reads as a grouping and not an object. A group that <b>holds</b> components (<code>holds: [ids]</code>) is drawn behind them and takes no room of its own. The focus frame is a surface too: violet behind the work, gold among groups, a ring when it asks for an action now."),
+    ("b-pills", "Text pills and tap pills", "A text pill names a word, term or value on a tint: read-only. A tap pill adds a border and an edge: tap it to choose, move or open it. An expression's terms become tap pills with <code>tappable: true</code>. Tap pill states keep one language everywhere: selected is a blue border with the edge spent; correct and wrong tint it green or red with a tick or cross, and the edge goes."),
+    ("b-options", "Multiple choice", "An answer option is a tap pill with a white face: the same border, the same deep bottom edge and the same states, so it reads as pressable without competing with the question. Selecting gives it the blue selection border and spends its edge; feedback tints it green with a tick or red with a cross; a wrong choice stays marked until the question is solved, and the answer is revealed with a dashed edge when the learner runs out of tries. Max asks the question: the stem is not printed on the board."),
+    ("b-cards", "Cards and callouts", "A card is a self-contained surface on one subject that the learner acts on as a whole: a tint with a clear border and a deeper edge. Selected takes the selection blue; emphasis brightens it; disabled turns neutral and fades its contents. Callouts put a fact, a pointer or someone's claim on the board; a card-turn hides an answer behind a flip."),
+    ("b-buttons", "Buttons", "The most visually focused block, for learning actions: check, fold, flip, reveal, replay, retry, a maths operation. A solid face and always a darker bottom edge; a square for a single symbol. Primary is the solid colour; secondary its light tint. Violet by default; another hue only where the board anchors it (<code>hue</code>), as when a + belongs to a coloured quantity. Muted and disabled are the same grey in every hue. A button is judged in its outcome slot, never painted green or red."),
+    ("b-textforms", "Text forms", "A piece of text can rise through these forms as the teaching needs it, without changing its words. Each step adds one building block: weight in the hue (<code>{{anchor}}</code>), the gold highlight (<code>[[highlight]]</code>), a tint (text pill), a border and edge (tap pill), a definition. The attention ring can sit around any of them."),
+    ("b-blanks", "Blanks and fields", "An expression with its answer as a blank sets the context, written large at the figure step. A blank waits in a line with a lead, takes a whole number, a fraction or a mixed number, and is judged on itself. Two blanks in one line fill in order from one pad: the first not yet right takes emphasis."),
+    ("b-pads", "Pads", "The keys that fill a blank, a field or their own box. Modes for whole numbers, decimals, fractions and mixed numbers. A pad takes keys only while its question is open: before and after, its keys rest disabled."),
+    ("b-sliders", "Sliders, counters and switches", "Controls that set a value. A slider drags along a track, with markers, labels or a counter readout; a counter steps up and down, and at a limit only that key rests; a switch turns one thing on or off. Each is judged in its outcome slot."),
+    ("b-lists", "Lists and tables", "Words in rows: bullets, steps, a checklist with done items ticked, a grid with a missing value, key and value pairs."),
+]
+BLOCK_TABLE = [
+    ("Surface", "surface.block", "Structure, grouping, a highlight behind elements", "A tint: read-only. Border and edge: the whole surface can be tapped"),
+    ("Group", "surface.block kind group", "Holding a set of controls or content as one block", "A lighter tint, close to the background; holds: [ids] draws it behind them"),
+    ("Text pill", "pill.text", "A word, term or value named on the board", "A tint behind the text: read-only"),
+    ("Tap pill", "pill.tap", "Choices, draggable options, expanding terms, scaffolds", "Tint, border and edge: tap it"),
+    ("Answer option", "option.set", "One choice in a multiple-choice set", "A tap pill with a white face: border and edge"),
+    ("Card", "surface.block kind card", "A self-contained subject acted on as a whole", "Tint, clear border, deeper edge"),
+    ("Button", "button.action", "Learning actions; a maths operation", "A solid face and a deeper edge: do this now"),
+    ("Field", "blank.slot, input.box", "A box the learner fills", "A white box with a dashed edge while it waits"),
+    ("Pad", "pad.keys", "The keys that fill a box", "Raised keys; a put key and a remove key"),
+    ("Slider, counter, switch", "slider, counter.step, toggle.switch", "Setting a value", "A track and a thumb; two keys and a value; a switch"),
+    ("Text", "text.line, maths-text, list, table", "Words and notation on the board", "Its role on the type ladder; never a panel"),
+]
+
+
+def icons_html():
+    ic = load("base/icons.json")
+    g, sw = ic.get("grid", 20), ic.get("stroke", 2.6)
+    cards = "".join(
+        '<figure class="ico"><svg viewBox="0 0 %d %d" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '<figcaption><b>%s</b><code>data-icon="%s"</code><span>%s</span></figcaption></figure>' % (g, g, e(v["d"]), sw, e(k), e(k), e(v.get("use", ""))) for k, v in ic["icons"].items())
+    return """<h3 id="b-icons">Icons</h3>
+  <p>Every icon ccr draws lives in one file, <code>base/icons.json</code>: a single round-capped stroke of one thickness (%s on a %d grid), drawn in the colour of the text around it. Components never draw their own. The tick on the pad's put-in key is the same tick as the verdict badge, the outcome slot, a checklist and a completed line: there is only one tick. In a component, name it: <code>&lt;span class="ccr-icon" data-icon="tick"&gt;</code>.</p>
+  <div class="icos">%s</div>""" % (sw, g, cards)
+
+
+def blocks_page():
+    by = {}
+    for d in DEM["demos"]:
+        by.setdefault(d["set"], []).append(d)
+    secs = []
+    for sid, name, about in BLOCK_SETS:
+        figs = []
+        for d in by.get(sid, []):
+            spec = {k: v for k, v in (d["spec"] if isinstance(d["spec"], dict) else {"components": d["spec"]}).items() if k not in ("id", "slot")}
+            extra = []
+            if d.get("states"):
+                extra.append("states: " + ", ".join("%s%s %s" % (r.get("part", "whole"), ("[%s]" % r["index"]) if "index" in r else "", st) for r, st in d["states"]))
+            if d.get("moves"):
+                extra.append("move: " + ", ".join(m.get("move", "") for m in d["moves"]))
+            wide = ""
+            try:
+                with open(os.path.join(ROOT, "guide/img/d-%s-light.png" % d["id"]), "rb") as fh:
+                    hd = fh.read(24)
+                pw, ph = int.from_bytes(hd[16:20], "big"), int.from_bytes(hd[20:24], "big")
+                wide = " w3" if pw / ph > 4.2 else (" w2" if pw / ph > 2.4 else "")
+            except OSError:
+                pass
+            figs.append('<figure class="dm%s">%s<figcaption><b>%s</b><details><summary>spec</summary><pre class="snip">%s%s</pre></details></figcaption></figure>' % (
+                wide, dimg(d), e(d["caption"]), e(json.dumps(spec, ensure_ascii=False)), ("\n" + e("; ".join(extra))) if extra else ""))
+        secs.append('<h3 id="%s">%s</h3><p>%s</p><div class="dms">%s</div>' % (e(sid), e(name), about, "".join(figs)))
+    table = "".join("<tr><td><b>%s</b></td><td><code>%s</code></td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)
+    toc = "".join('<a href="#%s">%s</a>' % (e(sid), e(n)) for sid, n, _ in BLOCK_SETS)
+    return """
+  <span class="eyebrow">Components</span>
+  <h2>The vocabulary, already built.</h2>
+  <p class="lede">The everyday pieces every board is made from. Each demonstration below is the runtime drawing a one-line spec: open <b>spec</b> under any picture to copy it. They are a workbench, not one teaching board; the one-focus and density rules apply within a board.</p>
+  <h3>Building blocks: surfaces, pills, options, cards, buttons</h3>
+  <p>Each block is a tint, a border, an edge and a ring, used for one job each. Every block is violet by default; another hue only where the board anchors one (<code>hue</code>), and gold only to highlight one element now.</p>
+  <table class="dt"><tr><th>Block</th><th>In a spec</th><th>Use it for</th><th>Reads as</th></tr>%s</table>
+  <div class="grid3" style="margin-top:18px">
+    <div class="box"><h4>1 · Name the block</h4><p>A component is <code>type</code> and <code>variant</code>, in a <code>slot</code>: <code>{"type": "option", "variant": "set", "slot": "footer"}</code>. The look comes with it.</p></div>
+    <div class="box"><h4>2 · Fill its values</h4><p>Only the values on its menu, each with bounds the check enforces: the options, the label, the mode. No CSS, colours or sizes.</p></div>
+    <div class="box"><h4>3 · Let steps drive it</h4><p>A learner step names the verb and the part (<code>choose</code> on <code>choice</code>); states and verdicts are painted by the runtime. Run <code>ccr check --render</code> to see it drawn.</p></div>
+  </div>
+  <div class="strandtoc" style="margin-top:22px">%s</div>
+  %s
+  %s
+  <h3>All building blocks</h3>
+  <p>Every building block in the library, with its kinds, what the learner can do with it and a spec to paste.</p>
+""" % (table, toc + '<a href="#b-icons">Icons</a>', "".join(secs), icons_html())
+
 prim, sysm = move_rows()
 MODELS, STRAND_TOC = models_by_strand()
 n_basic = sum(1 for c in cards if c["tier"] == "basic")
@@ -443,6 +688,7 @@ for k, val in {
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
     "N_WIDGETS": str(len(widgets)), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),
+    "LAYOUT_PAGE": layout_page(), "STATES_PAGE": states_page(), "BLOCKS_PAGE": blocks_page(),
     "FRAMES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["frames"].items()),
     "ZONES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["zones"].items()),
     "FLOWS": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["flows"].items()),

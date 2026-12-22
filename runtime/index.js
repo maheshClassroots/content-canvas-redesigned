@@ -13,7 +13,7 @@
 import { home } from './resolve.js';
 
 export const version = '0.1.0';
-const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints'];
+const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints', 'icons'];
 const ROOT = new URL('../', import.meta.url);
 
 const cache = { base: new Map(), comps: new Map() };

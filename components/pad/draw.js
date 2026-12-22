@@ -28,8 +28,8 @@ export const css = `
   font-size:var(--ccr-type-c-key);font-weight:var(--ccr-weight-c-key);line-height:var(--ccr-line-c-key);font-variant-numeric:tabular-nums}
 .ccr-pad-key[data-wide]{grid-column:1 / -1;width:auto}
 .ccr-pad-key[data-key="."]{font-size:calc(var(--ccr-type-c-key) * 1.3)}
-.ccr-pad-key svg{width:0.9em;height:0.9em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.ccr-pad-key[data-key="remove"]:not([data-state="disabled"]):not([data-state="muted"]) svg{stroke:var(--h-base)} /* remove is a number key with its x in the base hue (CC #906) */
+.ccr-pad-key .ccr-icon{width:0.9em;height:0.9em}
+.ccr-pad-key[data-key="remove"]:not([data-state="disabled"]):not([data-state="muted"]) .ccr-icon{color:var(--h-base)} /* remove is a number key with its x in the base hue (CC #906) */
 .ccr-pad-box{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;
   min-width:max(1.35em, var(--ccr-hit));min-height:max(1.35em, var(--ccr-hit));padding:0 0.22em;--p-radius:var(--ccr-radius-row);
   border-radius:var(--p-radius);font-size:var(--ccr-type-c-input);font-weight:var(--ccr-weight-c-input);line-height:var(--ccr-line-c-input);
@@ -40,13 +40,8 @@ export const css = `
 .ccr-pad-bar{display:block;align-self:stretch;height:calc(var(--ccr-stroke-border) * 1.5);margin:0 -0.1em;border-radius:var(--ccr-stroke-border);background:var(--ccr-ink)}
 `;
 
-const CROSS = 'M5 5 L15 15 M15 5 L5 15';
-const TICK = 'M4 10.5 L8.5 15 L16 5.5';
-
-function icon(ctx, d) {
-  const svg = ctx.s('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, ctx.s('path', { d, 'stroke-width': 2.6 }));
-  return svg;
-}
+// icons come from base/icons.json (the one tick, the one cross)
+const icon = (ctx, name) => ctx.h('span', { class: 'ccr-icon', 'data-icon': name, 'aria-hidden': 'true' });
 
 export function draw(ctx) {
   const { mode = 'whole', digits = 4, answer = '', blank = '', point = 'none' } = ctx.values;
@@ -93,8 +88,8 @@ export function draw(ctx) {
   };
   for (const d of '1234567890') key(d, d, 'digit', 'key');
   if (mode === 'decimal') key('.', '.', 'decimal', 'key', { name: 'decimal point' });
-  key('remove', icon(ctx, CROSS), 'remove', 'key', { name: 'remove' });
-  key('put', icon(ctx, TICK), 'put', 'key-put', { name: 'put in', wide: mode === 'decimal' });
+  key('remove', icon(ctx, 'cross'), 'remove', 'key', { name: 'remove' });
+  key('put', icon(ctx, 'tick'), 'put', 'key-put', { name: 'put in', wide: mode === 'decimal' });
   panel.append(grid);
   wrap.append(panel);
   ctx.el.append(wrap);

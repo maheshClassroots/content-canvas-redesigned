@@ -153,6 +153,35 @@ figure{margin:0}
 table.dt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 16px}table.dt th,table.dt td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line,#ddd)}
 .vars .when{display:block;margin-top:4px}.vars .when i{font-style:normal;font-weight:700}.vars .aff{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--surface2,#eee)}
 tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-child(3){font-weight:700}
+
+/* layout diagrams (solved by runtime/layout.js) */
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin:14px 0 8px}
+.lay{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow)}.lay svg{width:100%;display:block}
+.lay figcaption{font-size:14px;margin-top:8px}.lay figcaption b{color:var(--ink)}.lay figcaption span{display:block;color:var(--body);margin-top:3px}
+.lb{fill:var(--room);stroke:var(--line2);stroke-width:2}.lp{fill:color-mix(in srgb,var(--muted) 22%,transparent)}
+.lz{stroke-width:3;fill:none}.lz-h{stroke:var(--o-base)}.lz-v{stroke:var(--b-base)}.lz-f{stroke:#C2185B}
+html[data-theme=dark] .lz-f{stroke:#F48FB1}
+.ls{font:700 30px Roboto,sans-serif;fill:var(--muted)}.ln{fill:var(--ink)}.lnn{font:800 24px Roboto,sans-serif;fill:var(--surface);text-anchor:middle}
+.lleg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;margin:10px 0 4px}.lk{display:inline-block;width:22px;height:14px;border-radius:4px;border:3px solid;margin-right:-8px}
+.lk-h{border-color:var(--o-base)}.lk-v{border-color:var(--b-base)}.lk-f{border-color:#C2185B}.lnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-weight:800;font-size:12px;margin-right:-8px}
+/* states by element (drawn by the runtime) */
+.els{display:grid;gap:18px;margin-top:14px}
+.elrow{background:var(--surface);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);display:grid;grid-template-columns:210px 1fr;gap:6px 20px}
+.elhead{grid-row:span 2}.elhead h4{font-size:18px}.elhead p{margin:4px 0;font-size:15px}.elhead small{display:block;font-weight:500;line-height:1.45}
+.fold{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:start}.foldname{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding-top:8px}
+.strip{display:flex;flex-wrap:wrap;gap:10px}.sc{background:var(--room);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:96px}
+.sc img{max-height:64px;max-width:170px;display:block}.sc figcaption{font-size:12px;font-weight:700;color:var(--body);margin-top:4px;text-align:center}
+/* building block demos */
+.dms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:12px 0 22px}
+.dm{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.dm>img{background:var(--room);width:100%;height:150px;object-fit:contain;padding:10px;box-sizing:border-box;border-bottom:1px solid var(--line)}
+.dm.w2{grid-column:span 2}.dm.w3{grid-column:span 3}.dm.w2>img,.dm.w3>img{height:170px}
+.dm figcaption{padding:10px 12px;font-size:14px}.dm figcaption b{color:var(--ink);display:block}.dm summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--v-base);margin-top:4px}
+.icos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:12px 0 22px}
+.ico{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;gap:14px;align-items:flex-start}
+.ico svg{flex:none;width:44px;height:44px;color:var(--ink);background:var(--room);border-radius:12px;padding:8px;box-sizing:border-box}
+.ico figcaption{font-size:13px}.ico b{display:block;font-size:15px;color:var(--ink)}.ico code{font-size:12px}.ico span{display:block;margin-top:4px;color:var(--body)}
+@media (max-width:980px){.elrow{grid-template-columns:1fr}.fold{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -304,19 +333,8 @@ tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-c
 </section>
 
 <section id="layout">
-  <span class="eyebrow">Layout</span>
-  <h2>A fixed board, solved for you</h2>
-  <p class="lede">Every screen is one board of a fixed size. You say what goes in it and in which zone; the system solves every box. You never place anything by pixels.</p>
-  <h3>The hierarchy</h3>
-  <ol class="hier">
-    <li><b>Board</b><span>One screen of a lesson, drawn at 988 x 555 and 776 x 437, checked on a phone at 667 x 375. It holds one idea and one claim.</span></li>
-    <li><b>Frame</b><span>The board's skeleton. {{FRAMES}}</span></li>
-    <li><b>Zone</b><span>A band of the frame with one job. {{ZONES}}</span></li>
-    <li><b>Flow</b><span>How the visual zone holds its items. {{FLOWS}}</span></li>
-    <li><b>Slot</b><span>A named place in a zone: <code>header</code>, <code>v1</code> (visual), <code>e1</code> (its explanation), <code>c1</code>, <code>footer</code>. A component sits in one slot.</span></li>
-    <li><b>Component</b><span>The piece itself: a model, text, an answer set. See Components.</span></li>
-    <li><b>Part</b><span>A named piece inside a component (a piece of a bar, a tick on a line). Steps, states and moves point at parts.</span></li>
-  </ol>
+{{LAYOUT_PAGE}}
+  <h3>The basic approach</h3>
   <div class="grid2">
     <div class="boardmap">
       <div class="z hz">header<small>context: title, statement, step</small></div>
@@ -357,10 +375,7 @@ tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-c
 </section>
 
 <section id="states">
-  <span class="eyebrow">States</span>
-  <h2>States and feedback</h2>
-  <p class="lede">Components never paint their own states. You set a state on a part, and the system paints it the same way everywhere.</p>
-  <ul class="states">{{STATES}}</ul>
+{{STATES_PAGE}}
     <h3>Terms</h3>
   <dl class="terms">
     <dt>State</dt><dd>One of a few names a part can be in. A part is in exactly one at a time.</dd>
@@ -420,9 +435,7 @@ tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-c
 </section>
 
 <section id="blocks">
-  <span class="eyebrow">Components</span>
-  <h2>Building blocks</h2>
-  <p class="lede">The everyday pieces every screen is made from: words, answer buttons, keypads and frames. You choose them and fill them in; how they look is already decided.</p>
+{{BLOCKS_PAGE}}
   <div id="blocks-list">{{BLOCKS}}</div>
 </section>
 

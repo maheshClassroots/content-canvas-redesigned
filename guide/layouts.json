@@ -1,0 +1,1359 @@
+{
+ "presets": [
+  {
+   "id": "stage",
+   "intent": "one model leads; the result label under it",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      760,
+      368
+     ],
+     "n": 1
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 2
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 15
+  },
+  {
+   "id": "pair",
+   "intent": "two models of the same quantity, or compared, with the relation between them",
+   "frame": "stack",
+   "flow": "across",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      320,
+      368
+     ],
+     "n": 1
+    },
+    {
+     "slot": "relation",
+     "box": [
+      422,
+      166,
+      80,
+      84
+     ],
+     "n": 2
+    },
+    {
+     "slot": "v2",
+     "box": [
+      522,
+      24,
+      320,
+      368
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 9
+  },
+  {
+   "id": "row",
+   "intent": "a row of 2-4 pictures or models, each its own choice, a lettered option under each optional",
+   "frame": "stack",
+   "flow": "across",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      175,
+      264
+     ],
+     "n": 1
+    },
+    {
+     "slot": "c1",
+     "box": [
+      82,
+      308,
+      175,
+      84
+     ],
+     "n": 2
+    },
+    {
+     "slot": "v2",
+     "box": [
+      277,
+      24,
+      175,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "c2",
+     "box": [
+      277,
+      308,
+      175,
+      84
+     ],
+     "n": 4
+    },
+    {
+     "slot": "v3",
+     "box": [
+      472,
+      24,
+      175,
+      264
+     ],
+     "n": 5
+    },
+    {
+     "slot": "c3",
+     "box": [
+      472,
+      308,
+      175,
+      84
+     ],
+     "n": 6
+    },
+    {
+     "slot": "v4",
+     "box": [
+      667,
+      24,
+      175,
+      264
+     ],
+     "n": 7
+    },
+    {
+     "slot": "c4",
+     "box": [
+      667,
+      308,
+      175,
+      84
+     ],
+     "n": 8
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 9
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 10
+  },
+  {
+   "id": "cases",
+   "intent": "cases or steps that share one start line, read down",
+   "frame": "stack",
+   "flow": "down",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      77
+     ],
+     "n": 2
+    },
+    {
+     "slot": "v2",
+     "box": [
+      82,
+      225,
+      760,
+      77
+     ],
+     "n": 3
+    },
+    {
+     "slot": "v3",
+     "box": [
+      82,
+      322,
+      760,
+      77
+     ],
+     "n": 4
+    },
+    {
+     "slot": "v4",
+     "box": [
+      82,
+      419,
+      760,
+      77
+     ],
+     "n": 5
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 6
+  },
+  {
+   "id": "beside",
+   "intent": "the model holds one column full height; its explanation the other",
+   "frame": "beside",
+   "flow": "one",
+   "frameSettings": {
+    "split": "major"
+   },
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      556,
+      24,
+      334,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      34,
+      24,
+      502,
+      472
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      556,
+      128,
+      334,
+      368
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 15
+  },
+  {
+   "id": "readout",
+   "intent": "a model the learner changes with a control, one readout",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      56
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      308,
+      760,
+      84
+     ],
+     "n": 3
+    },
+    {
+     "slot": "c1",
+     "box": [
+      82,
+      204,
+      760,
+      84
+     ],
+     "n": 4
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 5
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 4
+  },
+  {
+   "id": "ask",
+   "intent": "the question on its model, then the answer area in the footer",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      760,
+      264
+     ],
+     "n": 1
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      308,
+      760,
+      84
+     ],
+     "n": 2
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 14
+  },
+  {
+   "id": "working",
+   "intent": "lines of working born from the line above; a multi-step problem with a knowns rail",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      160
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      308,
+      760,
+      84
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 5
+  },
+  {
+   "id": "scene",
+   "intent": "the story's object built as it is told, the clue under it, the working beside",
+   "frame": "beside",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      34,
+      24,
+      418,
+      368
+     ],
+     "n": 1
+    },
+    {
+     "slot": "e1",
+     "box": [
+      472,
+      24,
+      418,
+      472
+     ],
+     "n": 2
+    },
+    {
+     "slot": "c1",
+     "box": [
+      34,
+      412,
+      418,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 3
+  },
+  {
+   "id": "page",
+   "intent": "words-only structural board: title with prose, list, table or definition",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 13
+  },
+  {
+   "id": "recap",
+   "intent": "what was learned: ticked list, neutral completion markers, one action",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 3
+  },
+  {
+   "id": "feedback",
+   "intent": "after judgement: the verdict, the kept wrong attempt beside the right one, why, retry or show",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ],
+   "aliases": 3
+  }
+ ],
+ "skeletons": [
+  {
+   "caption": "Stack, one: the default",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      160
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      308,
+      760,
+      84
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Stack, one, explanation beside",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {
+    "explain": "beside"
+   },
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      444,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      546,
+      128,
+      296,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "No header: the visual takes its room",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      760,
+      264
+     ],
+     "n": 1
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      308,
+      760,
+      84
+     ],
+     "n": 2
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "No footer: a control under the model",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      760,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "c1",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 3
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Across: two compared, the relation between",
+   "frame": "stack",
+   "flow": "across",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      320,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "relation",
+     "box": [
+      422,
+      218,
+      80,
+      84
+     ],
+     "n": 3
+    },
+    {
+     "slot": "v2",
+     "box": [
+      522,
+      128,
+      320,
+      264
+     ],
+     "n": 4
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 5
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Across: a row of three, a control under each",
+   "frame": "stack",
+   "flow": "across",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      24,
+      240,
+      264
+     ],
+     "n": 1
+    },
+    {
+     "slot": "c1",
+     "box": [
+      82,
+      308,
+      240,
+      84
+     ],
+     "n": 2
+    },
+    {
+     "slot": "v2",
+     "box": [
+      342,
+      24,
+      240,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "c2",
+     "box": [
+      342,
+      308,
+      240,
+      84
+     ],
+     "n": 4
+    },
+    {
+     "slot": "v3",
+     "box": [
+      602,
+      24,
+      240,
+      264
+     ],
+     "n": 5
+    },
+    {
+     "slot": "c3",
+     "box": [
+      602,
+      308,
+      240,
+      84
+     ],
+     "n": 6
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 7
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Down: cases from one start line",
+   "frame": "stack",
+   "flow": "down",
+   "frameSettings": {},
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      82,
+      128,
+      444,
+      109
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      546,
+      128,
+      296,
+      109
+     ],
+     "n": 3
+    },
+    {
+     "slot": "v2",
+     "box": [
+      82,
+      257,
+      444,
+      109
+     ],
+     "n": 4
+    },
+    {
+     "slot": "e2",
+     "box": [
+      546,
+      257,
+      296,
+      109
+     ],
+     "n": 5
+    },
+    {
+     "slot": "v3",
+     "box": [
+      82,
+      387,
+      444,
+      109
+     ],
+     "n": 6
+    },
+    {
+     "slot": "e3",
+     "box": [
+      546,
+      387,
+      296,
+      109
+     ],
+     "n": 7
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Beside, major: the model full height",
+   "frame": "beside",
+   "flow": "one",
+   "frameSettings": {
+    "split": "major"
+   },
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      556,
+      24,
+      334,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      34,
+      24,
+      502,
+      472
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      556,
+      128,
+      334,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      556,
+      412,
+      334,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Beside, half",
+   "frame": "beside",
+   "flow": "one",
+   "frameSettings": {
+    "split": "half"
+   },
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      472,
+      24,
+      418,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      34,
+      24,
+      418,
+      472
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      472,
+      128,
+      418,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      472,
+      412,
+      418,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Beside, mirrored: the model on the right",
+   "frame": "beside",
+   "flow": "one",
+   "frameSettings": {
+    "split": "major",
+    "mirror": true
+   },
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      34,
+      24,
+      334,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      388,
+      24,
+      502,
+      472
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      34,
+      128,
+      334,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      34,
+      412,
+      334,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Anchor column: the header holds the left column",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {
+    "header": "column"
+   },
+   "flowSettings": {},
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      34,
+      218,
+      240,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      294,
+      24,
+      596,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      294,
+      308,
+      596,
+      84
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      294,
+      412,
+      596,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  },
+  {
+   "caption": "Explanation beside, mirrored",
+   "frame": "stack",
+   "flow": "one",
+   "frameSettings": {
+    "mirror": true
+   },
+   "flowSettings": {
+    "explain": "beside"
+   },
+   "boxes": [
+    {
+     "slot": "header",
+     "box": [
+      82,
+      24,
+      760,
+      84
+     ],
+     "n": 1
+    },
+    {
+     "slot": "v1",
+     "box": [
+      398,
+      128,
+      444,
+      264
+     ],
+     "n": 2
+    },
+    {
+     "slot": "e1",
+     "box": [
+      82,
+      128,
+      296,
+      264
+     ],
+     "n": 3
+    },
+    {
+     "slot": "footer",
+     "box": [
+      82,
+      412,
+      760,
+      84
+     ],
+     "n": 4
+    }
+   ],
+   "board": [
+    924,
+    519.75
+   ]
+  }
+ ]
+}

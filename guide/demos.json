@@ -1,0 +1,4298 @@
+{
+ "stateMeta": {
+  "group": {
+   "about": "Holds related things as one block",
+   "functional": [
+    "default",
+    "muted"
+   ],
+   "learning": [
+    "attention"
+   ],
+   "conditions": [
+    "tappable: border + edge"
+   ],
+   "judged": "none",
+   "missing": [],
+   "comp": "surface.block"
+  },
+  "surface": {
+   "about": "A tint under content: highlight, structure",
+   "functional": [
+    "default",
+    "emphasis",
+    "disabled",
+    "muted"
+   ],
+   "learning": [
+    "attention",
+    "complete",
+    "correct",
+    "wrong"
+   ],
+   "conditions": [
+    "tappable: border + edge"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "surface.block"
+  },
+  "card": {
+   "about": "A self-contained subject, acted on whole",
+   "functional": [
+    "default",
+    "emphasis",
+    "selected",
+    "disabled",
+    "muted"
+   ],
+   "learning": [
+    "attention",
+    "complete",
+    "correct",
+    "wrong"
+   ],
+   "conditions": [
+    "pressed"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "surface.block"
+  },
+  "figure": {
+   "about": "A model or picture on the stage",
+   "functional": [
+    "default",
+    "muted",
+    "emphasis",
+    "disabled"
+   ],
+   "learning": [
+    "attention",
+    "complete",
+    "correct",
+    "wrong",
+    "revealed"
+   ],
+   "conditions": [],
+   "judged": "self",
+   "missing": [
+    "selected"
+   ],
+   "comp": "fraction.bar"
+  },
+  "tap-pill": {
+   "about": "A term or choice the learner taps",
+   "functional": [
+    "default",
+    "emphasis",
+    "selected",
+    "disabled"
+   ],
+   "learning": [
+    "attention",
+    "complete",
+    "correct",
+    "wrong"
+   ],
+   "conditions": [
+    "hover",
+    "pressed",
+    "dragged: lifted, shadow",
+    "dropped: rests, edge back"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "pill.tap"
+  },
+  "option": {
+   "about": "One choice in a set (state on the middle one)",
+   "functional": [
+    "default",
+    "selected",
+    "disabled"
+   ],
+   "learning": [
+    "attention",
+    "complete",
+    "correct",
+    "wrong",
+    "revealed"
+   ],
+   "conditions": [
+    "hover",
+    "pressed"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "option.set"
+  },
+  "field": {
+   "about": "A box the learner fills",
+   "functional": [
+    "default",
+    "disabled",
+    "emphasis"
+   ],
+   "learning": [
+    "attention",
+    "correct",
+    "wrong"
+   ],
+   "conditions": [
+    "not enabled: reads as a surface"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "blank.slot"
+  },
+  "pad": {
+   "about": "The keys that fill a box",
+   "functional": [
+    "default",
+    "disabled",
+    "emphasis"
+   ],
+   "learning": [
+    "attention",
+    "correct",
+    "wrong"
+   ],
+   "conditions": [
+    "typing: the pad beside the box",
+    "pressed: a key travels down its edge",
+    "filled",
+    "written: the settled answer"
+   ],
+   "judged": "self",
+   "missing": [],
+   "comp": "pad.keys"
+  },
+  "button": {
+   "about": "A learning action",
+   "functional": [
+    "default",
+    "emphasis",
+    "muted",
+    "disabled"
+   ],
+   "learning": [
+    "attention",
+    "complete"
+   ],
+   "conditions": [
+    "hover: face one step lighter",
+    "pressed: face two steps lighter, edge spent",
+    "muted hover: brighter grey"
+   ],
+   "judged": "slot",
+   "missing": [],
+   "comp": "button.action"
+  },
+  "slider": {
+   "about": "A value set by dragging",
+   "functional": [
+    "default",
+    "emphasis",
+    "muted",
+    "disabled"
+   ],
+   "learning": [
+    "attention"
+   ],
+   "conditions": [
+    "dragged"
+   ],
+   "judged": "slot",
+   "missing": [],
+   "comp": "slider.plain"
+  },
+  "counter": {
+   "about": "A value stepped up and down",
+   "functional": [
+    "default",
+    "emphasis",
+    "muted",
+    "disabled"
+   ],
+   "learning": [
+    "attention"
+   ],
+   "conditions": [
+    "at a limit: only that key disables"
+   ],
+   "judged": "slot",
+   "missing": [],
+   "comp": "counter.step"
+  },
+  "text": {
+   "about": "Words on the board",
+   "functional": [
+    "default",
+    "emphasis",
+    "muted"
+   ],
+   "learning": [
+    "complete"
+   ],
+   "conditions": [],
+   "judged": "none",
+   "missing": [],
+   "comp": "text.line"
+  }
+ },
+ "demos": [
+  {
+   "set": "state-group",
+   "id": "s-group-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "group",
+     "label": "1  4  2  8"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-group",
+   "id": "s-group-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "group",
+     "label": "1  4  2  8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-group",
+   "id": "s-group-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "group",
+     "label": "1  4  2  8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-group",
+   "id": "s-group-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "group",
+     "label": "1  4  2  8"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-group",
+   "id": "s-group-tappable",
+   "caption": "tappable (condition)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "tappable",
+     "label": "1  4  2  8"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-surface",
+   "id": "s-surface-tappable",
+   "caption": "tappable (condition)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "label": "Equal parts",
+     "kind": "tappable"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-selected",
+   "caption": "selected",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-card",
+   "id": "s-card-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-revealed",
+   "caption": "revealed",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "revealed"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-figure",
+   "id": "s-figure-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "fraction",
+    "variant": "bar",
+    "values": {
+     "numerator": 3,
+     "denominator": 4
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-selected",
+   "caption": "selected",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-tap-pill",
+   "id": "s-tap-pill-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-selected",
+   "caption": "selected",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-revealed",
+   "caption": "revealed",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "revealed"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-option",
+   "id": "s-option-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-field",
+   "id": "s-field-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-correct",
+   "caption": "correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-wrong",
+   "caption": "wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-pad",
+   "id": "s-pad-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-button",
+   "id": "s-button-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-slider",
+   "id": "s-slider-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-disabled",
+   "caption": "disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-attention",
+   "caption": "attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-counter",
+   "id": "s-counter-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "state-text",
+   "id": "s-text-default",
+   "caption": "default",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "state-text",
+   "id": "s-text-emphasis",
+   "caption": "emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-text",
+   "id": "s-text-muted",
+   "caption": "muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-text",
+   "id": "s-text-complete",
+   "caption": "complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "state-text",
+   "id": "s-text-highlight",
+   "caption": "highlight (move)",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-plain",
+   "caption": "Surface: tint only, read-only",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "plain",
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-tap",
+   "caption": "Tappable: border and edge",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "tappable",
+     "label": "Tap to open",
+     "size": "body"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-emph",
+   "caption": "Emphasis: brighter",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "tappable",
+     "label": "Tap to open",
+     "size": "body"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-att",
+   "caption": "Attention: the gold ring",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "tappable",
+     "label": "Tap to open",
+     "size": "body"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-hl",
+   "caption": "Highlight: gold, one element, now",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "plain",
+     "label": "Look at this part"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-group",
+   "caption": "Group: a lighter tint holding a set",
+   "spec": [
+    {
+     "id": "k",
+     "slot": "v1",
+     "type": "counter",
+     "variant": "step",
+     "values": {
+      "value": 4
+     }
+    },
+    {
+     "id": "g",
+     "slot": "e1",
+     "type": "surface",
+     "variant": "block",
+     "values": {
+      "kind": "group",
+      "holds": [
+       "k"
+      ]
+     }
+    }
+   ],
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-surf-holds",
+   "caption": "Group holding a model and its words (holds)",
+   "spec": [
+    {
+     "id": "m",
+     "slot": "v1",
+     "type": "fraction",
+     "variant": "bar",
+     "values": {
+      "numerator": 3,
+      "denominator": 4
+     }
+    },
+    {
+     "id": "t",
+     "slot": "e1",
+     "type": "text",
+     "variant": "line",
+     "values": {
+      "role": "body",
+      "text": "{{Three}} of four parts"
+     }
+    },
+    {
+     "id": "g",
+     "slot": "c1",
+     "type": "surface",
+     "variant": "block",
+     "values": {
+      "kind": "group",
+      "holds": [
+       "m",
+       "t"
+      ]
+     }
+    }
+   ],
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-focus-tint",
+   "caption": "Focus: a violet surface behind the work",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "focus-frame",
+    "variant": "frame",
+    "values": {
+     "label": "3 + 4 × 2"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-focus-gold",
+   "caption": "Focus among groups: gold",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "focus-frame",
+    "variant": "frame",
+    "values": {
+     "look": "gold",
+     "label": "3 + 4 × 2"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-surfaces",
+   "id": "b-focus-ring",
+   "caption": "Focus that asks for an action now: the ring",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "focus-frame",
+    "variant": "frame",
+    "values": {
+     "look": "ring",
+     "label": "3 + 4 × 2"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-text",
+   "caption": "Text pill: read-only",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "text",
+    "values": {
+     "label": "denominator"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-eyebrow",
+   "caption": "Eyebrow: a pill that names the topic",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "text",
+    "values": {
+     "label": "Fractions",
+     "eyebrow": true
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-hl",
+   "caption": "One term highlighted: gold",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "text",
+    "values": {
+     "label": "denominator"
+    }
+   },
+   "states": [],
+   "moves": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "c"
+     }
+    }
+   ]
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-tap",
+   "caption": "Tap pill: border and edge",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-expr",
+   "caption": "Tap pills in an expression",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "maths-text",
+    "variant": "expression",
+    "values": {
+     "items": [
+      "2",
+      "+",
+      "3/4"
+     ],
+     "tappable": true,
+     "context": true
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-selected",
+   "caption": "Tap pill, selected",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-correct",
+   "caption": "Tap pill, correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-wrong",
+   "caption": "Tap pill, wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-disabled",
+   "caption": "Tap pill, disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-emphasis",
+   "caption": "Tap pill, emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-pills",
+   "id": "b-pill-attention",
+   "caption": "Tap pill, attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "3/8"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-default",
+   "caption": "1 · Default: nothing chosen",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Sum of all data points",
+      "Number of data points",
+      "The largest data point"
+     ],
+     "surface": "raised"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-selected",
+   "caption": "2 · Selected: the blue border, edge spent",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Sum of all data points",
+      "Number of data points",
+      "The largest data point"
+     ],
+     "surface": "raised"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-wrong",
+   "caption": "3 · Wrong: red tint and cross, kept until solved",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Sum of all data points",
+      "Number of data points",
+      "The largest data point"
+     ],
+     "surface": "raised"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-correct",
+   "caption": "4 · Correct on the retry; the wrong one stays",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Sum of all data points",
+      "Number of data points",
+      "The largest data point"
+     ],
+     "surface": "raised"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "wrong"
+    ],
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 0
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-revealed",
+   "caption": "5 · Revealed: the answer shown after tries",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Sum of all data points",
+      "Number of data points",
+      "The largest data point"
+     ],
+     "surface": "raised"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 1
+     },
+     "wrong"
+    ],
+    [
+     {
+      "id": "c",
+      "part": "choice",
+      "index": 0
+     },
+     "revealed"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-box",
+   "caption": "Box options",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "1/2",
+      "1/3",
+      "1/4"
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-letter",
+   "caption": "Lettered options",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Picture A",
+      "Picture B"
+     ],
+     "badge": "letter"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-options",
+   "id": "b-opt-pictures",
+   "caption": "Picture options",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "option",
+    "variant": "set",
+    "values": {
+     "options": [
+      "Asha's",
+      "Ben's",
+      "Chen's"
+     ],
+     "pictures": [
+      "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='94.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E",
+      "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='88.1'%20y2='72.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='11.9'%20y2='72.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E",
+      "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='94.0'%20y2='50.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='94.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='6.0'%20y2='50.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E"
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-default",
+   "caption": "Card: active",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-selected",
+   "caption": "Card, selected",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "selected"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-emphasis",
+   "caption": "Card, emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-attention",
+   "caption": "Card, attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-disabled",
+   "caption": "Card, disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-complete",
+   "caption": "Card, complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-correct",
+   "caption": "Card, correct",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-wrong",
+   "caption": "Card, wrong",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "surface",
+    "variant": "block",
+    "values": {
+     "kind": "card",
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-claim",
+   "caption": "Claim card: someone says",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "callout",
+    "variant": "claim",
+    "values": {
+     "who": "Meena says",
+     "text": "1/3 is bigger than 1/2."
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-fact",
+   "caption": "Fact callout",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "callout",
+    "variant": "fact",
+    "values": {
+     "text": "4 quarters make 1 whole"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-flip",
+   "caption": "Flip card",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "card-turn",
+    "variant": "flip",
+    "values": {
+     "front": "3/4",
+     "back": "3 of 4 equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-cards",
+   "id": "b-card-reveal",
+   "caption": "Covered answer",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "card-turn",
+    "variant": "reveal",
+    "values": {
+     "answer": "2/4",
+     "detail": "the same as 1/2"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-primary",
+   "caption": "Primary: the action now",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-secondary",
+   "caption": "Secondary: a lighter tone",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Retry",
+     "primary": false
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-square",
+   "caption": "Square: a single symbol",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "+",
+     "shape": "square"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-orange",
+   "caption": "Anchored to a quantity in orange",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    },
+    "hue": "orange"
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-teal",
+   "caption": "Anchored to a quantity in teal",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    },
+    "hue": "teal"
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-pink",
+   "caption": "Anchored to a quantity in pink",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    },
+    "hue": "pink"
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-emphasis",
+   "caption": "Primary, emphasis",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "emphasis"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-attention",
+   "caption": "Primary, attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-muted",
+   "caption": "Primary, muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-disabled",
+   "caption": "Primary, disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn-complete",
+   "caption": "Primary, complete",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Next"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "complete"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn2-attention",
+   "caption": "Secondary, attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Retry",
+     "primary": false
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn2-muted",
+   "caption": "Secondary, muted",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Retry",
+     "primary": false
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "muted"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-buttons",
+   "id": "b-btn2-disabled",
+   "caption": "Secondary, disabled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "button",
+    "variant": "action",
+    "values": {
+     "label": "Retry",
+     "primary": false
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "disabled"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-1",
+   "caption": "1 · Plain text",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-2",
+   "caption": "2 · Anchored: heavier, in the hue",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "{{Equal parts}}"
+    },
+    "hue": "orange"
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-3",
+   "caption": "3 · Highlighted: gold, now",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "statement",
+     "text": "[[Equal parts]]"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-4",
+   "caption": "4 · Text pill: a tint",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "text",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-5",
+   "caption": "5 · Tap pill: border and edge",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-6",
+   "caption": "6 · Definition",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "aside",
+     "text": "One whole cut into parts of the same size.",
+     "aside": "definition",
+     "term": "Equal parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-7",
+   "caption": "Any form + attention",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pill",
+    "variant": "tap",
+    "values": {
+     "label": "Equal parts"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "attention"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-heading",
+   "caption": "Heading with an eyebrow",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "heading",
+     "text": "Equal parts",
+     "term": "Fractions"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-key",
+   "caption": "Key idea",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "aside",
+     "text": "Equal parts share one whole.",
+     "aside": "key-idea"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-textforms",
+   "id": "b-tf-cue",
+   "caption": "Footer cue",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "text",
+    "variant": "line",
+    "values": {
+     "role": "cue",
+     "text": "Tap the picture that shows one third."
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-context",
+   "caption": "1 · Context: an expression with its blank, at figure size",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "maths-text",
+    "variant": "expression",
+    "values": {
+     "items": [
+      "0.4",
+      "×",
+      "0.03",
+      "=",
+      "?"
+     ],
+     "context": true
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-whole",
+   "caption": "2 · A blank waiting in a line",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 ="
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-filled",
+   "caption": "3 · Filled",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 =",
+     "value": "24"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-right",
+   "caption": "4 · Judged right",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 =",
+     "value": "24"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "correct"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-wrong",
+   "caption": "5 · Not yet",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "3 × 8 =",
+     "value": "32"
+    }
+   },
+   "states": [
+    [
+     {
+      "id": "c"
+     },
+     "wrong"
+    ]
+   ],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-frac",
+   "caption": "Fraction blank",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "1/4 + 2/4 =",
+     "form": "fraction",
+     "size": "statement"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-mixed",
+   "caption": "Mixed-number blank",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "blank",
+    "variant": "slot",
+    "values": {
+     "lead": "11/4 =",
+     "form": "mixed",
+     "size": "statement"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-blank-two",
+   "caption": "Two blanks in one line",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "maths-text",
+    "variant": "expression",
+    "values": {
+     "items": [
+      "2 × 6",
+      "=",
+      "?",
+      "=",
+      "?",
+      "×",
+      "4"
+     ],
+     "context": true,
+     "filled": [
+      "12"
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-blanks",
+   "id": "b-input",
+   "caption": "Typed box with a unit",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "input",
+    "variant": "box",
+    "values": {
+     "value": "12",
+     "unit": "cm"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pads",
+   "id": "b-pad-whole",
+   "caption": "Pad, whole",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "whole",
+     "digits": 3,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pads",
+   "id": "b-pad-decimal",
+   "caption": "Pad, decimal",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "decimal",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pads",
+   "id": "b-pad-fraction",
+   "caption": "Pad, fraction",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "fraction",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-pads",
+   "id": "b-pad-mixed",
+   "caption": "Pad, mixed",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "pad",
+    "variant": "keys",
+    "values": {
+     "mode": "mixed",
+     "digits": 2,
+     "point": "none"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-plain",
+   "caption": "Slider, plain",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "plain",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-markers",
+   "caption": "Slider, markers",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "markers",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-labels",
+   "caption": "Slider, labels",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "labels",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-counter",
+   "caption": "Slider, counter",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "counter",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-markers-counter",
+   "caption": "Slider, markers-counter",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "markers-counter",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-slider-track",
+   "caption": "Slider, track",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "slider",
+    "variant": "track",
+    "values": {
+     "value": 3
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-counter",
+   "caption": "Counter",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "value": 4
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-counter-min",
+   "caption": "Counter at its least: only that key rests",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "counter",
+    "variant": "step",
+    "values": {
+     "min": 0,
+     "max": 5,
+     "value": 0
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-toggle-off",
+   "caption": "Switch, off",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "toggle",
+    "variant": "switch",
+    "values": {
+     "label": "Show the parts"
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-sliders",
+   "id": "b-toggle-on",
+   "caption": "Switch, on",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "toggle",
+    "variant": "switch",
+    "values": {
+     "label": "Show the labels",
+     "checked": true
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-lists",
+   "id": "b-list-bullets",
+   "caption": "Bullets",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "list",
+    "variant": "rows",
+    "values": {
+     "items": [
+      "Equal parts",
+      "One whole",
+      "Name the part"
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-lists",
+   "id": "b-list-steps",
+   "caption": "Steps",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "list",
+    "variant": "rows",
+    "values": {
+     "kind": "stepped",
+     "items": [
+      "Count the equal parts.",
+      "Count the shaded parts.",
+      "Write shaded over all."
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-lists",
+   "id": "b-list-check",
+   "caption": "Checklist",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "list",
+    "variant": "rows",
+    "values": {
+     "kind": "checklist",
+     "items": [
+      "Find 1/4",
+      "Find 2/4",
+      "Find 3/4"
+     ],
+     "done": [
+      0,
+      1
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-lists",
+   "id": "b-table",
+   "caption": "Table with a missing value",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "table",
+    "variant": "grid",
+    "values": {
+     "columns": [
+      "Bags",
+      "Apples"
+     ],
+     "rows": [
+      [
+       "1",
+       "6"
+      ],
+      [
+       "2",
+       "12"
+      ],
+      [
+       "3",
+       "?"
+      ]
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  },
+  {
+   "set": "b-lists",
+   "id": "b-table-kv",
+   "caption": "Key and value",
+   "spec": {
+    "id": "c",
+    "slot": "v1",
+    "type": "table",
+    "variant": "grid",
+    "values": {
+     "kind": "key-value",
+     "rows": [
+      [
+       "Parts",
+       "4"
+      ],
+      [
+       "Shaded",
+       "3"
+      ],
+      [
+       "Fraction",
+       "3/4"
+      ]
+     ]
+    }
+   },
+   "states": [],
+   "moves": []
+  }
+ ]
+}
