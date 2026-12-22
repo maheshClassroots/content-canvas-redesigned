@@ -512,17 +512,17 @@
    "rule": "Green and red: judged right and wrong only (completion is a neutral tick). Gold: look-now only (the ring and the highlight), never a role, group, category or fill, and never inside a nested hue. Teal: the fact flash. Blue never means 'can press'.",
    "why": "Reserved colours stay readable as signals only if nothing else borrows them.",
    "ids": [],
-   "check": "check:verdict-colour, check:gold-one (top level only)",
+   "check": "check:verdict-colour, check:gold-one",
    "source": "CC 2.5.0 ch 5 Families and reserved arcs; Violet by default"
   },
   {
    "id": "design:colour.groups",
    "stage": "colour",
    "ask": "Is this the same thing as something already coloured?",
-   "rule": "A learning group is one thing in all its forms: quantity, symbol, word, model part. It takes one hue when it first appears and keeps it on every board of the phase, in every zone. Never reassign a hue; never give one hue to two groups. Read and update the phase ledger.json.",
+   "rule": "A learning group is one thing in all its forms: quantity, symbol, word, model part. It takes one hue when it first appears and keeps it on every board of the phase, in every zone. Never reassign a hue; never give one hue to two groups. Keep the phase ledger.json beside the specs ({ groups: { id: { hue, means, first } } }), read it before choosing a hue, add a group when it first appears, and name it on the component (group: id, with its hue).",
    "why": "The colour lets the learner see that the word, the symbol and the part are one thing.",
    "ids": [],
-   "check": "pending:ledger; by-eye",
+   "check": "check:ledger (spec and ledger); the same group in every form by-eye",
    "source": "CC 2.5.0 ch 5 One hue per learning group, across the journey; ruling G1"
   },
   {
@@ -532,7 +532,7 @@
    "rule": "At most four hues on a board, at least 25 degrees apart. Take the two from different families (violet, grape, pink / blue, azure, teal): violet with orange, violet with teal, orange with blue. Never violet with grape, never blue with azure.",
    "why": "Hues of one family read as one thing in a hurry.",
    "ids": [],
-   "check": "pending:hue-budget; by-eye",
+   "check": "check:hue-budget",
    "source": "CC 2.5.0 ch 5 Families and reserved arcs"
   },
   {

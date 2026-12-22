@@ -1,0 +1,45 @@
+{
+  "ccr": 1,
+  "key": "roti-eaten",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "introduce",
+  "claim": "Three of four quarters were eaten; one quarter is left.",
+  "header": {
+    "title": "Eaten and left"
+  },
+  "components": [
+    {
+      "id": "roti",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "denominator": 4,
+        "numerator": 3,
+        "material": "roti"
+      },
+      "role": "explanation",
+      "hue": "orange",
+      "group": "eaten",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Three quarters were eaten.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "roti"
+          }
+        }
+      ]
+    }
+  ]
+}

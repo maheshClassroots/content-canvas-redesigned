@@ -5,6 +5,7 @@
 //   guide [--all]: draw the guide's missing or stale pictures (Playwright via NODE_PATH), then rebuild guide/index.html
 
 import fs from 'node:fs';
+import path from 'node:path';
 import * as T from '../mcp/tools.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -36,7 +37,9 @@ async function main() {
     case 'route': return print(await T.route(arg(pos[0])));
     case 'schema': return print(await T.schema(pos[0] || 'board', { variant: pos[1] }));
     case 'check': {
-      const r = await T.check(arg(pos[0]), { render: flags.includes('--render') });
+      const lf = pos[0] && !pos[0].trim().startsWith('{') ? T.ledgerFor(pos[0]) : null; // the phase ledger beside the spec
+      const r = await T.check(arg(pos[0]), { render: flags.includes('--render'), ledger: lf && lf.ledger });
+      if (lf) r.ledger = path.relative(process.cwd(), lf.file);
       print(r);
       process.exitCode = r.ok ? 0 : 1;
       return;

@@ -13,7 +13,7 @@ export { paramDefs, resolveComponent };
 
 const TOP = ['ccr', 'key', 'band', 'profile', 'kind', 'frame', 'flow', 'frameSettings', 'flowSettings', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
 const REQUIRED = ['ccr', 'key', 'band', 'components', 'steps'];
-const COMP = ['id', 'slot', 'type', 'variant', 'values', 'preset', 'role', 'focus', 'hue', 'compare', 'anchor'];
+const COMP = ['id', 'slot', 'type', 'variant', 'values', 'preset', 'role', 'focus', 'hue', 'group', 'compare', 'anchor'];
 const STEP = ['id', 'by', 'line', 'do', 'expect', 'ladder', 'right'];
 const LADDER = ['reply', 'hints', 'show'];
 const FRAMES = { stack: { mirror: [true, false], header: ['top', 'column'] }, beside: { mirror: [true, false], header: ['side', 'top'], split: ['half', 'major'] } };
@@ -74,7 +74,7 @@ export function checkValue(def, v, lib) {
 }
 
 /** validate(spec, lib) -> errors. A widget instance ({ widget, holes }) is expanded first. */
-export function validate(spec, lib = {}) {
+export function validate(spec, lib = {}, opts = {}) {
   lib = { cards: {}, widgets: {}, ...lib };
   if (isObj(spec) && spec.widget) {
     const w = lib.widgets[bare(spec.widget)];
@@ -82,7 +82,7 @@ export function validate(spec, lib = {}) {
     const { spec: board, errors, map } = tryExpand(w, spec);
     if (errors.length) return errors;
     // errors found on the expanded board are reported at the hole the seat wrote ($.holes.working[1]); board: where it landed
-    return validate(board, lib).map((e) => {
+    return validate(board, lib, opts).map((e) => {
       const at = holePath(map, e.path);
       if (at === e.path) return e;
       const message = e.check === 'check:param-bounds' ? e.message.replace(/^[\w-]+(\[\d+\])?:/, `${at.slice(2)}:`) : e.message;
@@ -176,7 +176,17 @@ export function validate(spec, lib = {}) {
     if (c.id && byId[c.id]) add('spec-shape', `${p}.id`, `id "${c.id}" is used twice`, 'Give each component its own id.');
     if (c.role !== undefined && !INFO.includes(c.role)) add('id-defined', `${p}.role`, `role "${c.role}" is not an info role`, `Use one of: ${INFO.join(', ')}.`);
     if (c.focus !== undefined && typeof c.focus !== 'boolean') add('spec-shape', `${p}.focus`, 'focus must be true or false', 'Set focus: true on one component.');
-    if (c.hue === 'gold' || (isObj(c.values) && c.values.hue === 'gold')) add('gold-one', `${p}.hue`, 'gold is the "look now" signal, never a thing\'s hue', 'Pick another hue; use the attention state to point at it.');
+    if (c.hue === 'gold') add('gold-one', `${p}.hue`, 'gold is the "look now" signal, never a thing\'s hue', 'Pick another hue; use the attention state to point at it.');
+    // gold anywhere in the values (a series, a part, a nested colour) is a thing's hue too
+    const goldIn = (v, at) => { if (v === 'gold') add('gold-one', at, 'gold is the "look now" signal, never a thing\'s hue', 'Pick another hue; use the attention state to point at it.'); else if (Array.isArray(v)) v.forEach((x, j) => goldIn(x, `${at}[${j}]`)); else if (isObj(v)) for (const [k, x] of Object.entries(v)) if (/hue|colou?r|tint/i.test(k) || isObj(x) || Array.isArray(x)) goldIn(x, `${at}.${k}`); };
+    if (isObj(c.values)) for (const [k, x] of Object.entries(c.values)) if (/hue|colou?r|tint/i.test(k) || isObj(x) || Array.isArray(x)) goldIn(x, `${p}.values.${k}`);
+    // a top-level hue is a base hue or a role (concept, action, support)
+    if (c.hue !== undefined && c.hue !== 'gold') {
+      const roles = ((lib.base || {}).tokens || {}).roles || {};
+      const h = typeof c.hue === 'string' ? bare(c.hue) : null;
+      if (!h || (lib.hues && !lib.hues.includes(h) && !roles[h])) add('id-defined', `${p}.hue`, `${JSON.stringify(c.hue)} is not a hue or a role`, `Use a role (${Object.keys(roles).join(', ')}) or a hue (${(lib.hues || []).filter((x) => x !== 'gold').join(', ')}).`);
+    }
+    if (c.group !== undefined && (typeof c.group !== 'string' || !c.group.trim())) add('spec-shape', `${p}.group`, 'group names a learning group of the phase ledger', 'Give the group id, as in ledger.json.');
     // slot
     if (c.anchor !== undefined && typeof c.anchor !== 'boolean') add('spec-shape', `${p}.anchor`, 'anchor must be true or false', 'Set anchor: true on a header component that stays.');
     if (c.slot) {
@@ -785,6 +795,50 @@ export function validate(spec, lib = {}) {
   for (const [t, path] of passages) {
     if (!cap.passage) add('reading-load', path, `band ${spec.band} reads no passage (${words_(t)} words)`, 'Use a short label; say the rest in the tutor line.', 'warn');
     else if (words_(t) > cap.passage) add('reading-load', path, `a passage of ${words_(t)} words; at most ${cap.passage}`, 'Cut the passage, or split the board.', 'warn');
+  }
+  // --- colour (CC chapter 5): the hue budget, families, and the phase ledger (ruling G1)
+  {
+    const tok = (lib.base || {}).tokens || {};
+    const roles = tok.roles || {};
+    const hueOf = (h) => { const b = bare(h); return roles[b] ? bare(roles[b].hue) : b; };
+    const comps_ = (Array.isArray(spec.components) ? spec.components : []).filter(isObj);
+    const set = comps_.filter((c) => typeof c.hue === 'string' && c.hue !== 'gold').map((c) => ({ c, hue: hueOf(c.hue) }));
+    const own = [...new Set(set.map((x) => x.hue))];
+    const plain = comps_.some((c) => c.hue === undefined && c.role !== 'context');
+    const count = own.length + (plain && !own.includes('violet') ? 1 : 0);
+    if (count > 4) add('hue-budget', '$.components', `${count} hues on one board (${[...own, ...(plain && !own.includes('violet') ? ['violet'] : [])].join(', ')}); at most four`, 'Keep the focal hue and the groups the idea needs; let the rest be violet or neutral.', 'warn');
+    const fam = {};
+    for (const [k, v] of Object.entries(tok.families || {})) if (Array.isArray(v)) for (const h of v) fam[h] = k;
+    const ang = (h) => ((tok.hues || {})[h] || {}).angle;
+    for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) {
+      const a = own[i], b = own[j];
+      const d = ang(a) !== undefined && ang(b) !== undefined ? Math.min(Math.abs(ang(a) - ang(b)), 360 - Math.abs(ang(a) - ang(b))) : 360;
+      if (fam[a] && fam[a] === fam[b]) add('hue-budget', '$.components', `${a} and ${b} are one family (${fam[a]}): two things told apart need hues from different families`, 'Pair across families: violet with orange or teal, orange with blue.', 'warn');
+      else if (d < 25) add('hue-budget', '$.components', `${a} and ${b} are ${d} degrees apart; at least 25`, 'Pick hues further apart.', 'warn');
+    }
+    // the ledger: { groups: { id: { hue, means, first } } } kept per phase beside the specs (opts.ledger)
+    const L = isObj(opts.ledger) ? opts.ledger : null;
+    if (L) {
+      const groups = isObj(L.groups) ? L.groups : {};
+      const byHue = {};
+      for (const [g, d] of Object.entries(groups)) {
+        const h = isObj(d) && typeof d.hue === 'string' ? hueOf(d.hue) : null;
+        if (!h || (lib.hues && !lib.hues.includes(h)) || h === 'gold') add('ledger', `ledger.groups.${g}.hue`, `group "${g}" needs a base hue other than gold`, 'Give each learning group one hue from the palette (not gold, green or red).');
+        else if (byHue[h]) add('ledger', `ledger.groups.${g}.hue`, `groups "${byHue[h]}" and "${g}" share ${h}`, 'One hue per learning group across the phase: give one of them another hue.');
+        else byHue[h] = g;
+        if (!isObj(d) || typeof d.means !== 'string' || !d.means.trim()) add('ledger', `ledger.groups.${g}.means`, `group "${g}" does not say what it means`, 'Write what the hue stands for, in a few words.', 'warn');
+      }
+      comps_.forEach((c) => {
+        const p = `$.components[${spec.components.indexOf(c)}]`;
+        if (c.group !== undefined) {
+          const d = groups[c.group];
+          if (!d) add('ledger', `${p}.group`, `group "${c.group}" is not in the ledger`, `Add it to ledger.json (hue, means, first board), or use one of: ${Object.keys(groups).join(', ') || '(none yet)'}.`);
+          else if (typeof c.hue !== 'string' || hueOf(c.hue) !== hueOf(d.hue)) add('ledger', `${p}.hue`, `group "${c.group}" is ${d.hue} in the ledger; here it is ${c.hue || 'unset'}`, `Set hue "${d.hue}": a learning group keeps its hue across the phase.`);
+        } else if (typeof c.hue === 'string' && !roles[bare(c.hue)] && byHue[hueOf(c.hue)]) {
+          add('ledger', `${p}.hue`, `${c.hue} belongs to the group "${byHue[hueOf(c.hue)]}" in the ledger`, `Name the group (group: "${byHue[hueOf(c.hue)]}") if this is it; otherwise pick a hue the ledger has not bound.`, 'warn');
+        }
+      });
+    }
   }
   return E;
 }

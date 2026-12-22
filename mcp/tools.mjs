@@ -262,7 +262,7 @@ function boardSchema(L) {
       moment: { enum: MOMENTS }, claim: { type: 'string', description: 'one sentence' },
       header: { type: 'object', properties: { title: str, statement: str, eyebrow: str, caption: str }, additionalProperties: false },
       footer: { type: 'object', properties: { cue: str, caption: str }, additionalProperties: false },
-      components: { type: 'array', items: { type: 'object', properties: { id: str, slot, anchor: { type: 'boolean' }, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
+      components: { type: 'array', items: { type: 'object', properties: { id: str, slot, anchor: { type: 'boolean' }, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str, hue: hueField(L), group: { type: 'string', description: 'its learning group in the phase ledger.json; give the hue the ledger binds' } }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
       steps: { type: 'array', items: { type: 'object', properties: {
         id: str, by: { enum: ['app', 'learner', 'tutor'] }, line: str, do: { $ref: '#/$defs/acts' },
         expect: { type: 'object', properties: { verb: str, on: ref, answer: {} }, required: ['verb', 'on', 'answer'] },
@@ -295,9 +295,9 @@ export async function schema(id, { root = ROOT, variant } = {}) {
 
 // ---------- check
 
-export async function check(spec, { render = false, root = ROOT, ...opts } = {}) {
+export async function check(spec, { render = false, root = ROOT, ledger, ...opts } = {}) {
   const L = await load(root);
-  const all = validate(spec, L);
+  const all = validate(spec, L, { ledger });
   const out = { version: L.version, ok: !all.some((e) => e.severity !== 'warn'),
     errors: all.filter((e) => e.severity !== 'warn'), warnings: all.filter((e) => e.severity === 'warn') };
   if (spec && spec.widget && L.widgets[bare(spec.widget)]) {
@@ -360,6 +360,14 @@ export async function expand(instance, { root = ROOT } = {}) {
   return { version: L.version, ...(errors.length ? { errors } : { board: spec }) };
 }
 
+// A component's hue: a role (what the thing is to the idea) or a base hue, each with what it means (CC chapter 5).
+function hueField(L) {
+  const t = L.base.tokens || {};
+  const roles = Object.entries(t.roles || {}).map(([k, r]) => `${k}=${bare(r.hue)}`).join(', ');
+  const hues = Object.keys(t.hues || {}).filter((k) => k !== 'gold').join(', ');
+  return { type: 'string', description: `Omit: violet (context: neutral ink). Role: ${roles}. Hue: ${hues} (meanings: design colour). No gold, green, red. Max 4 hues, apart across families; a group takes its ledger hue.` };
+}
+
 // ---------- design guidance (ruling D1): base/design.json, rules.json, patterns.json, use.json
 
 /** How a variant takes the learner's act: read-only, tappable, by-look (surface) or model-verb (a model's own parts). */
@@ -404,4 +412,15 @@ export async function rules({ byEye = false, root = ROOT } = {}) {
   if (!r) return { version: L.version, error: 'no base/rules.json' };
   const list = byEye ? r.rules.filter((x) => !/^(construction|checked)$/.test(x.status)) : r.rules;
   return { version: L.version, about: r.about, count: list.length, rules: list };
+}
+
+/** The phase colour ledger for a spec file: ledger.json in its folder, else in the folder above (one phase per folder). */
+export function ledgerFor(file) {
+  let dir = path.dirname(path.resolve(file));
+  for (let i = 0; i < 2; i++) {
+    const f = path.join(dir, 'ledger.json');
+    if (fs.existsSync(f)) return { file: f, ledger: JSON.parse(fs.readFileSync(f, 'utf8')) };
+    dir = path.dirname(dir);
+  }
+  return null;
 }

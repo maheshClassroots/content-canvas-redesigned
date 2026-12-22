@@ -833,7 +833,28 @@ async function designTests() {
   out.push(t('patterns: 96 CC patterns, each with a real preset and a note when not an alias', pats.patterns.length === 96 && badPat.length === 0, badPat.join(', ')));
   const tok = readJSON(path.join(REPO, 'base', 'tokens.json'));
   out.push(t('V13: context is neutral ink (no context hue)', !(tok.infoHues || {}).context));
+  // colour checks (CC chapter 5; ruling G1)
+  const RL = await loadLib(REPO);
+  const LP = path.join(REPO, 'check', 'fixtures', 'ledger-phase');
+  const led = readJSON(path.join(LP, 'ledger.json'));
+  const roti = readJSON(path.join(LP, 'roti-eaten.json'));
+  const withC = (patch, ledger = led) => validate({ ...roti, components: [{ ...roti.components[0], ...patch }] }, RL, { ledger });
+  const has = (errs, check, sev) => errs.some((e) => e.check === check && (!sev || e.severity === sev));
+  out.push(t('ledger: a group in its ledger hue passes', withC({}).length === 0, JSON.stringify(withC({}))));
+  out.push(t('ledger: a group in another hue fails', has(withC({ hue: 'pink' }), 'check:ledger', 'error')));
+  out.push(t('ledger: a group missing from the ledger fails', has(withC({ group: 'whole' }), 'check:ledger', 'error')));
+  out.push(t('ledger: a group\'s hue used without naming the group warns', has(withC({ group: undefined, hue: 'teal' }), 'check:ledger', 'warn')));
+  out.push(t('ledger: two groups sharing a hue fail', has(withC({}, { groups: { ...led.groups, more: { hue: 'orange', means: 'x' } } }), 'check:ledger', 'error')));
+  out.push(t('ledger: gold as a group hue fails', has(withC({}, { groups: { eaten: { hue: 'gold', means: 'x' } } }), 'check:ledger', 'error')));
+  out.push(t('hue: an unknown top-level hue is refused', has(withC({ hue: 'green' }, null), 'check:id-defined')));
+  out.push(t('hue: a role name is a hue', !has(withC({ hue: 'concept', group: undefined }, null), 'check:id-defined')));
+  out.push(t('gold: gold nested in values fails', has(withC({ values: { ...roti.components[0].values, parts: [{ hue: 'gold' }] } }, null), 'check:gold-one')));
+  const two = (h1, h2) => validate({ ...roti, components: [{ ...roti.components[0], hue: h1, group: undefined }, { ...roti.components[0], id: 'b', slot: 'v2', hue: h2, group: undefined, focus: false }], flow: 'row' }, RL).filter((e) => e.check === 'check:hue-budget');
+  out.push(t('family: violet with grape warns', two('violet', 'grape').length > 0));
+  out.push(t('family: orange with teal passes', two('orange', 'teal').length === 0, JSON.stringify(two('orange', 'teal'))));
   const T = await import('../mcp/tools.mjs');
+  const lf = T.ledgerFor(path.join(LP, 'roti-eaten.json'));
+  out.push(t('ledgerFor finds the phase ledger beside a spec', lf && lf.ledger.groups.eaten.hue === 'orange'));
   const el = (await T.design('elements', { root: REPO })).variants;
   out.push(t('design elements: tap pill tappable, text pill read-only, surface by look, a model by its parts', el['pill.tap'].affordance === 'tappable' && el['pill.text'].affordance === 'read-only' && /^by-look/.test(el['surface.block'].affordance) && /^model-verb/.test(el['fraction.bar'].affordance) && !!el['option.set'].useWhen));
   const badNotFor = Object.values(cards).flatMap((c) => (c.notFor || []).flatMap((n) => [...n.matchAll(/\(use ([a-z][a-z-]*(?:\.[a-z-]+)?)\)/g)].map((m) => m[1]).filter((x) => !resolves(x)).map((x) => `${bare(c.type)}: use ${x}`)));

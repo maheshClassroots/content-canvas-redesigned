@@ -34,11 +34,11 @@
    "title": "One gold thing at a time",
    "rule": "one attention target per step, or one highlight. Gold never names a role, a referent, a group or a category, and is never a default fill. The warning surface is the only gold surface.",
    "test": "At most one gold ring or gold tint per step. No gold in the board's hue ledger.",
-   "status": "partly",
+   "status": "checked",
    "checks": [
     "check:gold-one"
    ],
-   "note": "per step; gold inside nested hues is not walked"
+   "note": "one per step; gold anywhere in a component's values is refused"
   },
   {
    "id": "rule:5",
@@ -103,9 +103,11 @@
    "title": "One hue per learning group, kept for the journey;",
    "rule": "never reassigned, never shared. Violet is the default and needs no binding.",
    "test": "The ledger maps each group to one hue and each hue to at most one group.",
-   "status": "pending:ledger",
-   "checks": [],
-   "note": "no ledger yet: keep ledger.json per phase (G1)"
+   "status": "partly",
+   "checks": [
+    "check:ledger"
+   ],
+   "note": "ledger.json per phase (G1): group hues unique and kept; that a group shows in all its forms is by eye"
   },
   {
    "id": "rule:12",
@@ -123,9 +125,11 @@
    "title": "Hue budget",
    "rule": "at most 4 hues on a board, fills and strokes counted, at least 25 deg apart. A pie may use 6 slices; place value may use 5 hues. To tell two quantities apart, pick hues from different families.",
    "test": "Count the distinct hues and their angular gaps.",
-   "status": "pending:hue-budget",
-   "checks": [],
-   "note": "budget, spacing and families unchecked"
+   "status": "checked",
+   "checks": [
+    "check:hue-budget"
+   ],
+   "note": "at most four hues; families and 25 degrees between hues set on components"
   },
   {
    "id": "rule:14",

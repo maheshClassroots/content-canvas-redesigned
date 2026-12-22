@@ -1,0 +1,15 @@
+{
+  "about": "Colour ledger for one phase (ruling G1): one hue per learning group, kept across the phase.",
+  "groups": {
+    "eaten": {
+      "hue": "orange",
+      "means": "the part eaten",
+      "first": "roti-eaten"
+    },
+    "left": {
+      "hue": "teal",
+      "means": "the part left",
+      "first": "roti-eaten"
+    }
+  }
+}

@@ -26,7 +26,7 @@ const TOOLS = [
   { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction"), one variant ("fraction.bar", or id "fraction" with variant "bar"), a widget ("widget:question-and-answer": its holes; a model hole refers to schema <type>.<variant>) or "board".',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, variant: { type: 'string', description: 'optional: only this variant of a component type' } }, required: ['id'] } },
   { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true also runs the drawn checks (Playwright, every frame and theme): a drawn error fails the check, and a missing browser is an error.',
-    inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' } }, required: ['spec'] } },
+    inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' }, ledger: { type: 'object', description: "The phase colour ledger (ledger.json): { groups: { id: { hue, means, first } } }. Give it on every board of the phase; components name their learning group with group: id." } }, required: ['spec'] } },
   { name: 'design', description: 'The why and when behind each choice, by stage in design order: plan, layout (presets, the 96 layout patterns), elements (every variant: jobs, read-only or tappable, use it when, look-alikes), states, colour. No stage: the stages. Read each stage before choosing.',
     inputSchema: { type: 'object', properties: { stage: { enum: ['plan', 'layout', 'elements', 'states', 'colour'] } }, additionalProperties: false } },
   { name: 'rules', description: 'The 38 visual rules, each marked construction, checked, partly, by-eye or pending. byEye: true keeps the ones no check fully covers: answer them by looking at the drawn board before calling it done.',
@@ -40,7 +40,7 @@ async function callTool(name, args = {}) {
     case 'find': return T.find(args);
     case 'route': return T.route(args.need);
     case 'schema': return T.schema(args.id, { variant: args.variant });
-    case 'check': return T.check(args.spec, { render: !!args.render });
+    case 'check': return T.check(args.spec, { render: !!args.render, ledger: args.ledger });
     case 'design': return T.design(args.stage);
     case 'rules': return T.rules({ byEye: !!args.byEye });
     case 'bundle': return T.bundle(args.specs, { out: args.out });
