@@ -1,0 +1,35 @@
+{
+  "type": "input", "tier": "basic", "status": "core",
+  "purpose": "A typed answer box: the learner types a number or a short word, with an optional unit after it; judged when Enter is pressed or the box is left.",
+  "notFor": ["a number keyed on screen keys (use pad)", "a slot inside a line of working (use blank)", "a choice between answers (use option)"],
+  "info": ["instruction"],
+  "aliases": ["type:input"],
+  "params": {
+    "value": { "type": "string", "maxLength": 12, "default": "", "means": "what the box holds at the start (empty = waiting)" },
+    "unit": { "type": "string", "maxLength": 12, "default": "", "means": "a unit after the box, e.g. cm" },
+    "chars": { "type": "integer", "min": 1, "max": 8, "default": 3, "means": "how many characters the box is wide for" },
+    "numeric": { "type": "boolean", "default": true, "means": "a number pad on touch keyboards (inputmode numeric)" },
+    "label": { "type": "string", "maxLength": 80, "default": "answer", "means": "what the answer is (screen reader)" }
+  },
+  "variants": {
+    "box": {
+      "purpose": "one typed box, the unit after it",
+      "params": ["value", "unit", "chars", "numeric", "label"],
+      "parts": ["box", "unit"],
+      "verbs": ["key"],
+      "element": "field", "states": ["default", "emphasis", "attention", "correct", "wrong", "disabled"],
+      "aliases": ["variant:control.input"]
+    }
+  },
+  "rules": [
+    { "id": "rule:input.fits", "test": "len(value) <= chars", "message": "the start value is wider than the box", "fix": "Raise chars, or shorten the value." }
+  ],
+  "serves": { "maths-model": [], "visual-model": ["entry"], "idea": [] },
+  "presets": {
+    "length": { "variant": "box", "values": { "unit": "cm", "chars": 3 } }
+  },
+  "examples": [
+    { "title": "a typed box with a unit", "variant": "box", "values": { "value": "12", "unit": "cm" } },
+    { "title": "an empty box", "variant": "box", "values": { "chars": 2 } }
+  ]
+}

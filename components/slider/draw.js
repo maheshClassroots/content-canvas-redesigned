@@ -1,16 +1,21 @@
-// slider - a value on a track. Rail 16 (pill, track tint), fill in base, a 40 thumb (thumb face over a 4 thumb edge),
-// notches 2 x 16, stop labels 16/700 under the rail, a readout bubble over the thumb or a counter box beside it.
+// slider - a value on a track. Rail 16 (pill, track tint), fill in base, a 40 thumb (a white face over a 4 lavender
+// edge, no outline at rest), notches 2 x 16, stop labels 16/700 under the rail, a readout bubble over the thumb or a
+// counter box beside it. The old Content Canvas variants (plain, markers, labels, counter, markers-counter) show the
+// label 16/700 in the hue's text left of the track; track shows none (the board names the value).
 // A native range input (invisible) carries the hit band, pointer drag, snapping and the arrow keys.
-// Parts: thumb (figure, look thumb; carries the verdict), rail, fill, notch[k], stop-label[k], readout.
+// Parts: thumb (figure, look thumb; carries the verdict), rail, fill, notch[k], stop-label[k], readout, label.
 // slide: a let-go value is judged; an arrow press towards the answer that has not reached it is held (not a try).
 
 export const css = `
+.ccr-slider-wrap{display:flex;align-items:center;gap:calc(var(--ccr-space-tight) * 1.75);max-width:100%}
+.ccr-slider-label{flex:none;color:var(--h-text);white-space:nowrap;
+  font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:var(--ccr-line-label)}
 .ccr-slider{position:relative;width:100%;max-width:calc(var(--ccr-size-button-min) * 7.5);flex:none}
 .ccr-slider-rail,.ccr-slider-fill{position:absolute;height:var(--ccr-space-tight);translate:0 -50%;border-radius:var(--ccr-radius-pill)}
 .ccr-slider-rail{background:var(--h-fill);height:calc(var(--ccr-space-tight) * 2)}
 .ccr-slider-fill{background:var(--h-base);height:calc(var(--ccr-space-tight) * 2);left:0}
-.ccr-slider-notch{position:absolute;width:calc(var(--ccr-stroke-border));height:calc(var(--ccr-space-tight) * 2);translate:-50% -50%;background:var(--h-fill2)}
-.ccr-slider-notch[data-passed]{background:var(--h-fill)}
+.ccr-slider-notch{position:absolute;width:calc(var(--ccr-stroke-border));height:calc(var(--ccr-space-tight) * 2);translate:-50% -50%;background:var(--h-card-edge)}
+.ccr-slider-notch[data-passed]{background:var(--h-fill2)}
 .ccr-slider-stop{position:absolute;translate:-50% 0;color:var(--ccr-body);white-space:nowrap;
   font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:var(--ccr-line-label);font-variant-numeric:tabular-nums}
 .ccr-slider-thumb-svg{position:absolute;overflow:visible;pointer-events:none;translate:-50% -50%}
@@ -19,9 +24,9 @@ export const css = `
 .ccr-slider-thumb .ccr-slider-face{fill:var(--p-fill);stroke:var(--p-edge);stroke-width:var(--p-width);stroke-dasharray:var(--p-dasharray)}
 .ccr-slider-focus{fill:none;stroke:var(--ccr-ring);stroke-width:var(--ccr-ring-w);visibility:hidden}
 .ccr-slider:has(.ccr-slider-input:focus-visible) .ccr-slider-focus{visibility:visible}
-.ccr-slider-bubble{position:absolute;translate:-50% -100%;padding:calc(var(--ccr-space-tight) * .75) var(--ccr-pad-chip-x);border-radius:var(--ccr-radius-row);
+.ccr-slider-bubble{position:absolute;translate:-50% -100%;padding:0.375em 0.75em;border-radius:var(--ccr-radius-row);
   background:var(--h-base);color:var(--ccr-on-base);white-space:nowrap;font-variant-numeric:tabular-nums;
-  font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-c-button);line-height:var(--ccr-line-label)}
+  font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-c-key);line-height:1.65}
 .ccr-slider-bubble::after{content:"";position:absolute;left:50%;top:100%;width:calc(var(--ccr-space-tight) * 1.2);height:calc(var(--ccr-space-tight) * 1.2);
   translate:-50% -60%;rotate:45deg;background:inherit;border-radius:calc(var(--ccr-stroke-border) / 2)}
 .ccr-slider-box{position:absolute;right:0;translate:0 -50%;display:inline-flex;align-items:center;justify-content:center;
@@ -42,17 +47,35 @@ const fix = (n) => Math.round(n * 1e6) / 1e6;
 
 export function draw(ctx) {
   const v = ctx.values;
-  const mk = ctx.variant === 'markers';
   const { min = 0, max = 6, step = 1, label = 'Value', unit } = v;
-  // markers: a notch and a stop label at every stop, the counter box or nothing as the readout
-  const readout = mk ? (v.counter === false ? 'object' : 'counter') : (v.readout || 'bubble');
-  const notches = mk || !!v.notches, labels = mk || readout === 'labels';
+  // the old Content Canvas variants fix their marks and readout; track takes them from its params
+  const FIXED = {
+    plain: { readout: 'object', notches: false },
+    markers: { readout: 'object', notches: true },
+    labels: { readout: 'labels', notches: true },
+    counter: { readout: 'bubble', notches: false },
+    'markers-counter': { readout: 'bubble', notches: true },
+  };
+  const fixed = FIXED[ctx.variant];
+  const readout = fixed ? fixed.readout : (v.readout || 'bubble');
+  const notches = fixed ? fixed.notches : !!v.notches, labels = readout === 'labels';
+  const shown = !!fixed && String(label).length > 0;
   const snap = (x) => fix(Math.min(max, Math.max(min, min + Math.round((x - min) / step) * step)));
   let value = snap(v.value ?? 3);
   const show = (n) => ctx.text(`${n}${unit ? ' ' + unit : ''}`);
   const PAD = 20, R = 20, BOX = readout === 'counter' ? 110 : 0;
-  const W = Math.min(480, ctx.box.w);
-  const railY = readout === 'bubble' ? 76 : mk && readout === 'counter' ? 36 : 28;
+  // the visible label sits left of the track; the track takes what is left of the box
+  let wrap = null, labelW = 0;
+  if (shown) {
+    wrap = ctx.h('div', { class: 'ccr-slider-wrap' });
+    const lab = ctx.h('span', { class: 'ccr-slider-label', 'aria-hidden': 'true' }, ctx.text(label));
+    ctx.part(lab, { name: 'label', kind: 'text' });
+    wrap.append(lab);
+    ctx.el.append(wrap);
+    labelW = (lab.offsetWidth || String(label).length * 9.5) + 14;
+  }
+  const W = Math.max(160, Math.min(480, ctx.box.w - labelW));
+  const railY = readout === 'bubble' ? 66 : 28;
   const H = railY + R + 6 + (labels ? 36 : 8);
   const railW = W - 2 * PAD - BOX;
   const x = (n) => PAD + ((n - min) / (max - min)) * railW;
@@ -91,7 +114,7 @@ export function draw(ctx) {
   let out = null;
   if (readout === 'bubble' || readout === 'counter') {
     out = ctx.h('output', { class: readout === 'bubble' ? 'ccr-slider-bubble' : 'ccr-slider-box', 'aria-hidden': 'true',
-      style: readout === 'bubble' ? { top: `${railY - 26}px` } : { top: `${railY}px` } });
+      style: readout === 'bubble' ? { top: `${railY - R - 6}px` } : { top: `${railY}px` } });
     ctx.part(out, { name: 'readout', kind: 'text' });
     root.append(out);
   }
@@ -99,7 +122,7 @@ export function draw(ctx) {
     style: { top: `${railY}px`, width: `${W - BOX}px` } });
   input.dataset.ccrHit = '';
   root.append(input);
-  ctx.el.append(root);
+  if (wrap) wrap.append(root); else ctx.el.append(root);
 
   function paint() {
     const px = x(value);

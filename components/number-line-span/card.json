@@ -12,7 +12,7 @@
 "to":{"type":"number","min":-100,"max":100,"default":3,"means":"power: the highest power; region: the right end"},
 "shown":{"type":"integer","min":-1,"max":7,"default":-1,"means":"power: rungs drawn at rest, from the bottom (-1: all); the rest keep their room"},
 "names":{"type":"enum","values":["both","powers","values"],"default":"both","means":"power: the words beside each rung"},
-"arcs":{"type":"boolean","default":true,"means":"power: a times-the-base arc between rungs"},
+"arcs":{"type":"boolean","default":false,"means":"power: a times-the-base arc between rungs"},
 "min":{"type":"number","min":-100,"max":100,"default":0,"means":"region: the line's left end"},
 "max":{"type":"number","min":-100,"max":100,"default":10,"means":"region: the line's right end"},
 "step":{"type":"number","min":0.5,"max":50,"default":1,"means":"region: gap between ticks"},
@@ -30,7 +30,7 @@
 },
 "variants":{
 "power":{"purpose":"powers of one base as equal rungs up a line, each power beside its value","params":["base","from","to","shown","names","arcs","tap","hue"],"parts":["rung","axis","power","value","arc"],"counts":{"rung":"to - from + 1","power":"to - from + 1","value":"to - from + 1","arc":"to - from + 1"},"verbs":["pick"],"aliases":["variant:number-line.power"]},
-"region":{"purpose":"an interval on a line, each end in or out, or a ray to one side","params":["min","max","step","from","to","run","open","band","tap","hue"],"parts":["band","axis","tick","tick-label","end"],"counts":{"end":"2"},"verbs":["pick"],"moves":["spread"],"aliases":["variant:number-line.region"]}
+"region":{"purpose":"an interval on a line, each end in or out (a bracket over each end), or a ray to one side","params":["min","max","step","from","to","run","open","band","tap","hue"],"parts":["band","axis","tick","tick-label","end","end-label"],"counts":{"end":"2","end-label":"2"},"verbs":["pick"],"moves":["spread"],"aliases":["variant:number-line.region"]}
 },
 "rules":[
 {"id":"rule:nls-order","test":"from <= to","message":"from is above to","fix":"Swap them."},
@@ -39,7 +39,7 @@
 ],
 "serves":{"maths-model":["number-line","powers","inequality"],"visual-model":["line"],"idea":["powers-of-ten","interval"]},
 "presets":{
-"powers-of-ten":{"variant":"power","values":{"base":10,"from":0,"to":3}},
+"powers-of-ten":{"variant":"power","values":{"base":10,"from":0,"to":3,"arcs":true}},
 "at-least":{"variant":"region","values":{"min":0,"max":10,"from":3,"to":10,"run":"right"}}
 },
 "examples":[

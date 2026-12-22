@@ -1,5 +1,7 @@
 // text - words at one step of the type ladder. Highlight runs [[like this]] take the gold tint.
-// Parts: text (the run), term (eyebrow or definition term), highlight (each [[ ]] run).
+// Parts: text (the run), term (eyebrow, definition term, or a quote's source), highlight (each [[ ]] run).
+// The old Content Canvas content variants lead (body), quote (statement size at body weight, its source under it in
+// the label step and the hue's text), footnote (label step, 600, the hue's text) and the aside warning (gold fill).
 
 import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 
@@ -10,7 +12,13 @@ export const css = `
   letter-spacing:var(--ccr-track-heading);color:var(--p-text, var(--ccr-ink))}
 .ccr-text[data-role="statement"]{font-size:var(--ccr-type-statement);font-weight:var(--ccr-weight-statement);line-height:var(--ccr-line-statement);
   letter-spacing:var(--ccr-track-statement)}
-.ccr-text[data-role="body"]{max-width:var(--ccr-size-prose-max)}
+.ccr-text:is([data-role="body"],[data-role="lead"]){max-width:var(--ccr-size-prose-max)}
+.ccr-text[data-role="quote"]{font-size:var(--ccr-type-statement);font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-statement);
+  letter-spacing:var(--ccr-track-statement)}
+.ccr-text-source{display:block;margin-top:var(--ccr-space-surface);color:var(--h-text);letter-spacing:0;
+  font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:var(--ccr-line-label)}
+.ccr-text[data-role="footnote"]{font-size:var(--ccr-type-label);font-weight:var(--ccr-w-option);line-height:var(--ccr-line-label);
+  color:var(--p-text, var(--h-text))}
 .ccr-text[data-role="cue"]{font-size:var(--ccr-type-cue);font-weight:var(--ccr-weight-cue);line-height:var(--ccr-line-cue)}
 .ccr-text[data-role="caption"]{font-size:var(--ccr-type-caption);font-weight:var(--ccr-weight-caption);line-height:var(--ccr-line-caption);
   color:var(--p-text, var(--ccr-muted))}
@@ -19,6 +27,7 @@ export const css = `
 .ccr-text[data-role="aside"]{padding:var(--ccr-pad-surface-y) var(--ccr-pad-surface-x);border-radius:var(--ccr-radius-shape);
   background:var(--h-fill2);color:var(--p-text, var(--h-text));box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--h-base)}
 .ccr-text[data-aside="note"]{background:var(--h-fill);box-shadow:none}
+.ccr-text[data-aside="warning"]{background:var(--ccr-gold-fill);box-shadow:none;color:var(--p-text, var(--ccr-body))}
 .ccr-text[data-aside="definition"]{background:var(--h-fill);box-shadow:inset 0 0 0 var(--ccr-stroke-border) var(--h-fill2)}
 .ccr-text-term{display:inline-block;vertical-align:middle;margin-right:var(--ccr-space-tight);padding:var(--ccr-pad-eyebrow-y) var(--ccr-pad-eyebrow-x);
   border-radius:var(--ccr-radius-chip);background:var(--h-fill);color:var(--h-text);font-size:var(--ccr-type-c-eyebrow);
@@ -42,7 +51,7 @@ export function runs(str) {
   return out;
 }
 
-const STACK = ['statement', 'body', 'caption', 'aside'];
+const STACK = ['statement', 'body', 'caption', 'aside', 'lead', 'quote', 'footnote'];
 
 export function draw(ctx) {
   const { role = 'body', text = '', term, aside = 'key-idea', number = 1 } = ctx.values;
@@ -62,6 +71,11 @@ export function draw(ctx) {
       ctx.part(span, { name: 'highlight', index: i++, kind: 'text', data: { text: r.text } });
       p.append(span);
     }
+  }
+  if (term && role === 'quote') {
+    const src = ctx.h('span', { class: 'ccr-text-source' }, ctx.text(term));
+    ctx.part(src, { name: 'term', kind: 'text' });
+    p.append(src);
   }
   ctx.part(p, { name: 'text', kind: 'text', data: { role } });
   ctx.el.append(p);

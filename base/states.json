@@ -237,9 +237,9 @@
         "disabled": { "fill": "surface2", "text": "faint", "border": [1, "line"], "edge": [3, "line"] }
       },
       "box": {
-        "default":  { "fill": "surface", "text": "ink", "border": [1, "fill2"] },
-        "emphasis": { "fill": "surface", "text": "ink", "border": [3, "base"] },
-        "disabled": { "fill": "surface2", "text": "faint", "border": [1, "line"] },
+        "default":  { "fill": "surface", "text": "ink", "border": [2, "fill2"] },
+        "emphasis": { "fill": "surface", "text": "ink", "border": [2, "base"] },
+        "disabled": { "fill": "surface2", "text": "faint", "border": [2, "line"] },
         "correct":  { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "badge": "correct" },
         "wrong":    { "fill": "wrong.tint", "text": "wrong.ink", "border": [2, "wrong.mark"], "badge": "wrong" },
         "revealed": { "fill": "correct.tint", "text": "correct.ink", "border": [2, "correct.mark"], "dash": true, "badge": "correct" }
@@ -264,7 +264,7 @@
         "complete": { "fill": "fill", "outline": "base", "width": 2.5, "badge": "complete" }
       },
       "thumb": {
-        "default":  { "fill": "thumb", "outline": "thumbEdge", "width": 2 },
+        "default":  { "fill": "thumb", "outline": "thumbEdge", "width": 0 },
         "selected": { "fill": "thumb", "outline": "base", "width": 2.5 },
         "emphasis": { "fill": "thumb", "outline": "base", "width": 3 },
         "muted":    { "fill": "surface2", "outline": "line2", "width": 2 },

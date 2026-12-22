@@ -17,11 +17,13 @@ export const css = `
 .ccr-nl .ccr-ft[data-big]{font-weight:var(--ccr-w-destination)}
 .ccr-nl .ccr-fbar{stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .ccr-nl :is(.ccr-na,.ccr-nk,.ccr-nh){fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.ccr-board .ccr-nl .ccr-na[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-body);--p-width:2}
-.ccr-board .ccr-nl .ccr-nk[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:2}
-.ccr-board .ccr-nl .ccr-nk[data-whole][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-body);--p-width:2}
+.ccr-board .ccr-nl .ccr-na[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-body);--p-width:calc(2 * var(--ccr-nl-u, 1))}
+.ccr-board .ccr-nl .ccr-nk[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-muted);--p-width:calc(1.5 * var(--ccr-nl-u, 1))}
+.ccr-board .ccr-nl .ccr-nk[data-zero][data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--ccr-body);--p-width:calc(2.5 * var(--ccr-nl-u, 1))}
 .ccr-board .ccr-nl .ccr-np[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-fill:var(--h-base);--p-width:0}
-.ccr-board .ccr-nl .ccr-nh[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:2.5}
+.ccr-board .ccr-nl .ccr-nh[data-state="default"]:not([data-overlay~="emphasis"]):not([data-flag]){--p-edge:var(--h-base);--p-width:calc(2.5 * var(--ccr-nl-u, 1))}
+.ccr-nl .ccr-na line{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width);stroke-linecap:butt}
+.ccr-nl .ccr-na path{fill:var(--p-edge);stroke:none}
 .ccr-nl .ccr-np[data-ghost]{opacity:0}
 .ccr-nl .ccr-nb{fill:var(--h-base)}
 .ccr-nl .ccr-nbt{fill:var(--ccr-on-base);font-family:var(--ccr-font);font-weight:var(--ccr-w-destination)}
@@ -89,12 +91,15 @@ export function draw(ctx) {
   // room: the board's one focus line (point, parts) draws to its slot - the view is the drawing, widened to the
   // slot's shape; tick numbers land at the numeral step, ticks and point grow so the line fills the room
   const room = variant !== 'wide' && !!(ctx.el && ctx.el.hasAttribute && ctx.el.hasAttribute('data-focus')) && ctx.box.w > 0 && ctx.box.h > 0;
-  const wholesAbove = d > 0 ? v.wholes !== 'below' : v.wholes === 'above';
+  const wholesAbove = v.wholes === 'above';
   let sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
+  // the look (Content Canvas 2.5.0 as drawn): ticks 14 board units each side of the line (a part tick 10), labels
+  // 18/700 in ink, a point r 10, axis 2 and ticks 1.5 - all in board units, whatever the model's scale. A line
+  // with the room (the focus) keeps the old strokes but grows its ticks, labels (numeral size) and point to fill it.
+  const LT = 18, TT = 14, TP = 10, PR = 10, NT = ctx.numeralText ? ctx.numeralText() : 24;
   let view = [0, 0, W, H], T = 14, Tp = 8, fsR = 0, hopMax = 60;
   if (room) {
-    const NT = ctx.numeralText ? ctx.numeralText() : 24;
-    const hasPts = Array.isArray(v.points) && v.points.length > 0;
+      const hasPts = Array.isArray(v.points) && v.points.length > 0;
     sc = ctx.box.w / W;
     for (let i = 0; i < 3; i++) {
       fsR = NT / sc;
@@ -113,10 +118,13 @@ export function draw(ctx) {
       sc = Math.min(ctx.box.w / vw, ctx.box.h / vh);
     }
   }
-  const fs = room ? fsR : Math.max(16, Math.ceil(MT / sc));
-  const fsWhole = room ? fsR : Math.max(18, fs);
+  const u = 1 / sc; // model units per board unit
+  if (!room) { T = TT * u; Tp = TP * u; }
+  const fs = room ? fsR : LT * u;
+  const fsWhole = fs;
   const fsHop = Math.max(15, Math.ceil(MT / sc));
-  const R = room ? 12 : 10;
+  const R = room ? 12 : PR * u;
+  const arrows = variant === 'point'; // an integer line runs on past its ends (arrowheads); a fraction line stops at them
   // a part named in the chosen form: 3/4, 0.75 or 1 3/4 (a range need not start at 0)
   const partName = (k) => fmt === "decimal" ? dec(k, d) : fmt === "mixed" && Math.abs(k) > d ? `${k < 0 ? "−" : ""}${Math.trunc(Math.abs(k) / d)} ${Math.abs(k) % d}/${d}` : `${k < 0 ? "−" : ""}${Math.abs(k)}/${d}`;
   const X = (val) => X0 + ((val - min) / (max - min)) * (X1 - X0);
@@ -140,12 +148,19 @@ export function draw(ctx) {
   const svg = ctx.svg(W, H);
   if (room) svg.setAttribute('viewBox', view.map((n) => +n.toFixed(2)).join(' '));
   svg.setAttribute('class', 'ccr-nl');
+  svg.style.setProperty('--ccr-nl-u', String(+u.toFixed(4)));
   svg.dataset.v = variant;
   if (v.hue) svg.dataset.hue = v.hue;
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', d > 0 ? `Number line from ${min} to ${max}, each whole in ${d} equal parts` : `Number line from ${min} to ${max}`);
 
-  const axis = ctx.s('line', { class: 'ccr-na', x1: X0, x2: X1, y1: Y, y2: Y });
+  // the axis: a line (on past each end, with an arrowhead, on an integer line)
+  const ext = arrows ? 16 * u : 0, ah = 6 * u, aw = 4 * u;
+  const axis = ctx.s('g', { class: 'ccr-na' }, ctx.s('line', { x1: X0 - ext, x2: X1 + ext, y1: Y, y2: Y }));
+  if (arrows) {
+    axis.append(ctx.s('path', { d: `M${X0 - ext - ah} ${Y}l${ah} ${-aw}v${2 * aw}z` }));
+    axis.append(ctx.s('path', { d: `M${X1 + ext + ah} ${Y}l${-ah} ${-aw}v${2 * aw}z` }));
+  }
   ctx.part(axis, { name: 'axis', index: 0, kind: 'figure' });
   svg.append(axis);
 
@@ -158,15 +173,14 @@ export function draw(ctx) {
     // a major tick: a whole, or (a decimal line in hundredths or finer) a tenth
     const major = t.whole || (room && fmt === "decimal" && d >= 100 && Math.round(t.at * d) % (d / 10) === 0);
     const half = major ? T : Tp;
-    const tk = ctx.s('line', { class: 'ccr-nk', x1: x, x2: x, y1: Y - half, y2: Y + half, 'data-whole': t.whole ? '' : null });
+    const tk = ctx.s('line', { class: 'ccr-nk', x1: x, x2: x, y1: Y - half, y2: Y + half, 'data-whole': t.whole ? '' : null, 'data-zero': t.at === 0 && min < 0 && max > 0 ? '' : null });
     ctx.part(tk, { name: 'tick', index: i, kind: 'figure', data: { index: i, value: t.value } });
     svg.append(tk);
     if (!named(i, t)) return;
     let lab;
-    if (room) lab = t.whole && wholesAbove ? mathsText(ctx, x, Y - T - 8 - fsR * 1.08, ctx.text(t.label), fs, t.at === 0) : mathsText(ctx, x, Y + T + 8, ctx.text(t.label), fs, t.whole && t.at === 0);
-    else if (!t.whole) lab = mathsText(ctx, x, Y + 14, t.label, fs);
-    else if (wholesAbove) lab = mathsText(ctx, x, Y - 24 - fsWhole * 0.54, ctx.text(t.label), fsWhole, t.at === 0);
-    else lab = mathsText(ctx, x, d > 0 ? Y + 16 : Y + 40 - fsWhole * 0.54, ctx.text(t.label), fsWhole, t.at === 0);
+    // labels: below the line, a gap of 6 under the long tick (a whole above it when wholes are above)
+    if (t.whole && wholesAbove) lab = mathsText(ctx, x, Y - T - 6 * u - fs * 1.08, ctx.text(t.label), fs);
+    else lab = mathsText(ctx, x, Y + T + 6 * u, ctx.text(t.label), fs);
     ctx.part(lab.g, { name: 'tick-label', index: i, kind: 'text', data: { index: i, value: t.value } });
     svg.append(lab.g);
   });
@@ -225,7 +239,7 @@ export function draw(ctx) {
     svg.append(c);
     tokens.push(c);
     if (v.pointLabels && !ghost) {
-      const t = mathsText(ctx, X(at), Y - 26 - (FRAC.test(String(p)) ? 2 * fs * 1.08 + 6 : fs * 1.08), ctx.text(String(p)), fs);
+      const t = mathsText(ctx, X(at), Y - T - 6 * u - (FRAC.test(String(p)) ? 2 * fs * 1.08 + 6 : fs * 1.08), ctx.text(String(p)), fs);
       ctx.part(t.g, { name: 'token-label', index: k, kind: 'text', data: { index: k } });
       svg.append(t.g);
       tokenLabels.push(t.g);

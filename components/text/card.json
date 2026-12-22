@@ -5,10 +5,10 @@
   "info": ["context", "explanation", "instruction"],
   "aliases": ["type:text"],
   "params": {
-    "role": { "type": "enum", "values": ["heading", "statement", "body", "cue", "caption", "aside", "numeral"], "default": "body", "means": "the ladder step and the job of the words" },
+    "role": { "type": "enum", "values": ["heading", "statement", "body", "lead", "quote", "cue", "caption", "footnote", "aside", "numeral"], "default": "body", "means": "the ladder step and the job of the words (lead: an opening line; quote: a quoted line, its source in term; footnote: a small note at the foot)" },
     "text": { "type": "string", "maxLength": 160, "means": "the words; [[ ]] marks one gold highlight run" },
-    "term": { "type": "string", "maxLength": 40, "means": "the eyebrow of a heading, or the term of a definition" },
-    "aside": { "type": "enum", "values": ["key-idea", "note", "definition"], "default": "key-idea", "means": "the kind of aside (role aside only)" },
+    "term": { "type": "string", "maxLength": 40, "means": "the eyebrow of a heading, the term of a definition, or the source of a quote" },
+    "aside": { "type": "enum", "values": ["key-idea", "note", "definition", "warning"], "default": "key-idea", "means": "the kind of aside (role aside only); warning takes the gold fill" },
     "number": { "type": "integer", "min": 1, "max": 99, "default": 1, "means": "the number a numeral shows" }
   },
   "variants": {
@@ -18,7 +18,7 @@
       "parts": ["text", "term", "highlight"],
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
-      "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption", "variant:content.heading", "variant:content.eyebrow", "variant:content.lead", "variant:content.prose", "variant:content.caption", "variant:content.footnote", "variant:content.quote", "variant:content.cue", "variant:content.highlighted"]
+      "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption", "variant:content.heading", "variant:content.eyebrow", "variant:content.lead", "variant:content.prose", "variant:content.caption", "variant:content.footnote", "variant:content.quote", "variant:content.cue", "variant:content.highlighted", "variant:content.warning"]
     }
   },
   "rules": [
@@ -34,6 +34,10 @@
     { "title": "a statement with one highlight", "variant": "line", "values": { "role": "statement", "text": "Four equal parts make [[quarters]]." } },
     { "title": "a footer cue", "variant": "line", "values": { "role": "cue", "text": "Tap the picture that shows one third." } },
     { "title": "a key idea", "variant": "line", "values": { "role": "aside", "aside": "key-idea", "text": "Equal parts share one whole." } },
-    { "title": "a numeral", "variant": "line", "values": { "role": "numeral", "number": 12 } }
+    { "title": "a numeral", "variant": "line", "values": { "role": "numeral", "number": 12 } },
+    { "title": "a lead", "variant": "line", "values": { "role": "lead", "text": "Equal parts make one whole." } },
+    { "title": "a quote with its source", "variant": "line", "values": { "role": "quote", "text": "Equal parts make one whole.", "term": "Fraction" } },
+    { "title": "a footnote", "variant": "line", "values": { "role": "footnote", "text": "Equal parts make one whole." } },
+    { "title": "a warning", "variant": "line", "values": { "role": "aside", "aside": "warning", "text": "Equal parts make one whole." } }
   ]
 }

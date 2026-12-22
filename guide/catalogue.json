@@ -22,7 +22,7 @@
     { "id": "text", "name": "Text and notation", "about": "Words, maths notation, facts and tables on the board.",
       "components": ["text", "callout", "list", "maths-text", "pill", "table", "media"] },
     { "id": "answer", "name": "Answers and input", "about": "How the learner answers: choose, key, drag, slide, turn.",
-      "components": ["option", "pad", "blank", "arrange", "toggle", "slider", "button", "card-turn", "target", "counter"] },
+      "components": ["option", "pad", "input", "blank", "arrange", "toggle", "slider", "button", "card-turn", "target", "counter"] },
     { "id": "board", "name": "Board and focus", "about": "Surfaces that hold a model and frames that point at it.",
       "components": ["surface", "focus-frame"] }
   ],

@@ -16,15 +16,21 @@ const REST = '[data-state="default"]:not([data-overlay~="emphasis"]):not([data-f
 export const css = `
 .ccr-nls{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
 .ccr-nls .ccr-nls-t{fill:var(--ccr-ink);font-family:var(--ccr-font);font-weight:var(--ccr-weight-label);font-variant-numeric:tabular-nums}
-.ccr-nls .ccr-nls-v{fill:var(--ccr-ink);font-family:var(--ccr-font);font-weight:var(--ccr-weight-numeral);font-variant-numeric:tabular-nums}
+.ccr-nls .ccr-nls-v{fill:var(--ccr-ink);font-family:var(--ccr-font);font-weight:var(--ccr-weight-label);font-variant-numeric:tabular-nums}
 .ccr-nls :is(.ccr-nls-a,.ccr-nls-k,.ccr-nls-r,.ccr-nls-c,.ccr-nls-b){fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.ccr-board .ccr-nls .ccr-nls-a${REST}{--p-edge:var(--ccr-body);--p-width:2.5}
-.ccr-board .ccr-nls .ccr-nls-k${REST}{--p-edge:var(--ccr-body);--p-width:2}
-.ccr-board .ccr-nls .ccr-nls-r${REST}{--p-edge:var(--h-base);--p-width:4}
-.ccr-board .ccr-nls .ccr-nls-c${REST}{--p-edge:var(--h-base);--p-width:2.5}
-.ccr-board .ccr-nls .ccr-nls-b${REST}{--p-edge:var(--h-base);--p-width:10}
-.ccr-board .ccr-nls .ccr-nls-e${REST}{--p-fill:var(--h-base);--p-edge:var(--h-base);--p-width:3}
-.ccr-board .ccr-nls .ccr-nls-e[data-open]${REST}{--p-fill:var(--ccr-surface)}
+/* the look of Content Canvas 2.5.0 as drawn; widths in board units (--ccr-nls-u: model units per board unit) */
+.ccr-board .ccr-nls .ccr-nls-a${REST}{--p-edge:var(--ccr-body);--p-width:calc(2 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls[data-v="power"] .ccr-nls-a${REST}{--p-edge:var(--ccr-ink);--p-width:calc(2.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-k${REST}{--p-edge:var(--ccr-muted);--p-width:calc(1.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-k[data-zero]${REST}{--p-edge:var(--ccr-body);--p-width:calc(2.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-r${REST}{--p-edge:var(--ccr-ink);--p-width:calc(2.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-c${REST}{--p-edge:var(--h-base);--p-width:calc(2.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-b${REST}{--p-edge:var(--ccr-highlight);--p-width:calc(13 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-e${REST}{--p-fill:var(--h-base);--p-edge:var(--h-base);--p-width:calc(2.5 * var(--ccr-nls-u, 1))}
+.ccr-board .ccr-nls .ccr-nls-e[data-open]${REST}{--p-fill:var(--ccr-room)}
+.ccr-nls g.ccr-nls-a line{fill:none;stroke:var(--p-edge);stroke-width:var(--p-width);stroke-linecap:butt}
+.ccr-nls g.ccr-nls-a path{fill:var(--p-edge);stroke:none}
+.ccr-nls .ccr-nls-b line{stroke-linecap:butt}
 .ccr-nls .ccr-nls-ct{stroke:none;fill:var(--h-text);font-family:var(--ccr-font);font-weight:var(--ccr-weight-label)}
 .ccr-nls .ccr-nls-hd{fill:var(--p-edge,var(--h-base));stroke:none}
 .ccr-nls .ccr-nls-room{fill:var(--ccr-surface);fill-opacity:0;pointer-events:none}
@@ -72,51 +78,56 @@ function power(ctx, v) {
   const b = v.base ?? 10, lo = Math.round(v.from ?? 0), hi = Math.max(lo, Math.round(v.to ?? 3));
   const R = Math.min(7, hi - lo + 1);
   const shown = v.shown === undefined || v.shown < 0 ? R : Math.min(R, v.shown);
-  const W = 440, AX = 236;
-  // the rungs stretch (up to 1.5 x) to fill a slot taller than the frame, so a focus line uses its room
-  const tall = ctx.box.w > 0 && ctx.box.h > 0 ? (ctx.box.h / ctx.box.w) * W : 0;
-  const P = R > 1 ? Math.max(76, Math.min(114, (tall - 110) / (R - 1))) : 76;
-  const H = 110 + (R - 1) * P;
-  const Y = (i) => H - 55 - i * P;
+  // the look (Content Canvas 2.5.0 as drawn), in board units: a compact ladder, rungs 34 apart, each rung a
+  // short ink tick across an ink line, the power (16/700, its exponent 12/700) left and the value right
+  const W = 440, AX = 220;
+  const s0 = ctx.box.w > 0 ? Math.min(ctx.box.w / W, 2) : 1, u = 1 / s0;
+  // the rungs stretch (up to 114) to fill a slot taller than the ladder, so a focus line uses its room
+  const tall = ctx.box.w > 0 && ctx.box.h > 0 ? (ctx.box.h / ctx.box.w) * W : 0, M = 30 * u;
+  const P = R > 1 ? Math.max(34 * u, Math.min(114, (tall - 2 * M) / (R - 1))) : 34 * u;
+  const H = 2 * M + (R - 1) * P;
+  const Y = (i) => H - M - i * P;
   const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.ceil((ctx.modelText ? ctx.modelText() : 16) / sc);
-  const ns = Math.ceil((ctx.numeralText ? ctx.numeralText() : 22) / sc);
-  const AR = AX - 52 - ns * 1.9; // the arcs' x, just left of the powers (they bulge left of it)
+  const k = Math.max(u, 1 / sc); // text keeps its board size when the slot's height sets the scale
+  const fs = 16 * k, ns = 16 * k;
+  const AR = AX - 22 * u - ns * 0.62 * (String(b).length + 1.2) - 10 * u; // the arcs' x, just left of the powers
   const val = (e) => (e >= 0 ? String(b ** e) : `1/${b ** -e}`);
 
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-nls');
+  svg.dataset.v = 'power';
+  svg.style.setProperty('--ccr-nls-u', String(+k.toFixed(4)));
   if (v.hue) svg.dataset.hue = v.hue;
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `Powers of ${b} on a line, equally spaced: ${Array.from({ length: R }, (_, i) => val(lo + i)).join(', ')}`);
   svg.append(ctx.s('rect', { class: 'ccr-nls-room', x: 0, y: 0, width: W, height: H, 'aria-hidden': 'true' }));
-  const axis = ctx.s('line', { class: 'ccr-nls-a', x1: AX, x2: AX, y1: Y(0) + 30, y2: Y(R - 1) - 30 });
+  const axis = ctx.s('line', { class: 'ccr-nls-a', x1: AX, x2: AX, y1: Y(0) + P * 0.5, y2: Y(R - 1) - P * 0.5 });
   ctx.part(axis, { name: 'axis', index: 0, kind: 'figure' });
   svg.append(axis);
   const out = (n, i) => { if (i >= shown) n.dataset.ccrOut = ''; return n; };
   for (let i = 0; i < R; i++) {
     const e = lo + i, y = Y(i);
-    const r = ctx.s('line', { class: 'ccr-nls-r', x1: AX - 22, x2: AX + 22, y1: y, y2: y });
+    const r = ctx.s('line', { class: 'ccr-nls-r', x1: AX - 10 * u, x2: AX + 10 * u, y1: y, y2: y });
     ctx.part(r, { name: 'rung', index: i, kind: 'figure', data: { power: e, value: val(e) } });
     svg.append(out(r, i));
     if (v.names !== 'values') {
-      const t = ctx.s('text', { class: 'ccr-nls-v', x: AX - 40, y: y + ns * 0.36, 'text-anchor': 'end', 'font-size': ns }, String(b));
-      t.append(ctx.s('tspan', { dy: -ns * 0.42, 'font-size': Math.ceil(ns * 0.7) }, ctx.text(String(e))));
+      const t = ctx.s('text', { class: 'ccr-nls-v', x: AX - 18 * u, y: y + ns * 0.36, 'text-anchor': 'end', 'font-size': ns }, String(b));
+      t.append(ctx.s('tspan', { dy: -ns * 0.42, 'font-size': 14 * k }, ctx.text(String(e))));
       ctx.part(t, { name: 'power', index: i, kind: 'text' });
       svg.append(out(t, i));
     }
     if (v.names !== 'powers') {
-      const t = ctx.s('text', { class: 'ccr-nls-v', x: AX + 40, y: y + ns * 0.36, 'font-size': ns }, ctx.text(val(e)));
+      const t = ctx.s('text', { class: 'ccr-nls-v', x: AX + 18 * u, y: y + ns * 0.36, 'font-size': ns }, ctx.text(val(e)));
       ctx.part(t, { name: 'value', index: i, kind: 'text' });
       svg.append(out(t, i));
     }
     if (i > 0 && v.arcs !== false) {
-      const y0 = Y(i - 1) - 8, y1 = y + 8, lift = Math.min(36, P * 0.4), ym = (y0 + y1) / 2;
+      const y0 = Y(i - 1) - 4 * u, y1 = y + 4 * u, lift = Math.min(36 * u, P * 0.4), ym = (y0 + y1) / 2;
       const g = ctx.s('g', { class: 'ccr-nls-c' });
       g.append(ctx.s('path', { d: `M${AR} ${y0} Q${AR - 2 * lift} ${ym} ${AR} ${y1}`, fill: 'none', stroke: 'var(--p-edge)', 'stroke-width': 'var(--p-width)' }));
-      const ang = Math.atan2(y1 - ym, lift * 2), hx = (r, a) => `${AR - 11 * Math.cos(ang) + r * Math.cos(a)} ${y1 - 11 * Math.sin(ang) + r * Math.sin(a)}`;
-      g.append(ctx.s('path', { class: 'ccr-nls-hd', d: `M${AR} ${y1} L${hx(6, ang + Math.PI / 2)} L${hx(6, ang - Math.PI / 2)} Z` }));
-      g.append(ctx.s('text', { class: 'ccr-nls-ct', x: AR - lift - 10, y: ym + fs * 0.36, 'text-anchor': 'end', 'font-size': fs }, ctx.text(`× ${b}`)));
+      const hl = 8 * u, ang = Math.atan2(y1 - ym, lift * 2), hx = (r, a) => `${AR - hl * Math.cos(ang) + r * Math.cos(a)} ${y1 - hl * Math.sin(ang) + r * Math.sin(a)}`;
+      g.append(ctx.s('path', { class: 'ccr-nls-hd', d: `M${AR} ${y1} L${hx(4.5 * u, ang + Math.PI / 2)} L${hx(4.5 * u, ang - Math.PI / 2)} Z` }));
+      g.append(ctx.s('text', { class: 'ccr-nls-ct', x: AR - lift - 6 * u, y: ym + fs * 0.36, 'text-anchor': 'end', 'font-size': fs }, ctx.text(`× ${b}`)));
       ctx.part(g, { name: 'arc', index: i, kind: 'figure' });
       svg.append(out(g, i));
     }
@@ -146,45 +157,61 @@ function region(ctx, v) {
   const n = Math.max(1, Math.min(20, Math.round((max - min) / step)));
   const X = (x) => X0 + ((x - min) / (max - min)) * (X1 - X0);
   const sc = Math.min(ctx.box.w / W, ctx.box.h / H) || 1;
-  const fs = Math.ceil((ctx.modelText ? ctx.modelText() : 16) / sc);
+  // the look (Content Canvas 2.5.0 as drawn), in board units: axis 2 with an arrowhead at each end, ticks 1.5
+  // muted 14 each side (0 at 2.5 in the axis grey), labels 18/700 ink, end dots r 8, the interval a yellow stretch
+  const u = 1 / sc, fs = 18 * u, TK = 14 * u;
   const run = v.run || 'between';
   const a = num(v.from ?? min), z = num(v.to ?? max);
   const open = v.open || [false, false];
 
   const svg = ctx.svg(W, H);
   svg.setAttribute('class', 'ccr-nls');
+  svg.dataset.v = 'region';
+  svg.style.setProperty('--ccr-nls-u', String(+u.toFixed(4)));
   if (v.hue) svg.dataset.hue = v.hue;
   svg.setAttribute('role', 'img');
   const say = run === 'right' ? `${open[0] ? 'more than' : 'at least'} ${fmt(a)}` : run === 'left' ? `${open[1] ? 'less than' : 'at most'} ${fmt(z)}` : `from ${fmt(a)}${open[0] ? ' (left out)' : ''} to ${fmt(z)}${open[1] ? ' (left out)' : ''}`;
   svg.setAttribute('aria-label', ctx.text(`A line from ${fmt(min)} to ${fmt(max)}, the numbers ${say} marked`));
   svg.append(ctx.s('rect', { class: 'ccr-nls-room', x: 0, y: 0, width: W, height: H, 'aria-hidden': 'true' }));
-  const axis = ctx.s('line', { class: 'ccr-nls-a', x1: X0 - 26, x2: X1 + 26, y1: AY, y2: AY });
+  // the interval's stretch lies under the line (drawn first; its end dots come last, over it)
+  const under = ctx.s('g', { 'data-ccr-band-under': '' });
+  svg.append(under);
+  const ext = 26, ah = 6 * u, aw = 4 * u;
+  const axis = ctx.s('g', { class: 'ccr-nls-a' }, ctx.s('line', { x1: X0 - ext, x2: X1 + ext, y1: AY, y2: AY }),
+    ctx.s('path', { d: `M${X0 - ext - ah} ${AY}l${ah} ${-aw}v${2 * aw}z` }), ctx.s('path', { d: `M${X1 + ext + ah} ${AY}l${-ah} ${-aw}v${2 * aw}z` }));
   ctx.part(axis, { name: 'axis', index: 0, kind: 'figure' });
   svg.append(axis);
   for (let i = 0; i <= n; i++) {
     const x = X(min + i * step);
-    const k = ctx.s('line', { class: 'ccr-nls-k', x1: x, x2: x, y1: AY - 12, y2: AY + 12 });
-    ctx.part(k, { name: 'tick', index: i, kind: 'figure', data: { value: min + i * step } });
-    const t = ctx.s('text', { class: 'ccr-nls-t', x, y: AY + 26 + fs * 0.86, 'text-anchor': 'middle', 'font-size': fs }, ctx.text(fmt(min + i * step)));
+    const at = min + i * step;
+    const k = ctx.s('line', { class: 'ccr-nls-k', x1: x, x2: x, y1: AY - TK, y2: AY + TK, 'data-zero': Math.abs(at) < 1e-9 && min < 0 && max > 0 ? '' : null });
+    ctx.part(k, { name: 'tick', index: i, kind: 'figure', data: { value: at } });
+    const t = ctx.s('text', { class: 'ccr-nls-t', x, y: AY + TK + 6 * u + fs * 0.86, 'text-anchor': 'middle', 'font-size': fs }, ctx.text(fmt(at)));
     ctx.part(t, { name: 'tick-label', index: i, kind: 'text' });
     svg.append(k, t);
   }
   // the band (with an arrowhead past the end for a ray) and the two end dots; a ray's far end is not drawn
-  const xa = run === 'left' ? X0 - 30 : X(a), xb = run === 'right' ? X1 + 30 : X(z);
+  const xa = run === 'left' ? X0 - ext : X(a), xb = run === 'right' ? X1 + ext : X(z);
   const band = ctx.s('g', { class: 'ccr-nls-b', 'data-run': run });
   band.append(ctx.s('line', { x1: xa, x2: xb, y1: AY, y2: AY, stroke: 'var(--p-edge)', 'stroke-width': 'var(--p-width)' }));
-  if (run === 'right') band.append(ctx.s('path', { class: 'ccr-nls-hd', d: `M${xb + 16} ${AY} l-18 -13 v26 z` }));
-  if (run === 'left') band.append(ctx.s('path', { class: 'ccr-nls-hd', d: `M${xa - 16} ${AY} l18 -13 v26 z` }));
   ctx.part(band, { name: 'band', index: 0, kind: 'figure' });
-  const ends = [[a, open[0], run !== 'left'], [z, open[1], run !== 'right']].map(([x, o, on], k) => {
-    const c = ctx.s('circle', { class: 'ccr-nls-e', cx: X(x), cy: AY, r: 11, 'data-open': o ? '' : null, 'data-ghost': on ? null : '' });
+  under.append(band);
+  // each drawn end: a dot (filled: in; open: left out) and its bracket over it, [ or ( on the left, ] or ) on the right
+  const ends = [], marks = [];
+  [[a, open[0], run !== 'left'], [z, open[1], run !== 'right']].forEach(([x, o, on], k) => {
+    const c = ctx.s('circle', { class: 'ccr-nls-e', cx: X(x), cy: AY, r: 8 * u, 'data-open': o ? '' : null, 'data-ghost': on ? null : '' });
     ctx.part(c, { name: 'end', index: k, kind: 'figure', data: { value: x, open: !!o, radius: '50%' } });
     if (!on) c.style.display = 'none';
-    return c;
+    ends.push(c);
+    if (!on) return;
+    const word = k === 0 ? `${o ? '(' : '['}${fmt(x)}` : `${fmt(x)}${o ? ')' : ']'}`;
+    const t = ctx.s('text', { class: 'ccr-nls-t', x: X(x), y: AY - TK - 6 * u, 'text-anchor': 'middle', 'font-size': fs }, ctx.text(word));
+    ctx.part(t, { name: 'end-label', index: k, kind: 'text' });
+    marks.push(t);
   });
   const gb = ctx.s('g', { 'data-ccr-band': '' });
-  gb.append(band, ...ends);
-  if (v.band === false) gb.dataset.ccrOut = '';
+  gb.append(...ends, ...marks);
+  if (v.band === false) { gb.dataset.ccrOut = ''; under.dataset.ccrOut = ''; }
   svg.append(gb);
   ctx.el.append(svg);
 
@@ -212,7 +239,7 @@ function region(ctx, v) {
         const g = ctx.el.querySelector('[data-ccr-band]');
         if (!g) return;
         const dots = [...g.querySelectorAll('.ccr-nls-e')].filter((c) => !c.hasAttribute('data-ghost'));
-        const bd = g.querySelector('.ccr-nls-b');
+        const bd = ctx.el.querySelector('.ccr-nls-b');
         const r = (v.run || 'between');
         const ln = bd && bd.querySelector('line');
         const ox = ln ? Number(ln.getAttribute(r === 'left' ? 'x2' : 'x1')) : 0;

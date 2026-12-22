@@ -2,7 +2,8 @@
 // The entry fills a linked blank (param blank: its id) or the pad's own answer box. One entry, one verdict:
 // judged when full (as many digits as the answer, when given), or on put in; a fraction when its bottom is put in.
 // Learn has no Check (D5): put in is a key, not a judgement. Practice holds each change until Check (M6).
-// Parts: callout (the panel), pointer, answer (own box), digit, decimal, remove, put.
+// Parts: callout (the panel), pointer, answer (own box; a fraction's own answer is two stacked boxes, answer 0 top and
+// 1 bottom, with a bar between, as the old fraction pad), digit, decimal, remove, put.
 // Keys: 6 columns at the hit size, gap 8, digits 26/800. Remove and put in are disabled while the entry is empty.
 
 export const css = `
@@ -33,6 +34,9 @@ export const css = `
   min-width:max(1.35em, var(--ccr-hit));min-height:max(1.35em, var(--ccr-hit));padding:0 0.22em;--p-radius:var(--ccr-radius-row);
   border-radius:var(--p-radius);font-size:var(--ccr-type-c-input);font-weight:var(--ccr-weight-c-input);line-height:var(--ccr-line-c-input);
   font-variant-numeric:tabular-nums}
+.ccr-pad-stack{display:inline-flex;flex-direction:column;align-items:center;gap:0.15em;font-size:calc(var(--ccr-type-c-input) * 0.8)}
+.ccr-pad-stack .ccr-pad-box{font-size:1em;line-height:1}
+.ccr-pad-bar{display:block;align-self:stretch;height:calc(var(--ccr-stroke-border) * 1.5);margin:0 -0.1em;border-radius:var(--ccr-stroke-border);background:var(--ccr-ink)}
 `;
 
 const CROSS = 'M5 5 L15 15 M15 5 L5 15';
@@ -49,8 +53,18 @@ export function draw(ctx) {
   const st = { boxes: frac ? ['', ''] : [''], at: 0, fresh: false, done: false };
   const wrap = ctx.h('div', { class: 'ccr-pad-wrap', 'data-point': blank ? point : null });
 
-  let box = null;
-  if (!blank) {
+  let box = null, cells = null;
+  if (!blank && frac) {
+    // a fraction's own box: the top over the bottom, two boxes and a bar (as the old fraction pad)
+    const stack = ctx.h('div', { class: 'ccr-pad-stack', role: 'group', 'aria-label': 'answer' });
+    cells = ['top', 'bottom'].map((name, i) => {
+      const c = ctx.h('div', { class: 'ccr-pad-box', role: 'textbox', 'aria-readonly': 'true', 'aria-label': name }, '');
+      ctx.part(c, { name: 'answer', index: i, kind: 'control', look: 'box' });
+      return c;
+    });
+    stack.append(cells[0], ctx.h('span', { class: 'ccr-pad-bar', 'aria-hidden': 'true' }), cells[1]);
+    wrap.append(stack);
+  } else if (!blank) {
     box = ctx.h('div', { class: 'ccr-pad-box', role: 'textbox', 'aria-readonly': 'true', 'aria-label': 'answer' }, '');
     ctx.part(box, { name: 'answer', kind: 'control', look: 'box' });
     wrap.append(box);
@@ -84,12 +98,13 @@ export function draw(ctx) {
   const field = () => {
     const p = linked();
     if (p) return { id: blank, ...((p.api.field && p.api.field()) || { part: 'blank', index: 0 }) };
-    return { part: 'answer', index: 0 };
+    return cells ? { part: 'answer' } : { part: 'answer', index: 0 };
   };
   const show = () => {
     const p = linked();
     const v = frac ? (st.boxes[0] || st.boxes[1] ? text() : '') : st.boxes[0];
     if (p) p.set({ value: v });
+    else if (cells) cells.forEach((c, i) => { c.textContent = ctx.text(st.boxes[i]); });
     else if (box) box.textContent = ctx.text(v);
   };
   const live = (on) => { for (const k of ['remove', 'put']) ctx.state({ part: k, index: 0 }, on ? 'default' : 'disabled'); };

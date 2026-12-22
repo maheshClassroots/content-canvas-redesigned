@@ -13,7 +13,7 @@
 "denominator":{"type":"integer","min":0,"max":1000,"default":4,"means":"parts per whole (0: wholes only)"},
 "ticks":{"type":"enum","values":["fraction","decimal","mixed"],"default":"fraction","means":"part names"},
 "labels":{"type":"enum","values":["all","ends","wholes","none"],"default":"all","means":"which ticks are named"},
-"wholes":{"type":"enum","values":["above","below"],"default":"above","means":"wholes over or under"},
+"wholes":{"type":"enum","values":["above","below"],"default":"below","means":"wholes over or under"},
 "points":{"type":"list","maxItems":12,"means":"points: numbers or a/b"},
 "pointLabels":{"type":"boolean","default":false,"means":"points named"},
 "hops":{"type":"list","maxItems":12,"means":"drawn hops {from, to, label}"},
@@ -35,7 +35,7 @@
 {"test":"variant == 'point' || max(args.to - args.from, args.from - args.to) * denominator < 1.5","says":"one leap over parts: give by for a hop per part","needs":["from","to"],"without":"by","warn":true}]}
 },
 "variants":{
-"point":{"purpose":"an integer line (440 x 300)","params":{"min":{},"max":{"default":10},"step":{},"labels":{},"wholes":{"default":"below"},"points":{},"pointLabels":{},"hops":{},"tap":{},"hue":{}},"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"int((max - min) / step) + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.point"]},
+"point":{"purpose":"an integer line (440 x 300)","params":{"min":{},"max":{"default":10},"step":{},"labels":{},"wholes":{},"points":{},"pointLabels":{},"hops":{},"tap":{},"hue":{}},"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"int((max - min) / step) + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.point"]},
 "parts":{"purpose":"a parts line, each whole in equal parts (440 x 300)","params":["min","max","denominator","ticks","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.parts"]},
 "wide":{"purpose":"the line alone, wide (760 x 180)","params":["min","max","denominator","ticks","labels","wholes","points","pointLabels","hops","tap","hue"],"parts":["axis","tick","tick-label","token","token-label","trail","trail-label"],"counts":{"tick":"(max - min) * denominator + 1","token":"len(points)"},"verbs":["place","pick"],"moves":["hop"],"aliases":["variant:number-line.wide"]}
 },

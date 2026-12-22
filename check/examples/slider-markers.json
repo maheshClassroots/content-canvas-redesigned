@@ -27,7 +27,7 @@
       "id": "amount",
       "slot": "footer",
       "type": "slider",
-      "variant": "markers",
+      "variant": "labels",
       "values": {
         "min": 0,
         "max": 10,

@@ -9,42 +9,75 @@
     "max": { "type": "number", "min": -100, "max": 100, "default": 6, "means": "the value at the right end" },
     "step": { "type": "number", "min": 0.01, "max": 100, "default": 1, "means": "the snap between values" },
     "value": { "type": "number", "min": -100, "max": 100, "default": 3, "means": "where the thumb starts" },
-    "readout": { "type": "enum", "values": ["bubble", "labels", "counter", "object"], "default": "bubble", "means": "bubble over the thumb, labels under each stop, a counter box, or none (the model shows it)" },
-    "notches": { "type": "boolean", "default": false, "means": "a notch at each step (12 intervals at most)" },
-    "counter": { "type": "boolean", "default": true, "means": "markers: a counter box shows the value" },
-    "label": { "type": "string", "maxLength": 160, "default": "Value", "means": "what the value is (screen reader)" },
+    "readout": { "type": "enum", "values": ["bubble", "labels", "counter", "object"], "default": "bubble", "means": "track: bubble, stop labels, a counter box, or none" },
+    "notches": { "type": "boolean", "default": false, "means": "track: a notch at each step (12 intervals at most)" },
+    "label": { "type": "string", "maxLength": 160, "default": "Value", "means": "what the value is: shown left of the track (not track), read aloud" },
     "unit": { "type": "string", "maxLength": 12, "means": "a unit after the value, e.g. cm" }
   },
   "variants": {
+    "plain": {
+      "purpose": "label, track, thumb",
+      "params": ["min", "max", "step", "value", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "label"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.plain"]
+    },
+    "markers": {
+      "purpose": "label, track, a notch per step",
+      "params": ["min", "max", "step", "value", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "notch", "label"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.markers"]
+    },
+    "labels": {
+      "purpose": "label, notched track, values under it",
+      "params": ["min", "max", "step", "value", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "notch", "stop-label", "label"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.labels"]
+    },
+    "counter": {
+      "purpose": "label, track, value bubble",
+      "params": ["min", "max", "step", "value", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "readout", "label"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.counter", "variant:slider.bubble"]
+    },
+    "markers-counter": {
+      "purpose": "label, notched track, value bubble",
+      "params": ["min", "max", "step", "value", "label", "unit"],
+      "parts": ["thumb", "rail", "fill", "notch", "readout", "label"],
+      "verbs": ["slide"],
+      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
+      "aliases": ["variant:slider.markers-counter"]
+    },
     "track": {
-      "purpose": "one track, one thumb, one readout",
+      "purpose": "track, any readout, no visible label",
       "params": ["min", "max", "step", "value", "readout", "notches", "label", "unit"],
       "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
       "verbs": ["slide"],
       "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
-      "aliases": ["variant:slider.plain", "variant:slider.bubble", "variant:slider.labels", "variant:slider.counter", "variant:slider.object"]
-    },
-    "markers": {
-      "purpose": "a marker at each equal stop with its value under it; a counter can show the value",
-      "params": ["min", "max", "step", "value", "counter", "label", "unit"],
-      "parts": ["thumb", "rail", "fill", "notch", "stop-label", "readout"],
-      "verbs": ["slide"],
-      "element": "slider", "states": ["default", "muted", "disabled", "emphasis", "attention"],
-      "aliases": ["variant:slider.markers", "variant:slider.markers-counter"]
+      "aliases": ["variant:slider.object"]
     }
   },
   "rules": [
     { "id": "rule:slider-range", "test": "min < max && value >= min && value <= max", "message": "the value sits between min and max, and min is below max", "fix": "Put min below max and the value between them." },
-    { "id": "rule:slider-marks", "test": "(variant == 'track' && !notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Turn notches off and use the bubble or counter readout." }
+    { "id": "rule:slider-marks", "test": "variant == 'plain' || variant == 'counter' || (variant == 'track' && !notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Use a larger step." }
   ],
   "serves": { "maths-model": ["measure"], "visual-model": ["scale"], "idea": [] },
   "presets": {
-    "zero-to-ten": { "variant": "track", "values": { "min": 0, "max": 10, "value": 5 } }
+    "zero-to-ten": { "variant": "counter", "values": { "min": 0, "max": 10, "value": 5 } }
   },
   "examples": [
-    { "title": "a bubble readout", "variant": "track", "values": { "value": 3 } },
-    { "title": "labelled stops with notches", "variant": "track", "values": { "min": 0, "max": 8, "value": 2, "readout": "labels", "notches": true } },
-    { "title": "a counter readout", "variant": "track", "values": { "min": 0, "max": 20, "value": 12, "readout": "counter", "unit": "cm" } },
-    { "title": "markers and a counter", "variant": "markers", "values": { "min": 0, "max": 10, "step": 2, "value": 4 } }
+    { "title": "plain", "variant": "plain", "values": { "value": 3 } },
+    { "title": "markers", "variant": "markers", "values": { "value": 3 } },
+    { "title": "labels", "variant": "labels", "values": { "value": 3 } },
+    { "title": "counter", "variant": "counter", "values": { "value": 3 } },
+    { "title": "markers and a counter", "variant": "markers-counter", "values": { "value": 3 } },
+    { "title": "a track with a counter box and a unit", "variant": "track", "values": { "min": 0, "max": 20, "value": 12, "readout": "counter", "unit": "cm" } }
   ]
 }
