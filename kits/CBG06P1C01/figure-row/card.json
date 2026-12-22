@@ -205,6 +205,12 @@
  },
  "rules": [
   {
+   "id": "rule:fr-doubling",
+   "test": "variant != 'doubling' || figures <= 5",
+   "message": "copy and join draws up to 5 figures",
+   "fix": "Lower figures to 5 or fewer."
+  },
+  {
    "id": "rule:fr-shown",
    "test": "shown <= figures && told <= shown",
    "message": "more drawn or told than figures",
