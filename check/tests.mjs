@@ -535,6 +535,10 @@ async function hardeningTests() {
     out.push(t('a tap on a plain surface is refused (actsWhen)', ts.ok === false && ts.errors.some((e) => e.check === 'check:verb-not-accepted' && /actsWhen|only when/.test(e.message)), JSON.stringify(ts.errors).slice(0, 300)));
     const tr = await R.render(trap, { key: 'surface-tap-trap', ...quick }); // drawn alone: the spec check would stop it first
     out.push(t('the drawn check fails a tap step whose target draws no hit area', tr.errors.some((e) => e.check === 'check:hit-reachable' && /no hit area/.test(e.message)), JSON.stringify(tr.errors).slice(0, 300)));
+    const da = validate(readJSON(path.join(REPO_ROOT, 'check', 'examples', 'ask-pick.json')), await loadLib(REPO_ROOT)).filter((e) => e.check === 'check:dead-affordance');
+    out.push(t('dead-affordance: an unasked button warns; the asked options and a pad\'s blank do not', da.length === 1 && da[0].severity === 'warn' && /"again"/.test(da[0].message), JSON.stringify(da)));
+    const pad = validate(readJSON(path.join(REPO_ROOT, 'check', 'examples', 'pad.json')), await loadLib(REPO_ROOT)).filter((e) => e.check === 'check:dead-affordance');
+    out.push(t('dead-affordance: a blank filled by an asked pad is not dead', pad.length === 0, JSON.stringify(pad)));
     const tapOk = { ...trap, components: trap.components.map((c) => c.id === 'strip' ? { ...c, values: { ...c.values, kind: 'tappable' } } : c) };
     out.push(t('a tappable surface takes the tap', (await tools.check(tapOk)).ok === true));
     const ru3 = await tools.check(S2('U3.json'), { render: true, ...quick });

@@ -85,10 +85,15 @@ console.log('card', await events(), await page.getAttribute('[data-part=card]', 
 // ruling S4: a wrong mark stays until the question is solved, then clears; the correct mark stays
 await mount('ask-pick'); await toLearner();
 const choiceStates = () => page.evaluate(() => [...document.querySelectorAll('[data-comp=answers][data-part=choice]')].map((n) => n.dataset.state || ''));
+const armed = () => page.evaluate(() => [...document.querySelectorAll('[data-ccr-armed]')].map((n) => n.dataset.comp).join(','));
+const armedOpen = await armed();
 await page.click('[data-comp=answers][data-part=choice] >> nth=0'); await page.evaluate(() => window.ccr.rest());
 const afterWrong = await choiceStates();
 await page.click('[data-comp=answers][data-part=choice] >> nth=1'); await page.evaluate(() => window.ccr.rest());
 const afterRight = await choiceStates();
+const armedAfter = await armed();
+console.log('armed while asking:', armedOpen, '| after solved:', armedAfter || '(none)');
+if (armedOpen !== 'answers' || armedAfter) { console.log('FAIL armed mark: only the asked component, only while its step is open'); process.exitCode = 1; }
 console.log('S4 wrong then right', afterWrong.join(','), '->', afterRight.join(','));
 if (afterWrong[0] !== 'wrong' || afterRight[0] === 'wrong' || afterRight[1] !== 'correct') { console.log('FAIL S4: wrong marks clear when solved'); process.exitCode = 1; }
 await browser.close(); srv.close();

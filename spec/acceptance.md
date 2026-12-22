@@ -17,6 +17,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:fit | The zones fit the board without shrinking type: a static estimate past half a unit, or a drawn overflow, errors with "cut repetition or split the board" | error | I-LAY (L10) |
 | check:footer-echo | The footer cue never repeats Max's line word for word | error | I-LAY |
 | check:printed-question | A printed question is a short phrase (8 words at most) or a question expression, never Max's line (ruling L11) | warn | I-LAY |
+| check:dead-affordance | A basic component drawn to be pressed (with verbs, and in a pressable look) is asked for by a learner step | warn | I-INT |
 | check:param-bounds | Every value is inside its param's type and bounds; values at the bounds still draw | error | I-LIM |
 | check:rule | Every cross rule of the component holds (e.g. numerator against denominator x wholes) | error | I-LIM |
 | check:part-exists | A step names only parts its variant draws; `index` is in range; `where` matches at least one part | error | I-SEQ, I-CMP |

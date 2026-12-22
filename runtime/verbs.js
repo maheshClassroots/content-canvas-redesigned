@@ -34,12 +34,19 @@ export class Verbs {
     const ladder = createLadder(step, entry ? { match: (answer, value) => matchAnswer(entry, answer, value) } : {});
     return new Promise((resolve) => {
       this.live = { step, ladder, resolve, busy: Promise.resolve() };
+      this.arm(rec);
       this.board.emit('ask', { id: step.id, verb: (step.expect || {}).verb, on: (step.expect || {}).on });
     });
   }
 
   cancel() {
-    if (this.live) { const r = this.live.resolve; this.live = null; r(); }
+    if (this.live) { const r = this.live.resolve; this.live = null; this.arm(null); r(); }
+  }
+
+  /** The armed mark: only the component a learner step asks for hovers and presses, and only while the step is open. */
+  arm(rec) {
+    for (const n of this.board.el.querySelectorAll('[data-ccr-armed]')) delete n.dataset.ccrArmed;
+    if (rec && rec.el) rec.el.dataset.ccrArmed = '';
   }
 
   /** act(componentId, verb, detail) -> the judgement, or null when nothing is open for it. */
@@ -204,6 +211,7 @@ export class Verbs {
   finish(live) {
     if (this.live !== live) return;
     this.live = null;
+    this.arm(null);
     this.board.showCheck();
     live.resolve();
   }

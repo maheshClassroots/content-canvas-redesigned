@@ -711,6 +711,27 @@ export function validate(spec, lib = {}) {
     if (isObj(s.right)) walk(s.right.do, `$.steps[${i}].right.do`, s.right.line);
   });
 
+  // --- check:dead-affordance (warn): a component drawn as pressable that no learner step asks for promises a press it never keeps
+  {
+    const asked = new Set();
+    for (const st of steps) if (isObj(st) && st.by === 'learner' && isObj(st.expect)) {
+      const on = typeof st.expect.on === 'string' ? st.expect.on : isObj(st.expect.on) ? st.expect.on.id : null;
+      if (!on) continue;
+      asked.add(on);
+      // what an asked component fills or drives (a pad's blank) is acted on through it
+      const ac = (Array.isArray(spec.components) ? spec.components : []).find((c) => isObj(c) && c.id === on);
+      if (ac && isObj(ac.values)) for (const v of Object.values(ac.values)) if (typeof v === 'string') asked.add(v);
+    }
+    (Array.isArray(spec.components) ? spec.components : []).forEach((c, i) => {
+      if (!isObj(c) || asked.has(c.id)) return;
+      const card = lib.cards && lib.cards[bare(c.type || '')];
+      const v = card && card.tier === 'basic' && (card.variants || {})[c.variant];
+      if (!v || !list(v.verbs).length) return;
+      if (typeof v.actsWhen === 'string' && !actsNow({ card, variant: v, values: c.values })) return;
+      add('dead-affordance', `$.components[${i}]`, `${bare(c.type)}.${c.variant} "${c.id}" is drawn to be pressed, but no learner step asks for it`, 'Ask for it in a learner step, or use the read-only look (a text pill, a plain or group surface, a text line).', 'warn');
+    });
+  }
+
   // --- check:printed-question (ruling L11): a printed question is a short phrase or a question expression, never Max's sentence
   const QMAX = 8;
   const isExpr = (q) => /\d/.test(q) && /[=+\-×÷<>]|\\(times|div)/.test(q);

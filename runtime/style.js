@@ -158,9 +158,10 @@ function matrixRules(base) {
       const rev = table.revealed || (table.correct && { ...table.correct, dash: true });
       if (rev) themed(`${at}[data-state][data-flag~="revealed"]`, kind, merged(full, rev));
       if (table.complete) themed(`${at}[data-state][data-flag~="complete"]`, kind, merged(full, table.complete));
-      if (table.hover) light += `@media (hover:hover){${at}[data-state="default"]:not([data-flag]):hover{${decl(paint(table.hover, 'light', kind))}}}\n`;
-      if (table.hover) dark += `@media (hover:hover){.ccr-board[data-theme="dark"] ${at}[data-state="default"]:not([data-flag]):hover{${decl(paint(table.hover, 'dark', kind))}}}\n`;
-      if (table.pressed) light += `${at}[data-state="default"]:active{${decl(paint(table.pressed, 'light', kind))}}\n`;
+      // hover and press only while a learner step asks for this component (its root carries data-ccr-armed)
+      if (table.hover) light += `@media (hover:hover){[data-ccr-armed] ${at}[data-state="default"]:not([data-flag]):hover{${decl(paint(table.hover, 'light', kind))}}}\n`;
+      if (table.hover) dark += `@media (hover:hover){.ccr-board[data-theme="dark"] [data-ccr-armed] ${at}[data-state="default"]:not([data-flag]):hover{${decl(paint(table.hover, 'dark', kind))}}}\n`;
+      if (table.pressed) light += `[data-ccr-armed] ${at}[data-state="default"]:active{${decl(paint(table.pressed, 'light', kind))}}\n`;
     }
   }
   // Badge sizes per look.
@@ -221,8 +222,9 @@ const FIXED = `
   background-color:var(--p-fill);color:var(--p-text);
   outline:var(--p-border-w) var(--p-dash) var(--p-border);outline-offset:calc(var(--p-border-w) * -1);
   box-shadow:0 var(--p-edge-show) 0 0 var(--p-edge)}
-.ccr-board [data-cc-kind="control"]:not(svg *){cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.ccr-board :is([data-cc-kind="control"],[data-look="card"],[data-look="tappable"]):not(svg *):not([data-state="disabled"]):active{
+.ccr-board [data-ccr-armed] [data-cc-kind="control"]:not(svg *){cursor:pointer}
+.ccr-board [data-cc-kind="control"]:not(svg *){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ccr-board [data-ccr-armed] :is([data-cc-kind="control"],[data-look="card"],[data-look="tappable"]):not(svg *):not([data-state="disabled"]):active{
   --p-edge-show:0px;transform:translateY(var(--p-edge-h))}
 .ccr-board :is([data-state="disabled"],[data-flag~="complete"],[data-flag~="revealed"],[data-ccr-judged]){pointer-events:none}
 .ccr-board [data-state="disabled"]{cursor:not-allowed}

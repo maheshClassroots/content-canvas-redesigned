@@ -288,7 +288,7 @@
     "pill.text",
     "surface.block"
    ],
-   "check": "pending:dead-affordance; by-eye",
+   "check": "check:dead-affordance; armed mark (runtime); rest by-eye",
    "source": "CC 2.5.0 ch 7 Building blocks; ch 6 How each state is drawn"
   },
   {
@@ -432,7 +432,7 @@
     "surface.block",
     "pill.tap"
    ],
-   "check": "pending:dead-affordance; by-eye",
+   "check": "check:dead-affordance; armed mark (runtime); rest by-eye",
    "source": "CC 2.5.0 ch 6 How each state is drawn; ch 7 Building blocks"
   },
   {
