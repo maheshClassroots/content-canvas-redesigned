@@ -1,0 +1,558 @@
+{
+ "about": "Learning-design decisions (tier 0, ruling D1). Why and when behind layout, element, state and colour choices, in the order a designer works. Each record: the question to ask, the rule, the reason, the ccr ids it points to, the check that enforces it (or by-eye, or pending:<check>), and its Content Canvas source. Read by the guide, the MCP server (canvas://design) and `ccr design`.",
+ "version": "0.1.0",
+ "stages": [
+  {
+   "id": "plan",
+   "name": "Plan the board",
+   "about": "Before any spec: the claim, the one focus, who speaks the question, what the learner does, model or picture, one board."
+  },
+  {
+   "id": "layout",
+   "name": "Layout and fit",
+   "about": "Zones and their jobs, skeleton and flow, the layout pattern, arrival over the narration, anchors, fit, fill, reading load, hit size. CC chapter 3."
+  },
+  {
+   "id": "elements",
+   "name": "Elements and variants",
+   "about": "The four-mark grammar, learning jobs, the look-alike ladder, text forms, options, blanks, pads, groups, facts. CC chapter 7."
+  },
+  {
+   "id": "states",
+   "name": "States and interaction",
+   "about": "What each state says, the affordance contract, attention and its friends, judgement, the ladder. CC chapter 6."
+  },
+  {
+   "id": "colour",
+   "name": "Colour and meaning",
+   "about": "Violet default, roles, reserved colours, learning groups and the ledger, hues apart, resolve order. CC chapter 5."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "design:plan.one-claim",
+   "stage": "plan",
+   "ask": "What is the one thing this board teaches?",
+   "rule": "Write the claim as one sentence and name the one component that carries it (focus). Two claims need two boards, or two states of one board.",
+   "why": "A board read in a few seconds can carry one idea; a second idea competes for the same look.",
+   "ids": [],
+   "check": "check:claim, check:focus-one",
+   "source": "CC 2.5.0 ch 1 contract principle 02"
+  },
+  {
+   "id": "design:plan.voice-owns-question",
+   "stage": "plan",
+   "ask": "Who asks the question?",
+   "rule": "Max speaks the question and the explanation. The board shows what the learner looks at and acts on. A printed question is at most a short phrase or a question expression (40 - 15 = ?), never a sentence that repeats Max.",
+   "why": "Text the learner must read competes with the voice and with the model; a phrase or expression keeps the ask in view without a second telling.",
+   "ids": [],
+   "check": "check:footer-echo (word-for-word only); rest by-eye",
+   "source": "CC 2.5.0 ch 3 Voice-led stage layouts; ruling L11"
+  },
+  {
+   "id": "design:plan.act-decides-element",
+   "stage": "plan",
+   "ask": "What does the learner do at each ask, and on what?",
+   "rule": "Decide the one act per ask (tap a part, choose an option, enter a number, drag, set a slider) and its target before choosing components. The act decides the element (stage elements) and its states (stage states).",
+   "why": "Elements are chosen for the act they afford; choosing the look first leads to things that look pressable and are not, or the reverse.",
+   "ids": [],
+   "check": "check:expect-present, check:verb-not-accepted",
+   "source": "CC 2.5.0 ch 7 Component contracts; ch 12"
+  },
+  {
+   "id": "design:plan.model-or-picture",
+   "stage": "plan",
+   "ask": "Does the maths in the picture change, get named by part, or get judged?",
+   "rule": "Yes: a model component with values. No, it only sets the scene: media, as context.",
+   "why": "A model is data: it redraws itself for a new value and exposes named parts that steps and judgement can reach. A picture cannot.",
+   "ids": [
+    "media"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 One component API, Parts"
+  },
+  {
+   "id": "design:plan.one-board",
+   "stage": "plan",
+   "ask": "Does the idea need more than one picture over time?",
+   "rule": "Plan later states as moves of the same board (enter, relayout, rest), not as new boards. A second model enters beside the first at the same unit size. Only mathematical objects move.",
+   "why": "A cut breaks the learner's thread; a move shows how the new picture comes from the old one.",
+   "ids": [],
+   "check": "check:one-scale, check:motion-snap",
+   "source": "CC 2.5.0 ch 3 One board per applet"
+  },
+  {
+   "id": "design:plan.answer-hidden",
+   "stage": "plan",
+   "ask": "Could the board give the answer away before the ask?",
+   "rule": "No line, label, move or mark before the ask may show the answer, in any step or ladder rung.",
+   "why": "A shown answer turns the ask into copying.",
+   "ids": [],
+   "check": "check:answer-hidden (lines and texts before the ask; not the ladder)",
+   "source": "CC 2.5.0 ch 12"
+  },
+  {
+   "id": "design:layout.zones",
+   "stage": "layout",
+   "ask": "What goes in the header, the visual and the footer?",
+   "rule": "Header: context that orients and changes rarely (title, statement, step, anchor), at most a fifth of the height. Visual: the models and the words that explain them, at least 55% of the height, required on a content board. Footer: the moment now (a cue in time with Max, the controls, Check), one line, two at most.",
+   "why": "Each zone has one job, so the eye knows where to look for context, for the idea and for what to do.",
+   "ids": [],
+   "check": "check:zone-role, check:zone-share; footer lines by-eye",
+   "source": "CC 2.5.0 ch 3 Three zones"
+  },
+  {
+   "id": "design:layout.zones-not-panels",
+   "stage": "layout",
+   "ask": "Should a zone get a background?",
+   "rule": "No. Zones are roles drawn by position and spacing. A missing header or footer gives its room to the visual.",
+   "why": "A panel behind a zone reads as an object and competes with the surfaces that mean grouping.",
+   "ids": [
+    "surface.block"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 Three zones; rule 31"
+  },
+  {
+   "id": "design:layout.skeleton",
+   "stage": "layout",
+   "ask": "Stack or beside?",
+   "rule": "Stack (default): header, wide visual band, footer on the centre line. Beside: when the picture must stay in view while its explanation is read for a long time; the picture holds one full-height column (mirror to put it right).",
+   "why": "Stack keeps one reading line; beside trades width for a picture that never scrolls away from its words.",
+   "ids": [
+    "frame:stack",
+    "frame:beside"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 Two skeletons"
+  },
+  {
+   "id": "design:layout.flow",
+   "stage": "layout",
+   "ask": "One, across or down?",
+   "rule": "One: a single model. Across (2 to 4, one unit size): items compared or paired, or a picture and its explanation side by side, with a relation slot between two. Down (2 to 4): cases or steps that share one start line.",
+   "why": "Across invites comparison; down invites reading as a sequence from one start.",
+   "ids": [
+    "flow:one",
+    "flow:across",
+    "flow:down"
+   ],
+   "check": "check:one-scale",
+   "source": "CC 2.5.0 ch 3 Three zones (flow inside the visualisation)"
+  },
+  {
+   "id": "design:layout.pattern",
+   "stage": "layout",
+   "ask": "Which layout pattern tells this idea?",
+   "rule": "Find the closest Content Canvas pattern (layout.json patterns), keep its reading order, and use its preset. Voice-led patterns first for a tutored applet: S01 one model, S02 two models with a relation, S03 answer on the model's own parts, S04 and S05 a row of pictures to choose from, S06 two models side by side, L01 working, L02 multi-part problem, W01 story scene. Do not accept the router's stage or ask default without this check.",
+   "why": "The pattern carries a tested reading order; choosing it deliberately is the layout decision.",
+   "ids": [
+    "preset:stage",
+    "preset:pair",
+    "preset:row",
+    "preset:working",
+    "preset:scene"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 Layout catalogue"
+  },
+  {
+   "id": "design:layout.stem-only-to-read",
+   "stage": "layout",
+   "ask": "Does this board need a stem layout?",
+   "rule": "Use the ask preset only when the learner must read something to answer (a number to enter, a word to choose); its stem is a phrase or a question expression. Otherwise answer on the model (S03) or with options under the model.",
+   "why": "On a voice-led board a printed stem repeats Max and pushes the model down.",
+   "ids": [
+    "preset:ask"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 Voice-led stage layouts; ruling L11"
+  },
+  {
+   "id": "design:layout.compare",
+   "stage": "layout",
+   "ask": "Are two things compared?",
+   "rule": "Same unit size, side by side (across). Show the relation (=, <, >) in the relation slot or name it in a common caption; a model bridge shows the same quantity, a common whole and an explicit equality.",
+   "why": "A comparison is only fair when the wholes match, and only taught when the relation is said.",
+   "ids": [
+    "preset:pair"
+   ],
+   "check": "check:one-scale; relation and caption by-eye",
+   "source": "CC 2.5.0 ch 3 Layout catalogue (S02, D18); rule 34"
+  },
+  {
+   "id": "design:layout.arrival",
+   "stage": "layout",
+   "ask": "When does each zone appear?",
+   "rule": "In reading order as Max speaks: header first (it may open centred and rise), the visual built step by step, the footer only when its cue is spoken. The board glides before a step arrives, never after.",
+   "why": "Things arriving with the voice tell the learner where to look; things already waiting are read early or ignored.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 Zones over the narration; ruling L5"
+  },
+  {
+   "id": "design:layout.anchor",
+   "stage": "layout",
+   "ask": "Must something stay in view across states?",
+   "rule": "Make it an anchor in the header: the expression being explained, the original model, the whole. It keeps place, size and colour until its learning beat, moves only by a move, takes its most compact form in a column, and is released when the beat is reached.",
+   "why": "An anchor is the learner's reference point; if it changes, every comparison with it breaks.",
+   "ids": [],
+   "check": "check:zone-role (stays in header); persistence by-eye",
+   "source": "CC 2.5.0 ch 3 Zones over the narration (anchors)"
+  },
+  {
+   "id": "design:layout.tray",
+   "stage": "layout",
+   "ask": "Is there a holding area for pieces?",
+   "rule": "Only when the tray is part of the mathematics (pieces taken from a whole). Otherwise pieces start where they belong.",
+   "why": "A tray adds a place with no meaning, and the learner reads it as one.",
+   "ids": [
+    "arrange"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 3 One board per applet"
+  },
+  {
+   "id": "design:layout.fit",
+   "stage": "layout",
+   "ask": "The board does not fit. What now?",
+   "rule": "Never shrink type or clip. In order: shorter labels, keep the title and actions outside a repeating list, fewer repeats, then split the board.",
+   "why": "Type sizes carry hierarchy and readability; a shrunk board breaks both silently.",
+   "ids": [],
+   "check": "check:fit, check:text-floor, check:inside-slot",
+   "source": "CC 2.5.0 ch 3 Fit without shrinking the rules; rule 29"
+  },
+  {
+   "id": "design:layout.fill",
+   "stage": "layout",
+   "ask": "The visual is too small for the board.",
+   "rule": "Teaching content fills at least 55% of a content board's usable height. Meet it with a bigger model, a richer model, or another board kind, never with padding, empty panels or bigger type.",
+   "why": "Fill is the teaching content earning the room, not decoration filling it.",
+   "ids": [],
+   "check": "check:fill, check:focus-fills",
+   "source": "CC 2.5.0 ch 3 Fill and reading load"
+  },
+  {
+   "id": "design:layout.reading-load",
+   "stage": "layout",
+   "ask": "How many words and elements may the board carry?",
+   "rule": "Count before writing: early 8 words, 5 elements, 1 step; middle 20, 8, 3; upper 28, 12, 5; senior 38, 16, 7. Labels, options, legends and controls count as words; one passage read once is one element, up to 30 words.",
+   "why": "Every re-read word costs a young reader attention that the model needs.",
+   "ids": [],
+   "check": "check:reading-load (warn)",
+   "source": "CC 2.5.0 ch 3 Fill and reading load"
+  },
+  {
+   "id": "design:layout.hit",
+   "stage": "layout",
+   "ask": "Can every target be tapped?",
+   "rule": "Targets are at least 56 px (early, middle) or 44 px (upper, senior) on screen, both ways, at every frame, without growing into a neighbour. If they cannot fit, simplify or split.",
+   "why": "A child's finger is not a cursor.",
+   "ids": [],
+   "check": "check:hit-target, check:hit-reachable",
+   "source": "CC 2.5.0 ch 3 Screen-space touch targets"
+  },
+  {
+   "id": "design:element.grammar",
+   "stage": "elements",
+   "ask": "What does each mark on an element mean?",
+   "rule": "Tint alone: read-only (structure, grouping, naming). Border + edge: the learner can tap it. Solid face + deeper edge: do this now (a learning action). Gold ring: look here, act next. 3 px verdict border + badge: judged. Grey: not available.",
+   "why": "One meaning per visual property, so a learner who has seen one board can read every board.",
+   "ids": [],
+   "check": "rule 1",
+   "source": "CC 2.5.0 ch 7 Building blocks; ch 5 One job per visual property"
+  },
+  {
+   "id": "design:element.depth",
+   "stage": "elements",
+   "ask": "How strong should the press look?",
+   "rule": "Depth means touch: a button has the deepest edge, then a card, then a tap pill, option or tappable surface. Pressing or selecting spends the edge; a settled answer has none; a button keeps its edge.",
+   "why": "The edge promises a press; spending it shows the press landed.",
+   "ids": [
+    "button",
+    "pill.tap",
+    "option.set",
+    "surface.block"
+   ],
+   "check": "rule 2",
+   "source": "CC 2.5.0 ch 7 Building blocks"
+  },
+  {
+   "id": "design:element.tap-or-read",
+   "stage": "elements",
+   "ask": "Will a learner step act on it?",
+   "rule": "Yes: a tappable variant or look (border + edge). No: a read-only variant or look (tint only). Never a tappable look on something no step opens, never a read-only look on something a step asks the learner to tap.",
+   "why": "The look is a promise; a broken promise teaches the learner to distrust the board.",
+   "ids": [
+    "pill.tap",
+    "pill.text",
+    "surface.block"
+   ],
+   "check": "pending:dead-affordance; by-eye",
+   "source": "CC 2.5.0 ch 7 Building blocks; ch 6 How each state is drawn"
+  },
+  {
+   "id": "design:element.jobs",
+   "stage": "elements",
+   "ask": "What job does this element do?",
+   "rule": "Context sets the scene, read once, never competing (header, givens, a picture, a note). Explanation carries the idea (models, definitions, the key idea, expressions, part labels); the board's focus is its explanation. Instruction says what to do or takes the answer (the cue, options, pads, blanks, targets, sliders, buttons) and sits with what it acts on. Set role to the job.",
+   "why": "The job decides the zone, the type step and how loud the element may be.",
+   "ids": [],
+   "check": "check:zone-role, check:context-quiet",
+   "source": "CC 2.5.0 ch 7 info roles; ch 3 Three zones"
+  },
+  {
+   "id": "design:element.ladder",
+   "stage": "elements",
+   "ask": "Which element, among the look-alikes?",
+   "rule": "Stop at the first yes. A learning action now (check, reveal, retry, +): button. One of 2 to 4 answers to a question: option. A number or fraction typed in a box: blank + pad. A word, term or value tapped, chosen or dragged: tap pill. A whole subject acted on (open, flip): card or card-turn. A whole region tapped: tappable surface. The maths itself acted on (shade, place, pick a part): the model's own verb. A word or value only named: text pill. A tint holding related things as one block: group. A short fact the line needs: fact flash. Naming one part with a pointer: pop-up label. Otherwise: text at its role.",
+   "why": "Look-alikes differ in what they promise; the ladder picks by the act, not the look.",
+   "ids": [
+    "button",
+    "option.set",
+    "blank.slot",
+    "pad.keys",
+    "pill.tap",
+    "card-turn",
+    "surface.block",
+    "pill.text",
+    "callout.fact",
+    "callout.pointer",
+    "text.line"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 Building blocks; Text pills; Tap pills; Multiple choice; Buttons"
+  },
+  {
+   "id": "design:element.text-forms",
+   "stage": "elements",
+   "ask": "How do I make words stand out?",
+   "rule": "Promote the same words, never rewrite them: plain text, then anchored (heavier, in its group's hue), highlighted (gold behind, while Max names it), text pill, tap pill (only if acted on), definition card. Take the lowest form that does the job.",
+   "why": "Changing the words to stress them makes the learner read twice; changing the form keeps one reading.",
+   "ids": [
+    "text.line",
+    "pill.text",
+    "pill.tap"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 Text forms"
+  },
+  {
+   "id": "design:element.options",
+   "stage": "elements",
+   "ask": "How are answer options written?",
+   "rule": "Same style and width, similar reading length, diagnostic wrong answers (each one a real misconception), no 'all/none of the above', the right answer's position varies across a phase. Preserve the source's distractors.",
+   "why": "Unequal options give the answer away by shape; random distractors teach nothing when chosen.",
+   "ids": [
+    "option.set"
+   ],
+   "check": "rule 36 (width and rest state); writing by-eye",
+   "source": "CC 2.5.0 ch 7 Multiple choice, Component contracts: Choices"
+  },
+  {
+   "id": "design:element.blanks",
+   "stage": "elements",
+   "ask": "Several things to fill?",
+   "rule": "Blanks wait muted until their turn; only the one to fill now takes emphasis; add the ring when the learner should act; each is judged on its own. A context blank (the whole expression with its ?) may sit in the header at the figure step for a whole explanation.",
+   "why": "One emphasised blank at a time keeps the eye on one question.",
+   "ids": [
+    "blank.slot",
+    "maths-text.expression"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 Blanks, Fill in the blank"
+  },
+  {
+   "id": "design:element.pad",
+   "stage": "elements",
+   "ask": "How does the learner enter a number?",
+   "rule": "With a pad, never a keyboard field: a child at a tablet has no keyboard. Learn judges what the pad puts in as it lands (no Check); Practice keeps Check. The pad opens as the line that asks starts.",
+   "why": "Typing on a tablet is slow and error-prone for children; the pad keeps the answer in reach.",
+   "ids": [
+    "pad.keys",
+    "blank.slot"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 Number pad, Fraction pad"
+  },
+  {
+   "id": "design:element.group",
+   "stage": "elements",
+   "ask": "Should related things share a tint?",
+   "rule": "Use a group only to hold related things as one block; it is lighter than what it holds and is never acted on. Something acted on as a whole is a card.",
+   "why": "A group that is too strong or pressable reads as an object.",
+   "ids": [
+    "surface.block"
+   ],
+   "check": "rule 20 by-eye",
+   "source": "CC 2.5.0 ch 7 Surfaces"
+  },
+  {
+   "id": "design:element.fact",
+   "stage": "elements",
+   "ask": "A side fact the line needs?",
+   "rule": "A fact flash: fixed teal, dotted border, beside the line it serves, entering with a flash and leaving when the line is done. Not for working, a referent or a definition.",
+   "why": "An aside that stays turns into clutter the learner keeps re-reading.",
+   "ids": [
+    "callout.fact"
+   ],
+   "check": "rule 37 (one callout); lifetime by-eye",
+   "source": "CC 2.5.0 ch 7 Fact flash"
+  },
+  {
+   "id": "design:element.definition",
+   "stage": "elements",
+   "ask": "A term to define?",
+   "rule": "A definition card: the term as a pill on a read-only card (text aside definition). The key idea: text aside key-idea. A side remark: text aside note. Not the fact flash.",
+   "why": "A definition is explanation to return to; the fact flash is a passing aside.",
+   "ids": [
+    "text.line"
+   ],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 7 Text building blocks"
+  },
+  {
+   "id": "design:state.meanings",
+   "stage": "states",
+   "ask": "Which state says what to the learner?",
+   "rule": "Default: you can use this. Emphasis: the one to use now. Muted: not the one now, still presses. Selected: you chose this, not judged. Disabled: not available, no press. Attention: look here, act next. Correct: right. Wrong: not yet, kept until solved. Revealed: this was the answer. Complete: finished and inert. Highlight is a gold tint behind what Max names, not a state.",
+   "why": "Each state is one sentence to the learner; an improvised look says nothing they can learn.",
+   "ids": [],
+   "check": "check:state-not-allowed",
+   "source": "CC 2.5.0 ch 6 The states playbook: two folds"
+  },
+  {
+   "id": "design:state.affordance",
+   "stage": "states",
+   "ask": "Is every asked part pressable and every pressable part asked?",
+   "rule": "Check both directions: each expect.on has a tappable variant or look, or is a model whose verb is the answer; each tappable-looking part is the expect.on of some learner step. Keep tappable things out of view until their step, or mute or disable them when it ends. Never ask a tap on a plain, group, light or none surface: it draws no hit area.",
+   "why": "A dead press or an unanswerable step breaks the board's promise and can leave the learner stuck.",
+   "ids": [
+    "surface.block",
+    "pill.tap"
+   ],
+   "check": "pending:dead-affordance; by-eye",
+   "source": "CC 2.5.0 ch 6 How each state is drawn; ch 7 Building blocks"
+  },
+  {
+   "id": "design:state.signals",
+   "stage": "states",
+   "ask": "Emphasis, attention or highlight?",
+   "rule": "Emphasis: the active control or the blank to fill now (its own face, no ring, no motion). Attention: look here, act next: the asked component, the whole choice group or the stage object, one per step, released at the verdict. Highlight: the word or part Max names now, one at a time. Never attention on a single answer option.",
+   "why": "One look-here signal at a time; two signals split the learner's attention.",
+   "ids": [],
+   "check": "check:gold-one (per step); single-option by-eye",
+   "source": "CC 2.5.0 ch 6 Learning fold; ruling S3"
+  },
+  {
+   "id": "design:state.judged",
+   "stage": "states",
+   "ask": "When do right and wrong show?",
+   "rule": "Selected says 'you chose this'. Correct and wrong come only from judgement, never colour alone (tint, border, tick or cross, a motion, a sound). Wrong marks stay until the question is solved, then clear; a correct mark stays until the stage changes.",
+   "why": "A verdict shown before judgement, or left after solving, teaches the wrong thing.",
+   "ids": [],
+   "check": "check:verdict-colour, check:judged-once",
+   "source": "CC 2.5.0 ch 6 Judgement; rulings S4, M2"
+  },
+  {
+   "id": "design:state.muted-disabled",
+   "stage": "states",
+   "ask": "Muted or disabled?",
+   "rule": "Muted: still in play, not now, readable, presses (excluded is drawn as muted). Disabled: out of play, no press. Complete: finished and inert.",
+   "why": "Muted invites a later press; disabled forbids one.",
+   "ids": [],
+   "check": "check:state-not-allowed",
+   "source": "CC 2.5.0 ch 6 Functional fold"
+  },
+  {
+   "id": "design:state.ladder",
+   "stage": "states",
+   "ask": "What happens after a wrong answer?",
+   "rule": "Every learner step ends. The ladder: a reply to the wrong answer, hint 1, hint 2, then show-it by the fourth wrong try at the latest. Each rung gives new help; a hint never tells the answer; show-it reveals in place (revealed on an option, written in a blank, framed on a model part). Learn judges on the act; Practice on Check.",
+   "why": "Repeating the same words is not help; a revealed answer in place connects it to where the learner was looking.",
+   "ids": [],
+   "check": "check:ladder-ends",
+   "source": "CC 2.5.0 ch 12 Components and their interactions; ruling M2"
+  },
+  {
+   "id": "design:state.no-improvising",
+   "stage": "states",
+   "ask": "Can I add a glow, bounce or size change for emphasis?",
+   "rule": "No. No glow, looping pulse, bounce, gradient, bevel or shadowed text; a state never changes size or place. Use the named states and moves only.",
+   "why": "Improvised treatments have no meaning a learner can carry to the next board.",
+   "ids": [],
+   "check": "check:css-tokens-only; rules 9, 21",
+   "source": "CC 2.5.0 ch 6 States by element (closing)"
+  },
+  {
+   "id": "design:colour.default",
+   "stage": "colour",
+   "ask": "Does this element need a colour?",
+   "rule": "Usually not. Unbound elements are violet; unbound words and context are neutral ink. Add a hue only for hierarchy, distinction or grouping; one focal hue leads; neutral space dominates.",
+   "why": "Colour that means nothing teaches the learner to ignore colour.",
+   "ids": [],
+   "check": "check:context-quiet",
+   "source": "CC 2.5.0 ch 5 Violet by default; ruling V13"
+  },
+  {
+   "id": "design:colour.roles",
+   "stage": "colour",
+   "ask": "Is it the concept, a result, or a supporting referent?",
+   "rule": "Concept: violet. A result, computed outcome or live value: blue (action). A supporting referent that defines or contrasts the concept: orange (support). Name a role with the hue value concept, action or support where a component takes a hue; the component field role is the learning job, not a colour.",
+   "why": "A role is a commitment: the same colour means the same kind of thing on every board.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 5 Roles; ruling V1"
+  },
+  {
+   "id": "design:colour.reserved",
+   "stage": "colour",
+   "ask": "Which colours are never mine to choose?",
+   "rule": "Green and red: judged right and wrong only (completion is a neutral tick). Gold: look-now only (the ring and the highlight), never a role, group, category or fill, and never inside a nested hue. Teal: the fact flash. Blue never means 'can press'.",
+   "why": "Reserved colours stay readable as signals only if nothing else borrows them.",
+   "ids": [],
+   "check": "check:verdict-colour, check:gold-one (top level only)",
+   "source": "CC 2.5.0 ch 5 Families and reserved arcs; Violet by default"
+  },
+  {
+   "id": "design:colour.groups",
+   "stage": "colour",
+   "ask": "Is this the same thing as something already coloured?",
+   "rule": "A learning group is one thing in all its forms: quantity, symbol, word, model part. It takes one hue when it first appears and keeps it on every board of the phase, in every zone. Never reassign a hue; never give one hue to two groups. Read and update the phase ledger.json.",
+   "why": "The colour lets the learner see that the word, the symbol and the part are one thing.",
+   "ids": [],
+   "check": "pending:ledger; by-eye",
+   "source": "CC 2.5.0 ch 5 One hue per learning group, across the journey; ruling G1"
+  },
+  {
+   "id": "design:colour.apart",
+   "stage": "colour",
+   "ask": "Two quantities on one board: which hues?",
+   "rule": "At most four hues on a board, at least 25 degrees apart. Take the two from different families (violet, grape, pink / blue, azure, teal): violet with orange, violet with teal, orange with blue. Never violet with grape, never blue with azure.",
+   "why": "Hues of one family read as one thing in a hurry.",
+   "ids": [],
+   "check": "pending:hue-budget; by-eye",
+   "source": "CC 2.5.0 ch 5 Families and reserved arcs"
+  },
+  {
+   "id": "design:colour.not-alone",
+   "stage": "colour",
+   "ask": "Is colour the only difference?",
+   "rule": "No: a label, symbol or shape also names each group, and Max's line names the thing, not only its colour. The board must survive greyscale.",
+   "why": "Some learners cannot tell the hues apart, and every learner reads labels faster than legends.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 5 Composition; rule 18"
+  },
+  {
+   "id": "design:colour.resolve",
+   "stage": "colour",
+   "ask": "Two colour reasons collide. Which wins?",
+   "rule": "Judgement first (correct, wrong), then the ledger binding, then neutral ink. Never recolour context to make emphasis.",
+   "why": "A fixed order means the same element never changes colour for an unexplained reason.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "CC 2.5.0 ch 5 Resolve meaning in this order"
+  }
+ ]
+}

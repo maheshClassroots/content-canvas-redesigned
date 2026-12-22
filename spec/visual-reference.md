@@ -244,7 +244,7 @@ Each rule has its check after the arrow.
 28. **Hit targets meet the band floor in screen px at every frame, both dimensions,** without growing into a neighbour. If they cannot, simplify or split. -> Measure at 988 and 776.
 29. **Fit by cutting or splitting, never by shrinking type or clipping.** -> No overflow on either axis at both frames, and no clip.
 30. **The board is transparent and carries no host chrome** (no progress, logos or navigation). -> The board's background is none.
-31. **Zones are roles, not panels:** drawn by position and spacing. The footer is one line (two at most), never the question, never the spoken line. -> Footer line count; no panel behind a zone.
+31. **Zones are roles, not panels:** drawn by position and spacing. The footer is one line (two at most), never the spoken line; a printed question is only a phrase or a question expression (L11). -> Footer line count; no panel behind a zone.
 32. **Reading order follows the narration;** each zone keeps the centre line; a dropped zone gives its room to the visualisation. -> Slot order matches the step order.
 33. **One board per applet:** later states arrive by moves. An anchor keeps its place, size and colour until its beat ends; nothing glides after a step comes to rest (D7). -> No remount. Anchor geometry is stable across states.
 34. **One explanatory visual per content board;** two compared visuals are one composed visual with a common caption naming the relation; things compared share one scale. -> Count the visuals; check the shared scale.

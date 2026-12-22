@@ -1,0 +1,395 @@
+{
+ "about": "The 38 visual rules that are not values (spec/visual-reference.md section 8), as data (ruling D1). status: construction (cannot be broken: specs have no style field or the runtime paints it), checked, partly (some cases unchecked: see note), by-eye (no check: look at the drawn board), pending:<check> (a check is planned). The by-eye and pending rules are what an author answers by looking. Read by the guide, the MCP server (canvas://rules) and `ccr rules`.",
+ "version": "0.1.0",
+ "rules": [
+  {
+   "id": "rule:1",
+   "title": "One meaning per visual property",
+   "rule": "tint = grouping, read-only; border = can act; solid edge = pressable depth; gold ring = look now; judgement border + badge = judged; grey = unavailable.",
+   "test": "A read-only element has no border and no edge. Anything with a border is tappable. Nothing that is not judged carries a verdict border.",
+   "status": "construction",
+   "checks": [],
+   "note": "the state matrix paints every look; specs have no style field"
+  },
+  {
+   "id": "rule:2",
+   "title": "Depth means touch",
+   "rule": "a deeper edge is a stronger action. Pressing or selecting spends the edge; a settled pill or option has none; a button keeps its edge.",
+   "test": "The edge in each state matches the matrix (1 / 4 / 5, or 0).",
+   "status": "construction",
+   "checks": [],
+   "note": "edges come from the matrix"
+  },
+  {
+   "id": "rule:3",
+   "title": "Pressability is geometry, never hue.",
+   "rule": "-> No rule depends on blue to mean \"can press\". Each control draws a border or an edge.",
+   "test": "",
+   "status": "construction",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:4",
+   "title": "One gold thing at a time",
+   "rule": "one attention target per step, or one highlight. Gold never names a role, a referent, a group or a category, and is never a default fill. The warning surface is the only gold surface.",
+   "test": "At most one gold ring or gold tint per step. No gold in the board's hue ledger.",
+   "status": "partly",
+   "checks": [
+    "check:gold-one"
+   ],
+   "note": "per step; gold inside nested hues is not walked"
+  },
+  {
+   "id": "rule:5",
+   "title": "Attention goes on the next control, the whole choice group or the stage object;",
+   "rule": "never on a single answer option, never on a judged element.",
+   "test": "The attention target is not an option child and its state is not correct or wrong.",
+   "status": "partly",
+   "checks": [
+    "check:gold-one"
+   ],
+   "note": "attention on a single option is not caught; ruling S3 change pending"
+  },
+  {
+   "id": "rule:6",
+   "title": "Green and red mean judged right and not yet right, and nothing else.",
+   "rule": "Completion is a neutral or own-hue tick.",
+   "test": "Verdict hues appear only on correct, wrong or revealed elements. No palette hue sits in 15-40 or 130-170.",
+   "status": "checked",
+   "checks": [
+    "check:verdict-colour"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:7",
+   "title": "A verdict is never colour alone",
+   "rule": "a tick or cross goes on the element, or once in its outcome slot, model or group.",
+   "test": "Every correct or wrong element has a badge, or points to a mark drawn elsewhere.",
+   "status": "construction",
+   "checks": [],
+   "note": "badges come from the matrix"
+  },
+  {
+   "id": "rule:8",
+   "title": "A wrong mark stays until the question is solved; a correct mark until the stage changes.",
+   "rule": "-> A wrong state never clears while the item is unsolved.",
+   "test": "",
+   "status": "partly",
+   "checks": [],
+   "note": "kept until solved; clearing at solved (S4) pending"
+  },
+  {
+   "id": "rule:9",
+   "title": "A state never changes size or position.",
+   "rule": "No scale-to-highlight; points never resize.",
+   "test": "The bounding box is identical across states.",
+   "status": "by-eye",
+   "checks": [],
+   "note": "no measure of boxes across states"
+  },
+  {
+   "id": "rule:10",
+   "title": "Muted and disabled are the same in every hue;",
+   "rule": "muted still presses, disabled does not.",
+   "test": "The rendered face is the same for all hues. A disabled element has no hover and no press.",
+   "status": "construction",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:11",
+   "title": "One hue per learning group, kept for the journey;",
+   "rule": "never reassigned, never shared. Violet is the default and needs no binding.",
+   "test": "The ledger maps each group to one hue and each hue to at most one group.",
+   "status": "pending:ledger",
+   "checks": [],
+   "note": "no ledger yet: keep ledger.json per phase (G1)"
+  },
+  {
+   "id": "rule:12",
+   "title": "Resolve colour in a fixed order",
+   "rule": "judgement, then ledger binding, then neutral ink. Never recolour context to make emphasis.",
+   "test": "Unbound text is neutral ink.",
+   "status": "partly",
+   "checks": [
+    "check:context-quiet"
+   ],
+   "note": "context turns teal by default until V13 lands"
+  },
+  {
+   "id": "rule:13",
+   "title": "Hue budget",
+   "rule": "at most 4 hues on a board, fills and strokes counted, at least 25 deg apart. A pie may use 6 slices; place value may use 5 hues. To tell two quantities apart, pick hues from different families.",
+   "test": "Count the distinct hues and their angular gaps.",
+   "status": "pending:hue-budget",
+   "checks": [],
+   "note": "budget, spacing and families unchecked"
+  },
+  {
+   "id": "rule:14",
+   "title": "Contrast in both themes",
+   "rule": "text 4.5:1 (3:1 at 24 bu, or 18.66 bu at weight 600 or more); meaningful lines and part boundaries 3:1; white on base 4.8:1. Disabled is exempt unless the value still informs.",
+   "test": "A contrast run in light and dark.",
+   "status": "partly",
+   "checks": [
+    "check:contrast-text",
+    "check:contrast-graphic"
+   ],
+   "note": "SVG figure parts skipped by contrast-graphic"
+  },
+  {
+   "id": "rule:15",
+   "title": "Text on any fill is readable where it is drawn;",
+   "rule": "the ink is re-picked after every fill change.",
+   "test": "The ink is sampled at render and after every fill-changing move.",
+   "status": "construction",
+   "checks": [],
+   "note": "ink re-picked by the runtime"
+  },
+  {
+   "id": "rule:16",
+   "title": "Fills do not glare",
+   "rule": "large fills stay inside their L/C window per theme. In dark, base is never a part's face.",
+   "test": "L/C window check per fill class.",
+   "status": "by-eye",
+   "checks": [],
+   "note": "no fill-window test"
+  },
+  {
+   "id": "rule:17",
+   "title": "Every part of one picture shares one outline whatever its state;",
+   "rule": "the fill carries the state.",
+   "test": "The outline colour and width are equal across parts.",
+   "status": "by-eye",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:18",
+   "title": "Survives greyscale",
+   "rule": "state and grouping also show by label, symbol, dash or geometry.",
+   "test": "A greyscale render still tells the states apart.",
+   "status": "by-eye",
+   "checks": [],
+   "note": "no greyscale render"
+  },
+  {
+   "id": "rule:19",
+   "title": "Surfaces are opaque.",
+   "rule": "Alpha appears only on graph bands, text-free ripples and resting stage objects, whose text is muted, not faded. A mock-up's translucency becomes the opaque stop.",
+   "test": "No alpha on a surface fill.",
+   "status": "construction",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:20",
+   "title": "A grouping container is opaque and lighter than what it groups.",
+   "rule": "-> The group fill's L is higher than its children's fill L.",
+   "test": "",
+   "status": "by-eye",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:21",
+   "title": "Nothing on controls, surfaces or type",
+   "rule": "no glow, looping pulse, bounce, gradient, bevel, inner highlight or text shadow. Press travel is the only self-motion.",
+   "test": "A style audit.",
+   "status": "checked",
+   "checks": [
+    "check:css-tokens-only"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:22",
+   "title": "Role chooses the type",
+   "rule": "every run uses a ladder role; at most 3 principal steps per board; hero never with title or figure; figure and micro are for maths only.",
+   "test": "The type roles used on a board.",
+   "status": "checked",
+   "checks": [
+    "check:type-role",
+    "check:type-sizes",
+    "check:type-rank"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:23",
+   "title": "A sentence is body or larger",
+   "rule": "(title in Early).",
+   "test": "No sentence is set at label or micro size.",
+   "status": "checked",
+   "checks": [
+    "check:type-role"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:24",
+   "title": "Weight carries role",
+   "rule": "500 for content, 700 for labels, 800 for titles, results and button-family labels, plus one focal span. No other bold.",
+   "test": "Weights by role; at most one focal span at 800.",
+   "status": "checked",
+   "checks": [
+    "check:type-weight"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:25",
+   "title": "Numbers shrink to fit their cell, down to 12; words never shrink",
+   "rule": "a word that does not fit is refused.",
+   "test": "The fitted size is at least 12. A word that does not fit returns a refusal.",
+   "status": "checked",
+   "checks": [
+    "check:text-fit",
+    "check:text-floor"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:26",
+   "title": "Real notation",
+   "rule": "true minus and glyphs, variable letters only in serif italic, a formula on one line, units outside boxes.",
+   "test": "A notation lint.",
+   "status": "checked",
+   "checks": [
+    "check:notation"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:27",
+   "title": "Nothing is drawn under micro (12 bu) after scaling into its slot.",
+   "rule": "-> Render measure.",
+   "test": "",
+   "status": "checked",
+   "checks": [
+    "check:text-floor"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:28",
+   "title": "Hit targets meet the band floor in screen px at every frame, both dimensions,",
+   "rule": "without growing into a neighbour. If they cannot, simplify or split.",
+   "test": "Measure at 988 and 776.",
+   "status": "partly",
+   "checks": [
+    "check:hit-target",
+    "check:hit-reachable"
+   ],
+   "note": "a target with no hit area is skipped, not failed"
+  },
+  {
+   "id": "rule:29",
+   "title": "Fit by cutting or splitting, never by shrinking type or clipping.",
+   "rule": "-> No overflow on either axis at both frames, and no clip.",
+   "test": "",
+   "status": "checked",
+   "checks": [
+    "check:fit",
+    "check:inside-slot"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:30",
+   "title": "The board is transparent and carries no host chrome",
+   "rule": "(no progress, logos or navigation).",
+   "test": "The board's background is none.",
+   "status": "construction",
+   "checks": [],
+   "note": ""
+  },
+  {
+   "id": "rule:31",
+   "title": "Zones are roles, not panels",
+   "rule": "drawn by position and spacing. The footer is one line (two at most), never the spoken line; a printed question is only a phrase or a question expression (L11).",
+   "test": "Footer line count; no panel behind a zone.",
+   "status": "partly",
+   "checks": [
+    "check:zone-role",
+    "check:footer-echo"
+   ],
+   "note": "footer line count and 'never the question' (L11) by eye"
+  },
+  {
+   "id": "rule:32",
+   "title": "Reading order follows the narration;",
+   "rule": "each zone keeps the centre line; a dropped zone gives its room to the visualisation.",
+   "test": "Slot order matches the step order.",
+   "status": "by-eye",
+   "checks": [],
+   "note": "arrival order is not checked"
+  },
+  {
+   "id": "rule:33",
+   "title": "One board per applet",
+   "rule": "later states arrive by moves. An anchor keeps its place, size and colour until its beat ends; nothing glides after a step comes to rest (D7).",
+   "test": "No remount. Anchor geometry is stable across states.",
+   "status": "partly",
+   "checks": [
+    "check:zone-role"
+   ],
+   "note": "anchor persistence and release by eye"
+  },
+  {
+   "id": "rule:34",
+   "title": "One explanatory visual per content board;",
+   "rule": "two compared visuals are one composed visual with a common caption naming the relation; things compared share one scale.",
+   "test": "Count the visuals; check the shared scale.",
+   "status": "partly",
+   "checks": [
+    "check:one-visual",
+    "check:one-scale"
+   ],
+   "note": "the caption naming the relation by eye"
+  },
+  {
+   "id": "rule:35",
+   "title": "Nothing meaningful overlaps",
+   "rule": "except intended overlays (an outline over its fill, ripples, control anatomy); one block gap between siblings.",
+   "test": "Overlap and gap audit.",
+   "status": "checked",
+   "checks": [
+    "check:no-overlap"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:36",
+   "title": "Options are fair",
+   "rule": "same rest style and width, none singled out (no emphasis on one option).",
+   "test": "All options in a set have the same width and state at rest.",
+   "status": "by-eye",
+   "checks": [],
+   "note": "option width and rest state are not compared"
+  },
+  {
+   "id": "rule:37",
+   "title": "One callout per board; lists at most 5 rows; tables at most 5 columns and 5 rows (D15), with horizontal rules only.",
+   "rule": "-> Counts.",
+   "test": "",
+   "status": "partly",
+   "checks": [
+    "check:density",
+    "check:reading-load"
+   ],
+   "note": ""
+  },
+  {
+   "id": "rule:38",
+   "title": "Dark mode changes the palette only, never layout or meaning.",
+   "rule": "-> The layout diff between themes is empty.",
+   "test": "",
+   "status": "by-eye",
+   "checks": [],
+   "note": "no theme layout diff"
+  }
+ ]
+}

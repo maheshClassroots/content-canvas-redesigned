@@ -750,6 +750,51 @@ async function composeTests() {
   return out;
 }
 
+// Design guidance (ruling D1): base/design.json and base/rules.json name only real ids, checks and rules.
+function designTests() {
+  const out = [];
+  const design = readJSON(path.join(REPO, 'base', 'design.json'));
+  const rules = readJSON(path.join(REPO, 'base', 'rules.json'));
+  const layout = readJSON(path.join(REPO, 'base', 'layout.json'));
+  const cards = {};
+  for (const d of fs.readdirSync(path.join(REPO, 'components'))) {
+    const f = path.join(REPO, 'components', d, 'card.json');
+    if (fs.existsSync(f)) { const c = readJSON(f); cards[c.type || d] = c; }
+  }
+  const src = [fs.readFileSync(path.join(REPO, 'spec', 'acceptance.md'), 'utf8')];
+  for (const dir of ['check', 'runtime']) for (const f of fs.readdirSync(path.join(REPO, dir))) if (/\.(m?js)$/.test(f)) src.push(fs.readFileSync(path.join(REPO, dir, f), 'utf8'));
+  const known = new Set(src.join('\n').match(/check:[a-z0-9-]+/g));
+  const resolves = (id) => {
+    const [kind, rest] = id.includes(':') ? id.split(/:(.*)/) : ['type', id];
+    if (kind === 'preset') return !!layout.presets[rest];
+    if (kind === 'frame') return !!layout.frames[rest];
+    if (kind === 'flow') return !!layout.flows[rest];
+    const [type, variant] = rest.split('.');
+    const card = cards[type.split(/[.:]/)[0]];
+    if (!card) return false;
+    if (!variant) return true;
+    const v = variant.split(':')[0];
+    return !!(card.variants || {})[v] || v === 'kind';
+  };
+  const stages = new Set(design.stages.map((s) => s.id));
+  const ids = design.decisions.map((d) => d.id);
+  out.push(t('design: decision ids are unique', new Set(ids).size === ids.length));
+  out.push(t('design: every decision sits in a defined stage', design.decisions.every((d) => stages.has(d.stage))));
+  out.push(t('design: every decision has ask, rule, why and a CC source', design.decisions.every((d) => d.ask && d.rule && d.why && /^CC 2\.5\.0 /.test(d.source))));
+  const badIds = design.decisions.flatMap((d) => d.ids.filter((i) => !resolves(i)).map((i) => `${d.id}: ${i}`));
+  out.push(t('design: every ccr id it points to exists', badIds.length === 0, badIds.join('; ')));
+  const ruleIds = new Set(rules.rules.map((r) => r.id));
+  const named = (s) => [...(s.match(/check:[a-z0-9-]+/g) || [])].filter((c) => !known.has(c));
+  const badChecks = design.decisions.flatMap((d) => named(d.check).map((c) => `${d.id}: ${c}`))
+    .concat(rules.rules.flatMap((r) => r.checks.filter((c) => !known.has(c)).map((c) => `${r.id}: ${c}`)));
+  out.push(t('design and rules: every check named is a real check', badChecks.length === 0, badChecks.join('; ')));
+  const badRules = design.decisions.flatMap((d) => [...d.check.matchAll(/rules? (\d+)/g)].map((m) => `rule:${m[1]}`).filter((r) => !ruleIds.has(r)).map((r) => `${d.id}: ${r}`));
+  out.push(t('design: every rule number it cites exists', badRules.length === 0, badRules.join('; ')));
+  out.push(t('rules: 38 rules, each with a status', rules.rules.length === 38 && rules.rules.every((r) => /^(construction|checked|partly|by-eye|pending:[a-z-]+)$/.test(r.status))));
+  out.push(t('rules: a checked rule names its checks', rules.rules.filter((r) => r.status === 'checked').every((r) => r.checks.length > 0)));
+  return out;
+}
+
 export async function runAll({ only } = {}) {
   const groups = [];
   const add = async (name, fn) => { if (!only || only === name) groups.push([name, await fn()]); };
@@ -768,6 +813,7 @@ export async function runAll({ only } = {}) {
   await add('hardening', hardeningTests);
   await add('compose', composeTests);
   await add('type', typeTests);
+  await add('design', designTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     const rd = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/chart-plot-pictogram.json'))]);
