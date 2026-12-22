@@ -124,9 +124,16 @@
   ],
   "presets": [
     {
-      "id": "rule:layout-ask-when-learner-acts",
+      "id": "rule:layout-stage-when-answer-on-model",
+      "when": "(moment == 'try' || moment == 'check') && actsOnModel",
+      "preset": "stage",
+      "why": "The learner answers on the model's own parts; Max speaks the question, so no stem (CC ch 3 voice-led S03; base/design.json layout.stem-only-to-read)."
+    },
+    {
+      "id": "rule:layout-ask-when-answer-off-model",
       "when": "moment == 'try' || moment == 'check'",
-      "preset": "ask"
+      "preset": "ask",
+      "why": "The answer is given off the model (a number to enter, an option to choose): the model, then the answer area in the footer."
     },
     {
       "id": "rule:layout-stage",

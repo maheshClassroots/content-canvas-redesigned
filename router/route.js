@@ -162,8 +162,13 @@ function valueProblems(card, variantId, defs, values, lib) {
 }
 
 // The layout by intent: a preset (base/layout.json) -> its frame, flow, settings and kind.
-function pickPreset(need, rules, lib) {
+// actsOnModel: the learner's act lands on the chosen model itself (its parts or the whole), so Max asks and the
+// model is the answer surface (CC ch 3 voice-led S03); a stem layout is only for an answer given off the model.
+function pickPreset(need, rules, lib, top) {
   const scope = scopeOf(need, undefined);
+  const v = top && top.card && (top.card.variants || {})[top.variant];
+  const verbs = ((v && v.verbs) || []).map((x) => bare(typeof x === 'string' ? x : x.id));
+  scope.actsOnModel = !!verbs.length && (!need.asks || verbs.includes(bare(need.asks)));
   const r = (rules.presets || []).find((x) => holds(x.when, scope));
   const preset = r && (!lib.presets || lib.presets[r.preset]) ? r.preset : 'stage';
   return { preset, rule: r ? r.id : null };
@@ -404,7 +409,7 @@ export function route(need, lib) {
   alive.sort((a, b) => a.rank - b.rank || a.order - b.order);
   const top = alive[0];
 
-  const { preset, rule: layoutRule } = pickPreset(need, rules, lib);
+  const { preset, rule: layoutRule } = pickPreset(need, rules, lib, top);
   const choice = { type: top.type, variant: top.variant, values: top.values, preset, ...presetFields(lib, preset), slot: 'v1' };
   const why = [`rule:serves-${facets.map(([k]) => k).join('-')}`];
   if (top.rank !== Infinity) why.push(rules.defaults[top.rank].id);

@@ -165,7 +165,7 @@
    "ids": [
     "preset:ask"
    ],
-   "check": "by-eye",
+   "check": "router: rule:layout-stage-when-answer-on-model; by-eye for hand-built boards",
    "source": "CC 2.5.0 ch 3 Voice-led stage layouts; ruling L11"
   },
   {

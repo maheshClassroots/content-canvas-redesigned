@@ -638,7 +638,10 @@ async function hardeningTests() {
   const T1 = tr('Grade 5: A hundred grid shows 0.45 shaded; learner types the fraction in hundredths.');
   out.push(t('text: hundred grid 0.45 -> fraction.grid 45/100', T1.choice && T1.choice.variant === 'grid' && T1.choice.values.numerator === 45 && T1.choice.values.denominator === 100 && T1.fromText.read.grade === 5, JSON.stringify(T1.choice || T1.refused)));
   const T2 = tr('Grade 6: Subtract 5/8 - 2/8 on a number line in eighths with hops; learner picks the answer from options.');
-  out.push(t('text: 5/8 - 2/8 on a number line -> number-line in eighths, try', T2.choice && T2.choice.type === 'number-line' && T2.choice.values.denominator === 8 && T2.choice.preset === 'ask' && T2.choice.frame === 'stack'));
+  out.push(t('text: 5/8 - 2/8 on a number line -> number-line in eighths, try', T2.choice && T2.choice.type === 'number-line' && T2.choice.values.denominator === 8 && T2.choice.preset === 'stage' && T2.choice.frame === 'stack', JSON.stringify(T2.choice)));
+  out.push(t('layout: an answer on the model takes stage (voice-led), with the rule named', T2.why.includes('rule:layout-stage-when-answer-on-model')));
+  const off = route({ model: 'part-whole', visual: 'fraction.bar', asks: 'enter', moment: 'try', numbers: ['3/4'] }, lib);
+  out.push(t('layout: an answer off the model takes ask', off.choice && off.choice.preset === 'ask' && off.why.includes('rule:layout-ask-when-answer-off-model'), JSON.stringify(off.choice || off.refused)));
   const T3 = tr('Grade 4: Fifteen counters dealt into 5 equal groups; learner counts one group.');
   const l3 = T3.skeleton && T3.skeleton.steps.find((x) => x.by === 'learner');
   out.push(t('text: fifteen into 5 groups, count one group -> counting.groups pick {count: 3}', T3.choice && T3.choice.variant === 'groups' && l3 && l3.expect.verb === 'pick' && same(l3.expect.answer, { count: 3 })));
