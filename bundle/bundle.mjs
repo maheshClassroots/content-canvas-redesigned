@@ -215,7 +215,8 @@ function unprose(o, skipUnder = new Set(['args', 'aliasArgs', 'play', 'keys', 'v
 function trimCard(card, presetsUsed) {
   const c = {};
   for (const [k, v] of Object.entries(card)) {
-    if (['examples', 'aliases', 'notFor', 'purpose', 'serves', 'rules', 'tier', 'status', 'about', 'moves'].includes(k)) continue; // card.moves documents own-move args for check only
+    // tier stays: the runtime reads it (board.js fit and height caps, the figure element; layout.js). card.moves documents own-move args for check only
+    if (['examples', 'aliases', 'notFor', 'purpose', 'serves', 'rules', 'status', 'about', 'moves'].includes(k)) continue;
     if (k === 'presets') {
       const keep = Object.fromEntries(Object.entries(v || {}).filter(([id]) => presetsUsed.has(id)));
       if (Object.keys(keep).length) c.presets = keep;
@@ -264,7 +265,24 @@ function boardsOf(specs, root) {
  * out: write the page there (an .html path). js: also write the core as an ES module (a .js path),
  * or true for out with .js. Without out, the page is returned as `html`.
  */
-export async function bundle(specs, { out, minify = true, js, root = REPO } = {}) {
+// audit(board) -> { version, failures: [{ rule, detail }], warnings, pending }: the drawn checks' in-page measures
+// (check/measure.js) on a mounted board at rest, in the shape a packaging gate reads. What needs a screenshot
+// (check:contrast-graphic) or a run of the whole spec (the ladder, reduced motion, hit-reachable) is listed as pending.
+const AUDIT_EXPORT = `export const audit = async (board) => {
+  const { measure } = await __ccr.req('check/measure.js');
+  const t = board.base.tokens || {};
+  const decorative = ((t.lines || {}).decorative || []).map((k) => ((t.neutrals || {})[board.theme] || {})[k]).filter(Boolean);
+  const r = measure(board, { hitPx: board.hitPx(), decorative });
+  const row = (f) => ({ rule: String(f.check || '').replace(/^check:/, ''), detail: (f.path ? f.path + ': ' : '') + f.message });
+  return {
+    version: 'ccr ' + Canvas.version,
+    failures: r.findings.filter((f) => f.severity === 'error').map(row),
+    warnings: r.findings.filter((f) => f.severity !== 'error').map(row),
+    pending: ['contrast of graphics against their ground (check:contrast-graphic: ccr check render)', 'the whole ladder and reduced motion (ccr check render)'],
+  };
+};\n`;
+
+export async function bundle(specs, { out, minify = true, js, audit = false, root = REPO } = {}) {
   // old "layout" boards are written out in the new form (frame, flow, slots), so the applet ships no presets
   const layoutJson = exists(root, 'base/layout.json') ? readJSON(root, 'base/layout.json') : null;
   const boards = boardsOf(specs, root).map((b) => fromLayout(b, layoutJson));
@@ -344,6 +362,8 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   };
   visit('runtime/index.js');
   for (const t of types) visit(`components/${t}/draw.js`);
+  // --audit: the drawn checks' in-page measures ship with the module, as audit(board) (a host's packaging gate)
+  if (audit) visit('check/measure.js');
   const code = order.map((k) => mods.get(k).body).join('');
 
   // --- trim the base
@@ -461,7 +481,7 @@ export async function bundle(specs, { out, minify = true, js, root = REPO } = {}
   const fontCss = fontFile && fs.existsSync(fontFile) ? fontFace(base, `data:font/woff2;base64,${fs.readFileSync(fontFile).toString('base64')}`) : '';
   const fontTag = fontCss ? `<style data-ccr-font>${fontCss}</style>` : '';
   const html = template.replace('__CCR_TITLE__', () => title.replace(/[<&]/g, '')).replace('__CCR_FONT__', () => fontTag).replace('__CCR_CORE__', () => core);
-  const moduleJs = `${core}export const specs = __ccr.specs;\nexport const Canvas = await __ccr.canvas();\nexport const mount = (host, spec = 0, opts) => Canvas.mount(host, typeof spec === 'number' ? specs[spec] : spec, opts);\nexport default Canvas;\n`;
+  const moduleJs = `${core}export const specs = __ccr.specs;\nexport const Canvas = await __ccr.canvas();\nexport const mount = (host, spec = 0, opts) => Canvas.mount(host, typeof spec === 'number' ? specs[spec] : spec, opts);\nexport default Canvas;\n` + (audit ? AUDIT_EXPORT : '');
 
   // --- bytes
   const enc = (s) => Buffer.byteLength(s, 'utf8');

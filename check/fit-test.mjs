@@ -90,7 +90,7 @@ const browser = await chromium.launch();
 const fails = [];
 let runs = 0;
 for (const frame of opt.frames) {
-  const [w, h] = { 988: [988, 555], 776: [776, 437], phone: [667, 375] }[frame];
+  const [w, h] = { 988: [988, 555], 776: [776, 437], phone: [667, 375], player: [544, 306] }[frame];
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on('pageerror', (e) => fails.push({ frame, error: e.message }));
   await page.goto(`${url}/check/harness.html`);

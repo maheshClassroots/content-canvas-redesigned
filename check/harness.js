@@ -2,7 +2,7 @@
 import { mount, loadBase } from '../runtime/index.js';
 import { measure } from './measure.js';
 
-const FRAMES = { 988: [988, 555], 776: [776, 437], phone: [667, 375] };
+const FRAMES = { 988: [988, 555], 776: [776, 437], phone: [667, 375], player: [544, 306] };
 let board = null, pending = null, t0 = 0;
 
 window.ccr = {

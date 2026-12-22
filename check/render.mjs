@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Drawn checks (acceptance B) with Playwright, found through NODE_PATH (never installed here).
 // node check/render.mjs <spec.json> --out <dir> [--frames 988,776,phone] [--themes light,dark] [--no-wrong] [--no-motion]
+// Frame `player` (544 x 306) is the board inside the relay player's safe area at its small frame: 776 x 437 cut to
+// 76% x 70% (applet-fit-03), 16:9. Opt in with --frames 988,776,phone,player.
 //
 // For each frame and theme: mount, play every step to rest (learner steps answered right),
 // measure, and write a PNG per step. Then, at the first frame in each theme, each learner step is
@@ -103,7 +105,7 @@ export async function render(spec, opts = {}) {
   };
 
   async function page(frame, theme) {
-    const [w, h] = { 988: [988, 555], 776: [776, 437], phone: [667, 375] }[frame];
+    const [w, h] = { 988: [988, 555], 776: [776, 437], phone: [667, 375], player: [544, 306] }[frame];
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
     const p = await ctx.newPage();
     let bytes = 0;
@@ -142,8 +144,8 @@ export async function render(spec, opts = {}) {
       for (let i = 0; i < s.a.length; i++) for (const dx of [-1, 0, 1]) best = Math.max(best, ratio(img.at(s.a[i][0] + dx, s.a[i][1]), img.at(...s.b[i])));
       if (best < 3 - 0.01) record({ check: 'check:contrast-graphic', severity: 'error', path: s.path, message: `${s.what} is ${best.toFixed(2)}:1 against its neighbour; needs 3:1`, fix: 'The paint comes from the state matrix and tokens: check the state and theme.' }, `${frame}/${theme}/${label}`);
     }
-    // zone-share is a board-unit rule: at smaller frames controls grow to the screen hit size (L10), so it warns there
-    for (const f of m.findings) record(f.check === 'check:zone-share' && frame !== '988' ? { ...f, severity: 'warn' } : f, `${frame}/${theme}/${label}`);
+    // zone-share grades itself by the board's drawn size (measure.js)
+    for (const f of m.findings) record(f, `${frame}/${theme}/${label}`);
     const fk = `${frame}/${theme}`;
     if (!label.startsWith('ladder')) { (fills[fk] ||= []).push(m.fill); kinds[fk] = m.kind; }
     report.measures.domNodes = Math.max(report.measures.domNodes, m.nodes);

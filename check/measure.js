@@ -194,11 +194,14 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   const G = board.G || {}, zones = (board.layout || {}).zones || {}, cur = board.cur || {};
   const IH = (G.board ? G.board.height : 519.75) - 2 * (G.pad || 24);
   const kind = board.spec.kind || 'content';
+  // zone-share is a board-unit rule: on a board drawn smaller than the 988 frame, controls grow to the screen hit
+  // size (L10) and take height from the zones, so there it warns (one home for this grading: render.mjs and audit())
+  const zsev = root.getBoundingClientRect().width < 988 - 1 ? 'warn' : 'error';
   if (zones.header && G.headerMax && zones.header[3] > G.headerMax + 0.5 && (cur.frameSettings || {}).header !== 'column') {
-    add('zone-share', 'header', `the header is ${Math.round(zones.header[3])} units tall; at most ${G.headerMax} (a fifth of the board)`, 'Keep the header to its title, statement or anchor; move the rest to the footer or the visualisation.');
+    add('zone-share', 'header', `the header is ${Math.round(zones.header[3])} units tall; at most ${G.headerMax} (a fifth of the board)`, 'Keep the header to its title, statement or anchor; move the rest to the footer or the visualisation.', zsev);
   }
   if (kind === 'content' && zones.vis && G.visMin && zones.vis[3] < G.visMin * IH - 0.5) {
-    add('zone-share', 'vis', `the visualisation keeps ${Math.round((100 * zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.');
+    add('zone-share', 'vis', `the visualisation keeps ${Math.round((100 * zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.', zsev);
   }
   // the height the drawn teaching content covers (its rows merged): empty space between blocks does not count
   const spans = drawn.filter((d) => d.host.dataset.type !== 'button' && d.id !== '$check') // actions are not teaching content

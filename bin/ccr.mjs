@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ccr: the Content Canvas CLI. Every command prints JSON (except test).
 //   pointer | find <json> | route <need.json|json> | schema <id> [variant] | check <spec.json> [--render]
-//   expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp
+//   expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp
 //   guide [--all]: draw the guide's missing or stale pictures (Playwright via NODE_PATH), then rebuild guide/index.html
 
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr pointer | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
@@ -40,11 +40,11 @@ async function main() {
       return;
     }
     case 'expand': return print(await T.expand(arg(pos[0])));
-    case 'bundle': { // bundle <spec.json...> --out <file.html> [--js] [--no-minify]
+    case 'bundle': { // bundle <spec.json...> --out <file.html> [--js] [--audit] [--no-minify]
       const at = args.indexOf('--out');
       const out = at >= 0 ? args[at + 1] : undefined;
       const specs = pos.filter((p) => p !== out).map(arg);
-      const r = await T.bundle(specs, { out, js: flags.includes('--js'), minify: !flags.includes('--no-minify') });
+      const r = await T.bundle(specs, { out, js: flags.includes('--js') || flags.includes('--audit'), audit: flags.includes('--audit'), minify: !flags.includes('--no-minify') });
       if (r.html) r.html = `${r.html.length} chars (give --out to write it)`;
       print(r);
       process.exitCode = r.ok ? 0 : 1;
