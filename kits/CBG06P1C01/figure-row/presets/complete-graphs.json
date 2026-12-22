@@ -1,0 +1,81 @@
+{
+  "ccr": 1,
+  "widget": "kit:CBG06P1C01/figure-row",
+  "key": "figure-row-complete-graphs",
+  "band": "upper",
+  "holes": {
+    "claim": "Each figure gives a number: what sequence do they make?",
+    "picture": {
+      "type": "CBG06P1C01/figure-row",
+      "variant": "complete-graph",
+      "values": {
+        "figures": 5
+      }
+    },
+    "totals": [
+      1,
+      3,
+      6,
+      10,
+      15
+    ],
+    "boxes": 5,
+    "op": "+",
+    "first": 1,
+    "start": {
+      "draw": "K2: two points, joined by 1 line.",
+      "drop": "1 line goes into box 1."
+    },
+    "stages": [
+      {
+        "at": 1,
+        "value": 3,
+        "draw": {
+          "id": "build-2",
+          "line": "K3: the 1 line of K2 comes in grey; the third point joins the 2 points before it: + 2 lines, 3 in all."
+        },
+        "drop": {
+          "id": "drop-2",
+          "line": "3 lines go into box 2 (+ 2: the new point joins all the others)."
+        }
+      },
+      {
+        "at": 2,
+        "value": 6,
+        "draw": {
+          "id": "build-3",
+          "line": "K4: the 3 lines of K3 come in grey; the fourth point joins the 3 points before it: + 3 lines, 6 in all."
+        },
+        "drop": {
+          "id": "drop-3",
+          "line": "6 lines go into box 3 (+ 3: the new point joins all the others)."
+        }
+      },
+      {
+        "at": 3,
+        "value": 10,
+        "draw": {
+          "id": "build-4",
+          "line": "K5: the 6 lines of K4 come in grey; the fifth point joins the 4 points before it: + 4 lines, 10 in all."
+        },
+        "drop": {
+          "id": "drop-4",
+          "line": "10 lines go into box 4 (+ 4: the new point joins all the others)."
+        }
+      },
+      {
+        "at": 4,
+        "value": 15,
+        "draw": {
+          "id": "build-5",
+          "line": "K6: the 10 lines of K5 come in grey; the sixth point joins the 5 points before it: + 5 lines, 15 in all."
+        },
+        "drop": {
+          "id": "drop-5",
+          "line": "15 lines go into box 5 (+ 5: the new point joins all the others)."
+        }
+      }
+    ],
+    "result": "The figures and their numbers: 1, 3, 6, 10, 15 (the triangular numbers again)."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "widget": "CBG06P1C01/virahanka-spiral", "tier": "kit", "status": "lab", "version": 1,
+  "from": "Content Canvas 2.5.0 chapter kit virahanka-spiral (reference/kits/CBG06P1C01, ST1J1 p.3), rebuilt 22 Dec 2026 from its rendered steps",
+  "purpose": "Virahanka's numbers as squares: each new square's side is the sum of the two before, laid on the long side; a quarter circle in each makes the spiral; then each side is shown as a sum, and the numbers close in their strip.",
+  "notFor": ["the numbers on a strip alone (use sequence-strip)", "a growing picture of dots (use growing-picture)"],
+  "aliases": ["kit:virahanka-spiral"],
+  "holes": {
+    "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
+    "count": { "means": "how many squares (4 to 8): one entry in squares and asks together per square", "kind": "integer", "min": 4, "max": 8 },
+    "squares": { "means": "the squares the app lays, in order from the first: { id, line } each", "kind": "list", "min": 2, "max": 8 },
+    "asks": { "means": "then the squares the learner gives the side of, in order: { id, at (from 0), line, value, reply, right }; the right answer lays it", "kind": "list", "max": 6, "optional": true },
+    "sums": { "means": "after the spiral: each side shown as the sum of the two before: { id, at (from 0, 2 up), line }", "kind": "list", "max": 6 },
+    "lines": { "means": "what the tutor says at the fixed steps", "kind": "object", "keys": ["intro", "spiral", "result"] },
+    "title": { "means": "the strip card's title at the end", "kind": "string", "maxLength": 40, "optional": true }
+  },
+  "template": {
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": { "$if": "asks", "$value": "try", "$else": "model" },
+    "claim": { "$hole": "claim" },
+    "components": [
+      { "id": "fig", "slot": "v1", "type": "CBG06P1C01/virahanka-spiral", "variant": "spiral", "role": "explanation", "focus": true,
+        "values": { "squares": { "$hole": "count" }, "laid": 0, "title": { "$hole": "title" } } },
+      { "$if": "asks", "id": "keys", "slot": "footer", "type": "pad", "variant": "keys", "role": "instruction", "values": { "mode": "whole", "digits": 2, "blank": "fig", "point": "up" } }
+    ],
+    "steps": [
+      { "id": "intro", "by": "app", "line": { "$hole": "lines.intro" }, "do": [{ "move": "enter", "target": { "id": "fig" } }] },
+      { "$each": "squares", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" },
+        "do": [{ "move": "lay", "target": { "id": "fig" }, "args": { "at": { "$index": true } } }] },
+      { "$each": "asks", "id": { "$item": "id" }, "by": "learner", "line": { "$item": "line" },
+        "expect": { "verb": "key", "on": "keys", "answer": { "$item": "value" } },
+        "ladder": { "reply": { "$item": "reply" }, "show": "auto" },
+        "right": { "line": { "$item": "right" }, "do": [{ "move": "lay", "target": { "id": "fig" }, "args": { "at": { "$item": "at" } } }] } },
+      { "id": "spiral", "by": "app", "line": { "$hole": "lines.spiral" },
+        "do": [{ "$if": "asks", "move": "exit", "target": { "id": "keys" } }, { "move": "spiral", "target": { "id": "fig" } }] },
+      { "$each": "sums", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" },
+        "do": [{ "move": "sum", "target": { "id": "fig" }, "args": { "at": { "$item": "at" } } }] },
+      { "id": "result", "by": "app", "line": { "$hole": "lines.result" }, "do": [{ "move": "result", "target": { "id": "fig" } }] }
+    ]
+  },
+  "events": [],
+  "rules": ["squares and asks together give count squares, in order", "a sum's at is 2 or more and below count"],
+  "fixed": ["the picture fills the model slot; the strip of numbers is under it, blank boxes until their squares stand",
+    "the newest square is gold while laying; the spiral comes once every square stands; then the sums, one square at a time; then the result"]
+}

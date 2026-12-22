@@ -1,0 +1,26 @@
+{
+  "ccr": 1, "widget": "kit:CBG06P1C01/virahanka-spiral", "key": "virahanka-spiral-six", "band": "middle",
+  "holes": {
+    "claim": "Each square's side is the sum of the two before it: 1, 1, 2, 3, 5, 8.",
+    "count": 6,
+    "squares": [
+      { "id": "square-1", "line": "Square 1: side 1, the first of Virahanka's numbers." },
+      { "id": "square-2", "line": "Square 2: side 1, beside the first." },
+      { "id": "square-3", "line": "Square 3: side 2, on top, on the long side of the rectangle so far." },
+      { "id": "square-4", "line": "Square 4: side 3, to the left, on the long side of the rectangle so far." },
+      { "id": "square-5", "line": "Square 5: side 5, underneath, on the long side of the rectangle so far." },
+      { "id": "square-6", "line": "Square 6: side 8, to the right, on the long side of the rectangle so far." }
+    ],
+    "sums": [
+      { "id": "sum-3", "at": 2, "line": "Square 3: 1 + 1 = 2, each side is the sum of the two before it." },
+      { "id": "sum-4", "at": 3, "line": "Square 4: 1 + 2 = 3, each side is the sum of the two before it." },
+      { "id": "sum-5", "at": 4, "line": "Square 5: 2 + 3 = 5, each side is the sum of the two before it." },
+      { "id": "sum-6", "at": 5, "line": "Square 6: 3 + 5 = 8, each side is the sum of the two before it." }
+    ],
+    "lines": {
+      "intro": "1, 1, 2, 3, 5, 8: squares with these sides, laid round and round.",
+      "spiral": "The spiral: a quarter circle in each square, one after another, joining up.",
+      "result": "Virahanka's numbers 1, 1, 2, 3, 5, 8: the squares and the spiral they make."
+    }
+  }
+}

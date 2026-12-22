@@ -1,0 +1,277 @@
+{
+  "widget": "CBG06P1C01/picture-table",
+  "tier": "kit",
+  "status": "lab",
+  "version": 1,
+  "from": "Content Canvas 2.5.0 chapter kit picture-table (reference/kits/CBG06P1C01), rebuilt 22 Dec 2026 from its rendered steps",
+  "purpose": "The book's Table 1: every number sequence has a picture. Row by row the pictures, their numbers, then the name; or one row comes forward, grows picture by picture with its new part in gold, and its numbers go onto a strip with the steps between them.",
+  "notFor": [
+    "one growing picture counted, step by step (use growing-picture)",
+    "one sequence's terms and steps alone (use sequence-strip)"
+  ],
+  "aliases": [
+    "widget:picture-table"
+  ],
+  "holes": {
+    "title": {
+      "means": "a short header",
+      "kind": "string",
+      "maxLength": 60,
+      "optional": true
+    },
+    "claim": {
+      "means": "the one sentence the board shows",
+      "kind": "string",
+      "maxLength": 200
+    },
+    "table": {
+      "means": "the table: { rows (sequences, top to bottom), pictures (3 to 5), focus (the row that comes forward, from 0) }",
+      "kind": "object",
+      "keys": [
+        "rows",
+        "pictures",
+        "focus"
+      ]
+    },
+    "setup": {
+      "means": "said as the empty board is set out (the whole-table idea)",
+      "kind": "string",
+      "maxLength": 160,
+      "optional": true
+    },
+    "rows": {
+      "means": "each row coming in: { id, line, row (from 0) }, top to bottom",
+      "kind": "list",
+      "min": 1,
+      "max": 7
+    },
+    "forward": {
+      "means": "said as the focus row comes forward and the others grey",
+      "kind": "string",
+      "maxLength": 160,
+      "optional": true
+    },
+    "grows": {
+      "means": "each picture of the focus row growing: { id, line, k (from 1) }",
+      "kind": "list",
+      "max": 5,
+      "optional": true
+    },
+    "strip": {
+      "means": "the focus row's numbers, as they go onto the strip, e.g. [1, 3, 6, 10, 15]",
+      "kind": "list",
+      "of": "integer",
+      "min": 3,
+      "max": 5,
+      "optional": true
+    },
+    "last": {
+      "means": "with strip: the index of the last number (lit gold at the end)",
+      "kind": "integer",
+      "min": 2,
+      "max": 4,
+      "optional": true
+    },
+    "toStrip": {
+      "means": "with strip: said as the numbers drop onto it",
+      "kind": "string",
+      "maxLength": 160,
+      "optional": true
+    },
+    "steps": {
+      "means": "with strip: said as the steps between the numbers are drawn",
+      "kind": "string",
+      "maxLength": 200,
+      "optional": true
+    }
+  },
+  "template": {
+    "ccr": 1,
+    "frame": "stack",
+    "flow": {
+      "$if": "strip",
+      "$value": "down",
+      "$else": "one"
+    },
+    "moment": "model",
+    "claim": {
+      "$hole": "claim"
+    },
+    "header": {
+      "$if": "title",
+      "caption": {
+        "$hole": "title"
+      }
+    },
+    "components": [
+      {
+        "id": "table",
+        "slot": "v1",
+        "type": "CBG06P1C01/picture-table",
+        "variant": "table",
+        "role": "explanation",
+        "focus": true,
+        "values": {
+          "$hole": "table",
+          "shown": 0
+        }
+      },
+      {
+        "$if": "strip",
+        "id": "strip",
+        "slot": "v2",
+        "type": "sequence",
+        "variant": "strip",
+        "role": "explanation",
+        "values": {
+          "terms": {
+            "$hole": "strip"
+          },
+          "shown": 5,
+          "blanks": 0,
+          "arcs": 0
+        }
+      }
+    ],
+    "steps": [
+      {
+        "$if": "setup",
+        "id": "setup",
+        "by": "app",
+        "line": {
+          "$hole": "setup"
+        },
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "table"
+            }
+          }
+        ]
+      },
+      {
+        "$each": "rows",
+        "id": {
+          "$item": "id"
+        },
+        "by": "app",
+        "line": {
+          "$item": "line"
+        },
+        "do": [
+          {
+            "move": "row",
+            "target": {
+              "id": "table"
+            },
+            "args": {
+              "row": {
+                "$item": "row"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "$if": "forward",
+        "id": "forward",
+        "by": "app",
+        "line": {
+          "$hole": "forward"
+        },
+        "do": [
+          {
+            "move": "forward",
+            "target": {
+              "id": "table"
+            }
+          }
+        ]
+      },
+      {
+        "$each": "grows",
+        "id": {
+          "$item": "id"
+        },
+        "by": "app",
+        "line": {
+          "$item": "line"
+        },
+        "do": [
+          {
+            "move": "grow",
+            "target": {
+              "id": "table"
+            },
+            "args": {
+              "k": {
+                "$item": "k"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "$if": "strip",
+        "id": "to-strip",
+        "by": "app",
+        "line": {
+          "$hole": "toStrip"
+        },
+        "do": [
+          {
+            "together": [
+              {
+                "move": "settle",
+                "target": {
+                  "id": "table"
+                }
+              },
+              {
+                "move": "enter",
+                "target": {
+                  "id": "strip"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "$if": "strip",
+        "id": "steps",
+        "by": "app",
+        "line": {
+          "$hole": "steps"
+        },
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "strip",
+              "part": "arc"
+            }
+          },
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term",
+              "index": {
+                "$hole": "last"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "events": [],
+  "rules": [],
+  "fixed": [
+    "rows come in top to bottom, each its pictures, then their numbers, then its name",
+    "forward: the focus row in pink, the others grey; its pictures clear and grow one a step, the new part in gold",
+    "the strip comes last: the focus row's numbers, then the steps between them, the last number lit"
+  ]
+}

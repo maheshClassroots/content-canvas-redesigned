@@ -1,0 +1,613 @@
+{
+  "widget": "CBG06P1C01/figure-row",
+  "tier": "kit",
+  "status": "lab",
+  "version": 1,
+  "from": "Content Canvas 2.5.0 chapter kit figure-row (reference/kits/CBG06P1C01), absorbed 22 Dec 2026",
+  "purpose": "Each figure gives a number: a row of figures over the sequence strip, figure k over box k, each drawn or built up, its count travelling into its box and the step written on the arc. Polygons (sides = corners), complete graphs (the new point joins all before it), the Koch snowflake (each side becomes 4), copy and join (two copies of the last).",
+  "notFor": [
+    "one picture that grows in place (use growing-picture)",
+    "a number sequence with no figures (use sequence-strip)",
+    "figures to sort or pick (a board with shape-polygon)"
+  ],
+  "aliases": [
+    "widget:figure-row",
+    "sequence:figure-row"
+  ],
+  "holes": {
+    "claim": {
+      "means": "the one sentence the board shows (the question: what sequence do they make?)",
+      "kind": "string",
+      "maxLength": 200
+    },
+    "picture": {
+      "means": "the row of figures, none drawn at rest (shown 0, told 0, figures = boxes); the kind is its variant",
+      "kind": "component",
+      "fits": [
+        "CBG06P1C01/figure-row"
+      ]
+    },
+    "totals": {
+      "means": "each figure's number, in order; the strip's boxes wait blank",
+      "kind": "list",
+      "of": "integer",
+      "min": 1,
+      "max": 7
+    },
+    "boxes": {
+      "means": "how many figures, and boxes in the strip",
+      "kind": "integer",
+      "min": 1,
+      "max": 7
+    },
+    "op": {
+      "means": "the step on the arcs: + (polygons, complete graphs) or x (koch, copy and join)",
+      "kind": "enum",
+      "values": [
+        "+",
+        "x"
+      ]
+    },
+    "start": {
+      "means": "figure 1: { draw, walk?, drop } lines; walk (polygons) walks round it before its count; the learner's ask { line, reply, right } is askWalk (polygons: before the walk) or ask (before the drop), typed into box 1",
+      "kind": "object",
+      "keys": [
+        "draw",
+        "askWalk",
+        "walk",
+        "ask",
+        "drop"
+      ],
+      "optional": [
+        "askWalk",
+        "walk",
+        "ask"
+      ]
+    },
+    "stages": {
+      "means": "figures 2 onward, each { at (from 1), value, bump? { id, line } (koch: one side close up), draw { id, line }, walk? { id, line } (polygons), askFirst? / askWalk? / ask? { id, line, reply, right } (the learner's ask before the bump or copy / before the walk / before the drop: one place per kind, on every stage or none), drop { id, line } }",
+      "kind": "list",
+      "min": 0,
+      "max": 6
+    },
+    "asks": {
+      "means": "true when the learner counts figures into their boxes (the old byLearner count): the board becomes a try; give the asks in start and stages",
+      "kind": "boolean",
+      "optional": true
+    },
+    "first": {
+      "means": "figure 1's number (what goes into box 1)",
+      "kind": "integer"
+    },
+    "result": {
+      "means": "the figures and their numbers: what sequence they make",
+      "kind": "string",
+      "maxLength": 160
+    }
+  },
+  "template": {
+    "ccr": 1,
+    "frame": "stack",
+    "flow": "down",
+    "moment": {
+      "$if": "asks",
+      "$value": "try",
+      "$else": "model"
+    },
+    "claim": {
+      "$hole": "claim"
+    },
+    "header": {
+      "hold": true
+    },
+    "components": [
+      {
+        "$hole": "picture",
+        "id": "figs",
+        "slot": "v1",
+        "role": "explanation",
+        "focus": true
+      },
+      {
+        "id": "strip",
+        "slot": "v2",
+        "type": "sequence",
+        "variant": "strip",
+        "role": "explanation",
+        "values": {
+          "terms": {
+            "$hole": "totals"
+          },
+          "shown": 0,
+          "blanks": {
+            "$hole": "boxes"
+          },
+          "arcs": 0,
+          "op": {
+            "$hole": "op"
+          }
+        }
+      }
+    ],
+    "steps": [
+      {
+        "id": "draw-1",
+        "by": "app",
+        "line": {
+          "$hole": "start.draw"
+        },
+        "do": [
+          {
+            "move": "draw",
+            "target": {
+              "id": "figs"
+            },
+            "args": {
+              "at": 0
+            }
+          }
+        ]
+      },
+      {
+        "$if": "start.askWalk",
+        "id": "ask-1",
+        "by": "learner",
+        "line": {
+          "$hole": "start.askWalk.line"
+        },
+        "expect": {
+          "verb": "fill",
+          "on": {
+            "id": "strip",
+            "part": "blank"
+          },
+          "answer": {
+            "value": {
+              "$hole": "first"
+            }
+          }
+        },
+        "ladder": {
+          "reply": {
+            "$hole": "start.askWalk.reply"
+          },
+          "show": "auto"
+        },
+        "right": {
+          "line": {
+            "$hole": "start.askWalk.right"
+          }
+        }
+      },
+      {
+        "$if": "start.walk",
+        "id": "walk-1",
+        "by": "app",
+        "line": {
+          "$hole": "start.walk"
+        },
+        "do": [
+          {
+            "move": "walk",
+            "target": {
+              "id": "figs"
+            },
+            "args": {
+              "at": 0
+            }
+          }
+        ]
+      },
+      {
+        "$if": "start.ask",
+        "id": "ask-1",
+        "by": "learner",
+        "line": {
+          "$hole": "start.ask.line"
+        },
+        "expect": {
+          "verb": "fill",
+          "on": {
+            "id": "strip",
+            "part": "blank"
+          },
+          "answer": {
+            "value": {
+              "$hole": "first"
+            }
+          }
+        },
+        "ladder": {
+          "reply": {
+            "$hole": "start.ask.reply"
+          },
+          "show": "auto"
+        },
+        "right": {
+          "line": {
+            "$hole": "start.ask.right"
+          }
+        }
+      },
+      {
+        "id": "drop-1",
+        "by": "app",
+        "line": {
+          "$hole": "start.drop"
+        },
+        "do": [
+          {
+            "move": "carry",
+            "target": {
+              "id": "figs",
+              "part": "count",
+              "index": 0
+            },
+            "args": {
+              "to": {
+                "id": "strip",
+                "part": "blank",
+                "index": 0
+              },
+              "value": {
+                "$hole": "first"
+              },
+              "form": "fill"
+            }
+          },
+          {
+            "together": [
+              {
+                "move": "exit",
+                "target": {
+                  "id": "strip",
+                  "part": "blank",
+                  "index": 0
+                }
+              },
+              {
+                "move": "enter",
+                "target": {
+                  "id": "strip",
+                  "part": "term",
+                  "index": 0
+                }
+              }
+            ]
+          },
+          {
+            "move": "tell",
+            "target": {
+              "id": "figs"
+            },
+            "args": {
+              "at": 0
+            }
+          },
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term",
+              "index": 0
+            }
+          }
+        ]
+      },
+      {
+        "$each": "stages",
+        "$group": [
+          {
+            "$if": "stages.0.askFirst",
+            "id": {
+              "$item": "askFirst.id"
+            },
+            "by": "learner",
+            "line": {
+              "$item": "askFirst.line"
+            },
+            "expect": {
+              "verb": "fill",
+              "on": {
+                "id": "strip",
+                "part": "blank"
+              },
+              "answer": {
+                "value": {
+                  "$item": "value"
+                }
+              }
+            },
+            "ladder": {
+              "reply": {
+                "$item": "askFirst.reply"
+              },
+              "show": "auto"
+            },
+            "right": {
+              "line": {
+                "$item": "askFirst.right"
+              }
+            }
+          },
+          {
+            "$if": "stages.0.bump",
+            "id": {
+              "$item": "bump.id"
+            },
+            "by": "app",
+            "line": {
+              "$item": "bump.line"
+            },
+            "do": [
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term"
+                },
+                "args": {
+                  "release": true
+                }
+              },
+              {
+                "move": "bump",
+                "target": {
+                  "id": "figs"
+                },
+                "args": {
+                  "at": {
+                    "$item": "at"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": {
+              "$item": "draw.id"
+            },
+            "by": "app",
+            "line": {
+              "$item": "draw.line"
+            },
+            "do": [
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term"
+                },
+                "args": {
+                  "release": true
+                }
+              },
+              {
+                "move": "draw",
+                "target": {
+                  "id": "figs"
+                },
+                "args": {
+                  "at": {
+                    "$item": "at"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$if": "stages.0.askWalk",
+            "id": {
+              "$item": "askWalk.id"
+            },
+            "by": "learner",
+            "line": {
+              "$item": "askWalk.line"
+            },
+            "expect": {
+              "verb": "fill",
+              "on": {
+                "id": "strip",
+                "part": "blank"
+              },
+              "answer": {
+                "value": {
+                  "$item": "value"
+                }
+              }
+            },
+            "ladder": {
+              "reply": {
+                "$item": "askWalk.reply"
+              },
+              "show": "auto"
+            },
+            "right": {
+              "line": {
+                "$item": "askWalk.right"
+              }
+            }
+          },
+          {
+            "$if": "stages.0.walk",
+            "id": {
+              "$item": "walk.id"
+            },
+            "by": "app",
+            "line": {
+              "$item": "walk.line"
+            },
+            "do": [
+              {
+                "move": "walk",
+                "target": {
+                  "id": "figs"
+                },
+                "args": {
+                  "at": {
+                    "$item": "at"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$if": "stages.0.ask",
+            "id": {
+              "$item": "ask.id"
+            },
+            "by": "learner",
+            "line": {
+              "$item": "ask.line"
+            },
+            "expect": {
+              "verb": "fill",
+              "on": {
+                "id": "strip",
+                "part": "blank"
+              },
+              "answer": {
+                "value": {
+                  "$item": "value"
+                }
+              }
+            },
+            "ladder": {
+              "reply": {
+                "$item": "ask.reply"
+              },
+              "show": "auto"
+            },
+            "right": {
+              "line": {
+                "$item": "ask.right"
+              }
+            }
+          },
+          {
+            "id": {
+              "$item": "drop.id"
+            },
+            "by": "app",
+            "line": {
+              "$item": "drop.line"
+            },
+            "do": [
+              {
+                "move": "carry",
+                "target": {
+                  "id": "figs",
+                  "part": "count",
+                  "index": {
+                    "$item": "at"
+                  }
+                },
+                "args": {
+                  "to": {
+                    "id": "strip",
+                    "part": "blank",
+                    "index": {
+                      "$item": "at"
+                    }
+                  },
+                  "value": {
+                    "$item": "value"
+                  },
+                  "form": "fill"
+                }
+              },
+              {
+                "together": [
+                  {
+                    "move": "exit",
+                    "target": {
+                      "id": "strip",
+                      "part": "blank",
+                      "index": {
+                        "$item": "at"
+                      }
+                    }
+                  },
+                  {
+                    "move": "enter",
+                    "target": {
+                      "id": "strip",
+                      "part": "term",
+                      "index": {
+                        "$item": "at"
+                      }
+                    }
+                  },
+                  {
+                    "move": "draw",
+                    "target": {
+                      "id": "strip",
+                      "part": "arc",
+                      "index": {
+                        "$item": "at"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "move": "tell",
+                "target": {
+                  "id": "figs"
+                },
+                "args": {
+                  "at": {
+                    "$item": "at"
+                  }
+                }
+              },
+              {
+                "move": "highlight",
+                "target": {
+                  "id": "strip",
+                  "part": "term",
+                  "index": {
+                    "$item": "at"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "by": "app",
+        "line": {
+          "$hole": "result"
+        },
+        "do": [
+          {
+            "move": "highlight",
+            "target": {
+              "id": "strip",
+              "part": "term"
+            },
+            "args": {
+              "release": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    "event:act"
+  ],
+  "rules": [
+    "check:gold-one",
+    "check:hole"
+  ],
+  "fixed": [
+    "figure k stands over box k; figures come in left to right, none drawn at rest",
+    "each figure: drawn or built (complete graphs, copy and join, koch: the new part gold, the old grey), polygons walked round (sides then corners), its count carried into its box, the step drawn on the arc",
+    "one strip box lit at a time; the figure settles into its hue as its number lands",
+    "the learner's ask, when given, sits in one place per kind: polygons before the walk, koch before the bump, copy and join before the copy, complete graphs before the drop"
+  ],
+  "chapters": "kits/CBG06P1C01/figure-row/presets holds this chapter's boards (polygons, complete graphs, koch, copy and join)"
+}

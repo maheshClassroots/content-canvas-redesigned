@@ -5,8 +5,11 @@
   "grade": "G6",
   "thread": "algebra",
   "strand": "patterns",
-  "about": "Patterns in Mathematics. Kit widget cube-to-hexagon (its own sequence on the shared figure.corner); the chapter's boards on the shared widgets sequence-strip and growing-picture sit in presets/. The other three status-quo kits (figure-row, picture-table, virahanka-spiral) are still to come.",
+  "about": "Patterns in Mathematics. Kit widgets in the chapter's order: figure-row, picture-table, virahanka-spiral, cube-to-hexagon (each from the Content Canvas 2.5.0 chapter kit of the same name). The chapter's boards on the shared widgets sequence-strip and growing-picture sit in presets/.",
   "widgets": [
+    "figure-row",
+    "picture-table",
+    "virahanka-spiral",
     "cube-to-hexagon"
   ],
   "notes": {

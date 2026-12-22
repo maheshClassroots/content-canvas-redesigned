@@ -1,0 +1,115 @@
+{
+  "ccr": 1,
+  "widget": "kit:CBG06P1C01/figure-row",
+  "key": "figure-row-polygons",
+  "band": "upper",
+  "holes": {
+    "claim": "Each figure gives a number: what sequence do they make?",
+    "picture": {
+      "type": "CBG06P1C01/figure-row",
+      "variant": "polygon-row",
+      "values": {
+        "figures": 6
+      }
+    },
+    "totals": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "boxes": 6,
+    "op": "+",
+    "first": 3,
+    "start": {
+      "draw": "Triangle: drawn, 3 equal sides (one tick on each).",
+      "drop": "3 sides = 3 corners: 3 goes into box 1.",
+      "walk": "Walk round the triangle: the sides light one by one (1 to 3), then the corners (1 to 3): 3 sides, 3 corners."
+    },
+    "stages": [
+      {
+        "at": 1,
+        "value": 4,
+        "draw": {
+          "id": "draw-2",
+          "line": "Quadrilateral: drawn, 4 equal sides (one tick on each)."
+        },
+        "walk": {
+          "id": "walk-2",
+          "line": "Walk round the quadrilateral: the sides light one by one (1 to 4), then the corners (1 to 4): 4 sides, 4 corners."
+        },
+        "drop": {
+          "id": "drop-2",
+          "line": "4 sides = 4 corners: 4 goes into box 2 (+ 1)."
+        }
+      },
+      {
+        "at": 2,
+        "value": 5,
+        "draw": {
+          "id": "draw-3",
+          "line": "Pentagon: drawn, 5 equal sides (one tick on each)."
+        },
+        "walk": {
+          "id": "walk-3",
+          "line": "Walk round the pentagon: the sides light one by one (1 to 5), then the corners (1 to 5): 5 sides, 5 corners."
+        },
+        "drop": {
+          "id": "drop-3",
+          "line": "5 sides = 5 corners: 5 goes into box 3 (+ 1)."
+        }
+      },
+      {
+        "at": 3,
+        "value": 6,
+        "draw": {
+          "id": "draw-4",
+          "line": "Hexagon: drawn, 6 equal sides (one tick on each)."
+        },
+        "walk": {
+          "id": "walk-4",
+          "line": "Walk round the hexagon: the sides light one by one (1 to 6), then the corners (1 to 6): 6 sides, 6 corners."
+        },
+        "drop": {
+          "id": "drop-4",
+          "line": "6 sides = 6 corners: 6 goes into box 4 (+ 1)."
+        }
+      },
+      {
+        "at": 4,
+        "value": 7,
+        "draw": {
+          "id": "draw-5",
+          "line": "Heptagon: drawn, 7 equal sides (one tick on each)."
+        },
+        "walk": {
+          "id": "walk-5",
+          "line": "Walk round the heptagon: the sides light one by one (1 to 7), then the corners (1 to 7): 7 sides, 7 corners."
+        },
+        "drop": {
+          "id": "drop-5",
+          "line": "7 sides = 7 corners: 7 goes into box 5 (+ 1)."
+        }
+      },
+      {
+        "at": 5,
+        "value": 8,
+        "draw": {
+          "id": "draw-6",
+          "line": "Octagon: drawn, 8 equal sides (one tick on each)."
+        },
+        "walk": {
+          "id": "walk-6",
+          "line": "Walk round the octagon: the sides light one by one (1 to 8), then the corners (1 to 8): 8 sides, 8 corners."
+        },
+        "drop": {
+          "id": "drop-6",
+          "line": "8 sides = 8 corners: 8 goes into box 6 (+ 1)."
+        }
+      }
+    ],
+    "result": "The figures and their numbers: 3, 4, 5, 6, 7, 8 (the counting numbers)."
+  }
+}

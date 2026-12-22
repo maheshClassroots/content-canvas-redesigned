@@ -1,0 +1,81 @@
+{
+  "ccr": 1,
+  "widget": "kit:CBG06P1C01/figure-row",
+  "key": "figure-row-doubling",
+  "band": "upper",
+  "holes": {
+    "claim": "Each figure gives a number: what sequence do they make?",
+    "picture": {
+      "type": "CBG06P1C01/figure-row",
+      "variant": "doubling",
+      "values": {
+        "figures": 5
+      }
+    },
+    "totals": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "boxes": 5,
+    "op": "x",
+    "first": 1,
+    "start": {
+      "draw": "Picture 1: a point (1).",
+      "drop": "1 point goes into box 1."
+    },
+    "stages": [
+      {
+        "at": 1,
+        "value": 2,
+        "draw": {
+          "id": "copy-2",
+          "line": "Picture 2: a point copied here, the copy slides out and every point joins its copy: 1 + 1 = 2 points."
+        },
+        "drop": {
+          "id": "drop-2",
+          "line": "2 points go into box 2 (× 2: two copies of the last)."
+        }
+      },
+      {
+        "at": 2,
+        "value": 4,
+        "draw": {
+          "id": "copy-3",
+          "line": "Picture 3: a line copied here, the copy slides out and every point joins its copy: 2 + 2 = 4 points."
+        },
+        "drop": {
+          "id": "drop-3",
+          "line": "4 points go into box 3 (× 2: two copies of the last)."
+        }
+      },
+      {
+        "at": 3,
+        "value": 8,
+        "draw": {
+          "id": "copy-4",
+          "line": "Picture 4: a square copied here, the copy slides out and every point joins its copy: 4 + 4 = 8 points."
+        },
+        "drop": {
+          "id": "drop-4",
+          "line": "8 points go into box 4 (× 2: two copies of the last)."
+        }
+      },
+      {
+        "at": 4,
+        "value": 16,
+        "draw": {
+          "id": "copy-5",
+          "line": "Picture 5: a cube copied here, the copy slides out and every point joins its copy: 8 + 8 = 16 points."
+        },
+        "drop": {
+          "id": "drop-5",
+          "line": "16 points go into box 5 (× 2: two copies of the last)."
+        }
+      }
+    ],
+    "result": "The figures and their numbers: 1, 2, 4, 8, 16 (the powers of 2: × 2)."
+  }
+}

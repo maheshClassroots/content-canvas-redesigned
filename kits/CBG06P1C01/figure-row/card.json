@@ -1,0 +1,253 @@
+{
+ "type": "CBG06P1C01/figure-row",
+ "tier": "domain",
+ "kit": "CBG06P1C01",
+ "status": "lab",
+ "purpose": "A row of figures, figure k over box k of a sequence strip; each gives a number: polygons (sides), complete graphs (lines), the Koch snowflake (sides), copy-and-join pictures (points).",
+ "notFor": [
+  "one polygon (use shape-polygon)",
+  "dots that grow (use dot-field)"
+ ],
+ "info": [
+  "explanation"
+ ],
+ "params": {
+  "figures": {
+   "type": "integer",
+   "min": 1,
+   "max": 7,
+   "default": 4,
+   "means": "how many figures, one per strip box"
+  },
+  "shown": {
+   "type": "integer",
+   "min": 0,
+   "max": 7,
+   "default": 0,
+   "means": "figures drawn at rest (draw brings the next)"
+  },
+  "told": {
+   "type": "integer",
+   "min": 0,
+   "max": 7,
+   "default": 0,
+   "means": "figures whose count is written under them at rest"
+  },
+  "boxes": {
+   "type": "integer",
+   "min": 1,
+   "max": 8,
+   "means": "the strip's box count when it differs from figures (for one pitch)"
+  },
+  "near": {
+   "type": "integer",
+   "min": -1,
+   "max": 6,
+   "default": -1,
+   "means": "koch: the shape whose side is shown close up, in its slot (-1: none)"
+  }
+ },
+ "moves": {
+  "draw": {
+   "means": "figure at is drawn or built (its new part in gold)",
+   "args": {
+    "at": {
+     "type": "integer",
+     "min": 0,
+     "max": 6,
+     "required": true,
+     "means": "from 0"
+    }
+   }
+  },
+  "walk": {
+   "means": "polygons: the sides light one by one, then the corners; its count is written",
+   "args": {
+    "at": {
+     "type": "integer",
+     "min": 0,
+     "max": 6,
+     "required": true,
+     "means": "from 0"
+    }
+   }
+  },
+  "bump": {
+   "means": "koch: one side of shape at - 1, close up in the slot of shape at: its middle third lifts into a bump, 1 side becomes 4",
+   "args": {
+    "at": {
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "required": true,
+     "means": "from 1"
+    }
+   }
+  },
+  "tell": {
+   "means": "figure at is counted into its box: its gold and grey settle into its hue",
+   "args": {
+    "at": {
+     "type": "integer",
+     "min": 0,
+     "max": 6,
+     "required": true,
+     "means": "from 0"
+    }
+   }
+  }
+ },
+ "states": [
+  "default",
+  "muted",
+  "emphasis",
+  "attention",
+  "complete",
+  "selected"
+ ],
+ "variants": {
+  "polygon-row": {
+   "purpose": "regular polygons, 3 sides up; ticks on equal sides; sides = corners",
+   "params": [
+    "figures",
+    "shown",
+    "told",
+    "boxes"
+   ],
+   "parts": [
+    "figure",
+    "side",
+    "corner",
+    "label",
+    "count",
+    "note"
+   ],
+   "verbs": [],
+   "moves": [
+    "draw",
+    "walk",
+    "tell"
+   ]
+  },
+  "complete-graph": {
+   "purpose": "K2 up: points on a circle, each joined to every other; lines 1, 3, 6, 10",
+   "params": [
+    "figures",
+    "shown",
+    "told",
+    "boxes"
+   ],
+   "parts": [
+    "figure",
+    "point",
+    "line",
+    "label",
+    "count"
+   ],
+   "verbs": [],
+   "moves": [
+    "draw",
+    "tell"
+   ],
+   "aliases": [
+    "variant:figure.complete-graph"
+   ]
+  },
+  "koch": {
+   "purpose": "the Koch snowflake: each side becomes 4; sides 3, 12, 48, 192",
+   "params": [
+    "figures",
+    "shown",
+    "told",
+    "boxes",
+    "near"
+   ],
+   "parts": [
+    "figure",
+    "label",
+    "count",
+    "closeup"
+   ],
+   "verbs": [],
+   "moves": [
+    "draw",
+    "bump",
+    "tell"
+   ],
+   "aliases": [
+    "variant:figure.koch"
+   ]
+  },
+  "doubling": {
+   "purpose": "point, line, square, cube, two cubes: each two copies of the last, joined; points 1, 2, 4, 8, 16",
+   "params": [
+    "figures",
+    "shown",
+    "told",
+    "boxes"
+   ],
+   "parts": [
+    "figure",
+    "point",
+    "line",
+    "label",
+    "count"
+   ],
+   "verbs": [],
+   "moves": [
+    "draw",
+    "tell"
+   ],
+   "aliases": [
+    "variant:figure.doubling"
+   ]
+  }
+ },
+ "rules": [
+  {
+   "id": "rule:fr-shown",
+   "test": "shown <= figures && told <= shown",
+   "message": "more drawn or told than figures",
+   "fix": "Lower shown or told."
+  }
+ ],
+ "serves": {},
+ "examples": [
+  {
+   "title": "polygons, all drawn and told",
+   "variant": "polygon-row",
+   "values": {
+    "figures": 6,
+    "shown": 6,
+    "told": 6
+   }
+  },
+  {
+   "title": "complete graphs",
+   "variant": "complete-graph",
+   "values": {
+    "figures": 5,
+    "shown": 5,
+    "told": 5
+   }
+  },
+  {
+   "title": "koch",
+   "variant": "koch",
+   "values": {
+    "figures": 4,
+    "shown": 4,
+    "told": 4
+   }
+  },
+  {
+   "title": "doubling",
+   "variant": "doubling",
+   "values": {
+    "figures": 5,
+    "shown": 5,
+    "told": 5
+   }
+  }
+ ]
+}

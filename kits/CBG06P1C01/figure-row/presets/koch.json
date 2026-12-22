@@ -1,0 +1,99 @@
+{
+  "ccr": 1,
+  "widget": "kit:CBG06P1C01/figure-row",
+  "key": "figure-row-koch",
+  "band": "upper",
+  "holes": {
+    "claim": "Each figure gives a number: what sequence do they make?",
+    "picture": {
+      "type": "CBG06P1C01/figure-row",
+      "variant": "koch",
+      "values": {
+        "figures": 4
+      }
+    },
+    "totals": [
+      3,
+      12,
+      48,
+      192
+    ],
+    "boxes": 4,
+    "op": "x",
+    "first": 3,
+    "start": {
+      "draw": "Shape 1: a triangle, 3 sides.",
+      "drop": "3 sides go into box 1."
+    },
+    "stages": [
+      {
+        "at": 1,
+        "value": 12,
+        "bump": {
+          "id": "bump-2",
+          "line": "One side close up: the middle third of each side lifts into a bump, so 1 side becomes 4: 3 × 4 = 12."
+        },
+        "draw": {
+          "id": "shape-2",
+          "line": "Shape 2: every side of shape 1 becomes 4, 12 sides."
+        },
+        "askFirst": {
+          "id": "ask-2",
+          "line": "Shape 2: how many sides?",
+          "reply": "Every side becomes 4: 3 × 4.",
+          "right": "Yes: 12."
+        },
+        "drop": {
+          "id": "drop-2",
+          "line": "12 sides go into box 2 (× 4)."
+        }
+      },
+      {
+        "at": 2,
+        "value": 48,
+        "bump": {
+          "id": "bump-3",
+          "line": "One side close up: the middle third of each side lifts into a bump, so 1 side becomes 4: 12 × 4 = 48."
+        },
+        "draw": {
+          "id": "shape-3",
+          "line": "Shape 3: every side of shape 2 becomes 4, 48 sides."
+        },
+        "askFirst": {
+          "id": "ask-3",
+          "line": "Shape 3: how many sides?",
+          "reply": "Every side becomes 4: 12 × 4.",
+          "right": "Yes: 48."
+        },
+        "drop": {
+          "id": "drop-3",
+          "line": "48 sides go into box 3 (× 4)."
+        }
+      },
+      {
+        "at": 3,
+        "value": 192,
+        "bump": {
+          "id": "bump-4",
+          "line": "One side close up: the middle third of each side lifts into a bump, so 1 side becomes 4: 48 × 4 = 192."
+        },
+        "draw": {
+          "id": "shape-4",
+          "line": "Shape 4: every side of shape 3 becomes 4, 192 sides."
+        },
+        "askFirst": {
+          "id": "ask-4",
+          "line": "Shape 4: how many sides?",
+          "reply": "Every side becomes 4: 48 × 4.",
+          "right": "Yes: 192."
+        },
+        "drop": {
+          "id": "drop-4",
+          "line": "192 sides go into box 4 (× 4)."
+        }
+      }
+    ],
+    "result": "The figures and their numbers: 3, 12, 48, 192 (each side becomes 4: × 4).",
+    "asks": true
+  }
+}

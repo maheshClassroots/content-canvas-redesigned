@@ -8,6 +8,77 @@
       "thread": "algebra",
       "strand": "patterns",
       "widgets": {
+        "figure-row": {
+          "id": "kit:CBG06P1C01/figure-row",
+          "line": "Each figure gives a number",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "picture",
+            "totals",
+            "boxes",
+            "op",
+            "start",
+            "stages",
+            "asks",
+            "first",
+            "result"
+          ],
+          "presets": [
+            "complete-graphs",
+            "doubling",
+            "koch",
+            "polygons"
+          ],
+          "picture": true,
+          "from": "Content Canvas 2.5.0 chapter kit figure-row (reference/kits/CBG06P1C01), absorbed 22 Dec 2026"
+        },
+        "picture-table": {
+          "id": "kit:CBG06P1C01/picture-table",
+          "line": "The book's Table 1",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "title",
+            "claim",
+            "table",
+            "setup",
+            "rows",
+            "forward",
+            "grows",
+            "strip",
+            "last",
+            "toStrip",
+            "steps"
+          ],
+          "presets": [
+            "forward",
+            "table"
+          ],
+          "picture": true,
+          "from": "Content Canvas 2.5.0 chapter kit picture-table (reference/kits/CBG06P1C01), rebuilt 22 Dec 2026 from its rendered steps"
+        },
+        "virahanka-spiral": {
+          "id": "kit:CBG06P1C01/virahanka-spiral",
+          "line": "Virahanka's numbers as squares",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "count",
+            "squares",
+            "asks",
+            "sums",
+            "lines",
+            "title"
+          ],
+          "presets": [
+            "six"
+          ],
+          "picture": true,
+          "from": "Content Canvas 2.5.0 chapter kit virahanka-spiral (reference/kits/CBG06P1C01, ST1J1 p.3), rebuilt 22 Dec 2026 from its rendered steps"
+        },
         "cube-to-hexagon": {
           "id": "kit:CBG06P1C01/cube-to-hexagon",
           "line": "A kit sequence on a cube seen from its corner",

@@ -1,0 +1,24 @@
+{
+  "ccr": 1, "widget": "kit:CBG06P1C01/picture-table", "key": "picture-table-forward", "band": "upper",
+  "holes": {
+    "claim": "1, 3, 6, 10, 15 are the triangular numbers: each picture grows by a new bottom row.",
+    "table": { "rows": ["odd", "triangular", "squares"], "pictures": 5, "focus": 1 },
+    "rows": [
+      { "id": "row-odd", "line": "Odd numbers: the pictures, then their numbers 1, 3, 5, 7, 9, then the name.", "row": 0 },
+      { "id": "row-triangular", "line": "Triangular numbers: the pictures, then their numbers 1, 3, 6, 10, 15, then the name.", "row": 1 },
+      { "id": "row-squares", "line": "Squares: the pictures, then their numbers 1, 4, 9, 16, 25, then the name.", "row": 2 }
+    ],
+    "forward": "Triangular numbers comes forward; the other rows grey.",
+    "grows": [
+      { "id": "grow-1", "line": "Triangular numbers, picture 1: one dot in gold: 1.", "k": 1 },
+      { "id": "grow-2", "line": "Triangular numbers, picture 2: picture 1 again in grey, and a new bottom row of 2 dots in gold: 3.", "k": 2 },
+      { "id": "grow-3", "line": "Triangular numbers, picture 3: picture 2 again in grey, and a new bottom row of 3 dots in gold: 6.", "k": 3 },
+      { "id": "grow-4", "line": "Triangular numbers, picture 4: picture 3 again in grey, and a new bottom row of 4 dots in gold: 10.", "k": 4 },
+      { "id": "grow-5", "line": "Triangular numbers, picture 5: picture 4 again in grey, and a new bottom row of 5 dots in gold: 15.", "k": 5 }
+    ],
+    "strip": [1, 3, 6, 10, 15],
+    "last": 4,
+    "toStrip": "The numbers drop into the strip: 1, 3, 6, 10, 15.",
+    "steps": "The steps between them: + 2, + 3, + 4, + 5. Each one is the new part of its picture."
+  }
+}

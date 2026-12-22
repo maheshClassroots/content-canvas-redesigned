@@ -1,0 +1,17 @@
+{
+  "ccr": 1, "widget": "kit:CBG06P1C01/picture-table", "key": "picture-table-table", "band": "upper",
+  "holes": {
+    "claim": "Every number sequence has a picture.",
+    "table": { "rows": ["ones", "counting", "odd", "even", "triangular", "squares", "cubes"], "pictures": 5, "focus": -1 },
+    "setup": "The board is set out.",
+    "rows": [
+      { "id": "row-ones", "line": "All 1's: the pictures, then their numbers 1, 1, 1, 1, 1, then the name.", "row": 0 },
+      { "id": "row-counting", "line": "Counting numbers: the pictures, then their numbers 1, 2, 3, 4, 5, then the name.", "row": 1 },
+      { "id": "row-odd", "line": "Odd numbers: the pictures, then their numbers 1, 3, 5, 7, 9, then the name.", "row": 2 },
+      { "id": "row-even", "line": "Even numbers: the pictures, then their numbers 2, 4, 6, 8, 10, then the name.", "row": 3 },
+      { "id": "row-triangular", "line": "Triangular numbers: the pictures, then their numbers 1, 3, 6, 10, 15, then the name.", "row": 4 },
+      { "id": "row-squares", "line": "Squares: the pictures, then their numbers 1, 4, 9, 16, 25, then the name.", "row": 5 },
+      { "id": "row-cubes", "line": "Cubes: the pictures, then their numbers 1, 8, 27, 64, 125, then the name.", "row": 6 }
+    ]
+  }
+}

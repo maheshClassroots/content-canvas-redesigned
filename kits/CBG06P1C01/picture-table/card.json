@@ -1,0 +1,187 @@
+{
+  "type": "CBG06P1C01/picture-table",
+  "tier": "domain",
+  "kit": "CBG06P1C01",
+  "status": "lab",
+  "purpose": "The book's Table 1: a row of growing pictures per number sequence, each picture's number under it and the sequence's name at the right.",
+  "notFor": [
+    "one sequence's terms with steps (use sequence)",
+    "one growing picture counted (use dot-field)"
+  ],
+  "info": [
+    "explanation"
+  ],
+  "params": {
+    "rows": {
+      "type": "list",
+      "of": {
+        "type": "enum",
+        "values": [
+          "ones",
+          "counting",
+          "odd",
+          "even",
+          "triangular",
+          "squares",
+          "cubes"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 7,
+      "default": [
+        "ones",
+        "counting",
+        "odd",
+        "even",
+        "triangular",
+        "squares",
+        "cubes"
+      ],
+      "means": "a sequence per row, top to bottom"
+    },
+    "pictures": {
+      "type": "integer",
+      "min": 3,
+      "max": 5,
+      "default": 5,
+      "means": "pictures in a row"
+    },
+    "shown": {
+      "type": "integer",
+      "min": -1,
+      "max": 7,
+      "default": -1,
+      "means": "rows drawn at rest (-1: all); move row brings in the next"
+    },
+    "focus": {
+      "type": "integer",
+      "min": -1,
+      "max": 6,
+      "default": -1,
+      "means": "the row that comes forward (-1: none); move forward"
+    },
+    "forward": {
+      "type": "boolean",
+      "default": false,
+      "means": "the focus row has come forward: the other rows grey, its pictures cleared to grow again"
+    },
+    "grown": {
+      "type": "integer",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "means": "forward: pictures grown in the focus row, the last one's new part in gold (6: all, settled); moves grow, settle"
+    }
+  },
+  "moves": {
+    "row": {
+      "means": "the next row comes in: its pictures, then their numbers, then its name",
+      "args": {
+        "row": {
+          "type": "integer",
+          "min": 0,
+          "max": 6,
+          "required": true,
+          "means": "the row"
+        }
+      }
+    },
+    "forward": {
+      "means": "the focus row comes forward: the other rows grey, its pictures clear",
+      "args": {}
+    },
+    "grow": {
+      "means": "picture k of the focus row: the one before again, in grey, and the new part in gold",
+      "args": {
+        "k": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "means": "the picture"
+        }
+      }
+    },
+    "settle": {
+      "means": "the last grown picture settles in the row's hue",
+      "args": {}
+    }
+  },
+  "variants": {
+    "table": {
+      "purpose": "rows of growing pictures, numbers under, names at the right",
+      "params": [
+        "rows",
+        "pictures",
+        "shown",
+        "focus",
+        "forward",
+        "grown"
+      ],
+      "parts": [
+        "row",
+        "name",
+        "picture",
+        "grow",
+        "number"
+      ],
+      "counts": {
+        "row": "len(rows)",
+        "name": "len(rows)",
+        "picture": "5 * len(rows)",
+        "grow": "5 * len(rows)",
+        "number": "5 * len(rows)"
+      },
+      "verbs": [],
+      "moves": [
+        "row",
+        "forward",
+        "grow",
+        "settle"
+      ],
+      "states": [
+        "default",
+        "muted",
+        "emphasis",
+        "attention",
+        "complete"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "rule:pt-focus",
+      "test": "focus < len(rows)",
+      "message": "the focus row is not one of the rows",
+      "fix": "Give focus as a row index, from 0."
+    },
+    {
+      "id": "rule:pt-shown",
+      "test": "shown <= len(rows)",
+      "message": "more rows shown than there are",
+      "fix": "Lower shown, or -1 for all."
+    }
+  ],
+  "serves": {},
+  "examples": [
+    {
+      "title": "the book's table, all seven",
+      "variant": "table",
+      "values": {}
+    },
+    {
+      "title": "triangular numbers forward, three grown",
+      "variant": "table",
+      "values": {
+        "rows": [
+          "odd",
+          "triangular",
+          "squares"
+        ],
+        "focus": 1,
+        "forward": true,
+        "grown": 3
+      }
+    }
+  ]
+}

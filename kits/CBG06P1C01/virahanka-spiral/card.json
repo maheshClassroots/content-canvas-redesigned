@@ -1,0 +1,40 @@
+{
+  "type": "CBG06P1C01/virahanka-spiral", "tier": "domain", "kit": "CBG06P1C01", "status": "lab",
+  "purpose": "Virahanka's numbers as squares laid round on the long side, a quarter circle in each making the spiral, over the strip of the numbers.",
+  "notFor": ["a number sequence alone (use sequence)", "a growing picture of dots (use dot-field)"],
+  "info": ["explanation"],
+  "params": {
+    "squares": { "type": "integer", "min": 4, "max": 8, "default": 6, "means": "how many squares (1, 1, 2, 3, 5, 8, ...)" },
+    "laid": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "how many stand; the newest is gold while laying" },
+    "spiral": { "type": "boolean", "default": false, "means": "the spiral drawn" },
+    "sum": { "type": "integer", "min": 2, "max": 7, "means": "the square shown as the sum of the two before (index from 0)" },
+    "result": { "type": "boolean", "default": false, "means": "the end: all squares orange, the strip in its card" },
+    "value": { "type": "string", "maxLength": 3, "means": "a value keyed into the open box" },
+    "title": { "type": "string", "maxLength": 40, "default": "Virahanka's numbers", "means": "the strip card's title" }
+  },
+  "moves": {
+    "lay": { "means": "square at stands; its side goes into its box", "args": { "at": { "type": "integer", "min": 0, "max": 7, "required": true, "means": "the square, from 0" } } },
+    "spiral": { "means": "a quarter circle in each square, one after another", "args": {} },
+    "sum": { "means": "square at is the sum of the two before: + and = in the strip", "args": { "at": { "type": "integer", "min": 2, "max": 7, "required": true, "means": "the square, from 0" } } },
+    "result": { "means": "the squares, the spiral and the strip card together", "args": {} }
+  },
+  "variants": {
+    "spiral": {
+      "purpose": "the squares, the spiral and the strip",
+      "params": ["squares", "laid", "spiral", "sum", "result", "value", "title"],
+      "parts": ["square", "arc", "box", "card"],
+      "counts": { "square": "squares", "arc": "squares", "box": "squares" },
+      "verbs": [],
+      "moves": ["lay", "spiral", "sum", "result"],
+      "states": ["default", "muted", "emphasis", "attention", "correct", "wrong", "revealed", "complete"]
+    }
+  },
+  "rules": [
+    { "id": "rule:vs-laid", "test": "laid <= 8", "message": "more squares laid than drawn", "fix": "Lay at most squares." }
+  ],
+  "serves": {},
+  "examples": [
+    { "title": "six squares and the spiral", "variant": "spiral", "values": { "squares": 6, "spiral": true } },
+    { "title": "square 4 as 1 + 2", "variant": "spiral", "values": { "squares": 6, "spiral": true, "sum": 3 } }
+  ]
+}
