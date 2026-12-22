@@ -40,14 +40,14 @@
    "source": "CC 2.5.0 ch 1 contract principle 02"
   },
   {
-   "id": "design:plan.voice-owns-question",
+   "id": "design:plan.voice-and-board",
    "stage": "plan",
-   "ask": "Who asks the question?",
-   "rule": "Max speaks the question and the explanation. The board shows what the learner looks at and acts on. A printed question is at most a short phrase or a question expression (40 - 15 = ?), never a sentence that repeats Max.",
-   "why": "Text the learner must read competes with the voice and with the model; a phrase or expression keeps the ask in view without a second telling.",
+   "ask": "What does Max say, and what does the board print?",
+   "rule": "Max speaks the line, a question or an explanation. The board prints what the learner needs to see while he speaks: the explanation as labels, statements or lines of working tied to the model, and a footer cue (an instruction phrase, an in-between calculation, a stressed pointer). A question goes on the board only as a short phrase or a question expression (40 - 15 = ?). The board never repeats Max's sentence.",
+   "why": "Read text and spoken text compete for the same attention; the board keeps the explanation in view as short, anchored pieces, and leaves the full telling to the voice.",
    "ids": [],
    "check": "check:footer-echo (word-for-word only); rest by-eye",
-   "source": "CC 2.5.0 ch 3 Voice-led stage layouts; ruling L11"
+   "source": "CC 2.5.0 ch 3 Three zones, Voice-led stage layouts; ruling L11"
   },
   {
    "id": "design:plan.act-decides-element",
