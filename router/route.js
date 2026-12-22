@@ -354,6 +354,7 @@ export function route(need, lib) {
   // Candidates: every (type, variant) the given facets all match.
   const cands = [];
   for (const card of Object.values(lib.cards)) {
+    if (card.kit) continue; // chapter kits are named by a person, never routed
     for (const [vid, variant] of Object.entries(card.variants || {})) {
       const ok = facets.every(([k, facet]) => {
         const want = bare(need[k]);

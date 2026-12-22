@@ -13,7 +13,7 @@ import { route } from '../router/route.js';
 import { answerEntry, matchAnswer } from '../runtime/resolve.js';
 import { answerForms } from '../runtime/validate.js';
 import { plan, solve } from '../runtime/layout.js';
-import { widgetBoards, packPresets } from '../tools/specs.mjs';
+import { widgetBoards, packPresets, kitPresets } from '../tools/specs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = REPO;
@@ -880,6 +880,71 @@ async function designTests() {
   return out;
 }
 
+// Chapter kits: the real kit folders keep their rules and play their presets; then a scratch root with the
+// fixture kit (check/fixtures/kits/CBTEST01) shows a kit going through load, pointer, find, schema, route, check and bundle.
+async function kitTests() {
+  const out = [];
+  const K = await import('../tools/kits.mjs');
+  const T = await import('../mcp/tools.mjs');
+  const { bundle } = await import('../bundle/bundle.mjs');
+  const { home, isKit } = await import('../runtime/resolve.js');
+  out.push(t('kit id: home of a kit widget and a core one', home('widget', 'kit:CBG06P1C01/virahanka-spiral') === 'kits/CBG06P1C01/virahanka-spiral' && home('widget', 'question-and-answer') === 'widgets/question-and-answer' && home('component', 'fraction') === 'components/fraction'));
+  out.push(t('kit id: only CHAPTER/name is a kit id', isKit('CBG06P1C01/virahanka-spiral') && !isKit('fraction') && !isKit('cbg06/x') && !isKit('CBG06P1C01/Bad_Name')));
+  // the real kits
+  const bad = K.checkKits(REPO);
+  out.push(t('kits: every kit folder keeps its rules and kits/registry.json is current', !bad.length, bad.join('; ')));
+  const lib = await loadLib(REPO);
+  for (const kp of kitPresets(REPO)) {
+    const errs = validate(readJSON(path.join(REPO, kp.path)), lib).filter((e) => e.severity !== 'warn');
+    out.push(t(`kit preset ${kp.path}`, !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
+  }
+  let chs = [];
+  try { chs = fs.readdirSync(path.join(REPO, 'kits'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* none */ }
+  for (const ch of chs) for (const name of fs.readdirSync(path.join(REPO, 'kits', ch))) {
+    const f = path.join(REPO, 'kits', ch, name, 'draw.js');
+    if (!fs.existsSync(f)) continue;
+    const m = /export\s+const\s+css\s*=\s*`([\s\S]*?)`/.exec(fs.readFileSync(f, 'utf8'));
+    const probs = m ? cssProblems(m[1].replace(/\$\{[^}]*\}/g, '')) : [];
+    out.push(t(`css-tokens-only kit ${ch}/${name}`, !probs.length, probs.join('; ')));
+  }
+  // the fixture kit in a scratch root: the repo's folders linked, kits/ holding only the fixture
+  const R = path.join(REPO, 'check', 'out', 'kit-root');
+  fs.rmSync(R, { recursive: true, force: true });
+  fs.mkdirSync(R, { recursive: true });
+  for (const e of fs.readdirSync(REPO)) if (!['kits', 'check', '.git', 'node_modules'].includes(e)) fs.symlinkSync(path.join(REPO, e), path.join(R, e));
+  fs.cpSync(path.join(FIX, 'kits'), path.join(R, 'kits'), { recursive: true });
+  K.write(R);
+  out.push(t('fixture kit: keeps the kit rules once the registry is written', !K.checkKits(R).length, K.checkKits(R).join('; ')));
+  const reg = K.registry(R).chapters.CBTEST01;
+  out.push(t('registry: chapter, widget id, version, holes, presets, own picture', reg && reg.widgets['ring-row'].id === 'kit:CBTEST01/ring-row' && reg.widgets['ring-row'].version === 1
+    && reg.widgets['ring-row'].holes.join() === 'claim,n,line' && reg.widgets['ring-row'].presets.join() === 'four' && reg.widgets['ring-row'].picture === true, JSON.stringify(reg)));
+  const FL = await loadLib(R);
+  out.push(t('lib: the kit widget and its own picture load', !!FL.widgets['CBTEST01/ring-row'] && !!FL.cards['CBTEST01/ring-row'] && !!FL.kits.CBTEST01));
+  const pt = pointer(FL);
+  out.push(t('pointer: kits by chapter, not among the components or core widgets', pt.kits && pt.kits.chapters.CBTEST01.includes('CBTEST01/ring-row')
+    && !Object.values(pt.components).flat().some((c) => c.id.includes('/')) && !pt.widgets.some((w) => w.id.includes('/'))));
+  const preset = readJSON(path.join(R, 'kits/CBTEST01/ring-row/presets/four.json'));
+  const errs = validate(preset, FL).filter((e) => e.severity !== 'warn');
+  out.push(t('check: a kit preset (kit: prefix) expands and validates', !errs.length, errs.map((e) => `${e.check} ${e.path} ${e.message}`).join('; ')));
+  const wrong = validate({ ...preset, holes: { ...preset.holes, n: 9 } }, FL).filter((e) => e.severity !== 'warn');
+  out.push(t('check: a kit hole out of bounds is refused', wrong.length > 0));
+  const fd = await T.find({ chapter: 'CBTEST01' }, { root: R });
+  out.push(t('find { chapter }: the kit widget with its version and holes', fd.count === 1 && fd.results[0].id === 'CBTEST01/ring-row' && fd.results[0].tier === 'kit' && fd.results[0].version === 1, JSON.stringify(fd)));
+  const fa = await T.find({ q: 'rings' }, { root: R });
+  out.push(t('find: a kit picture is not listed as a component', !fa.results.some((x) => x.kind === 'component' && x.id.includes('/'))));
+  const sw = await T.schema('kit:CBTEST01/ring-row', { root: R }), sb = await T.schema('CBTEST01/ring-row', { root: R }), sc = await T.schema('type:CBTEST01/ring-row', { root: R });
+  out.push(t('schema: kit id (prefixed or bare) is the widget; type: is its picture', !!(sw.schema && sw.schema.properties && sw.schema.properties.holes) && JSON.stringify(sb) === JSON.stringify(sw) && !!(sc.schema && !(sc.schema.properties || {}).holes), JSON.stringify(sc).slice(0, 200)));
+  const rt = route({ visual: 'CBTEST01/ring-row' }, FL);
+  out.push(t('route: a kit is never routed', !rt.choice, JSON.stringify(rt).slice(0, 160)));
+  const b = await bundle([preset], { root: R });
+  const stamp = b.ok && /<meta name="ccr-build" content="([^"]*)">/.exec(b.html);
+  const meta = stamp ? JSON.parse(stamp[1].replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c))) : null;
+  out.push(t('bundle: a kit preset builds offline with the kit picture inside', b.ok && b.kept.types.includes('CBTEST01/ring-row') && b.kept.modules.includes('kits/CBTEST01/ring-row/draw.js') && !/\bimport\s*\(\s*['"]\.|from\s*['"]\./.test(b.html), b.error));
+  out.push(t('bundle: the applet records the ccr version and each kit widget version', meta && meta.kits['CBTEST01/ring-row'] === 1 && !!meta.ccr && b.kept.kits['CBTEST01/ring-row'] === 1, JSON.stringify(meta)));
+  fs.rmSync(R, { recursive: true, force: true });
+  return out;
+}
+
 export async function runAll({ only } = {}) {
   const groups = [];
   const add = async (name, fn) => { if (!only || only === name) groups.push([name, await fn()]); };
@@ -899,6 +964,7 @@ export async function runAll({ only } = {}) {
   await add('compose', composeTests);
   await add('type', typeTests);
   await add('design', designTests);
+  await add('kits', kitTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     const rd = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/chart-plot-pictogram.json'))]);

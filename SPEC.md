@@ -190,7 +190,7 @@ Each decision has my recommended default; a one-word answer per line is enough. 
 | D6 | Hints on tutored boards: keep the #890 ruling (up to two text hints, then the answer beside the kept wrong attempt, the tutor setting the order) | **Keep #890** |
 | D7 | Re-centring: layout packs automatically when each step comes to rest; nothing glides afterwards; no authored `recentre` | **Yes** |
 | D8 | Sounds: a base library of about 20, locked; a seat's own synthesised sound only inside the open slot, checked | **Yes** |
-| D9 | The G06C01 one-offs (koch, doubling, complete-graph, polygon-row, square-spiral, sequence sums and table) leave the core and become a chapter pack on the open slot and sequence templates | **Yes** |
+| D9 | The G06C01 one-offs (koch, doubling, complete-graph, polygon-row, square-spiral, sequence sums and table) leave the core and become a chapter pack on the open slot and sequence templates. **Superseded 22 Dec 2026 by K1-K6 (spec/rulings.md): a chapter kit is a folder of named widgets under kits/** | **Yes** |
 | D10 | The 11 G08 origins have no teacher spec: compare them per interaction only, without writing new specs | **Yes** |
 | D11 | Story-scene: keep the reference behaviour (the app plays the found value) for the comparison; decide learner typing later | **Yes** |
 

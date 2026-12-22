@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadLib, pointer as makePointer, bare } from '../runtime/lib.js';
 import { validate, paramDefs } from '../runtime/validate.js';
 import { tryExpand } from '../runtime/expand.js';
+import { isKit, home } from '../runtime/resolve.js';
 import { route as routeNeed } from '../router/route.js';
 
 // REPO holds package.json and spec/. ROOT is the library read (CCR_ROOT may point elsewhere, e.g. test fixtures).
@@ -48,8 +49,8 @@ export function checks(root = REPO) {
 
 // ---------- find
 
-const FIND_FACETS = ['model', 'visual', 'idea', 'info', 'tier', 'status', 'kind', 'band', 'q'];
-const TIER_ORDER = ['widget', 'domain', 'basic', 'open'];
+const FIND_FACETS = ['model', 'visual', 'idea', 'info', 'tier', 'status', 'kind', 'band', 'chapter', 'q'];
+const TIER_ORDER = ['widget', 'domain', 'basic', 'open', 'kit'];
 const STOP = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'to', 'for']);
 
 export async function find(facets = {}, { root = ROOT } = {}) {
@@ -60,13 +61,15 @@ export async function find(facets = {}, { root = ROOT } = {}) {
   const has = (list, x) => Array.isArray(list) && list.map(bare).includes(bare(x));
   const items = [
     ...Object.values(L.widgets).map((w) => ({ kind: 'widget', id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: w.purpose, src: w })),
-    ...Object.values(L.cards).map((c) => ({ kind: 'component', id: bare(c.type), tier: c.tier, status: c.status, line: c.purpose, src: c })),
+    // a kit's own picture is reached through its kit widget, so find lists the widget only
+    ...Object.values(L.cards).filter((c) => !c.kit).map((c) => ({ kind: 'component', id: bare(c.type), tier: c.tier, status: c.status, line: c.purpose, src: c })),
   ];
   const ok = (it) => {
     const s = it.src, sv = s.serves || {};
     const variants = Object.values(s.variants || {});
     const servesAny = (facet, x) => has(sv[facet], x) || variants.some((vv) => has((vv.serves || {})[facet], x));
     if (facets.kind && it.kind !== facets.kind) return false;
+    if (facets.chapter && !(isKit(it.id) && it.id.split('/')[0] === String(facets.chapter).toUpperCase())) return false;
     if (facets.tier && it.tier !== facets.tier) return false;
     if (facets.status && it.status !== facets.status) return false;
     if (facets.model && !servesAny('maths-model', facets.model)) return false;
@@ -88,7 +91,8 @@ export async function find(facets = {}, { root = ROOT } = {}) {
     .sort((a, b) => { const ra = rank(a), rb = rank(b); return ra[0] - rb[0] || ra[1] - rb[1] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); })
     .map((it) => ({ id: it.id, kind: it.kind, tier: it.tier, status: it.status, line: it.line,
       uri: `canvas://${it.kind === 'widget' ? 'widget' : 'card'}/${it.id}`,
-      ...(it.kind === 'component' ? { variants: Object.keys(it.src.variants || {}) } : {}) }));
+      ...(it.kind === 'component' ? { variants: Object.keys(it.src.variants || {}) } : {}),
+      ...(it.tier === 'kit' ? { version: it.src.version, holes: Object.keys(it.src.holes || {}) } : {}) }));
   return { version: v, count: results.length, results };
 }
 
@@ -281,8 +285,9 @@ export async function schema(id, { root = ROOT, variant } = {}) {
   let raw = String(id || '');
   if (variant && !raw.includes('.')) raw = `${raw}.${bare(String(variant)).replace(/^.*\./, '')}`;
   if (raw === 'board') return { version: v, schema: boardSchema(L) };
-  const s = raw.replace(/^(type|variant|widget|card):/, '');
-  if (raw.startsWith('widget:') || (L.widgets[s] && !L.cards[s])) {
+  const s = raw.replace(/^(type|variant|widget|card|kit):/, '');
+  // a kit id ("kit:CBG06P1C01/name" or bare) is its widget; its own picture is "type:CBG06P1C01/name"
+  if (raw.startsWith('widget:') || raw.startsWith('kit:') || (L.widgets[s] && (!L.cards[s] || (isKit(s) && !raw.startsWith('type:'))))) {
     const w = L.widgets[s];
     if (w) return { version: v, schema: widgetSchema(w, L) };
   }

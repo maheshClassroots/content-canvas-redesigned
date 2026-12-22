@@ -15,15 +15,15 @@ const json = (x) => JSON.stringify(x, null, 1);
 // ---------- tools
 
 const TOOLS = [
-  { name: 'find', description: 'Search components and widgets by facets. Returns id, kind, tier, status, one line and a resource URI.',
+  { name: 'find', description: 'Search components and widgets by facets. Returns id, kind, tier, status, one line and a resource URI. Chapter kit widgets (tier kit, id CBG06P1C01/name) are used only when a person names one: find { chapter } lists a chapter\'s kit widgets with their version and holes.',
     inputSchema: { type: 'object', properties: {
       model: { type: 'string', description: 'maths model, e.g. part-whole' }, visual: { type: 'string', description: 'visual model, e.g. fraction.bar' },
-      idea: { type: 'string' }, info: { enum: ['context', 'explanation', 'instruction'] }, tier: { enum: ['basic', 'domain', 'widget', 'open'] },
-      status: { type: 'string' }, kind: { enum: ['component', 'widget'] }, band: { enum: ['early', 'middle', 'upper', 'senior'] }, q: { type: 'string', description: 'text in id or purpose' } },
+      idea: { type: 'string' }, info: { enum: ['context', 'explanation', 'instruction'] }, tier: { enum: ['basic', 'domain', 'widget', 'open', 'kit'] },
+      status: { type: 'string' }, kind: { enum: ['component', 'widget'] }, band: { enum: ['early', 'middle', 'upper', 'senior'] }, chapter: { type: 'string', description: 'a chapter code, e.g. CBG06P1C01: its kit widgets' }, q: { type: 'string', description: 'text in id or purpose' } },
       additionalProperties: false } },
   { name: 'route', description: 'Turn a need into one choice and a skeleton to fill, or a refusal with the reason and the ask. Widget first: give { widget, object }. Or give { text: "a sentence" }: keywords fill the fields left out (answer.fromText says what was read).',
     inputSchema: { type: 'object', properties: { need: { type: 'object', description: 'widget, object, model (a maths model: part-whole, number-line, equal-groups ...), visual (a visual model or a component id: fraction.grid), idea, asks (the learner verb: shade, place, pick, count, fill ...), form, whole, given, numbers (["3/4"], [12, 3]), grade, band, moment (introduce | model | try | check), key, text (a free sentence: keywords fill what is left out)' } }, required: ['need'] } },
-  { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction"), one variant ("fraction.bar", or id "fraction" with variant "bar"), a widget ("widget:question-and-answer": its holes; a model hole refers to schema <type>.<variant>) or "board".',
+  { name: 'schema', description: 'JSON Schema (draft 2020-12) for a component type ("fraction"), one variant ("fraction.bar", or id "fraction" with variant "bar"), a widget ("widget:question-and-answer": its holes; a model hole refers to schema <type>.<variant>), a chapter kit widget ("kit:CBG06P1C01/virahanka-spiral": its holes) or "board".',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, variant: { type: 'string', description: 'optional: only this variant of a component type' } }, required: ['id'] } },
   { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true also runs the drawn checks (Playwright, every frame and theme): a drawn error fails the check, and a missing browser is an error.',
     inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' }, ledger: { type: 'object', description: "The phase colour ledger (ledger.json): { groups: { id: { hue, means, first } } }. Give it on every board of the phase; components name their learning group with group: id." } }, required: ['spec'] } },
@@ -82,7 +82,7 @@ async function readResource(uri) {
   let body;
   if (kind === 'pointer') body = await T.pointer();
   else if (kind === 'card') body = L.cards[(id || '').replace(/^type:/, '')];
-  else if (kind === 'widget') body = L.widgets[(id || '').replace(/^widget:/, '')];
+  else if (kind === 'widget') body = L.widgets[decodeURIComponent(id || '').replace(/^(widget|kit):/, '')];
   else if (kind === 'base') { const f = (id || '').replace(/\.json$/, ''); body = L.base[f] !== undefined ? L.base[f] : (L.design || {})[f]; }
   else if (kind === 'design') body = await T.design(id);
   else if (kind === 'rules') body = await T.rules({ byEye: id === 'by-eye' });

@@ -1,0 +1,7 @@
+{
+  "kit": "CBTEST01",
+  "title": "Test chapter (fixture for the kit tests)",
+  "curriculum": "test", "grade": "G0",
+  "about": "A one-widget kit the tests copy into a scratch root: a row of rings, drawn by the kit itself.",
+  "widgets": ["ring-row"]
+}

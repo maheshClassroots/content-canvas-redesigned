@@ -8,6 +8,19 @@ export const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 /** Strip a kind prefix: "move:enter" -> "enter". */
 export const bare = (id) => (typeof id === 'string' ? id.replace(/^[a-z-]+:/, '') : id);
 
+// Chapter kits (kits/<CHAPTER>/<name>/): a kit widget, and the kit's own picture when it has one, share the id
+// "<CHAPTER>/<name>" (written "kit:CBG06P1C01/virahanka-spiral" or bare). Core ids have no slash.
+export const KIT_ID = /^([A-Z][A-Z0-9]{1,23})\/([a-z][a-z0-9-]{0,39})$/;
+/** isKit(id) -> true for a chapter kit id. */
+export const isKit = (id) => KIT_ID.test(bare(id) || '');
+/** home(kind, id) -> the folder (relative to the repo root) that holds a component ('component') or widget ('widget'). */
+export function home(kind, id) {
+  const b = bare(id);
+  const m = KIT_ID.exec(b || '');
+  if (m) return `kits/${m[1]}/${m[2]}`;
+  return kind === 'widget' ? `widgets/${b}` : `components/${b}`;
+}
+
 /** Param definition for a variant: the card's param, with the variant's override on top. */
 export function paramDefs(card, variantId) {
   const v = (card.variants || {})[variantId] || {};

@@ -10,6 +10,8 @@
 // Nothing here touches the DOM at import time, so Node can import it. The validator, expand and lib are
 // imported on first use only, so a bundle of expanded specs ships none of them.
 
+import { home } from './resolve.js';
+
 export const version = '0.1.0';
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints'];
 const ROOT = new URL('../', import.meta.url);
@@ -37,8 +39,8 @@ export function loadComponent(type, root = ROOT) {
   const key = `${root}|${type}`;
   if (!cache.comps.has(key)) {
     cache.comps.set(key, Promise.all([
-      getJson(new URL(`components/${type}/card.json`, root)),
-      import(new URL(`components/${type}/draw.js`, root).href),
+      getJson(new URL(`${home('component', type)}/card.json`, root)),
+      import(new URL(`${home('component', type)}/draw.js`, root).href),
     ]).then(([card, module]) => ({ card, module })));
   }
   return cache.comps.get(key);
@@ -79,7 +81,7 @@ function loadMotion() {
 export async function mount(host, spec, opts = {}) {
   const root = opts.root ? new URL(opts.root, globalThis.location?.href) : ROOT;
   if (spec && spec.widget) {
-    const w = opts.widget || await getJson(new URL(`widgets/${spec.widget.replace(/^widget:/, '')}/widget.json`, root));
+    const w = opts.widget || await getJson(new URL(`${home('widget', spec.widget)}/widget.json`, root));
     spec = await expand(w, spec);
   }
   const [base, [mo, so], { Board }, profile] = await Promise.all([opts.base || loadBase(root), loadMotion(), import('./board.js'),

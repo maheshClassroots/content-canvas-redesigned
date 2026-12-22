@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expand } from '../runtime/expand.js';
-import { fromLayout } from '../runtime/resolve.js';
+import { fromLayout, home, isKit } from '../runtime/resolve.js';
 import { fontFace } from '../runtime/style.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,15 +243,18 @@ function trimCard(card, presetsUsed) {
 }
 
 /** Normalise the input: one spec, a list, file paths; widget instances are expanded. */
-function boardsOf(specs, root) {
+function boardsOf(specs, root, kits = {}) {
   const list = Array.isArray(specs) ? specs : [specs];
   return list.map((s, i) => {
     let spec = typeof s === 'string' ? JSON.parse(fs.readFileSync(path.resolve(s), 'utf8')) : s;
     if (!isObj(spec)) throw new Error(`spec ${i}: not an object`);
     if (spec.widget) {
-      const rel0 = `widgets/${bare(spec.widget)}/widget.json`;
+      const rel0 = `${home('widget', spec.widget)}/widget.json`;
       if (!exists(root, rel0)) throw new Error(`spec ${i}: widget "${spec.widget}" has no ${rel0}`);
-      spec = expand(readJSON(root, rel0), spec);
+      const w = readJSON(root, rel0);
+      // a chapter kit widget's version is baked into the applet's record (a shipped applet never changes)
+      if (isKit(spec.widget)) kits[bare(spec.widget)] = w.version;
+      spec = expand(w, spec);
     }
     return spec;
   });
@@ -285,7 +288,8 @@ const AUDIT_EXPORT = `export const audit = async (board) => {
 export async function bundle(specs, { out, minify = true, js, audit = false, root = REPO } = {}) {
   // old "layout" boards are written out in the new form (frame, flow, slots), so the applet ships no presets
   const layoutJson = exists(root, 'base/layout.json') ? readJSON(root, 'base/layout.json') : null;
-  const boards = boardsOf(specs, root).map((b) => fromLayout(b, layoutJson));
+  const kitsUsed = {};
+  const boards = boardsOf(specs, root, kitsUsed).map((b) => fromLayout(b, layoutJson));
   if (!boards.length) return { ok: false, error: 'no specs given' };
   const oldForm = boards.find((b) => b.layout !== undefined);
   if (oldForm) return { ok: false, error: `layout "${oldForm.layout}" is not defined` };
@@ -303,7 +307,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
     types.add(t);
     if (c.preset) { if (!presetsUsed.has(t)) presetsUsed.set(t, new Set()); presetsUsed.get(t).add(bare(c.preset)); }
   }
-  const missing = [...types].filter((t) => !exists(root, `components/${t}/draw.js`) || !exists(root, `components/${t}/card.json`));
+  const missing = [...types].filter((t) => !exists(root, `${home('component', t)}/draw.js`) || !exists(root, `${home('component', t)}/card.json`));
   if (missing.length) return { ok: false, error: `no component folder for: ${missing.join(', ')}` };
 
   // --- base
@@ -323,7 +327,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
     const ref = typeof o.target === 'string' ? o.target : o.target && o.target.id;
     const c = (b.components || []).find((x) => x.id === ref);
     if (!c) return [];
-    const card = readJSON(root, `components/${bare(c.type)}/card.json`);
+    const card = readJSON(root, `${home('component', c.type)}/card.json`);
     const vs = card.variants || {};
     const v = vs[c.variant ? bare(c.variant).replace(`${card.type}.`, '') : Object.keys(vs)[0]] || {};
     return (v.moves || []).map(bare);
@@ -341,7 +345,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   const withMore = new Set([...coreSrc.matchAll(/^M\.([\w$]+)\s*=\s*\{[^\n]*\n\s*more:/gm)].map((m) => m[1]));
   // moves the runtime and the kept components play themselves ({ move: 'frame' } in verbs.js), not only the specs' moves
   const played = new Set();
-  for (const f of [...fs.readdirSync(path.join(root, 'runtime')).map((x) => `runtime/${x}`), ...[...types].map((t) => `components/${t}/draw.js`)]) {
+  for (const f of [...fs.readdirSync(path.join(root, 'runtime')).map((x) => `runtime/${x}`), ...[...types].map((t) => `${home('component', t)}/draw.js`)]) {
     if (!f.endsWith('.js') || !exists(root, f)) continue;
     for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\bmove:\s*['"]([\w-]+)['"]/g)) played.add(m[1]);
   }
@@ -361,7 +365,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
     order.push(key);
   };
   visit('runtime/index.js');
-  for (const t of types) visit(`components/${t}/draw.js`);
+  for (const t of types) visit(`${home('component', t)}/draw.js`);
   // --audit: the drawn checks' in-page measures ship with the module, as audit(board) (a host's packaging gate)
   if (audit) visit('check/measure.js');
   const code = order.map((k) => mods.get(k).body).join('');
@@ -437,8 +441,8 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   for (const f of BASE_FILES) if (base[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
   const cardBytes = {};
   for (const t of types) {
-    const card = trimCard(readJSON(root, `components/${t}/card.json`), presetsUsed.get(t) || new Set());
-    files[`components/${t}/card.json`] = card;
+    const card = trimCard(readJSON(root, `${home('component', t)}/card.json`), presetsUsed.get(t) || new Set());
+    files[`${home('component', t)}/card.json`] = card;
     cardBytes[t] = JSON.stringify(card).length;
   }
   if (mods.has('packs/materials/index.js') && exists(root, 'packs/materials/hues.json')) files['packs/materials/hues.json'] = unprose(readJSON(root, 'packs/materials/hues.json'));
@@ -480,7 +484,10 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   const fontFile = type.font && path.join(root, 'base', type.font.file);
   const fontCss = fontFile && fs.existsSync(fontFile) ? fontFace(base, `data:font/woff2;base64,${fs.readFileSync(fontFile).toString('base64')}`) : '';
   const fontTag = fontCss ? `<style data-ccr-font>${fontCss}</style>` : '';
-  const html = template.replace('__CCR_TITLE__', () => title.replace(/[<&]/g, '')).replace('__CCR_FONT__', () => fontTag).replace('__CCR_CORE__', () => core);
+  // what this applet baked in: the ccr version and each chapter kit widget's version (read back to rebuild it)
+  const stamp = JSON.stringify({ ccr: (exists(root, 'package.json') ? readJSON(root, 'package.json').version : null), kits: kitsUsed }).replace(/[<&'"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  const html = template.replace('__CCR_TITLE__', () => title.replace(/[<&]/g, '')).replace('__CCR_FONT__', () => fontTag).replace('__CCR_CORE__', () => core)
+    .replace('</head>', () => `<meta name="ccr-build" content="${stamp}">\n</head>`);
   const moduleJs = `${core}export const specs = __ccr.specs;\nexport const Canvas = await __ccr.canvas();\nexport const mount = (host, spec = 0, opts) => Canvas.mount(host, typeof spec === 'number' ? specs[spec] : spec, opts);\nexport default Canvas;\n` + (audit ? AUDIT_EXPORT : '');
 
   // --- bytes
@@ -488,7 +495,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   const pageCss = (/<style>([\s\S]*?)<\/style>/.exec(template) || [, ''])[1];
   const components = {};
   for (const t of types) {
-    const m = mods.get(`components/${t}/draw.js`);
+    const m = mods.get(`${home('component', t)}/draw.js`);
     components[t] = { js: enc(m.body), card: cardBytes[t] };
   }
   const modules = Object.fromEntries(order.map((k) => [k, { js: enc(mods.get(k).body), source: mods.get(k).raw }]));
@@ -513,6 +520,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
       types: [...types], modules: order, hues: [...kept.hues], layouts: [...kept.frames],
       moves: (moves.moves || []).map((m) => bare(m.id)), sounds: [...kept.sounds].map(bare), profiles: Object.keys(profiles),
       movesMore: needMore,
+      kits: kitsUsed,
     },
     notes: [
       'css: the page shell only; the board stylesheet is built at run time from base data (runtime/style.js), and each draw module carries its own css string (counted in js).',

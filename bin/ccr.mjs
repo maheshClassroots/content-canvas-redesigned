@@ -17,7 +17,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | design [plan|layout|elements|states|colour] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr pointer | design [plan|layout|elements|states|colour] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
@@ -54,6 +54,11 @@ async function main() {
       print(r);
       process.exitCode = r.ok ? 0 : 1;
       return;
+    }
+    case 'kits': { // the chapter kit registry: write it, or --check the kit folders and that it is current
+      const K = await import('../tools/kits.mjs');
+      if (flags.includes('--check')) { const bad = K.checkKits(); bad.forEach((b) => console.log(b)); process.exitCode = bad.length ? 1 : 0; console.log(bad.length ? `${bad.length} kit problem(s)` : 'kits: ok'); return; }
+      console.log(`wrote ${K.write()}`); return;
     }
     case 'serve': { const { serve } = await import('../tools/serve.mjs'); serve(Number(pos[0]) || 8780); return; }
     case 'mcp': { const { serve } = await import('../mcp/server.mjs'); serve(); return; }

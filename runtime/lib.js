@@ -73,6 +73,7 @@ export function shapeLib(raw = {}) {
     base,
     cards,
     widgets,
+    kits: raw.kits || {},
     profiles: raw.profiles,
     bands: byId(base.bands, 'bands'),
     layout: base.layout,
@@ -116,11 +117,24 @@ export async function loadLib(root) {
   }
   const cards = dirs('components').map((d) => read(path.join(root, 'components', d, 'card.json'))).filter(Boolean);
   const widgets = dirs('widgets').map((d) => read(path.join(root, 'widgets', d, 'widget.json'))).filter(Boolean);
+  // chapter kits: kits/<CHAPTER>/<name>/ holds widget.json, and card.json + draw.js when the kit draws its own picture
+  const kits = {};
+  for (const ch of dirs('kits')) {
+    const kit = read(path.join(root, 'kits', ch, 'kit.json'));
+    if (!kit) continue;
+    kits[ch] = kit;
+    for (const name of dirs(path.join('kits', ch))) {
+      const w = read(path.join(root, 'kits', ch, name, 'widget.json'));
+      if (w) widgets.push(w);
+      const c = read(path.join(root, 'kits', ch, name, 'card.json'));
+      if (c) cards.push(c);
+    }
+  }
   let profiles;
   for (const f of files('profiles')) (profiles ||= {})[f.replace(/\.json$/, '')] = read(path.join(root, 'profiles', f));
   const pkg = read(path.join(root, 'package.json'));
   const rules = read(path.join(root, 'router', 'rules.json'));
-  return shapeLib({ base, cards, widgets, profiles, rules, design, version: pkg && pkg.version });
+  return shapeLib({ base, cards, widgets, kits, profiles, rules, design, version: pkg && pkg.version });
 }
 
 // the first clause of a purpose (up to its first colon or full stop), cut on a word at n
@@ -138,20 +152,25 @@ export function pointer(lib) {
   // grouped by tier; status only when it is not core (the pointer stays under 10 KB as the library grows)
   const components = {};
   for (const c of Object.values(lib.cards)) {
+    if (c.kit) continue; // a kit's own picture is reached through its kit widget
     (components[c.tier] ||= []).push({
       id: bare(c.type), ...(c.status && c.status !== 'core' ? { status: c.status } : {}), line: line(c.purpose),
       variants: Object.keys(c.variants || {}),
     });
   }
-  const widgets = Object.values(lib.widgets).map((w) => ({
+  const widgets = Object.values(lib.widgets).filter((w) => w.tier !== 'kit').map((w) => ({
     id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: line(w.purpose),
   }));
+  // chapter kits: used only when a person names one; the pointer lists their ids by chapter
+  const kits = {};
+  for (const w of Object.values(lib.widgets)) if (w.tier === 'kit') (kits[bare(w.widget).split('/')[0]] ||= []).push(bare(w.widget));
   return {
     version: lib.version,
     how: 'Plan first: canvas://design/plan. Widget first: route { widget, object }. Else route a need. Then schema, fill, check, check --render, and look at every picture.',
     grammar: 'tint = read-only; border + edge = tappable; solid face + deep edge = do this now; gold ring = look now (one); verdict border + badge = judged; grey = not available',
     design: 'canvas://design/{plan|layout|elements|states|colour}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
     widgets, components,
+    ...(Object.keys(kits).length ? { kits: { how: 'Chapter kits: named by a person, never routed. find { kind: "widget", tier: "kit" }; schema kit:<CHAPTER>/<name>; read kits/registry.json.', chapters: kits } } : {}),
     layout: lib.layout ? { frames: Object.keys(lib.layout.frames || {}), flows: Object.keys(lib.layout.flows || {}), slots: 'header, footer, v1-v4, e1-e4, c1-c4, relation', kinds: Object.keys(lib.layout.kinds || {}), presets: Object.keys(lib.presets || {}), read: 'canvas://base/layout' } : undefined,
   };
 }

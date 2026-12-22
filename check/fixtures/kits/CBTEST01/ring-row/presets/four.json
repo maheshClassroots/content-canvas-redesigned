@@ -1,0 +1,4 @@
+{
+  "ccr": 1, "widget": "kit:CBTEST01/ring-row", "key": "cbtest01-ring-row-four", "band": "middle",
+  "holes": { "claim": "Four rings in a row.", "n": 4, "line": "Here are four rings." }
+}

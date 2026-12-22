@@ -422,7 +422,7 @@ export class Board {
     const { card, module } = await this.opts.loader(bare(c.type));
     const r = resolveComponent(c, card);
     const rec = { spec: c, card, module, slot: c.slot, variantId: r.variantId, values: r.values, defs: r.defs };
-    const el = h(this.doc, 'div', { class: `ccr-c ccr-c-${bare(c.type)}`, 'data-comp': c.id, 'data-type': bare(c.type), 'data-variant': r.variantId });
+    const el = h(this.doc, 'div', { class: `ccr-c ccr-c-${bare(c.type).replace(/[^A-Za-z0-9-]/g, '-')}`, 'data-comp': c.id, 'data-type': bare(c.type), 'data-variant': r.variantId });
     Object.assign(el.style, { position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' });
     const hue = this.hueOf(c);
     if (hue) el.dataset.hue = hue;

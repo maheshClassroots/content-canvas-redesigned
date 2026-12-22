@@ -1,0 +1,22 @@
+{
+  "type": "CBTEST01/ring-row", "tier": "domain", "kit": "CBTEST01", "status": "lab",
+  "purpose": "A row of rings (a test kit's own picture).",
+  "notFor": [],
+  "info": ["explanation"],
+  "params": {
+    "n": { "type": "integer", "min": 1, "max": 6, "default": 3, "means": "how many rings" }
+  },
+  "variants": {
+    "row": {
+      "purpose": "rings in a row",
+      "params": ["n"],
+      "parts": ["ring"],
+      "counts": { "ring": "n" },
+      "verbs": [],
+      "states": ["default", "muted", "emphasis", "attention", "complete"]
+    }
+  },
+  "rules": [],
+  "serves": {},
+  "examples": [{ "title": "three rings", "variant": "row", "values": { "n": 3 } }]
+}
