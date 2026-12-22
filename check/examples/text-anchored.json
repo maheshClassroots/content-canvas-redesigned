@@ -1,0 +1,69 @@
+{
+  "ccr": 1,
+  "key": "text-anchored",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "introduce",
+  "claim": "Three of four equal parts of the roti were eaten: three quarters.",
+  "header": {
+    "title": "Eaten and left"
+  },
+  "components": [
+    {
+      "id": "roti",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "circle",
+      "values": {
+        "denominator": 4,
+        "numerator": 3,
+        "material": "roti"
+      },
+      "role": "explanation",
+      "hue": "orange",
+      "focus": true
+    },
+    {
+      "id": "say",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "The {{eaten part}} is three quarters of the roti."
+      },
+      "role": "explanation",
+      "hue": "orange"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Here is a roti cut into four equal parts.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "roti"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "by": "app",
+      "line": "Three parts were eaten: three quarters.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "say"
+          }
+        }
+      ]
+    }
+  ]
+}

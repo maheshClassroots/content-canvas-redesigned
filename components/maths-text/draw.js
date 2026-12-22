@@ -1,5 +1,5 @@
 // maths-text - notation in text: an expression, a stacked fraction, a number as digits.
-// expression parts: term (pill or bare word), op, blank ("?" items; the first takes emphasis, the rest muted).
+// expression parts: term (pill or bare word; a tap pill when tappable), op, blank ("?" items, filled in order: the active one takes emphasis, the rest wait).
 // fraction parts: fraction (the whole), top, bar, bottom. digits parts: number, digit, dp.
 // Also exports the inline helpers other components use for fraction strings (V12):
 //   mathsInline(ctx, "a 1/3 b") -> nodes with each "n/d" drawn as a stacked fraction
@@ -33,6 +33,8 @@ export const css = `
 .ccr-mt-blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;min-height:1.55em;padding:0 0.35em;
   --p-radius:0.32em;border-radius:var(--p-radius);font-weight:var(--ccr-w-destination);line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
 .ccr-frac .ccr-mt-blank{margin:0.1em 0}
+button.ccr-mt-term{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;min-height:var(--ccr-hit);min-width:var(--ccr-hit);justify-content:center}
+.ccr-mt button.ccr-mt-term[type]{padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x)}
 `;
 
 const OPS = { '+': '+', '-': '−', '−': '−', 'x': '×', 'X': '×', '*': '×', '×': '×', '÷': '÷', '=': '=', '<': '<', '>': '>', '≤': '≤', '≥': '≥', ':': ':' };
@@ -117,10 +119,14 @@ export function draw(ctx) {
     ctx.el.append(n);
     return {};
   }
-  // expression
+  // expression. tappable: the terms are tap pills (CC "a pill can become a tap pill"); each "?" is a blank that can be
+  // keyed or placed into, in order: the first not yet right is the active one (emphasis), the rest wait muted.
+  const tappable = !!v.tappable;
+  const filled = Array.isArray(v.filled) ? v.filled.map((x) => (x == null ? '' : String(x))) : [];
   const p = ctx.h('div', { class: 'ccr-mt', 'data-context': context || null, role: 'math', 'aria-label': (v.items || []).join(' ') });
   ctx.part(p, { name: 'expression', kind: 'text' });
-  let blanks = 0;
+  let blanks = 0, terms = 0;
+  const termItems = [];
   for (const raw of v.items || []) {
     const item = String(raw).trim();
     if (OPS[item]) {
@@ -128,21 +134,72 @@ export function draw(ctx) {
       ctx.part(op, { name: 'op', kind: 'text', data: { value: OPS[item] } });
       p.append(op);
     } else if (item === '?') {
-      const b = ctx.h('span', { class: 'ccr-mt-blank', 'aria-label': 'blank' }, '?');
-      ctx.part(b, { name: 'blank', index: blanks++, kind: 'surface', look: 'blank' });
+      const i = blanks++;
+      const val = filled[i] || '';
+      const b = ctx.h('span', { class: 'ccr-mt-blank', 'aria-label': val ? `blank, filled ${val}` : 'blank' }, ...(val ? termKids(ctx, val) : ['?']));
+      ctx.part(b, { name: 'blank', index: i, kind: 'surface', look: val ? 'blank-filled' : 'blank', data: { value: val } });
       p.append(b);
+    } else if (tappable) {
+      const i = terms++;
+      termItems.push(item);
+      const t = ctx.h('button', { class: 'ccr-mt-term', type: 'button', onclick: () => ctx.act('tap', { index: i }) }, ...termKids(ctx, item));
+      ctx.part(t, { name: 'term', index: i, kind: 'control', look: 'pill', hit: true, data: { value: item } });
+      p.append(t);
     } else if (context && /^-?[\d.]+$/.test(item)) {
       const t = ctx.h('span', { class: 'ccr-mt-term' });
       digitsOf(ctx, t, item, -1, false);
-      ctx.part(t, { name: 'term', kind: 'text', data: { value: item } });
+      ctx.part(t, { name: 'term', index: terms++, kind: 'text', data: { value: item } });
       p.append(t);
     } else {
       const t = ctx.h('span', { class: 'ccr-mt-term' }, ...termKids(ctx, item));
-      ctx.part(t, context ? { name: 'term', kind: 'text', data: { value: item } } : { name: 'term', kind: 'surface', look: 'plain', data: { value: item } });
+      ctx.part(t, context ? { name: 'term', index: terms++, kind: 'text', data: { value: item } } : { name: 'term', index: terms++, kind: 'surface', look: 'plain', data: { value: item } });
       p.append(t);
     }
   }
   ctx.el.append(p);
-  for (let i = 0; i < blanks; i++) ctx.state({ part: 'blank', index: i }, i === 0 ? 'emphasis' : 'muted');
-  return {};
+  const blankEls = () => [...p.querySelectorAll('.ccr-mt-blank')];
+  const active = () => { const i = blankEls().findIndex((b) => b.dataset.state !== 'correct'); return i < 0 ? 0 : i; };
+  const lead = () => active();
+  // the active blank takes emphasis; the others keep the waiting (dashed) look, which stays readable (3:1)
+  blankEls().forEach((b, i) => { if (b.dataset.state !== 'correct' && i === lead()) ctx.state({ part: 'blank', index: i }, 'emphasis'); });
+  if (!blanks && !tappable) return {};
+  // put a value in a blank (the given index, else the active one); the component redraws, states kept
+  const put = (value, index) => {
+    const i = Number.isInteger(index) ? index : active();
+    const next = Array.from({ length: blanks }, (_, j) => filled[j] || '');
+    next[i] = String(value ?? '');
+    ctx.set({ filled: next });
+    const n = Number(next[i]);
+    return { value: { value: next[i] !== '' && /^-?\d+(\.\d+)?$/.test(next[i]) ? n : next[i], label: next[i] }, target: { part: 'blank', index: i } };
+  };
+  const verbs = {};
+  if (blanks) { verbs.key = ({ value, index }) => put(value, index); verbs.place = ({ value, index }) => put(value, index); }
+  if (tappable) verbs.tap = ({ index }) => ({ value: { index, label: termItems[index] }, target: { part: 'term', index } });
+  return {
+    verbs,
+    // the pad fills the active blank through these (pad.blank names this expression)
+    field: () => ({ part: 'blank', index: active() }),
+    fill: (value) => { put(value); },
+    // a blank not yet right is still to fill
+    more: () => blankEls().some((b) => b.dataset.state !== 'correct'),
+    // a right answer moves the emphasis on to the next blank
+    judged: ({ right, target }) => {
+      if (!right || !target || target.part !== 'blank') return;
+      const i = blankEls().findIndex((b, j) => j > target.index && b.dataset.state !== 'correct');
+      if (i >= 0) ctx.state({ part: 'blank', index: i }, 'emphasis');
+    },
+    reveal: (ans) => {
+      const a = ans && typeof ans === 'object' ? ans : { value: ans };
+      if (a.index !== undefined && a.value === undefined) return [{ part: 'term', index: a.index }];
+      const r = put(a.value ?? a.label);
+      return [r.target];
+    },
+    candidates: (verb, ans) => {
+      if (verb === 'tap') return [{ index: ans && typeof ans === 'object' ? ans.index : ans }, ...termItems.map((_, j) => ({ index: j })).filter((c) => c.index !== (ans && typeof ans === 'object' ? ans.index : ans))];
+      const a = String(ans && typeof ans === 'object' ? ans.value ?? ans.label : ans);
+      const f = /^(\d+)\/(\d+)$/.exec(a);
+      const wrong = f ? [`${f[2]}/${f[1]}`, `${Number(f[1]) + 1}/${f[2]}`] : [String(Number(a) + 1), String(Number(a) * 10)];
+      return [{ value: a }, ...wrong.filter((w) => w !== a && w !== 'NaN').map((w) => ({ value: w }))];
+    },
+  };
 }

@@ -12,21 +12,23 @@
     "near": {
       "type": "boolean",
       "default": false,
-      "means": "the set is drawn nearer its question's size than 1.5 times (under a statement, not a title): words take 600 and numerals 700 (T2)" }
+      "means": "the set is drawn nearer its question's size than 1.5 times (under a statement, not a title): words take 600 and numerals 700 (T2)" },
+    "pictures": { "type": "list", "of": { "type": "string", "maxLength": 2000 }, "minItems": 0, "maxItems": 4, "default": [], "means": "picture options: one approved picture (path or data URI) per option, drawn over its label; the label stays the answer read and judged" }
   },
   "variants": {
     "set": {
       "purpose": "one fair set of options, one width and one rest look",
-      "params": ["options", "surface", "badge", "near"],
-      "parts": ["choice", "label", "letter", "group"],
-      "counts": { "choice": "len(options)", "label": "len(options)", "letter": "len(options)" },
+      "params": ["options", "surface", "badge", "near", "pictures"],
+      "parts": ["choice", "picture", "label", "letter", "group"],
+      "counts": { "choice": "len(options)", "picture": "len(pictures)", "label": "len(options)", "letter": "len(options)" },
       "verbs": ["choose"],
       "element": "option", "states": ["default", "selected", "correct", "wrong", "disabled", "attention", "revealed", "complete"],
       "aliases": ["variant:option.box", "variant:option.raised", "variant:control.option", "variant:control.media-option", "variant:control.tool-dial"]
     }
   },
   "rules": [
-    { "id": "rule:options-fair", "test": "len(options) >= 2 && len(options) <= 4", "message": "a set holds 2 to 4 options", "fix": "Give 2, 3 or 4 options." }
+    { "id": "rule:options-fair", "test": "len(options) >= 2 && len(options) <= 4", "message": "a set holds 2 to 4 options", "fix": "Give 2, 3 or 4 options." },
+    { "id": "rule:pictures-each", "test": "len(pictures) == 0 || len(pictures) == len(options)", "message": "picture options give one picture per option", "fix": "Give as many pictures as options, or none." }
   ],
   "serves": { "maths-model": [], "visual-model": ["choice"], "idea": [] },
   "presets": {

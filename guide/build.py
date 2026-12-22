@@ -241,7 +241,8 @@ def card_html(c, group_name):
         u = use["variants"].get("%s.%s" % (t, vid), {})
         tap = "takes a tap" if v.get("verbs") else "read-only"
         if v.get("actsWhen") and v.get("verbs"):
-            tap = "takes a tap only when " + v["actsWhen"].replace("'", "").replace("==", "is").replace("||", "or")
+            aw = v["actsWhen"] if isinstance(v["actsWhen"], str) else "; ".join("%s when %s" % (k, x) for k, x in v["actsWhen"].items())
+            tap = "takes a tap only when " + aw.replace("'", "").replace("==", "is").replace("||", "or")
         elif v.get("verbs") and c["tier"] != "basic":
             tap = "the learner acts on its parts"
         rows.append('<li>%s<div><b>%s</b><span>%s</span>%s<span class="aff">%s</span></div></li>' % (

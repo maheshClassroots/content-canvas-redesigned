@@ -192,7 +192,7 @@ export function validate(spec, lib = {}, opts = {}) {
     if (c.slot) {
       const s = slots[c.slot];
       if (!s) add('slot-exists', `${p}.slot`, `flow "${flow}"${spec.flowSettings && spec.flowSettings.explain ? ` (explain ${spec.flowSettings.explain})` : ''} has no slot "${c.slot}"`, `Use one of: ${Object.keys(slots).join(', ')}.`);
-      else if (c.slot !== 'header' && c.slot !== 'footer') {
+      else if (c.slot !== 'header' && c.slot !== 'footer' && !(isObj(c.values) && Array.isArray(c.values.holds) && c.values.holds.length)) { // a holder takes no room
         slotUse[c.slot] = (slotUse[c.slot] || 0) + 1;
         if (slotUse[c.slot] > 1) add('slot-exists', `${p}.slot`, `slot "${c.slot}" already holds a component`, 'Each vK, eK, cK and relation holds one; header and footer hold several.');
       }
@@ -247,7 +247,7 @@ export function validate(spec, lib = {}, opts = {}) {
       // notation in a set's strings too (a widget's worked line lands here): real minus and times
       const maths = d.maths === true || d.notation === 'maths' || bare(entry.card.type) === 'maths-text';
       for (const [s, sp] of Array.isArray(v) ? v.map((x, j) => [x, `${path}.${n}[${j}]`]) : [[v, `${path}.${n}`]]) {
-        if (typeof s === 'string') notation(s, sp, maths);
+        if (typeof s === 'string' && !/^data:|\.(svg|png|jpe?g|webp|gif)$/i.test(s)) notation(s, sp, maths); // an asset (path or data URI) is not text
       }
     }
   }
@@ -295,12 +295,22 @@ export function validate(spec, lib = {}, opts = {}) {
     return GOLD_MOVES.includes(m);
   };
 
-  // variant.actsWhen: the values under which the variant draws a hit area (its params' defaults filled in)
-  const actsNow = (e) => {
+  // variant.actsWhen: the values under which the variant draws a hit area (its params' defaults filled in).
+  // A string covers every verb; { verb: expr } covers the verbs named (the others take the act with no hit area).
+  const whenFor = (v, verb) => (typeof v.actsWhen === 'string' ? v.actsWhen : isObj(v.actsWhen) && verb ? v.actsWhen[verb] : undefined);
+  const actsNow = (e, verb) => {
+    const w = whenFor(e.variant, verb);
+    if (typeof w !== 'string') return true;
     const scope = {};
     for (const [n, d] of Object.entries((e.card && e.card.params) || {})) if (isObj(d) && d.default !== undefined) scope[n] = d.default;
     Object.assign(scope, isObj(e.values) ? e.values : {});
-    try { return !!compile(e.variant.actsWhen)(scope); } catch { return true; }
+    try { return !!compile(w)(scope); } catch { return true; }
+  };
+  // drawn to be pressed: some verb with no condition (string or none), or a named verb whose condition holds
+  const pressable = (e) => {
+    const verbs = list(e.variant.verbs).map((x) => bare(typeof x === 'string' ? x : x.id));
+    if (isObj(e.variant.actsWhen)) return Object.keys(e.variant.actsWhen).some((vb) => verbs.includes(vb) && actsNow(e, vb));
+    return verbs.length > 0 && actsNow(e);
   };
 
   // a compose variant (variant.named) draws the parts its author names: they join the variant's own parts
@@ -499,9 +509,9 @@ export function validate(spec, lib = {}, opts = {}) {
             const verbs = list(t.e.variant.verbs);
             if (lib.verbs && !lib.verbs[bare(x.verb)]) add('id-defined', `${p}.expect.verb`, `verb "${x.verb}" is not defined`, `Use one of: ${Object.keys(lib.verbs).join(', ')}.`);
             else if (!verbs.includes(bare(x.verb))) add('verb-not-accepted', `${p}.expect.verb`, `${t.e.card.type}.${t.e.variantId} does not accept "${x.verb}"`, `It accepts: ${verbs.join(', ') || '(no verbs)'}.`);
-            else if (typeof t.e.variant.actsWhen === 'string' && !actsNow(t.e)) {
+            else if (typeof whenFor(t.e.variant, bare(x.verb)) === 'string' && !actsNow(t.e, bare(x.verb))) {
               // a variant that takes the act only in some looks (surface: kind card or tappable) draws no hit area in the others
-              add('verb-not-accepted', `${p}.expect.on`, `${t.e.card.type}.${t.e.variantId} takes "${x.verb}" only when ${t.e.variant.actsWhen}; as given it is read-only and draws no hit area`, 'Give it the look that takes a press (kind "tappable" or "card"), or ask on a control (option, button) instead.');
+              add('verb-not-accepted', `${p}.expect.on`, `${t.e.card.type}.${t.e.variantId} takes "${x.verb}" only when ${whenFor(t.e.variant, bare(x.verb))}; as given it is read-only and draws no hit area`, 'Give it the look that takes a press (kind "tappable" or "card"), or ask on a control (option, button) instead.');
             }
             else if (lib.verbs && x.answer !== undefined && x.answer !== null) {
               // check:answer-shape: the answer must have the shape this verb is judged on (base/verbs.json), and be reachable
@@ -695,7 +705,7 @@ export function validate(spec, lib = {}, opts = {}) {
     const members = [];
     if (spec.header !== undefined) members.push({ key: '$header', slot: 'header' });
     if (spec.footer !== undefined) members.push({ key: '$footer', slot: 'footer' });
-    for (const e of Object.values(byId)) if (e.c.slot && slots[e.c.slot]) members.push({ key: e.c.id, slot: e.c.slot });
+    for (const e of Object.values(byId)) if (e.c.slot && slots[e.c.slot] && !(isObj(e.c.values) && Array.isArray(e.c.values.holds) && e.c.values.holds.length)) members.push({ key: e.c.id, slot: e.c.slot }); // a holder takes no room
     const res = solve(plan({ frame, flow, frameSettings: spec.frameSettings, flowSettings: spec.flowSettings }, members), G, est);
     const IH = G.board.height - 2 * G.pad;
     if (res.zones.header && res.zones.header[3] > G.headerMax + 0.5 && !(isObj(spec.frameSettings) && spec.frameSettings.header === 'column'))
@@ -721,6 +731,26 @@ export function validate(spec, lib = {}, opts = {}) {
     if (isObj(s.right)) walk(s.right.do, `$.steps[${i}].right.do`, s.right.line);
   });
 
+  // --- check:holds: a group or card holds components on this board, each once, none of them a holder itself
+  {
+    const comps = (Array.isArray(spec.components) ? spec.components : []).filter(isObj);
+    const ids = new Set(comps.map((c) => c.id));
+    const held = new Map();
+    comps.forEach((c, i) => {
+      const h = isObj(c.values) && c.values.holds;
+      if (!Array.isArray(h) || !h.length) return;
+      const kind = (c.values || {}).kind || 'plain';
+      if (!['group', 'card'].includes(kind)) add('holds', `$.components[${i}].values.kind`, `"${c.id}" holds components, so it is a group or a card, not "${kind}"`, 'Set kind to group (a quiet tint) or card (an edge).');
+      for (const k of h) {
+        if (k === c.id || !ids.has(k)) add('holds', `$.components[${i}].values.holds`, `"${c.id}" holds "${k}", which is ${k === c.id ? 'itself' : 'not on this board'}`, 'Name components on this board.');
+        else if (held.has(k)) add('holds', `$.components[${i}].values.holds`, `"${k}" is held by "${held.get(k)}" and "${c.id}"`, 'A component sits on one group or card.');
+        else held.set(k, c.id);
+        const o = comps.find((x) => x.id === k);
+        if (o && isObj(o.values) && Array.isArray(o.values.holds) && o.values.holds.length) add('holds', `$.components[${i}].values.holds`, `"${c.id}" holds "${k}", which holds others`, 'One level: a group holds components, not other groups.');
+      }
+    });
+  }
+
   // --- check:dead-affordance (warn): a component drawn as pressable that no learner step asks for promises a press it never keeps
   {
     const asked = new Set();
@@ -736,8 +766,7 @@ export function validate(spec, lib = {}, opts = {}) {
       if (!isObj(c) || asked.has(c.id)) return;
       const card = lib.cards && lib.cards[bare(c.type || '')];
       const v = card && card.tier === 'basic' && (card.variants || {})[c.variant];
-      if (!v || !list(v.verbs).length) return;
-      if (typeof v.actsWhen === 'string' && !actsNow({ card, variant: v, values: c.values })) return;
+      if (!v || !pressable({ card, variant: v, values: c.values })) return;
       add('dead-affordance', `$.components[${i}]`, `${bare(c.type)}.${c.variant} "${c.id}" is drawn to be pressed, but no learner step asks for it`, 'Ask for it in a learner step, or use the read-only look (a text pill, a plain or group surface, a text line).', 'warn');
     });
   }

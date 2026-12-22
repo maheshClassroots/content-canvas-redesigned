@@ -53,6 +53,10 @@
       "type": "boolean",
       "default": false,
       "means": "a stated 'not this': drawn in the wrong tone with a cross"
+    },
+    "holds": {
+      "type": "list", "of": { "type": "string" }, "minItems": 0, "maxItems": 6, "default": [],
+      "means": "ids of components drawn on this group or card: it takes no room of its own and sits behind their union"
     }
   },
   "variants": {
@@ -63,7 +67,8 @@
         "label",
         "size",
         "fill",
-        "negative"
+        "negative",
+        "holds"
       ],
       "parts": [
         "face",

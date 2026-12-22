@@ -10,6 +10,7 @@
       "by": {
         "compose": { "answer": { "index": "index:@", "name": "text" }, "bare": "index", "example": { "index": 0 } },
         "target": { "part": "target", "answer": { "index": "index:@", "label": "text" }, "bare": "index", "example": { "index": 0 } },
+        "maths-text": { "part": "term", "answer": { "index": "index:@", "label": "text" }, "bare": "index", "example": { "index": 0 } },
         "tape": { "part": "bar", "answer": { "index": "index:@", "value": "num" }, "bare": "index", "example": { "index": 0 },
           "reach": [ { "test": "pickable", "says": "the parts take taps only with pickable: true" } ] },
         "callout": { "reach": [ { "test": "tappable", "says": "a fact takes a tap only with tappable: true" } ] }

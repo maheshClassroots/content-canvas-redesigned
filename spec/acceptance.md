@@ -18,6 +18,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:footer-echo | The footer cue never repeats Max's line word for word | error | I-LAY |
 | check:printed-question | A printed question is a short phrase (8 words at most) or a question expression, never Max's line (ruling L11) | warn | I-LAY |
 | check:dead-affordance | A basic component drawn to be pressed (with verbs, and in a pressable look) is asked for by a learner step | warn | I-INT |
+| check:holds | A group or card that holds components names ones on this board, each held once, one level deep | error | L-GRP |
 | check:hue-budget | At most four hues on a board; two told apart come from different families and sit 25 degrees apart or more | warn | I-FND |
 | check:ledger | With the phase ledger.json: each learning group has one hue (not gold), no two groups share one, and a component naming a group takes its hue | error | I-FND (G1) |
 | check:param-bounds | Every value is inside its param's type and bounds; values at the bounds still draw | error | I-LIM |

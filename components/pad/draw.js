@@ -1,4 +1,4 @@
-// pad - a number pad (whole, decimal) or fraction pad a child enters a number with.
+// pad - a number pad (whole, decimal) or fraction pad (fraction, mixed: a whole box first) a child enters a number with.
 // The entry fills a linked blank (param blank: its id) or the pad's own answer box. One entry, one verdict:
 // judged when full (as many digits as the answer, when given), or on put in; a fraction when its bottom is put in.
 // Learn has no Check (D5): put in is a key, not a judgement. Practice holds each change until Check (M6).
@@ -36,6 +36,7 @@ export const css = `
   font-variant-numeric:tabular-nums}
 .ccr-pad-stack{display:inline-flex;flex-direction:column;align-items:center;gap:0.15em;font-size:calc(var(--ccr-type-c-input) * 0.8)}
 .ccr-pad-stack .ccr-pad-box{font-size:1em;line-height:1}
+.ccr-pad-mixed{display:inline-flex;align-items:center;gap:0.2em}
 .ccr-pad-bar{display:block;align-self:stretch;height:calc(var(--ccr-stroke-border) * 1.5);margin:0 -0.1em;border-radius:var(--ccr-stroke-border);background:var(--ccr-ink)}
 `;
 
@@ -49,21 +50,27 @@ function icon(ctx, d) {
 
 export function draw(ctx) {
   const { mode = 'whole', digits = 4, answer = '', blank = '', point = 'none' } = ctx.values;
-  const frac = mode === 'fraction';
-  const st = { boxes: frac ? ['', ''] : [''], at: 0, fresh: false, done: false };
+  // fraction: top then bottom; mixed: the whole, then top, then bottom (the old fraction pad's whole box)
+  const mixed = mode === 'mixed';
+  const frac = mode === 'fraction' || mixed;
+  const N = mixed ? 3 : frac ? 2 : 1;
+  const st = { boxes: Array(N).fill(''), at: 0, fresh: false, done: false };
   const wrap = ctx.h('div', { class: 'ccr-pad-wrap', 'data-point': blank ? point : null });
 
   let box = null, cells = null;
   if (!blank && frac) {
     // a fraction's own box: the top over the bottom, two boxes and a bar (as the old fraction pad)
     const stack = ctx.h('div', { class: 'ccr-pad-stack', role: 'group', 'aria-label': 'answer' });
-    cells = ['top', 'bottom'].map((name, i) => {
+    const names = mixed ? ['whole', 'top', 'bottom'] : ['top', 'bottom'];
+    cells = names.map((name, i) => {
       const c = ctx.h('div', { class: 'ccr-pad-box', role: 'textbox', 'aria-readonly': 'true', 'aria-label': name }, '');
       ctx.part(c, { name: 'answer', index: i, kind: 'control', look: 'box' });
       return c;
     });
-    stack.append(cells[0], ctx.h('span', { class: 'ccr-pad-bar', 'aria-hidden': 'true' }), cells[1]);
-    wrap.append(stack);
+    const fr = mixed ? cells.slice(1) : cells;
+    stack.append(fr[0], ctx.h('span', { class: 'ccr-pad-bar', 'aria-hidden': 'true' }), fr[1]);
+    if (mixed) wrap.append(ctx.h('div', { class: 'ccr-pad-mixed', role: 'group', 'aria-label': 'answer' }, cells[0], stack));
+    else wrap.append(stack);
   } else if (!blank) {
     box = ctx.h('div', { class: 'ccr-pad-box', role: 'textbox', 'aria-readonly': 'true', 'aria-label': 'answer' }, '');
     ctx.part(box, { name: 'answer', kind: 'control', look: 'box' });
@@ -93,7 +100,8 @@ export function draw(ctx) {
   ctx.el.append(wrap);
 
   const cur = () => st.boxes[st.at];
-  const text = () => (frac ? `${st.boxes[0]}/${st.boxes[1]}` : st.boxes[0]);
+  const text = () => (mixed ? `${st.boxes[0]} ${st.boxes[1]}/${st.boxes[2]}` : frac ? `${st.boxes[0]}/${st.boxes[1]}` : st.boxes[0]);
+  const split = (s) => { const m = /^\s*(\d*)\s+(\d*)\/(\d*)\s*$/.exec(s) || /^\s*()(\d*)\/(\d*)\s*$/.exec(s); return mixed ? (m ? [m[1], m[2], m[3]] : [s, '', '']) : frac ? [s.split('/')[0] || '', s.split('/')[1] || ''] : [s]; };
   const linked = () => (blank ? ctx.peer(blank) : null);
   const field = () => {
     const p = linked();
@@ -102,8 +110,8 @@ export function draw(ctx) {
   };
   const show = () => {
     const p = linked();
-    const v = frac ? (st.boxes[0] || st.boxes[1] ? text() : '') : st.boxes[0];
-    if (p) p.set({ value: v });
+    const v = frac ? (st.boxes.some(Boolean) ? text() : '') : st.boxes[0];
+    if (p) { if (p.api.fill) p.api.fill(v); else p.set({ value: v }); } // an expression fills its active blank
     else if (cells) cells.forEach((c, i) => { c.textContent = ctx.text(st.boxes[i]); });
     else if (box) box.textContent = ctx.text(v);
   };
@@ -130,14 +138,14 @@ export function draw(ctx) {
     if (k === 'remove') { st.boxes[st.at] = cur().slice(0, -1); show(); sync(); if (ctx.checkMode) hold(); return; }
     if (k === 'put') {
       if (!cur()) return;
-      if (frac && st.at === 0) { st.at = 1; sync(); return; }
+      if (frac && st.at < N - 1) { st.at += 1; sync(); return; }
       submit();
     }
   }
   // Practice: every change is the held entry; Check judges it
-  function hold() { if (!frac || st.boxes[1]) ctx.act('key', { value: text() }); }
+  function hold() { if (!frac || st.boxes[N - 1]) ctx.act('key', { value: text() }); }
   function submit() {
-    if (frac && (!st.boxes[0] || !st.boxes[1])) return;
+    if (frac && st.boxes.some((b) => !b)) return;
     ctx.act('key', { value: text() });
   }
 
@@ -150,20 +158,24 @@ export function draw(ctx) {
     verbs: {
       key: ({ value }) => {
         const s = String(value);
-        st.boxes = frac ? [s.split('/')[0] || '', s.split('/')[1] || ''] : [s];
-        st.at = frac ? 1 : 0;
+        st.boxes = split(s);
+        st.at = N - 1;
         show(); sync();
         return { value: asValue(s), target: field() };
       },
     },
-    judged: ({ right }) => {
+    judged: ({ right, target }) => {
       st.fresh = true;
+      // the linked blank hears its verdict; an expression with more blanks keeps the pad open for the next one
+      const p = linked();
+      if (p && p.api.judged) p.api.judged({ right, target });
+      if (right && p && p.api.more && p.api.more()) { st.boxes = st.boxes.map(() => ''); st.at = 0; st.fresh = false; live(false); return; }
       if (right) close();
       else ctx.state({ part: 'put', index: 0 }, 'disabled');
     },
     reveal: (ans) => {
       const s = String(typeof ans === 'object' && ans ? ans.value ?? ans.label : ans);
-      st.boxes = frac ? s.split('/') : [s];
+      st.boxes = split(s);
       show();
       close();
       return [field()];
@@ -171,8 +183,8 @@ export function draw(ctx) {
     // Test entries: the right number first, then two near misses.
     candidates: (verb, ans) => {
       const s = String(typeof ans === 'object' && ans ? ans.value ?? ans.label : ans);
-      const f = /^(\d+)\/(\d+)$/.exec(s);
-      const wrong = f ? [`${f[2]}/${f[1]}`, `${Number(f[1]) + 1}/${f[2]}`] : [String(Number(s) + 1), String(Number(s) * 10)];
+      const f = /^(\d+)\/(\d+)$/.exec(s), m = /^(\d+) (\d+)\/(\d+)$/.exec(s);
+      const wrong = m ? [`${Number(m[1]) + 1} ${m[2]}/${m[3]}`, `${m[1]} ${m[3]}/${m[2]}`] : f ? [`${f[2]}/${f[1]}`, `${Number(f[1]) + 1}/${f[2]}`] : [String(Number(s) + 1), String(Number(s) * 10)];
       return [{ value: s }, ...wrong.filter((w) => w !== s).map((w) => ({ value: w }))];
     },
   };

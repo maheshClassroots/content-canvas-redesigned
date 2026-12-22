@@ -159,12 +159,53 @@ export class Board {
   members() {
     const out = [];
     for (const z of ['header', 'footer']) if (this.textSlots.has(z)) out.push({ key: z, slot: z });
-    for (const id of this.order || []) if (this.comps.has(id)) out.push({ key: id, slot: this.slotOf.get(id) });
+    for (const id of this.order || []) if (this.comps.has(id) && !this.holderOf(id)) out.push({ key: id, slot: this.slotOf.get(id) });
     for (const k of this.textSlots.keys()) if (k !== 'header' && k !== 'footer') out.push({ key: k, slot: k });
     return out;
   }
 
   recOf(key) { return this.comps.get(key) || this.textSlots.get(key); }
+
+  /** A surface that holds other components (values.holds): the ids it holds, or null. */
+  holderOf(id) {
+    const rec = this.comps.get(id);
+    const h = rec && bare(rec.spec.type || '') === 'surface' && rec.values && rec.values.holds;
+    return Array.isArray(h) && h.length ? h : null;
+  }
+
+  /** Put each holder behind the union of what it holds (their boxes in res), padded; it redraws when its size changes. */
+  placeHolders(res) {
+    const pad = (this.G.holdPad ?? 12);
+    const boxes = [];
+    for (const rec of this.comps.values()) {
+      const ids = this.holderOf(rec.spec.id);
+      if (!ids) continue;
+      const us = ids.map((k) => res.boxes[k] || (this.full && this.full.boxes[k])).filter(Boolean);
+      if (!us.length) continue;
+      const x0 = Math.min(...us.map((b) => b[0])) - pad, y0 = Math.min(...us.map((b) => b[1])) - pad;
+      const x1 = Math.max(...us.map((b) => b[0] + b[2])) + pad, y1 = Math.max(...us.map((b) => b[1] + b[3])) + pad;
+      boxes.push([rec, [x0, y0, x1, y1]]);
+    }
+    // two holders side by side or stacked never touch: each stops a hair before the middle of the gap between them
+    const gap = 4;
+    for (const [, a] of boxes) for (const [, o] of boxes) {
+      if (a === o) continue;
+      const ox = Math.min(a[2], o[2]) - Math.max(a[0], o[0]), oy = Math.min(a[3], o[3]) - Math.max(a[1], o[1]);
+      if (ox <= -gap || oy <= -gap) continue;
+      if (ox < oy) { if (a[0] < o[0]) { const m = (a[2] + o[0]) / 2; a[2] = Math.min(a[2], m - gap / 2); o[0] = Math.max(o[0], m + gap / 2); } }
+      else if (a[1] < o[1]) { const m = (a[3] + o[1]) / 2; a[3] = Math.min(a[3], m - gap / 2); o[1] = Math.max(o[1], m + gap / 2); }
+    }
+    for (const [rec, [x0, y0, x1, y1]] of boxes) {
+      const ids = this.holderOf(rec.spec.id);
+      const box = [x0, y0, x1 - x0, y1 - y0];
+      const el = this.slotEls[rec.spec.id];
+      rec.el.dataset.holds = ids.join(' ');
+      if (el.parentNode && el !== el.parentNode.firstChild) el.parentNode.insertBefore(el, el.parentNode.firstChild); // behind
+      this.box(el, box);
+      const had = rec.drawBox;
+      if (!had || Math.abs(had[0] - box[2]) > 1 || Math.abs(had[1] - box[3]) > 1) { if (had) this.redraw(rec, [box[2], box[3]]); else this.drawIn(rec, [box[2], box[3]]); }
+    }
+  }
 
   inViewKey(key) {
     const rec = this.recOf(key);
@@ -283,6 +324,7 @@ export class Board {
       anims.push(el.animate([px(was), px(b)], { duration: dur, easing: ease, id: 'ccr-glide' }).finished.catch(() => {}));
     }
     this.layout = res;
+    this.placeHolders(res);
     this.el.dataset.zones = ['header', 'footer'].filter((z) => res.zones[z]).join(' ');
     return Promise.all(anims);
   }

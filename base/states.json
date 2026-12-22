@@ -367,7 +367,6 @@
       "text.line":             { "states": ["selected", "disabled"], "why": "06 text takes neither; ccr outlines a selected line and fades an out-of-play one" },
       "list.rows":             { "states": ["selected", "disabled"], "why": "as text.line" },
       "table.grid":            { "states": ["selected", "disabled"], "why": "as text.line" },
-      "maths-text.expression": { "states": ["attention", "selected", "disabled"], "why": "as text.line; 06 puts attention on figures and controls only" },
       "maths-text.fraction":   { "states": ["selected", "disabled"], "why": "as text.line" },
       "maths-text.digits":     { "states": ["selected", "disabled"], "why": "as text.line" }
     }

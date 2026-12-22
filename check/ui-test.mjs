@@ -96,4 +96,16 @@ console.log('armed while asking:', armedOpen, '| after solved:', armedAfter || '
 if (armedOpen !== 'answers' || armedAfter) { console.log('FAIL armed mark: only the asked component, only while its step is open'); process.exitCode = 1; }
 console.log('S4 wrong then right', afterWrong.join(','), '->', afterRight.join(','));
 if (afterWrong[0] !== 'wrong' || afterRight[0] === 'wrong' || afterRight[1] !== 'correct') { console.log('FAIL S4: wrong marks clear when solved'); process.exitCode = 1; }
+// two blanks in one line, one pad: key 12 then put in, then 3 then put in, with real taps
+await mount('expression-two-blanks'); await toLearner();
+const key = async (k) => { await page.click(`[data-comp=keys] [data-key="${k}"]`); await page.evaluate(() => window.ccr.rest()); };
+const blankStates = () => page.evaluate(() => [...document.querySelectorAll('[data-comp=eq] .ccr-mt-blank')].map((n) => `${n.textContent.replace(/[^\d?]/g, '')}:${n.dataset.state || ''}${/emphasis/.test(n.dataset.overlay || '') ? '+emphasis' : ''}`).join(' '));
+await key('1'); await key('2'); await key('put');
+const mid = await blankStates();
+const open = await page.evaluate(() => !document.querySelector('[data-comp=keys] [data-key="3"]').matches('[data-state="disabled"]'));
+await toLearner();
+await key('3'); await key('put');
+const end = await blankStates();
+console.log('two blanks:', mid, '| pad open for the second:', open, '| end:', end);
+if (!/^12:correct \?:default\+emphasis$/.test(mid) || !open || !/^12:correct 3:correct$/.test(end)) { console.log('FAIL two blanks: the pad fills them in order'); process.exitCode = 1; }
 await browser.close(); srv.close();

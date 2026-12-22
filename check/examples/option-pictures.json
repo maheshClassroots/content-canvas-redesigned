@@ -1,0 +1,75 @@
+{
+  "ccr": 1,
+  "key": "option-pictures",
+  "band": "early",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "A pizza cut into three equal slices is cut into thirds.",
+  "header": {
+    "title": "Equal slices"
+  },
+  "components": [
+    {
+      "id": "pizzas",
+      "slot": "v1",
+      "type": "option",
+      "variant": "set",
+      "values": {
+        "options": [
+          "Asha's",
+          "Ben's",
+          "Chen's"
+        ],
+        "pictures": [
+          "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='94.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E",
+          "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='88.1'%20y2='72.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='11.9'%20y2='72.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E",
+          "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='44'%20fill='%23F2C36B'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='6.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='94.0'%20y2='50.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='50.0'%20y2='94.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3Cline%20x1='50'%20y1='50'%20x2='6.0'%20y2='50.0'%20stroke='%23704214'%20stroke-width='3'/%3E%3C/svg%3E"
+        ]
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Here are three pizzas, each cut into equal slices.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "pizzas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "by": "learner",
+      "line": "Which pizza is cut into thirds?",
+      "expect": {
+        "verb": "choose",
+        "on": {
+          "id": "pizzas",
+          "part": "choice"
+        },
+        "answer": {
+          "index": 1
+        }
+      },
+      "ladder": {
+        "reply": "Count the equal slices on each pizza.",
+        "hints": [
+          "Thirds means three equal slices."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes: Ben's pizza has three equal slices, so it is cut into thirds."
+      }
+    }
+  ]
+}

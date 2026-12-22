@@ -6,7 +6,7 @@
   "aliases": ["type:text"],
   "params": {
     "role": { "type": "enum", "values": ["heading", "statement", "body", "lead", "quote", "cue", "caption", "footnote", "aside", "numeral"], "default": "body", "means": "the ladder step and the job of the words (lead: an opening line; quote: a quoted line, its source in term; footnote: a small note at the foot)" },
-    "text": { "type": "string", "maxLength": 160, "means": "the words; [[ ]] marks one gold highlight run" },
+    "text": { "type": "string", "maxLength": 160, "means": "the words; [[ ]] marks one gold highlight run; {{ }} marks anchored words (heavier, in the component's hue: the referent named)" },
     "term": { "type": "string", "maxLength": 40, "means": "the eyebrow of a heading, the term of a definition, or the source of a quote" },
     "aside": { "type": "enum", "values": ["key-idea", "note", "definition", "warning"], "default": "key-idea", "means": "the kind of aside (role aside only); warning takes the gold fill" },
     "number": { "type": "integer", "min": 1, "max": 99, "default": 1, "means": "the number a numeral shows" }
@@ -15,7 +15,7 @@
     "line": {
       "purpose": "one run of words at one role",
       "params": ["role", "text", "term", "aside", "number"],
-      "parts": ["text", "term", "highlight"],
+      "parts": ["text", "term", "highlight", "anchor"],
       "verbs": [],
       "element": "text", "states": ["default", "muted", "emphasis", "complete", "selected", "disabled"],
       "aliases": ["variant:text.heading", "variant:text.statement", "variant:text.body", "variant:text.cue", "variant:text.caption", "variant:content.heading", "variant:content.eyebrow", "variant:content.lead", "variant:content.prose", "variant:content.caption", "variant:content.footnote", "variant:content.quote", "variant:content.cue", "variant:content.highlighted", "variant:content.warning", "variant:content.key-idea", "variant:content.definition", "variant:content.note", "variant:content.numeral"]

@@ -33,18 +33,19 @@ export const css = `
   border-radius:var(--ccr-radius-chip);background:var(--h-fill);color:var(--h-text);font-size:var(--ccr-type-c-eyebrow);
   font-weight:var(--ccr-weight-c-eyebrow);line-height:var(--ccr-line-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
 .ccr-text[data-aside="definition"] .ccr-text-term{font-size:inherit;letter-spacing:0;text-transform:none;font-weight:var(--ccr-weight-label)}
+.ccr-text-anchor{font-weight:var(--ccr-w-destination);color:var(--h-text)}
 .ccr-text sup,.ccr-text sub{font-size:calc(1em * var(--ccr-sup-scale));line-height:0}
 .ccr-text[data-role="caption"] .ccr-frac{font-size:0.85em}
 ` + mathsCss; // stacked fractions (V12)
 
-/** Split "a [[b]] c" into runs: [{ text, hl }]. */
+/** Split "a [[b]] c {{d}}" into runs: [{ text, hl, anchor }]. [[ ]] is the gold highlight (now); {{ }} is anchored text. */
 export function runs(str) {
   const out = [];
-  const re = /\[\[(.+?)\]\]/g;
+  const re = /\[\[(.+?)\]\]|\{\{(.+?)\}\}/g;
   let at = 0, m;
   while ((m = re.exec(str))) {
     if (m.index > at) out.push({ text: str.slice(at, m.index), hl: false });
-    out.push({ text: m[1], hl: true });
+    out.push(m[1] !== undefined ? { text: m[1], hl: true } : { text: m[2], hl: false, anchor: true });
     at = m.index + m[0].length;
   }
   if (at < str.length) out.push({ text: str.slice(at), hl: false });
@@ -63,9 +64,16 @@ export function draw(ctx) {
   }
   if (role === 'numeral') p.append(String(number));
   else {
-    let i = 0;
+    let i = 0, k = 0;
     for (const r of runs(String(text))) {
       // V12: "1/3" stacks, except where the row is one line high (heading, cue in a zone).
+      // CC text form 2, anchored: the words that name a referent, heavier and in its hue (the component's hue)
+      if (r.anchor) {
+        const a = ctx.h('span', { class: 'ccr-text-anchor' }, ...(STACK.includes(role) ? mathsInline(ctx, r.text) : [ctx.text(r.text)]));
+        ctx.part(a, { name: 'anchor', index: k++, kind: 'text', data: { text: r.text } });
+        p.append(a);
+        continue;
+      }
       if (!r.hl) { p.append(...(STACK.includes(role) ? mathsInline(ctx, r.text) : [ctx.text(r.text)])); continue; }
       const span = ctx.h('span', { class: 'ccr-hl' }, ctx.text(r.text));
       ctx.part(span, { name: 'highlight', index: i++, kind: 'text', data: { text: r.text } });

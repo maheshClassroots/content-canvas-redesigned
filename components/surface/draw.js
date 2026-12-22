@@ -8,6 +8,7 @@ export const css = `
   padding:var(--ccr-pad-surface-y) var(--ccr-pad-surface-x);text-align:center;font:inherit;border:0;margin:0;
   margin-bottom:var(--p-edge-h)}
 .ccr-surface[data-fill]{width:100%;height:100%;margin-bottom:0}
+.ccr-surface[data-holds]{width:100%;height:100%;margin-bottom:0;padding:0}
 .ccr-surface:is([data-look="card"],[data-look="tappable"]){min-width:var(--ccr-hit);min-height:var(--ccr-hit);cursor:pointer;
   -webkit-appearance:none;appearance:none}
 .ccr-surface-words{margin:0;color:inherit;font-size:var(--ccr-type-statement);font-weight:var(--ccr-weight-statement);
@@ -16,14 +17,15 @@ export const css = `
 `;
 
 export function draw(ctx) {
-  const { kind = 'plain', label, size = 'statement', fill = false, negative = false } = ctx.values;
+  const { kind = 'plain', label, size = 'statement', fill = false, negative = false, holds = [] } = ctx.values;
+  const holding = Array.isArray(holds) && holds.length > 0;
   const pressable = kind === 'card' || kind === 'tappable';
   const face = ctx.h(pressable ? 'button' : 'div', {
-    class: 'ccr-surface', type: pressable ? 'button' : null, 'data-fill': fill || null,
+    class: 'ccr-surface', type: pressable ? 'button' : null, 'data-fill': fill || null, 'data-holds': holding || null,
     onclick: pressable ? () => ctx.act('tap', {}) : null,
   });
   ctx.part(face, { name: 'face', kind: 'surface', look: kind, hit: pressable });
-  if (label) {
+  if (label && !holding) {
     const words = ctx.h('p', { class: 'ccr-surface-words', 'data-size': size }, ctx.text(label));
     ctx.part(words, { name: 'content', kind: 'text' });
     face.append(words);

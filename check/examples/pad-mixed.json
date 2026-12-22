@@ -1,0 +1,73 @@
+{
+  "ccr": 1,
+  "key": "pad-mixed",
+  "band": "middle",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "components": [
+    {
+      "id": "answer",
+      "slot": "v1",
+      "type": "blank",
+      "variant": "slot",
+      "values": {
+        "lead": "11/4 =",
+        "size": "figure",
+        "form": "mixed"
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "footer",
+      "type": "pad",
+      "variant": "keys",
+      "values": {
+        "mode": "mixed",
+        "digits": 2,
+        "blank": "answer",
+        "point": "up"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Eleven quarters. Write it as a mixed number.",
+      "do": [
+        {
+          "state": "emphasis",
+          "target": {
+            "id": "answer",
+            "part": "blank"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "by": "learner",
+      "line": "Key in the mixed number.",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": "2 3/4"
+      },
+      "ladder": {
+        "reply": "Four quarters make one whole.",
+        "hints": [
+          "How many groups of four quarters are in eleven?"
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes: two wholes and three quarters."
+      }
+    }
+  ],
+  "claim": "Eleven quarters make two wholes and three quarters."
+}

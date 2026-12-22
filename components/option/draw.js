@@ -1,6 +1,7 @@
 // option - a fair set of answers. Box (default, V7): option cards in one row, one width.
 // Raised: wide rows in a 2-column grid. Attention goes on the group, never on one option.
-// Parts: group (kind surface, look bare), choice (kind control; the hit target), label, letter.
+// Parts: group (kind surface, look bare), choice (kind control; the hit target), picture, label, letter.
+// pictures: one picture per option (a path or data URI), drawn over its label.
 
 import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 
@@ -27,12 +28,14 @@ export const css = `
 /* an answer set near its question's size (T2): words 600, numerals 700, and it always keeps its box */
 .ccr-options[data-near] .ccr-option-label{font-weight:var(--ccr-weight-near)}
 .ccr-options[data-near] .ccr-option-label :is(.ccr-frac,.ccr-mt-num,.ccr-mt-digit){font-weight:var(--ccr-weight-near-num)}
+.ccr-option[data-picture]{flex-direction:column;justify-content:flex-start;max-width:none}
+.ccr-option-picture{display:block;width:100%;height:calc(var(--ccr-hit) * 3);object-fit:contain;border-radius:var(--ccr-radius-media);pointer-events:none}
 ` + mathsCss; // stacked fractions in labels (V12)
 
 const LETTERS = 'ABCD';
 
 export function draw(ctx) {
-  const { options = [], surface = 'box', badge = 'none', near = false } = ctx.values;
+  const { options = [], surface = 'box', badge = 'none', near = false, pictures = [] } = ctx.values;
   const group = ctx.h('div', { class: 'ccr-options', role: 'radiogroup', 'data-surface': surface, 'data-near': near ? '' : null });
   ctx.part(group, { name: 'group', kind: 'surface', look: 'bare' });
   options.forEach((label, i) => {
@@ -45,6 +48,13 @@ export function draw(ctx) {
       const letter = ctx.h('span', { class: 'ccr-option-letter', 'aria-hidden': 'true' }, LETTERS[i]);
       ctx.part(letter, { name: 'letter', index: i, kind: 'text' });
       choice.append(letter);
+    }
+    // a picture option (CC control.media-option): the picture over its label; the label is what is judged and read
+    if (pictures[i]) {
+      choice.dataset.picture = '';
+      const img = ctx.h('img', { class: 'ccr-option-picture', src: pictures[i], alt: '', draggable: 'false' });
+      ctx.part(img, { name: 'picture', index: i, kind: 'text' });
+      choice.append(img);
     }
     const words = ctx.h('span', { class: 'ccr-option-label' }, ...mathsInline(ctx, label));
     ctx.part(words, { name: 'label', index: i, kind: 'text' });

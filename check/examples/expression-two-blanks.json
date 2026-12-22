@@ -1,0 +1,100 @@
+{
+  "ccr": 1,
+  "key": "expression-two-blanks",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Two times six is twelve, and twelve is three times four.",
+  "components": [
+    {
+      "id": "eq",
+      "slot": "v1",
+      "type": "maths-text",
+      "variant": "expression",
+      "values": {
+        "items": [
+          "2 × 6",
+          "=",
+          "?",
+          "=",
+          "?",
+          "×",
+          "4"
+        ],
+        "context": true
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "keys",
+      "slot": "footer",
+      "type": "pad",
+      "variant": "keys",
+      "values": {
+        "mode": "whole",
+        "digits": 2,
+        "blank": "eq",
+        "point": "up"
+      },
+      "role": "instruction"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Two groups of six. Write the product, then find how many fours make it.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "eq"
+          }
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "by": "learner",
+      "line": "First, what is two times six?",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": "12"
+      },
+      "ladder": {
+        "reply": "Count on in sixes: 6, then one more six.",
+        "hints": [
+          "6 + 6"
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes, twelve."
+      }
+    },
+    {
+      "id": "fours",
+      "by": "learner",
+      "line": "Now, how many fours make twelve?",
+      "expect": {
+        "verb": "key",
+        "on": "keys",
+        "answer": "3"
+      },
+      "ladder": {
+        "reply": "Count in fours up to twelve.",
+        "hints": [
+          "4, 8, ..."
+        ],
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes, three fours make twelve."
+      }
+    }
+  ]
+}

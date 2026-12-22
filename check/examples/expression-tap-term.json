@@ -1,0 +1,69 @@
+{
+  "ccr": 1,
+  "key": "expression-tap-term",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "In a mixed number, the whole number is written before the fraction.",
+  "header": {
+    "title": "A mixed number"
+  },
+  "components": [
+    {
+      "id": "mixed",
+      "slot": "v1",
+      "type": "maths-text",
+      "variant": "expression",
+      "values": {
+        "items": [
+          "2",
+          "+",
+          "3/4"
+        ],
+        "tappable": true,
+        "context": true
+      },
+      "role": "explanation",
+      "focus": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Two wholes and three quarters.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "mixed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "by": "learner",
+      "line": "Tap the whole number.",
+      "expect": {
+        "verb": "tap",
+        "on": {
+          "id": "mixed",
+          "part": "term"
+        },
+        "answer": {
+          "index": 0
+        }
+      },
+      "ladder": {
+        "reply": "A fraction has a top and a bottom; the whole number does not.",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Yes: two is the whole number."
+      }
+    }
+  ]
+}

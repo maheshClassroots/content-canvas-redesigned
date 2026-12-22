@@ -1,0 +1,111 @@
+{
+  "ccr": 1,
+  "key": "surface-holds",
+  "band": "middle",
+  "profile": "learn",
+  "frame": "stack",
+  "flow": "across",
+  "moment": "model",
+  "claim": "Three quarters and six eighths are the same amount.",
+  "header": {
+    "title": "Same amount"
+  },
+  "components": [
+    {
+      "id": "left",
+      "slot": "v1",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 3,
+        "denominator": 4,
+        "label": "3/4"
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "leftName",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "{{Three}} of four parts"
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "right",
+      "slot": "v2",
+      "type": "fraction",
+      "variant": "bar",
+      "values": {
+        "numerator": 6,
+        "denominator": 8,
+        "label": "6/8"
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "rightName",
+      "slot": "e2",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "{{Six}} of eight parts"
+      },
+      "role": "explanation"
+    },
+    {
+      "id": "cardA",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "group",
+        "holds": [
+          "left",
+          "leftName"
+        ]
+      },
+      "role": "context"
+    },
+    {
+      "id": "cardB",
+      "slot": "v2",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "group",
+        "holds": [
+          "right",
+          "rightName"
+        ]
+      },
+      "role": "context"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "by": "app",
+      "line": "Each group shows one bar and its name. The shaded lengths match.",
+      "do": [
+        {
+          "move": "enter",
+          "target": {
+            "id": "left"
+          }
+        },
+        {
+          "move": "enter",
+          "target": {
+            "id": "right"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -29,7 +29,7 @@
   },
   "slots": { "header": "context", "footer": "instruction", "v": "explanation", "e": "explanation", "c": "instruction", "relation": "explanation" },
   "kinds": {
-    "content": { "fill": [0.55, 1], "flat": { "number-line": 0.3, "sheet.strip": 0.3, "chart-plot.dot-plot": 0.3 }, "visual": true },
+    "content": { "fill": [0.55, 1], "flat": { "number-line": 0.3, "sheet.strip": 0.3, "chart-plot.dot-plot": 0.3, "maths-text.expression": 0.25, "blank.slot": 0.25 }, "visual": true },
     "intro": { "fill": [0, 0.6] },
     "section": { "fill": [0, 0.6] },
     "divider": { "fill": [0, 0.4] },

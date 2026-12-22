@@ -5,7 +5,7 @@
   "info": ["instruction"],
   "aliases": ["type:pad", "type:numpad"],
   "params": {
-    "mode": { "type": "enum", "values": ["whole", "decimal", "fraction"], "default": "whole", "means": "whole number, decimal (a point key), or fraction (top, then bottom)" },
+    "mode": { "type": "enum", "values": ["whole", "decimal", "fraction", "mixed"], "default": "whole", "means": "whole number, decimal (a point key), fraction (top, then bottom) or mixed (the whole, then top, then bottom; keys \"2 3/4\")" },
     "digits": { "type": "integer", "min": 1, "max": 6, "default": 4, "means": "the most digits per box; one more is refused" },
     "answer": { "type": "string", "maxLength": 12, "default": "", "means": "the answer's form, so a whole entry is judged as soon as it has as many digits; empty = judged on put in" },
     "blank": { "type": "string", "maxLength": 40, "default": "", "means": "the id of the blank the entry fills; empty = the pad's own answer box" },

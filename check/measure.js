@@ -174,7 +174,8 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   }
   for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) {
     const a = overlap(drawn[i].u, drawn[j].u);
-    if (a > 1) add('no-overlap', `${drawn[i].id} x ${drawn[j].id}`, `"${drawn[i].id}" and "${drawn[j].id}" overlap by ${a.toFixed(0)} square units`, 'Each thing in its own slot; drop a zone or move one.');
+    const holds = (d, o) => ((d.host.querySelector('.ccr-surface[data-holds]') || {}).dataset || {}).holds !== undefined && (d.host.dataset.holds || '').split(' ').includes(o.id);
+    if (a > 1 && !holds(drawn[i], drawn[j]) && !holds(drawn[j], drawn[i])) add('no-overlap', `${drawn[i].id} x ${drawn[j].id}`, `"${drawn[i].id}" and "${drawn[j].id}" overlap by ${a.toFixed(0)} square units`, 'Each thing in its own slot; drop a zone or move one.');
   }
   const teach = drawn.filter((d) => d.info === 'explanation');
   const focus = drawn.find((d) => d.focus);
@@ -341,7 +342,7 @@ export function typeChecks(board, root, scale, add) {
     const size = Math.round(parseFloat(cs.fontSize) * k * 2) / 2;
     if (!WORDS.test(txt)) continue; // a number fits its cell: any size from the floor up
     if (k < 0.99 || k > 1.01) continue; // words in a fitted model are the model's own
-    const focal = w === (ty.weights || {}).destination && el.closest('[data-state="emphasis"], [data-overlay~="emphasis"], .ccr-hl'); // the one focal span (rule 5)
+    const focal = w === (ty.weights || {}).destination && el.closest('[data-state="emphasis"], [data-overlay~="emphasis"], .ccr-hl, .ccr-text-anchor'); // the one focal span (rule 5), or anchored words (CC text form 2)
     if (!combos.has(`${size}/${w}`) && !(focal && [...combos].some((c) => c.startsWith(`${size}/`)))) add('type-role', where(el), `words "${txt.slice(0, 30)}" are ${size}/${w}; that is no role on the ladder`, 'Use a ladder role (title 36/800, statement 30/600, body 24/500, action 24/800, label 16/700); words never shrink to fit.');
     if (mathsSizes.has(size)) add('maths-only', where(el), `words "${txt.slice(0, 30)}" are at ${size}: figure and micro are for maths only`, 'Use body or label for words.');
     if (principal.has(size)) sizes.add(size);

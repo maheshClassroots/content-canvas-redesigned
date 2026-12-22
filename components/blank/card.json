@@ -9,7 +9,7 @@
     "lead": { "type": "string", "maxLength": 60, "default": "", "means": "the line before the slot, e.g. \"3 × 8 =\"" },
     "trail": { "type": "string", "maxLength": 60, "default": "", "means": "the line after the slot" },
     "size": { "type": "enum", "values": ["body", "statement", "figure"], "default": "figure", "means": "the type step of the line" },
-    "form": { "type": "enum", "values": ["whole", "fraction"], "default": "whole", "means": "one slot, or top over bottom" }
+    "form": { "type": "enum", "values": ["whole", "fraction", "mixed"], "default": "whole", "means": "one slot, top over bottom, or mixed: the whole beside top over bottom (\"2 3/4\")" }
   },
   "variants": {
     "slot": {

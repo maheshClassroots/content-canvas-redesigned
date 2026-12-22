@@ -539,6 +539,24 @@ async function hardeningTests() {
     out.push(t('dead-affordance: an unasked button warns; the asked options and a pad\'s blank do not', da.length === 1 && da[0].severity === 'warn' && /"again"/.test(da[0].message), JSON.stringify(da)));
     const pad = validate(readJSON(path.join(REPO_ROOT, 'check', 'examples', 'pad.json')), await loadLib(REPO_ROOT)).filter((e) => e.check === 'check:dead-affordance');
     out.push(t('dead-affordance: a blank filled by an asked pad is not dead', pad.length === 0, JSON.stringify(pad)));
+    // fix 6: holds, expression tap and blanks, per-verb actsWhen
+    {
+      const L6 = await loadLib(REPO_ROOT);
+      const ex = (k) => readJSON(path.join(REPO_ROOT, 'check', 'examples', `${k}.json`));
+      const H = ex('surface-holds');
+      out.push(t('holds: a group behind a bar and its words checks clean, the holder takes no slot', validate(H, L6).filter((e) => e.severity === 'error').length === 0));
+      const bad = (f) => validate(f(JSON.parse(JSON.stringify(H))), L6).filter((e) => e.check === 'check:holds');
+      out.push(t('holds: a missing id is refused', bad((s) => { s.components[4].values.holds = ['left', 'nope']; return s; }).length === 1));
+      out.push(t('holds: one component on two holders is refused', bad((s) => { s.components[5].values.holds = ['left']; return s; }).length === 1));
+      out.push(t('holds: a plain surface cannot hold', bad((s) => { s.components[4].values.kind = 'plain'; return s; }).length === 1));
+      out.push(t('holds: one level deep', bad((s) => { s.components[5].values.holds = ['cardA']; return s; }).some((e) => /holds others/.test(e.message))));
+      const T = ex('expression-tap-term');
+      out.push(t('expression: tappable terms take tap', validate(T, L6).filter((e) => e.severity === 'error').length === 0));
+      const T0 = JSON.parse(JSON.stringify(T)); T0.components[0].values.tappable = false;
+      out.push(t('expression: tap is refused when not tappable (per-verb actsWhen)', validate(T0, L6).some((e) => e.check === 'check:verb-not-accepted')));
+      const B = ex('expression-two-blanks');
+      out.push(t('expression: two blanks keyed from one pad check clean, no dead affordance', validate(B, L6).filter((e) => e.severity === 'error' || e.check === 'check:dead-affordance').length === 0));
+    }
     const tapOk = { ...trap, components: trap.components.map((c) => c.id === 'strip' ? { ...c, values: { ...c.values, kind: 'tappable' } } : c) };
     out.push(t('a tappable surface takes the tap', (await tools.check(tapOk)).ok === true));
     const ru3 = await tools.check(S2('U3.json'), { render: true, ...quick });

@@ -10,7 +10,8 @@ export const css = `
   font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-body);color:var(--ccr-ink)}
 .ccr-blank-line[data-size="statement"]{font-size:var(--ccr-type-statement);font-weight:var(--ccr-weight-statement);line-height:var(--ccr-line-statement);letter-spacing:var(--ccr-track-statement)}
 .ccr-blank-line[data-size="figure"]{font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);line-height:1.2;font-variant-numeric:tabular-nums}
-.ccr-blank-line .ccr-mt-blank[data-form="fraction"]{padding:0.08em 0.3em}
+.ccr-blank-line .ccr-mt-blank:is([data-form="fraction"],[data-form="mixed"]){padding:0.08em 0.3em}
+.ccr-blank-whole{margin-right:0.12em}
 .ccr-blank-line .ccr-mt-blank .ccr-frac{font-size:0.8em}
 .ccr-blank-line[data-size="figure"] .ccr-mt-blank .ccr-frac{font-size:0.7em}
 ` + mathsCss;
@@ -26,8 +27,12 @@ export function draw(ctx) {
   const slot = ctx.h('span', { class: 'ccr-mt-blank', 'data-form': form, role: 'textbox', 'aria-readonly': 'true',
     'aria-label': filled ? `blank, filled ${value}` : 'blank' });
   ctx.part(slot, { name: 'blank', kind: 'surface', look: filled ? 'blank-filled' : 'blank', data: { value } });
-  if (form === 'fraction') {
-    const [top = '', bottom = ''] = String(value).split('/');
+  if (form === 'fraction' || form === 'mixed') {
+    // mixed: "2 3/4" - the whole beside the stacked fraction
+    const m = /^\s*(\S*)\s+(.*)$/.exec(String(value));
+    const whole = form === 'mixed' ? (m ? m[1] : '') : null;
+    const [top = '', bottom = ''] = String(form === 'mixed' ? (m ? m[2] : '') : value).split('/');
+    if (whole !== null) slot.append(ctx.h('span', { class: 'ccr-blank-whole' }, whole ? ctx.text(whole) : OPEN));
     slot.append(fraction(ctx, top || OPEN, bottom || OPEN));
   } else {
     const v = ctx.h('span', { class: 'ccr-blank-value' }, filled ? ctx.text(value) : OPEN);

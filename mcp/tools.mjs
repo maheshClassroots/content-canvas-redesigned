@@ -374,7 +374,8 @@ function hueField(L) {
 export function affordance(card, variantId) {
   const v = (card.variants || {})[variantId] || {};
   if (!(v.verbs || []).length) return 'read-only';
-  if (v.actsWhen) return `by-look: tappable only when ${v.actsWhen}; otherwise read-only, no hit area`;
+  if (typeof v.actsWhen === 'string') return `by-look: tappable only when ${v.actsWhen}; otherwise read-only, no hit area`;
+  if (v.actsWhen) return `by-look: ${Object.entries(v.actsWhen).map(([vb, w]) => `${vb} only when ${w}`).join('; ')}; ${(v.verbs || []).filter((vb) => !(vb in v.actsWhen)).join(', ') || 'nothing else'} without a hit area of its own`;
   return card.tier === 'basic' ? 'tappable' : 'model-verb: its parts take the act when a learner step asks';
 }
 
