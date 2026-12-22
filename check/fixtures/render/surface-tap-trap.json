@@ -1,0 +1,83 @@
+{
+  "ccr": 1,
+  "key": "surface-tap-trap",
+  "band": "upper",
+  "frame": "stack",
+  "flow": "one",
+  "moment": "try",
+  "claim": "Folding a strip in half makes two equal parts.",
+  "header": {
+    "title": "Fold the strip"
+  },
+  "components": [
+    {
+      "id": "strip",
+      "slot": "v1",
+      "type": "surface",
+      "variant": "block",
+      "values": {
+        "kind": "plain",
+        "label": "A paper strip, one whole.",
+        "fill": true
+      },
+      "role": "explanation",
+      "focus": true
+    },
+    {
+      "id": "fold",
+      "slot": "c1",
+      "type": "button",
+      "variant": "action",
+      "values": {
+        "label": "Fold it"
+      },
+      "role": "instruction"
+    },
+    {
+      "id": "result",
+      "slot": "e1",
+      "type": "text",
+      "variant": "line",
+      "values": {
+        "role": "body",
+        "text": "Two equal parts: each is one half."
+      },
+      "role": "explanation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ready",
+      "by": "app",
+      "line": "Here is a paper strip.",
+      "do": []
+    },
+    {
+      "id": "press",
+      "by": "learner",
+      "line": "Tap the strip.",
+      "expect": {
+        "verb": "tap",
+        "on": {
+          "id": "strip"
+        },
+        "answer": true
+      },
+      "ladder": {
+        "reply": "Tap the paper strip.",
+        "show": "auto"
+      },
+      "right": {
+        "line": "Now there are two equal parts.",
+        "do": [
+          {
+            "move": "enter",
+            "target": {
+              "id": "result"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

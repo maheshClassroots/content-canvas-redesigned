@@ -529,6 +529,14 @@ async function hardeningTests() {
   const rb = await tools.check(badHit, { render: true, ...quick });
   if (hasPw) {
     out.push(t('check --render fails a board whose drawn checks fail (hit targets)', rb.ok === false && rb.render.errors.some((e) => e.check === 'check:hit-target'), JSON.stringify(rb.render && rb.render.counts)));
+    // the surface tap trap: a plain surface takes no tap; the spec check refuses it and the drawn check fails it
+    const trap = readJSON(path.join(REPO_ROOT, 'check', 'fixtures', 'render', 'surface-tap-trap.json'));
+    const ts = await tools.check(trap);
+    out.push(t('a tap on a plain surface is refused (actsWhen)', ts.ok === false && ts.errors.some((e) => e.check === 'check:verb-not-accepted' && /actsWhen|only when/.test(e.message)), JSON.stringify(ts.errors).slice(0, 300)));
+    const tr = await R.render(trap, { key: 'surface-tap-trap', ...quick }); // drawn alone: the spec check would stop it first
+    out.push(t('the drawn check fails a tap step whose target draws no hit area', tr.errors.some((e) => e.check === 'check:hit-reachable' && /no hit area/.test(e.message)), JSON.stringify(tr.errors).slice(0, 300)));
+    const tapOk = { ...trap, components: trap.components.map((c) => c.id === 'strip' ? { ...c, values: { ...c.values, kind: 'tappable' } } : c) };
+    out.push(t('a tappable surface takes the tap', (await tools.check(tapOk)).ok === true));
     const ru3 = await tools.check(S2('U3.json'), { render: true, ...quick });
     out.push(t('check --render: U3 passes now that counting fits', ru3.ok === true && ru3.render.counts.errors === 0 && Array.isArray(ru3.render.warnings), JSON.stringify(ru3.render)));
   } else {

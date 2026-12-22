@@ -285,6 +285,14 @@ export function validate(spec, lib = {}) {
     return GOLD_MOVES.includes(m);
   };
 
+  // variant.actsWhen: the values under which the variant draws a hit area (its params' defaults filled in)
+  const actsNow = (e) => {
+    const scope = {};
+    for (const [n, d] of Object.entries((e.card && e.card.params) || {})) if (isObj(d) && d.default !== undefined) scope[n] = d.default;
+    Object.assign(scope, isObj(e.values) ? e.values : {});
+    try { return !!compile(e.variant.actsWhen)(scope); } catch { return true; }
+  };
+
   // a compose variant (variant.named) draws the parts its author names: they join the variant's own parts
   const partsOf = (e) => [...list(e.variant.parts), ...(e.variant.named ? Object.keys(namedParts(e.values)) : [])];
   function partCount(e, part) {
@@ -481,6 +489,10 @@ export function validate(spec, lib = {}) {
             const verbs = list(t.e.variant.verbs);
             if (lib.verbs && !lib.verbs[bare(x.verb)]) add('id-defined', `${p}.expect.verb`, `verb "${x.verb}" is not defined`, `Use one of: ${Object.keys(lib.verbs).join(', ')}.`);
             else if (!verbs.includes(bare(x.verb))) add('verb-not-accepted', `${p}.expect.verb`, `${t.e.card.type}.${t.e.variantId} does not accept "${x.verb}"`, `It accepts: ${verbs.join(', ') || '(no verbs)'}.`);
+            else if (typeof t.e.variant.actsWhen === 'string' && !actsNow(t.e)) {
+              // a variant that takes the act only in some looks (surface: kind card or tappable) draws no hit area in the others
+              add('verb-not-accepted', `${p}.expect.on`, `${t.e.card.type}.${t.e.variantId} takes "${x.verb}" only when ${t.e.variant.actsWhen}; as given it is read-only and draws no hit area`, 'Give it the look that takes a press (kind "tappable" or "card"), or ask on a control (option, button) instead.');
+            }
             else if (lib.verbs && x.answer !== undefined && x.answer !== null) {
               // check:answer-shape: the answer must have the shape this verb is judged on (base/verbs.json), and be reachable
               const entry = answerEntry(lib.verbs, t.e.card.type, t.e.variantId, x.verb);

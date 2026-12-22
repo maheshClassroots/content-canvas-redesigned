@@ -278,12 +278,13 @@
    "title": "Hit targets meet the band floor in screen px at every frame, both dimensions,",
    "rule": "without growing into a neighbour. If they cannot, simplify or split.",
    "test": "Measure at 988 and 776.",
-   "status": "partly",
+   "status": "checked",
    "checks": [
     "check:hit-target",
-    "check:hit-reachable"
+    "check:hit-reachable",
+    "check:verb-not-accepted"
    ],
-   "note": "a target with no hit area is skipped, not failed"
+   "note": "a tap step on a target with no hit area fails (drawn); a surface asked for a tap must be kind tappable or card (spec)"
   },
   {
    "id": "rule:29",

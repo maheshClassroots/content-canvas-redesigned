@@ -122,7 +122,8 @@ export async function render(spec, opts = {}) {
   // A tap that never reaches the runtime is an error; the step is then answered through code so the run goes on.
   async function giveRight(p, frame, theme, st) {
     const pt = await p.evaluate(() => window.ccr.pointFor());
-    if (pt) {
+    if (pt && pt.none) record({ check: 'check:hit-reachable', severity: 'error', path: pt.path, message: `${pt.path} draws no hit area, so a child cannot tap the answer`, fix: 'Give the target a look that takes a press (surface kind "tappable" or "card"), or ask on a control.' }, `${frame}/${theme}`);
+    else if (pt) {
       await p.mouse.click(pt.x, pt.y);
       const r = await p.evaluate(() => window.ccr.afterPointer());
       if (r.acted && r.result === 'right') return r;

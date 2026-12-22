@@ -366,7 +366,7 @@ export async function expand(instance, { root = ROOT } = {}) {
 export function affordance(card, variantId) {
   const v = (card.variants || {})[variantId] || {};
   if (!(v.verbs || []).length) return 'read-only';
-  if (v.elementByLook || bare(card.type) === 'surface') return 'by-look: tappable only with kind tappable or card; other kinds draw no hit area';
+  if (v.actsWhen) return `by-look: tappable only when ${v.actsWhen}; otherwise read-only, no hit area`;
   return card.tier === 'basic' ? 'tappable' : 'model-verb: its parts take the act when a learner step asks';
 }
 

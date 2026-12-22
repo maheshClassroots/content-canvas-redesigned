@@ -73,7 +73,8 @@
         "tap",
         "choose"
       ],
-      "element": "surface", "elementByLook": { "group": "group", "card": "card" }, "states": [
+      "element": "surface",
+      "actsWhen": "kind == 'card' || kind == 'tappable'", "elementByLook": { "group": "group", "card": "card" }, "states": [
         "default",
         "selected",
         "correct",
