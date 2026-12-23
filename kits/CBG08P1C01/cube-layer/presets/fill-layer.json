@@ -1,0 +1,25 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-fill-layer",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 4,
+   "layers": 1,
+   "marks": true
+  },
+  "plays": [
+   {
+    "id": "fill-layer",
+    "line": "A whole layer of unit cubes coming in cube by cube.",
+    "name": "fillLayer",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/choice-tree",
+ "key": "choice-tree-statement",
+ "band": "middle",
+ "holes": {
+  "claim": "Choices that multiply: the king's tree and Roxie's 7 × 2 × 3 grown a level at a time, and the fan of every cap to every dress and of digit to digit.",
+  "of": "structure",
+  "form": "choice-tree",
+  "with": {
+   "statement": ""
+  },
+  "plays": [
+   {
+    "id": "statement",
+    "line": "The counting statement under a tree or a fan, with a raised power.",
+    "name": "statement",
+    "with": {
+     "text": "3 × 3 × 3 × 3 = 3^4 = 81 rooms"
+    },
+    "before": []
+   }
+  ]
+ }
+}

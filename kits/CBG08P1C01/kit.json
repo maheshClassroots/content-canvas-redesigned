@@ -1,0 +1,23 @@
+{
+ "kit": "CBG08P1C01",
+ "title": "A Square and A Cube (CBSE Grade 8, numbers, exponents-and-roots)",
+ "curriculum": "cbse",
+ "grade": "G8",
+ "thread": "numbers",
+ "strand": "exponents-and-roots",
+ "about": "A Square and A Cube: the Content Canvas 2.5.0 chapter kit brought in as it is (ruling K7). Each kit widget hosts the old component on the classic component and plays its old interactions; presets are the old demos' samples.",
+ "widgets": [
+  "locker-board",
+  "rectangle-board",
+  "dot-field",
+  "cube-layer"
+ ],
+ "notes": {
+  "from": "content_canvas 2.5.0 591918b 2026-12-16, Chapter-Kits.html kits data and reference/kits/CBG08P1C01",
+  "notBroughtIn": [
+   "c01-kit-core: move recentre (an old board move, not a component interaction)",
+   "dot-field: move turn (an old board move, not a component interaction)",
+   "pair-mark: op underline (an old board op, not a component interaction)"
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/place-value-powers",
+ "key": "place-value-powers-shift",
+ "band": "middle",
+ "holes": {
+  "claim": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 10 arcs and the expanded form, and the same places stood.",
+  "of": "place-value",
+  "form": "chart",
+  "with": {
+   "places": [
+    1,
+    -1
+   ],
+   "shiftMove": true,
+   "readout": true,
+   "valueTag": true,
+   "cards": [
+    {
+     "id": "a",
+     "digit": 3,
+     "at": 0
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "shift",
+    "line": "Multiplying or dividing by 10 as the digits moving one place.",
+    "name": "shift",
+    "with": {
+     "at": 0,
+     "dir": "left"
+    },
+    "before": []
+   }
+  ]
+ }
+}

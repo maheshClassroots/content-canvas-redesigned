@@ -1,0 +1,35 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/place-value-powers",
+ "key": "place-value-powers-readout",
+ "band": "middle",
+ "holes": {
+  "claim": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 10 arcs and the expanded form, and the same places stood.",
+  "of": "place-value",
+  "form": "chart",
+  "with": {
+   "places": [
+    1,
+    -1
+   ],
+   "readout": true,
+   "valueTag": true,
+   "cards": [
+    {
+     "id": "a",
+     "digit": 3,
+     "at": 1
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "readout",
+    "line": "What each digit is worth, written out.",
+    "name": "readout",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

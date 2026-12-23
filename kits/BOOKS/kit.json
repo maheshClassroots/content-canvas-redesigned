@@ -1,0 +1,18 @@
+{
+ "kit": "BOOKS",
+ "title": "Books practice (not from a chapter)",
+ "curriculum": "cbse",
+ "grade": "mixed",
+ "thread": "",
+ "strand": "",
+ "about": "Books practice: the Content Canvas 2.5.0 chapter kit brought in as it is (ruling K7). Each kit widget hosts the old component on the classic component and plays its old interactions; presets are the old demos' samples.",
+ "widgets": [
+  "mo-03-area-square",
+  "mo-11-common-unit-grid",
+  "mo-12-hundred-grid"
+ ],
+ "notes": {
+  "from": "content_canvas 2.5.0 591918b 2026-12-16, Chapter-Kits.html kits data and reference/kits/BOOKS",
+  "notBroughtIn": []
+ }
+}

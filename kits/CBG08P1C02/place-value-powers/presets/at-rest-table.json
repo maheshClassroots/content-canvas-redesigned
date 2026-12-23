@@ -1,0 +1,13 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/place-value-powers",
+ "key": "place-value-powers-at-rest-table",
+ "band": "middle",
+ "holes": {
+  "claim": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 10 arcs and the expanded form, and the same places stood.",
+  "of": "place-value",
+  "form": "table",
+  "with": {},
+  "plays": []
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/rectangle-board",
+ "key": "rectangle-board-resize",
+ "band": "middle",
+ "holes": {
+  "claim": "Rectangles to 28 × 42 on one tile, resized from a corner or by the learner.",
+  "of": "area-model",
+  "form": "tile",
+  "with": {
+   "plan": [
+    [
+     4,
+     7
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     1,
+     28
+    ]
+   ],
+   "rows": 4,
+   "cols": 7
+  },
+  "plays": [
+   {
+    "id": "resize",
+    "line": "One rectangle resized into the next, from its corner (28 as 4 × 7, 2 × 14, 1 × 28).",
+    "name": "resize",
+    "with": {
+     "rows": 2,
+     "cols": 14
+    },
+    "before": []
+   }
+  ]
+ }
+}

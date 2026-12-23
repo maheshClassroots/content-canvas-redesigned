@@ -1,0 +1,28 @@
+{
+ "ccr": 1,
+ "widget": "kit:BOOKS/mo-12-hundred-grid",
+ "key": "mo-12-hundred-grid-rule",
+ "band": "middle",
+ "holes": {
+  "claim": "A whole cut into tenths, then hundredths, the tenths and the hundredths of a decimal each in its own hue.",
+  "of": "fraction",
+  "form": "grid",
+  "with": {
+   "hundred": true,
+   "denominator": 100,
+   "numerator": 0,
+   "ruled": "none"
+  },
+  "plays": [
+   {
+    "id": "rule",
+    "line": "A whole cut into tenths, then hundredths, before a decimal is shaded; a column as a tenth and a square as a hundredth.",
+    "name": "rule",
+    "with": {
+     "to": "tenths"
+    },
+    "before": []
+   }
+  ]
+ }
+}

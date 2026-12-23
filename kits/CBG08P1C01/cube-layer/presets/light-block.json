@@ -1,0 +1,24 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-light-block",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "cut": 3,
+   "block": 2
+  },
+  "plays": [
+   {
+    "id": "light-block",
+    "line": "A fraction or a decimal cubed as the corner block of a unit cube.",
+    "name": "lightBlock",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

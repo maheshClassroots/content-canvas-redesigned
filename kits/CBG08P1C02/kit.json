@@ -1,0 +1,23 @@
+{
+ "kit": "CBG08P1C02",
+ "title": "Power Play (CBSE Grade 8, numbers, exponents-and-roots)",
+ "curriculum": "cbse",
+ "grade": "G8",
+ "thread": "numbers",
+ "strand": "exponents-and-roots",
+ "about": "Power Play: the Content Canvas 2.5.0 chapter kit brought in as it is (ruling K7). Each kit widget hosts the old component on the classic component and plays its old interactions; presets are the old demos' samples.",
+ "widgets": [
+  "choice-tree",
+  "power-line",
+  "c02-kit-core",
+  "place-value-powers",
+  "working-boards"
+ ],
+ "notes": {
+  "from": "content_canvas 2.5.0 591918b 2026-12-16, Chapter-Kits.html kits data and reference/kits/CBG08P1C02",
+  "notBroughtIn": [
+   "working-boards: op grab (an old board op, not a component interaction)",
+   "working-boards: op ungrab (an old board op, not a component interaction)"
+  ]
+ }
+}

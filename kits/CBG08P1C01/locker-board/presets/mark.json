@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/locker-board",
+ "key": "locker-board-mark",
+ "band": "middle",
+ "holes": {
+  "claim": "The locker puzzle board.",
+  "of": "counting",
+  "form": "switches",
+  "with": {
+   "count": 100,
+   "counts": true,
+   "walked": 100
+  },
+  "plays": [
+   {
+    "id": "mark",
+    "line": "Marking the squares, or the cards touched exactly twice, on the board.",
+    "name": "mark",
+    "with": {
+     "set": "twice"
+    },
+    "before": []
+   }
+  ]
+ }
+}

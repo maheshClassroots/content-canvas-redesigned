@@ -1,0 +1,40 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-mo06",
+ "key": "books-mo06-ring",
+ "band": "middle",
+ "holes": {
+  "claim": "A collection in equal groups: things drawn as themselves (kit icons), scattered, in their own rows or in printed holders, dealt in columns or ringed in place, holders checked, dots joined, each.",
+  "of": "counting",
+  "form": "groups",
+  "with": {
+   "arrange": "columns",
+   "start": "rows",
+   "rows": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "groups": 3,
+   "perGroup": 4,
+   "thing": "laddoo",
+   "container": "box",
+   "parted": "rows",
+   "dealt": false,
+   "counts": false,
+   "sentence": false
+  },
+  "plays": [
+   {
+    "id": "ring",
+    "line": "The equal groups a printed arrangement already makes, its rows, columns or blocks; the groups lines joined between the things make.",
+    "name": "ring",
+    "with": {
+     "way": "cols"
+    },
+    "before": []
+   }
+  ]
+ }
+}

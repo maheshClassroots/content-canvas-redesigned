@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-build",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 3,
+   "layers": 0,
+   "marks": true
+  },
+  "plays": [
+   {
+    "id": "build",
+    "line": "A cube built up layer by layer to its edge.",
+    "name": "build",
+    "with": {
+     "to": 3
+    },
+    "before": []
+   }
+  ]
+ }
+}

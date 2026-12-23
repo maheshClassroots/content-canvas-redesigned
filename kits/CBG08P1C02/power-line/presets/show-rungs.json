@@ -1,0 +1,34 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-show-rungs",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    1,
+    8
+   ]
+  },
+  "plays": [
+   {
+    "id": "show-rungs",
+    "line": "The negative powers coming in below a line of powers; a line of powers drawn a part at a time.",
+    "name": "showRungs",
+    "with": {
+     "from": -2,
+     "to": 0
+    },
+    "before": []
+   }
+  ]
+ }
+}

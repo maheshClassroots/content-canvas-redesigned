@@ -1,0 +1,55 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/choice-tree",
+ "key": "choice-tree-grow-level",
+ "band": "middle",
+ "holes": {
+  "claim": "Choices that multiply: the king's tree and Roxie's 7 × 2 × 3 grown a level at a time, and the fan of every cap to every dress and of digit to digit.",
+  "of": "structure",
+  "form": "choice-tree",
+  "with": {
+   "root": "King",
+   "levels": [
+    {
+     "name": "daughters",
+     "n": 3
+    },
+    {
+     "name": "baskets",
+     "n": 3
+    },
+    {
+     "name": "keys",
+     "n": 3
+    },
+    {
+     "name": "rooms",
+     "n": 3
+    }
+   ],
+   "hues": [
+    "azure",
+    "pink",
+    "orange"
+   ],
+   "open": 1,
+   "branchable": true,
+   "pause": true,
+   "statement": ""
+  },
+  "plays": [
+   {
+    "id": "grow-level",
+    "line": "Asking how many choices before each level of a tree grows.",
+    "name": "growLevel",
+    "with": {},
+    "before": [
+     [
+      "openLevel",
+      {}
+     ]
+    ]
+   }
+  ]
+ }
+}

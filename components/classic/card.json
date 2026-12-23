@@ -1,0 +1,113 @@
+{
+ "type": "classic",
+ "tier": "domain",
+ "status": "lab",
+ "bridge": "Content Canvas 2.5.0",
+ "purpose": "A component of Content Canvas 2.5.0, drawn and played by its own runtime, unchanged, in a ccr slot: the old chapter kits' pieces, brought in as they are (ruling K7).",
+ "notFor": [
+  "anything a ccr component already draws: use that",
+  "new work: build it in ccr"
+ ],
+ "info": [
+  "explanation"
+ ],
+ "aliases": [],
+ "params": {
+  "of": {
+   "type": "string",
+   "required": true,
+   "means": "the old component type (counting, fraction, number-line ...)"
+  },
+  "form": {
+   "type": "string",
+   "default": "",
+   "means": "its old variant (groups, strip-stack, power ...); empty for its first"
+  },
+  "with": {
+   "type": "object",
+   "default": {},
+   "means": "its old values, exactly as Content Canvas 2.5.0 takes them"
+  },
+  "state": {
+   "type": "string",
+   "default": "",
+   "means": "an old state for the whole component, if any"
+  }
+ },
+ "variants": {
+  "piece": {
+   "purpose": "one old component and its interactions",
+   "params": [
+    "of",
+    "form",
+    "with",
+    "state"
+   ],
+   "parts": [
+    "piece"
+   ],
+   "verbs": [
+    "tap"
+   ],
+   "moves": [
+    "play"
+   ],
+   "states": [
+    "default",
+    "muted",
+    "emphasis",
+    "attention",
+    "correct",
+    "wrong"
+   ]
+  }
+ },
+ "moves": {
+  "play": {
+   "means": "plays one of the old component's interactions on it as drawn (Content Canvas interact)",
+   "args": {
+    "name": "the old interaction (shade, ring, pickHolder, climb ...)",
+    "with": "its old args",
+    "before": "old interactions played first, [[name, args], ...]"
+   }
+  }
+ },
+ "rules": [],
+ "serves": {},
+ "presets": {},
+ "examples": [
+  {
+   "title": "equal groups in packets (MO-06)",
+   "variant": "piece",
+   "values": {
+    "of": "counting",
+    "form": "groups",
+    "with": {
+     "things": 12,
+     "arrange": "columns",
+     "start": "holders",
+     "holders": [
+      4,
+      1,
+      3,
+      4
+     ],
+     "holder": "packet",
+     "holderLabels": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "groups": 4,
+     "perGroup": 3,
+     "thing": "toffee",
+     "dealt": false,
+     "shadeable": true,
+     "counts": false,
+     "sentence": false
+    }
+   }
+  }
+ ]
+}

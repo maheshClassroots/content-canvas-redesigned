@@ -1,0 +1,69 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/working-boards",
+ "key": "working-boards-place",
+ "band": "middle",
+ "holes": {
+  "claim": "Colour-anchored working lines for powers, centred as they grow, and the decimal point the learner drags along the digits.",
+  "of": "working",
+  "form": "equation",
+  "with": {
+   "centred": true
+  },
+  "plays": [
+   {
+    "id": "place",
+    "line": "The learner moves the decimal point along the digits; the learner drags a token to a new place in its line.",
+    "name": "place",
+    "with": {
+     "id": "p",
+     "after": "d1"
+    },
+    "before": [
+     [
+      "step",
+      {
+       "id": "write",
+       "ops": [
+        [
+         "newline",
+         "n=3410000 e== d1=3 d2=~4 d3=~1 d4=~0 d5=~0 d6=~0 d7=~0 p=~. mx=× t=10 x=^0"
+        ],
+        [
+         "tint",
+         [
+          "p"
+         ],
+         "orange"
+        ]
+       ]
+      }
+     ],
+     [
+      "step",
+      {
+       "id": "offer",
+       "ops": [
+        [
+         "grab",
+         "p",
+         {
+          "along": [
+           "d1",
+           "d2",
+           "d3",
+           "d4",
+           "d5",
+           "d6",
+           "d7"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

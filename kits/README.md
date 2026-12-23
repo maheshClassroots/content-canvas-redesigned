@@ -35,3 +35,13 @@ The bundled applet records the kit versions it baked in (`<meta name="ccr-build"
    (`node check/render.mjs kits/<CHAPTER>/<name>/presets/<p>.json --out check/out/<name>`).
 5. After an applet using it has shipped, any change raises `version`.
 6. When a second chapter needs the piece, promote it to `components/` or `widgets/` (ruling K6).
+
+## Kits brought in as they are (ruling K7)
+
+CBG04P1C05, CBG08P1C01, CBG08P1C02, CBG08P2C01 and BOOKS (Books practice, not from a chapter) are the Content
+Canvas 2.5.0 chapter kits brought in unchanged: each kit widget hosts the old component on `classic`
+(`components/classic`, the old runtime in `vendor/content-canvas/`) and plays its old interactions. They are
+generated, not hand-written: `node tools/classic-vendor.mjs` then `node tools/classic-kits.mjs`, then
+`node bin/ccr.mjs kits`. What a piece gave that is not a component interaction (an old board move or op) is listed in
+its `kit.json` `notes.notBroughtIn`. CBG06P1C01 was rebuilt in ccr and is not generated.
+

@@ -1,0 +1,26 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-count-layers",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 4,
+   "layers": 4,
+   "count": false,
+   "marks": true
+  },
+  "plays": [
+   {
+    "id": "count-layers",
+    "line": "Volume counted layer by layer: n x n, then n x n more.",
+    "name": "countLayers",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,6 +1,143 @@
 {
   "about": "Chapter kits: widgets a person names for a chapter, never routed. Made by node bin/ccr.mjs kits from kits/<CHAPTER>/; do not edit by hand.",
   "chapters": {
+    "BOOKS": {
+      "title": "Books practice (not from a chapter)",
+      "curriculum": "cbse",
+      "grade": "mixed",
+      "widgets": {
+        "mo-03-area-square": {
+          "id": "kit:BOOKS/mo-03-area-square",
+          "line": "A unit square cut in columns for one fraction and rows for the other, the part shaded twice the product",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "cut-at",
+            "tint"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit MO-03 area square (MO-03), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "mo-11-common-unit-grid": {
+          "id": "kit:BOOKS/mo-11-common-unit-grid",
+          "line": "Two equal wholes, each cut for its own fraction and then the other way, dashed, onto one common unit",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "at-rest"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit MO-11 common unit grid (MO-11), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "mo-12-hundred-grid": {
+          "id": "kit:BOOKS/mo-12-hundred-grid",
+          "line": "A whole cut into tenths, then hundredths, the tenths and the hundredths of a decimal each in its own hue",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "add-share",
+            "rule"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit MO-12 hundred grid (MO-12), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        }
+      }
+    },
+    "CBG04P1C05": {
+      "title": "Sharing and Measuring (CBSE Grade 4, numbers, fractions-and-decimals)",
+      "curriculum": "cbse",
+      "grade": "G4",
+      "thread": "numbers",
+      "strand": "fractions-and-decimals",
+      "widgets": {
+        "books-mo06": {
+          "id": "kit:CBG04P1C05/books-mo06",
+          "line": "A collection in equal groups",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "check",
+            "dot",
+            "join",
+            "pick-holder",
+            "ring",
+            "shade"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit books-mo06 (MO-06), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "books-fraction-chart": {
+          "id": "kit:CBG04P1C05/books-fraction-chart",
+          "line": "The fraction chart of Books' Grade 4 fractions",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "lay-on"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit books fraction chart (MO-07), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "books-repeat-a-piece": {
+          "id": "kit:CBG04P1C05/books-repeat-a-piece",
+          "line": "A known piece laid end to end until it makes the whole, each landing named",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "repeat"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit books repeat a piece (MO-08), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        }
+      }
+    },
     "CBG06P1C01": {
       "title": "Patterns in Mathematics (CBSE Grade 6, algebra, patterns)",
       "curriculum": "cbse",
@@ -109,6 +246,262 @@
         },
         "sequence-strip-rule-on-the-steps": {
           "widget": "widget:sequence-strip"
+        }
+      }
+    },
+    "CBG08P1C01": {
+      "title": "A Square and A Cube (CBSE Grade 8, numbers, exponents-and-roots)",
+      "curriculum": "cbse",
+      "grade": "G8",
+      "thread": "numbers",
+      "strand": "exponents-and-roots",
+      "widgets": {
+        "locker-board": {
+          "id": "kit:CBG08P1C01/locker-board",
+          "line": "The locker puzzle board",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "mark",
+            "set-to",
+            "show-counts",
+            "show-who",
+            "walk-all",
+            "walk"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit locker-board (G08P1C01ST1J4), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "rectangle-board": {
+          "id": "kit:CBG08P1C01/rectangle-board",
+          "line": "Rectangles to 28 × 42 on one tile, resized from a corner or by the learner",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "reshape",
+            "resize"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit rectangle-board (G08P1C01ST2J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "dot-field": {
+          "id": "kit:CBG08P1C01/dot-field",
+          "line": "The dot square and dot triangle, and the turn of a whole figure",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "at-rest-growing",
+            "at-rest-square",
+            "at-rest-triangle"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit dot-field (G08P1C01ST3J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "cube-layer": {
+          "id": "kit:CBG08P1C01/cube-layer",
+          "line": "Unit cubes stacked by layers",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "add-cube",
+            "add-layer",
+            "build",
+            "count-layers",
+            "fill-layer",
+            "fill",
+            "light-block",
+            "marks"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit cube-layer (G08P1C01ST6J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        }
+      }
+    },
+    "CBG08P1C02": {
+      "title": "Power Play (CBSE Grade 8, numbers, exponents-and-roots)",
+      "curriculum": "cbse",
+      "grade": "G8",
+      "thread": "numbers",
+      "strand": "exponents-and-roots",
+      "widgets": {
+        "choice-tree": {
+          "id": "kit:CBG08P1C02/choice-tree",
+          "line": "Choices that multiply",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "grow-level",
+            "light-all",
+            "light",
+            "open-level",
+            "statement"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit choice-tree (G08P1C02ST1J5), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "power-line": {
+          "id": "kit:CBG08P1C02/power-line",
+          "line": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "add-marker",
+            "arc-between",
+            "clear",
+            "climb",
+            "drop",
+            "fan",
+            "hide-rungs",
+            "rung-role",
+            "seat",
+            "show-rungs"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit power-line (G08P1C02ST3J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "c02-kit-core": {
+          "id": "kit:CBG08P1C02/c02-kit-core",
+          "line": "A token drawn in a figure dragged onto its places with Canvas's own drag (ContentCanvas.bindDrag, shared with control drag-drop), one line o",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "drop"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit c02-kit-core (G08P1C02ST3J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "place-value-powers": {
+          "id": "kit:CBG08P1C02/place-value-powers",
+          "line": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 1",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "add-card",
+            "arcs",
+            "at-rest-table",
+            "clear",
+            "drop",
+            "enter",
+            "readout",
+            "seat",
+            "shift",
+            "terms",
+            "write-line",
+            "write"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit place-value-powers (G08P1C02ST4J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        },
+        "working-boards": {
+          "id": "kit:CBG08P1C02/working-boards",
+          "line": "Colour-anchored working lines for powers, centred as they grow, and the decimal point the learner drags along the digits",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "place"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit working boards (G08P1C02ST4J2), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
+        }
+      }
+    },
+    "CBG08P2C01": {
+      "title": "Fractions in Disguise (CBSE Grade 8, numbers, fractions-and-decimals)",
+      "curriculum": "cbse",
+      "grade": "G8",
+      "thread": "numbers",
+      "strand": "fractions-and-decimals",
+      "widgets": {
+        "hundred-grid": {
+          "id": "kit:CBG08P2C01/hundred-grid",
+          "line": "The hundred grid (grid with hundred",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "of",
+            "form",
+            "with",
+            "plays"
+          ],
+          "presets": [
+            "at-rest"
+          ],
+          "picture": false,
+          "from": "Content Canvas 2.5.0 chapter kit hundred-grid (G08P2C01ST1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026"
         }
       }
     }

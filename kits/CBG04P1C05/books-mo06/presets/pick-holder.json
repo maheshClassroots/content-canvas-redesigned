@@ -1,0 +1,47 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-mo06",
+ "key": "books-mo06-pick-holder",
+ "band": "middle",
+ "holes": {
+  "claim": "A collection in equal groups: things drawn as themselves (kit icons), scattered, in their own rows or in printed holders, dealt in columns or ringed in place, holders checked, dots joined, each.",
+  "of": "counting",
+  "form": "groups",
+  "with": {
+   "arrange": "columns",
+   "start": "holders",
+   "holders": [
+    4,
+    1,
+    3,
+    4
+   ],
+   "holder": "packet",
+   "holderLabels": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "groups": 4,
+   "perGroup": 3,
+   "thing": "toffee",
+   "dealt": false,
+   "shadeable": true,
+   "counts": false,
+   "sentence": false
+  },
+  "plays": [
+   {
+    "id": "pick-holder",
+    "line": "Tapping the printed group (a packet, a plate) that holds one equal share.",
+    "name": "pickHolder",
+    "with": {
+     "holder": 2,
+     "on": "on"
+    },
+    "before": []
+   }
+  ]
+ }
+}

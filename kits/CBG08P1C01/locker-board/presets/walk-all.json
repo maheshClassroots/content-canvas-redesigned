@@ -1,0 +1,25 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/locker-board",
+ "key": "locker-board-walk-all",
+ "band": "middle",
+ "holes": {
+  "claim": "The locker puzzle board.",
+  "of": "counting",
+  "form": "switches",
+  "with": {
+   "count": 100,
+   "counts": true,
+   "walked": 60
+  },
+  "plays": [
+   {
+    "id": "walk-all",
+    "line": "Running the rest of the persons quickly, still landing every card.",
+    "name": "walkAll",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

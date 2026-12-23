@@ -1,0 +1,73 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-mo06",
+ "key": "books-mo06-dot",
+ "band": "middle",
+ "holes": {
+  "claim": "A collection in equal groups: things drawn as themselves (kit icons), scattered, in their own rows or in printed holders, dealt in columns or ringed in place, holders checked, dots joined, each.",
+  "of": "counting",
+  "form": "groups",
+  "with": {
+   "arrange": "columns",
+   "start": "rows",
+   "rows": [
+    6,
+    6
+   ],
+   "groups": 4,
+   "perGroup": 3,
+   "thing": "rasgulla",
+   "container": "tray",
+   "dots": [
+    [
+     0,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "dealt": false,
+   "fit": "arrangement",
+   "counts": false,
+   "sentence": false
+  },
+  "plays": [
+   {
+    "id": "dot",
+    "line": "Choosing where the lines go that part a collection into groups.",
+    "name": "dot",
+    "with": {
+     "dot": 1,
+     "on": "on"
+    },
+    "before": []
+   }
+  ]
+ }
+}

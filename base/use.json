@@ -243,6 +243,10 @@
    "useWhen": "Only when route refuses because no ccr model draws the idea, such as a Koch curve or square spiral; compose its named parts in one box.",
    "lookAlikes": []
   },
+  "classic.piece": {
+   "useWhen": "Only through a chapter kit brought in from Content Canvas 2.5.0 (ruling K7): the old piece drawn and played as it was; never for new work.",
+   "lookAlikes": []
+  },
   "construction-mark.angle-arcs": {
    "useWhen": "Angles in a figure named by an arc and a size (angle sum of a triangle, the missing angle), grades 6 to 9. One lone angle to classify wants shape-angle.",
    "lookAlikes": [

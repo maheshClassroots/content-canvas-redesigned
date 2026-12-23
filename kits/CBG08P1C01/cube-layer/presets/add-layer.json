@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-add-layer",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 4,
+   "layers": 1,
+   "offer": "layer",
+   "hues": true,
+   "marks": true
+  },
+  "plays": [
+   {
+    "id": "add-layer",
+    "line": "Stacking layers of unit cubes one at a time.",
+    "name": "addLayer",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

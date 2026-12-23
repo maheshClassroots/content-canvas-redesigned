@@ -1,0 +1,26 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-fill",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 5,
+   "layers": 0,
+   "cubes": 1,
+   "target": true
+  },
+  "plays": [
+   {
+    "id": "fill",
+    "line": "Volume to edge: the ghost of a volume filled until its edge reads.",
+    "name": "fill",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

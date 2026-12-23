@@ -1,0 +1,21 @@
+{
+ "ccr": 1,
+ "widget": "kit:BOOKS/mo-11-common-unit-grid",
+ "key": "mo-11-common-unit-grid-at-rest",
+ "band": "middle",
+ "holes": {
+  "claim": "Two equal wholes, each cut for its own fraction and then the other way, dashed, onto one common unit.",
+  "of": "figure",
+  "form": "cut-shape",
+  "with": {
+   "outline": "rectangle",
+   "across": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "shadeable": true
+  },
+  "plays": []
+ }
+}

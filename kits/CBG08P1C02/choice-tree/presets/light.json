@@ -1,0 +1,28 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/choice-tree",
+ "key": "choice-tree-light",
+ "band": "middle",
+ "holes": {
+  "claim": "Choices that multiply: the king's tree and Roxie's 7 × 2 × 3 grown a level at a time, and the fan of every cap to every dress and of digit to digit.",
+  "of": "structure",
+  "form": "fan",
+  "with": {
+   "joined": [],
+   "lit": -1,
+   "branchable": true,
+   "statement": ""
+  },
+  "plays": [
+   {
+    "id": "light",
+    "line": "One member's pairings at a time: every cap with every dress, a digit with every digit.",
+    "name": "light",
+    "with": {
+     "member": 0
+    },
+    "before": []
+   }
+  ]
+ }
+}

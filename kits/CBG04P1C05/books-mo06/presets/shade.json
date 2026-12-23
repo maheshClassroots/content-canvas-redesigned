@@ -1,0 +1,34 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-mo06",
+ "key": "books-mo06-shade",
+ "band": "middle",
+ "holes": {
+  "claim": "A collection in equal groups: things drawn as themselves (kit icons), scattered, in their own rows or in printed holders, dealt in columns or ringed in place, holders checked, dots joined, each.",
+  "of": "counting",
+  "form": "groups",
+  "with": {
+   "arrange": "columns",
+   "start": "scatter",
+   "groups": 3,
+   "perGroup": 4,
+   "thing": "cookie",
+   "dealt": true,
+   "shadeable": true,
+   "counts": false,
+   "sentence": false
+  },
+  "plays": [
+   {
+    "id": "shade",
+    "line": "Tapping the things of one group, a fraction of a collection.",
+    "name": "shade",
+    "with": {
+     "part": 0,
+     "on": "on"
+    },
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,78 @@
+// classic - a Content Canvas 2.5.0 component, drawn and played by the old runtime itself, in a ccr slot (ruling K7).
+// The old runtime and stylesheet are vendor/content-canvas/runtime.js (copied unchanged by tools/classic-vendor.mjs);
+// they are evaluated once per page. The old component draws itself, in its own colours and motion, inside a
+// .cc-theme root that follows the board's theme.
+// Part: piece (the whole old component, figure).
+// Move: play { name, with, before } - the old interaction (api.interact(name, with)), after the interactions in before
+//       ([[name, args], ...]); it keeps the values it ends on.
+// Verb: tap - a learner act the old component raises (cc:act { interaction, args }) is passed on as
+//       { interaction, ...args }; when it is judged right (or no question is open) the interaction is played.
+
+import { code, sheet } from '../../vendor/content-canvas/runtime.js';
+
+export const css = `
+.ccr-classic{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.ccr-classic > .cc-theme{width:100%;height:100%;background:none}
+.ccr-classic .ccr-classic-host{width:100%;height:100%}
+`;
+
+function boot(doc) {
+  const w = doc.defaultView;
+  if (!doc.getElementById('ccr-classic-sheet')) {
+    const st = doc.createElement('style'); st.id = 'ccr-classic-sheet'; st.textContent = sheet; doc.head.append(st);
+  }
+  if (!w.ContentCanvas) new w.Function('window', code)(w);
+  return w.ContentCanvas;
+}
+
+export function draw(ctx) {
+  const doc = ctx.el.ownerDocument, CC = boot(doc), v = ctx.values;
+  const theme = ctx.h('div', { class: 'cc-theme', 'data-theme': ctx.theme === 'dark' ? 'dark' : 'light' });
+  const host = ctx.h('div', { class: 'ccr-classic-host' });
+  const wrap = ctx.h('div', { class: 'ccr-classic' });
+  theme.append(host); wrap.append(theme); ctx.el.append(wrap);
+  // follow the board's theme
+  const board = ctx.el.closest('[data-theme]');
+  if (board && doc.defaultView.MutationObserver) {
+    new doc.defaultView.MutationObserver(() => { theme.dataset.theme = board.dataset.theme === 'dark' ? 'dark' : 'light'; CC.setTheme && CC.setTheme(theme, theme.dataset.theme); })
+      .observe(board, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  if (CC.setTheme) CC.setTheme(theme, theme.dataset.theme);
+  // as the old demo pages do: keep only the values the old variant takes (a sample may carry others)
+  const spec = (CC.componentSpecs || {})[v.of] || {}, form = v.form || (spec.variants || [])[0];
+  const keep = (spec.variantValues || {})[form];
+  const given = v.with || {};
+  const config = { type: v.of, values: keep ? Object.fromEntries(Object.entries(given).filter(([k]) => keep.includes(k))) : { ...given } };
+  if (v.form) config.variant = v.form;
+  const dropped = keep ? Object.keys(given).filter((k) => !keep.includes(k)) : [];
+  if (dropped.length) host.dataset.dropped = dropped.join(' ');
+  if (v.state) config.state = v.state;
+  let api;
+  try { api = CC.createComponent(host, config); } catch (e) {
+    host.append(ctx.h('p', { class: 'ccr-classic-refused' }, ctx.text('Content Canvas 2.5.0 refused this piece: ' + e.message)));
+  }
+  ctx.part(host, { name: 'piece', kind: 'figure', look: 'figure' });
+
+  let last = null;
+  host.addEventListener('cc:act', (e) => {
+    const d = e.detail || {};
+    last = { interaction: d.interaction, args: d.args || {} };
+    const r = ctx.act('tap', { interaction: d.interaction, ...(d.args || {}) });
+    if (r == null && api) api.interact(last.interaction, last.args).catch(() => {});
+  });
+
+  return {
+    verbs: { tap: (dt = {}) => ({ value: dt, target: { part: 'piece', index: 0 } }) },
+    judged: ({ right }) => { if (right && api && last) return api.interact(last.interaction, last.args).catch(() => {}); },
+    candidates: (verb, answer) => (verb === 'tap' && answer ? [answer] : []),
+    moves: {
+      play: async (args = {}) => {
+        if (!api || !args.name) return;
+        if (CC.host) CC.host({ reducedMotion: !!ctx.reducedMotion });
+        // what the old sample plays first to make the state this interaction needs ([[name, args], ...])
+        for (const b of args.before || []) await api.interact(b[0], b[1] || {});
+        await api.interact(args.name, args.with || {});
+      },
+    },
+  };
+}

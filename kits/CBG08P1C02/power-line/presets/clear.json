@@ -1,0 +1,72 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-clear",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 7,
+   "plan": [
+    -6,
+    7
+   ],
+   "shown": [
+    -6,
+    5
+   ],
+   "arcs": [
+    {
+     "from": -3,
+     "to": -6,
+     "side": "left",
+     "label": "× 7^-3"
+    }
+   ],
+   "fans": [
+    {
+     "at": -6,
+     "side": "right",
+     "arms": [
+      {
+       "label": "{1/343} × {1/343}"
+      }
+     ]
+    }
+   ],
+   "markers": [
+    {
+     "id": "a",
+     "hue": "teal",
+     "at": -3
+    },
+    {
+     "id": "b",
+     "hue": "orange",
+     "at": -3
+    }
+   ],
+   "roles": [
+    [
+     -3,
+     "emphasis"
+    ],
+    [
+     -6,
+     "action"
+    ]
+   ]
+  },
+  "plays": [
+   {
+    "id": "clear",
+    "line": "The next question on the same line of powers.",
+    "name": "clear",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

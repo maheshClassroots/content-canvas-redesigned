@@ -1,0 +1,44 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-seat",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 7,
+   "plan": [
+    -4,
+    7
+   ],
+   "shown": [
+    -4,
+    7
+   ],
+   "markers": [
+    {
+     "id": "a",
+     "hue": "teal"
+    },
+    {
+     "id": "b",
+     "hue": "orange"
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "seat",
+    "line": "The tutor marks a power on its rung; two powers shown on one rung.",
+    "name": "seat",
+    "with": {
+     "marker": "a",
+     "at": 1
+    },
+    "before": []
+   }
+  ]
+ }
+}

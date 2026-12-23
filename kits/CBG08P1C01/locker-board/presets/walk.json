@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/locker-board",
+ "key": "locker-board-walk",
+ "band": "middle",
+ "holes": {
+  "claim": "The locker puzzle board.",
+  "of": "counting",
+  "form": "switches",
+  "with": {
+   "count": 100,
+   "counts": true,
+   "walked": 2
+  },
+  "plays": [
+   {
+    "id": "walk",
+    "line": "One person at a time touching every kth card (lockers, a sieve).",
+    "name": "walk",
+    "with": {
+     "person": 3
+    },
+    "before": []
+   }
+  ]
+ }
+}

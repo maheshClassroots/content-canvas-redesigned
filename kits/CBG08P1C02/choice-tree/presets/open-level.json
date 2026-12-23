@@ -1,0 +1,50 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/choice-tree",
+ "key": "choice-tree-open-level",
+ "band": "middle",
+ "holes": {
+  "claim": "Choices that multiply: the king's tree and Roxie's 7 × 2 × 3 grown a level at a time, and the fan of every cap to every dress and of digit to digit.",
+  "of": "structure",
+  "form": "choice-tree",
+  "with": {
+   "root": "Roxie",
+   "levels": [
+    {
+     "name": "dresses",
+     "n": 7,
+     "labels": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ]
+    },
+    {
+     "name": "hats",
+     "n": 2
+    },
+    {
+     "name": "shoes",
+     "n": 3
+    }
+   ],
+   "hues": [],
+   "open": 0,
+   "branchable": true,
+   "statement": ""
+  },
+  "plays": [
+   {
+    "id": "open-level",
+    "line": "Choices that multiply drawn as a tree, a whole level at a time (the counting principle).",
+    "name": "openLevel",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

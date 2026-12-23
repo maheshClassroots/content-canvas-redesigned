@@ -1,0 +1,36 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-fraction-chart",
+ "key": "books-fraction-chart-lay-on",
+ "band": "middle",
+ "holes": {
+  "claim": "The fraction chart of Books' Grade 4 fractions: rows of equal wholes, pieces named, a run laid on a run.",
+  "of": "fraction",
+  "form": "strip-stack",
+  "with": {
+   "rows": [
+    1,
+    2,
+    4
+   ],
+   "labels": "unit",
+   "rowHeight": 40
+  },
+  "plays": [
+   {
+    "id": "lay-on",
+    "line": "Are these pieces the same amount as that one: lay them on it; equal fractions on the chart (2/4 = 1/2); which share is bigger: lay one on the other from the same edge; the same on circles side by.",
+    "name": "layOn",
+    "with": {
+     "row": 2,
+     "from": 0,
+     "n": 2,
+     "toRow": 1,
+     "to": 0,
+     "toN": 1
+    },
+    "before": []
+   }
+  ]
+ }
+}

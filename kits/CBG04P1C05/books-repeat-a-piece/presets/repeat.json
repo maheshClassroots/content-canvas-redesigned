@@ -1,0 +1,33 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG04P1C05/books-repeat-a-piece",
+ "key": "books-repeat-a-piece-repeat",
+ "band": "middle",
+ "holes": {
+  "claim": "A known piece laid end to end until it makes the whole, each landing named.",
+  "of": "fraction",
+  "form": "strip-stack",
+  "with": {
+   "rows": [
+    1,
+    {
+     "d": 4,
+     "laid": 1
+    }
+   ],
+   "labels": "landing",
+   "outline": true
+  },
+  "plays": [
+   {
+    "id": "repeat",
+    "line": "N pieces of 1/n make one whole: the piece laid again and again; how many of this piece make the whole.",
+    "name": "repeat",
+    "with": {
+     "row": 1
+    },
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-fan",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    1,
+    8
+   ]
+  },
+  "plays": [
+   {
+    "id": "fan",
+    "line": "Two forms of one value meeting at its rung; a power and its value named at one rung.",
+    "name": "fan",
+    "with": {
+     "at": 5,
+     "side": "left",
+     "arms": [
+      {
+       "label": "4^8 ÷ 4^3",
+       "row": 6
+      }
+     ]
+    },
+    "before": []
+   }
+  ]
+ }
+}

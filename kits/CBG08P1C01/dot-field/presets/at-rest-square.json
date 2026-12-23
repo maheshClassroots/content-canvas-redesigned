@@ -1,0 +1,19 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/dot-field",
+ "key": "dot-field-at-rest-square",
+ "band": "middle",
+ "holes": {
+  "claim": "The dot square and dot triangle, and the turn of a whole figure.",
+  "of": "dot-field",
+  "form": "square",
+  "with": {
+   "n": 2,
+   "plan": 4,
+   "boxes": true,
+   "sum": true,
+   "squared": true
+  },
+  "plays": []
+ }
+}

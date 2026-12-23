@@ -1,0 +1,26 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/locker-board",
+ "key": "locker-board-set-to",
+ "band": "middle",
+ "holes": {
+  "claim": "The locker puzzle board.",
+  "of": "counting",
+  "form": "switches",
+  "with": {
+   "count": 100,
+   "counts": true
+  },
+  "plays": [
+   {
+    "id": "set-to",
+    "line": "Starting the board part way through the walk.",
+    "name": "setTo",
+    "with": {
+     "person": 30
+    },
+    "before": []
+   }
+  ]
+ }
+}

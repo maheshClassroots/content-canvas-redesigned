@@ -1,0 +1,29 @@
+{
+ "ccr": 1,
+ "widget": "kit:BOOKS/mo-03-area-square",
+ "key": "mo-03-area-square-cut-at",
+ "band": "middle",
+ "holes": {
+  "claim": "A unit square cut in columns for one fraction and rows for the other, the part shaded twice the product.",
+  "of": "figure",
+  "form": "cut-shape",
+  "with": {
+   "outline": "square"
+  },
+  "plays": [
+   {
+    "id": "cut-at",
+    "line": "Cutting a square into rows and columns for one fraction and then the other; cutting two wholes the other way to find a common unit.",
+    "name": "cutAt",
+    "with": {
+     "across": [
+      0.25,
+      0.5,
+      0.75
+     ]
+    },
+    "before": []
+   }
+  ]
+ }
+}

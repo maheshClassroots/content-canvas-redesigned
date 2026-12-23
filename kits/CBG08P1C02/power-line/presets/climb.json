@@ -1,0 +1,41 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-climb",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    0,
+    8
+   ],
+   "markers": [
+    {
+     "id": "m",
+     "hue": "teal",
+     "at": 0
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "climb",
+    "line": "A repeated jump of the same number of rungs; a power of a power as rungs climbed.",
+    "name": "climb",
+    "with": {
+     "marker": "m",
+     "to": 2
+    },
+    "before": []
+   }
+  ]
+ }
+}

@@ -377,7 +377,7 @@ async function libraryTests() {
     const tags = new Set(gcat.strands.flatMap((s) => s.tags));
     const grouped = new Set(gcat.basicGroups.flatMap((g) => g.components));
     const cardsAll = Object.values(lib.cards).filter((c) => !c.kit); // chapter kit pictures have their own checks (kits group)
-    const noStrand = cardsAll.filter((c) => c.tier === 'domain' && !((c.serves || {})['maths-model'] || []).some((x) => tags.has(x))).map((c) => bare(c.type));
+    const noStrand = cardsAll.filter((c) => c.tier === 'domain' && !c.bridge && !((c.serves || {})['maths-model'] || []).some((x) => tags.has(x))).map((c) => bare(c.type));
     const noGroup = cardsAll.filter((c) => c.tier === 'basic' && !grouped.has(bare(c.type))).map((c) => bare(c.type));
     const ids = [...cardsAll.map((c) => bare(c.type)), ...Object.values(lib.widgets).filter((w) => w.tier !== 'kit').map((w) => bare(w.widget))]; // kits: the guide's Chapter Kits page
     const missing = ids.filter((id) => !page.includes(`<span class="nametag" data-id="${id}">`));

@@ -1,0 +1,46 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/rectangle-board",
+ "key": "rectangle-board-reshape",
+ "band": "middle",
+ "holes": {
+  "claim": "Rectangles to 28 × 42 on one tile, resized from a corner or by the learner.",
+  "of": "area-model",
+  "form": "tile",
+  "with": {
+   "plan": [
+    [
+     4,
+     7
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     1,
+     28
+    ]
+   ],
+   "rows": 4,
+   "cols": 7,
+   "reshapable": true
+  },
+  "plays": [
+   {
+    "id": "reshape",
+    "line": "The learner sets the rows and columns of a rectangle by its corner.",
+    "name": "reshape",
+    "with": {
+     "rows": 2,
+     "cols": 14,
+     "from": [
+      4,
+      7
+     ]
+    },
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "ccr": 1,
+ "widget": "kit:BOOKS/mo-03-area-square",
+ "key": "mo-03-area-square-tint",
+ "band": "middle",
+ "holes": {
+  "claim": "A unit square cut in columns for one fraction and rows for the other, the part shaded twice the product.",
+  "of": "figure",
+  "form": "cut-shape",
+  "with": {
+   "outline": "square",
+   "across": [
+    0.3333,
+    0.6667
+   ],
+   "down": [
+    0.5
+   ]
+  },
+  "plays": [
+   {
+    "id": "tint",
+    "line": "One fraction of a square, then a fraction of that part; a fraction shown in its own hue beside another.",
+    "name": "tint",
+    "with": {
+     "pieces": [
+      0,
+      3
+     ],
+     "hue": "teal"
+    },
+    "before": []
+   }
+  ]
+ }
+}

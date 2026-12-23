@@ -1,0 +1,36 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-arc-between",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    1,
+    8
+   ]
+  },
+  "plays": [
+   {
+    "id": "arc-between",
+    "line": "Multiplying or dividing by the base as a step between rungs; a product or quotient read as rungs apart.",
+    "name": "arcBetween",
+    "with": {
+     "from": 8,
+     "to": 7,
+     "side": "left",
+     "label": "÷ 4"
+    },
+    "before": []
+   }
+  ]
+ }
+}

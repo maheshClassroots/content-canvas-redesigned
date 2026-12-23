@@ -1,0 +1,16 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/dot-field",
+ "key": "dot-field-at-rest-growing",
+ "band": "middle",
+ "holes": {
+  "claim": "The dot square and dot triangle, and the turn of a whole figure.",
+  "of": "dot-field",
+  "form": "growing",
+  "with": {
+   "shape": "dot-square",
+   "terms": 4
+  },
+  "plays": []
+ }
+}

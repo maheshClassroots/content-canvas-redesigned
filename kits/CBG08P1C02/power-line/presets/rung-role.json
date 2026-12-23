@@ -1,0 +1,34 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-rung-role",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    1,
+    8
+   ]
+  },
+  "plays": [
+   {
+    "id": "rung-role",
+    "line": "A rung named as given or found.",
+    "name": "rungRole",
+    "with": {
+     "at": 5,
+     "role": "action"
+    },
+    "before": []
+   }
+  ]
+ }
+}

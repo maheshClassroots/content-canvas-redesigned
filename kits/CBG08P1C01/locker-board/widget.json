@@ -1,0 +1,126 @@
+{
+ "widget": "CBG08P1C01/locker-board",
+ "tier": "kit",
+ "status": "lab",
+ "version": 1,
+ "from": "Content Canvas 2.5.0 chapter kit locker-board (G08P1C01ST1J4), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
+ "purpose": "The locker puzzle board.",
+ "notFor": [
+  "new work: build it in ccr"
+ ],
+ "aliases": [
+  "kit:locker-board"
+ ],
+ "holes": {
+  "claim": {
+   "means": "the one sentence the board shows",
+   "kind": "string",
+   "maxLength": 200
+  },
+  "title": {
+   "means": "a caption over the board",
+   "kind": "string",
+   "maxLength": 60,
+   "optional": true
+  },
+  "of": {
+   "means": "the old component type (Content Canvas 2.5.0)",
+   "kind": "string"
+  },
+  "form": {
+   "means": "its old variant",
+   "kind": "string"
+  },
+  "with": {
+   "means": "its old values, as Content Canvas 2.5.0 takes them",
+   "kind": "object"
+  },
+  "plays": {
+   "means": "the old interactions the app plays, in order: { id, line, name, with, before } each",
+   "kind": "list",
+   "max": 12,
+   "optional": true
+  }
+ },
+ "template": {
+  "ccr": 1,
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": {
+   "$hole": "claim"
+  },
+  "header": {
+   "$if": "title",
+   "caption": {
+    "$hole": "title"
+   }
+  },
+  "components": [
+   {
+    "id": "piece",
+    "slot": "v1",
+    "type": "classic",
+    "variant": "piece",
+    "role": "explanation",
+    "focus": true,
+    "values": {
+     "of": {
+      "$hole": "of"
+     },
+     "form": {
+      "$hole": "form"
+     },
+     "with": {
+      "$hole": "with"
+     }
+    }
+   }
+  ],
+  "steps": [
+   {
+    "$each": "plays",
+    "id": {
+     "$item": "id"
+    },
+    "by": "app",
+    "line": {
+     "$item": "line"
+    },
+    "do": [
+     {
+      "move": "play",
+      "target": {
+       "id": "piece"
+      },
+      "args": {
+       "name": {
+        "$item": "name"
+       },
+       "with": {
+        "$item": "with"
+       },
+       "before": {
+        "$item": "before"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "events": [],
+ "rules": [],
+ "fixed": [
+  "the old component draws and animates itself in the model slot, in Content Canvas 2.5.0 colours and motion"
+ ],
+ "gave": [
+  "counting · switches",
+  "counting · walk",
+  "counting · walkAll",
+  "counting · setTo",
+  "counting · showCounts",
+  "counting · showWho",
+  "counting · mark"
+ ]
+}

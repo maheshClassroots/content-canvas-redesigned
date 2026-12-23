@@ -1,0 +1,49 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/power-line",
+ "key": "power-line-drop",
+ "band": "middle",
+ "holes": {
+  "claim": "The vertical line of the powers of one base, planned so its negative side comes in below, with arcs, fans and markers the learner drags onto rungs.",
+  "of": "number-line",
+  "form": "power",
+  "with": {
+   "base": 4,
+   "plan": [
+    -2,
+    8
+   ],
+   "shown": [
+    1,
+    8
+   ],
+   "markers": [
+    {
+     "id": "a",
+     "hue": "teal",
+     "drag": true,
+     "name": "Marker for 65536"
+    },
+    {
+     "id": "b",
+     "hue": "orange",
+     "drag": true,
+     "name": "Marker for 64"
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "drop",
+    "line": "The learner places a power or a value on its rung.",
+    "name": "drop",
+    "with": {
+     "option": "a",
+     "target": 8,
+     "correct": true
+    },
+    "before": []
+   }
+  ]
+ }
+}

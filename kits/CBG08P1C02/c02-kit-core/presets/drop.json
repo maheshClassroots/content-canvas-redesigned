@@ -1,0 +1,36 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/c02-kit-core",
+ "key": "c02-kit-core-drop",
+ "band": "middle",
+ "holes": {
+  "claim": "A token drawn in a figure dragged onto its places with Canvas's own drag (ContentCanvas.bindDrag, shared with control drag-drop), one line of mathematics with raised exponents and stacked fractions.",
+  "of": "control",
+  "form": "drag-drop",
+  "with": {
+   "pointer": true,
+   "options": [
+    "3",
+    "7",
+    "9"
+   ],
+   "line": [
+    0,
+    10
+   ]
+  },
+  "plays": [
+   {
+    "id": "drop",
+    "line": "Sorting tokens into groups; placing a value where it belongs.",
+    "name": "drop",
+    "with": {
+     "option": "3",
+     "target": "3",
+     "correct": true
+    },
+    "before": []
+   }
+  ]
+ }
+}

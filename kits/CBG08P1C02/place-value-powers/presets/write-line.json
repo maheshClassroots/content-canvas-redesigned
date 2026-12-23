@@ -1,0 +1,56 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C02/place-value-powers",
+ "key": "place-value-powers-write-line",
+ "band": "middle",
+ "holes": {
+  "claim": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 10 arcs and the expanded form, and the same places stood.",
+  "of": "place-value",
+  "form": "chart",
+  "with": {
+   "places": [
+    4,
+    0
+   ],
+   "cards": [
+    {
+     "id": "a",
+     "digit": 4,
+     "at": 4
+    },
+    {
+     "id": "b",
+     "digit": 3,
+     "at": 3
+    },
+    {
+     "id": "c",
+     "digit": 2,
+     "at": 2
+    },
+    {
+     "id": "d",
+     "digit": 7,
+     "at": 1
+    },
+    {
+     "id": "e",
+     "digit": 0,
+     "at": 0
+    }
+   ]
+  },
+  "plays": [
+   {
+    "id": "write-line",
+    "line": "The expanded form a question gives, read back as a number.",
+    "name": "writeLine",
+    "with": {
+     "line": "found",
+     "text": "= 43270"
+    },
+    "before": []
+   }
+  ]
+ }
+}

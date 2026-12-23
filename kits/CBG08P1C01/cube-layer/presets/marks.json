@@ -1,0 +1,24 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/cube-layer",
+ "key": "cube-layer-marks",
+ "band": "middle",
+ "holes": {
+  "claim": "Unit cubes stacked by layers.",
+  "of": "figure",
+  "form": "cubes",
+  "with": {
+   "side": 3,
+   "layers": 3
+  },
+  "plays": [
+   {
+    "id": "marks",
+    "line": "Naming the edge of a cube on three edges.",
+    "name": "marks",
+    "with": {},
+    "before": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P2C01/hundred-grid",
+ "key": "hundred-grid-at-rest",
+ "band": "middle",
+ "holes": {
+  "claim": "The hundred grid (grid with hundred: true).",
+  "of": "fraction",
+  "form": "grid",
+  "with": {
+   "hundred": true,
+   "denominator": 100,
+   "numerator": 0,
+   "ruled": "none"
+  },
+  "plays": []
+ }
+}

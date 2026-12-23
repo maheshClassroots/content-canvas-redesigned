@@ -1,0 +1,28 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG08P1C01/locker-board",
+ "key": "locker-board-show-who",
+ "band": "middle",
+ "holes": {
+  "claim": "The locker puzzle board.",
+  "of": "counting",
+  "form": "switches",
+  "with": {
+   "count": 85,
+   "persons": 30,
+   "walked": 30,
+   "counts": true
+  },
+  "plays": [
+   {
+    "id": "show-who",
+    "line": "Asking who touched a card (its factors once everyone has walked).",
+    "name": "showWho",
+    "with": {
+     "card": 81
+    },
+    "before": []
+   }
+  ]
+ }
+}
