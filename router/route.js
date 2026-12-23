@@ -2,13 +2,15 @@
 // Pure and deterministic: no clock, no randomness, no I/O; key order in the need never matters.
 // Widget first; else candidates from the cards' serves, struck by gates, ordered by defaults
 // (rules order), then card order, then variant order. No numeric scores (D2).
+// Chapter kits (ruling K2): a kit widget that serves the need is the choice when it is the need's own chapter's;
+// otherwise kits are offered after the components (kits), or as the choice when no component serves.
 
 import { compile, refs } from '../runtime/expr.js';
 import { checkValue, paramDefs } from '../runtime/validate.js';
 import { bare } from '../runtime/lib.js';
 import { answerEntry, answerShape, numOf, checkAnswer } from '../runtime/resolve.js';
 
-const NEED = ['widget', 'object', 'model', 'visual', 'idea', 'asks', 'form', 'whole', 'given', 'numbers', 'grade', 'band', 'moment', 'key', 'text'];
+const NEED = ['widget', 'object', 'model', 'visual', 'idea', 'asks', 'form', 'whole', 'given', 'numbers', 'grade', 'band', 'moment', 'key', 'text', 'chapter'];
 const NEED_MEANS = {
   widget: 'a widget id (question-and-answer, ...): widget first', object: 'with widget: the model, "type.variant" or { type, variant, values }',
   model: 'a maths model the card serves (part-whole, number-line, equal-groups, ...)', visual: 'a visual model, or a component id (fraction.grid)',
@@ -16,6 +18,7 @@ const NEED_MEANS = {
   whole: 'round, ...', given: 'picture, ...', numbers: 'a list (["3/4"], [12, 3]) or an object by param name', grade: '1 to 10',
   band: 'early | middle | upper | senior', moment: 'introduce | model | try | check', key: 'the board key',
   text: 'a sentence about the need: fills the fields left out by keywords (router/rules.json text)',
+  chapter: "the chapter code (CBG07P1C03): that chapter's own kit widget comes first when one serves the need",
 };
 const FACETS = [['model', 'maths-model'], ['visual', 'visual-model'], ['idea', 'idea']];
 
@@ -326,6 +329,34 @@ function routeWidget(need, lib, band) {
   return { choice, why, skeleton, fill, optional, holes: Object.fromEntries(Object.entries(holes).map(([k, d]) => [k, d.means || d.kind])) };
 }
 
+// Kit widgets that serve every facet the need gives (their widget.json serves; a visual may also be the kit id).
+// Rebuilt kits before classic ones (ruling K7: the old look, larger applets), then id order.
+function kitCandidates(need, lib, facets) {
+  const out = [];
+  for (const w of Object.values(lib.widgets || {})) {
+    if (w.tier !== 'kit') continue;
+    const id = bare(w.widget), sv = w.serves || {};
+    const ok = facets.every(([k, facet]) => {
+      const want = bare(need[k]);
+      if (k === 'visual' && want === id) return true;
+      return Array.isArray(sv[facet]) && sv[facet].map(bare).includes(want);
+    });
+    if (!ok) continue;
+    const cl = ((w.template || {}).components || []).find((c) => bare(c.type || '') === 'classic');
+    out.push({ widget: `kit:${id}`, chapter: id.split('/')[0], classic: cl ? (cl.variant === 'page' ? 'page' : 'piece') : null, line: w.purpose });
+  }
+  return out.sort((a, b) => (!!a.classic - !!b.classic) || (a.widget < b.widget ? -1 : 1));
+}
+const CLASSIC_SAYS = {
+  piece: 'a classic kit: the old Content Canvas 2.5.0 look, and its applet carries the old runtime (about 2 MB more)',
+  page: 'a classic page kit: a content-kit teacher page, light only, not yet in an offline bundle',
+};
+function kitEntry(k, own) {
+  const why = [own ? `chapter ${k.chapter}'s own kit` : `from chapter ${k.chapter}`];
+  if (k.classic) why.push(CLASSIC_SAYS[k.classic]);
+  return { widget: k.widget, chapter: k.chapter, ...(k.classic ? { classic: k.classic } : {}), why: why.join('; '), line: k.line };
+}
+
 /** route(need, lib) -> choice or refusal. lib.rules is router/rules.json. */
 export function route(need, lib) {
   const rules = lib.rules || {};
@@ -351,10 +382,31 @@ export function route(need, lib) {
   const facets = FACETS.filter(([k]) => need[k] !== undefined);
   if (!facets.length) return refuse('the need names no model, visual or idea (or widget)', 'ask:need', { fields: ['widget', 'model', 'visual', 'idea'] });
 
+  const comp = routeComponents(need, lib, rules, band, scope, facets);
+  const kits = kitCandidates(need, lib, facets);
+  const ch = need.chapter ? String(need.chapter).toUpperCase() : null;
+  const own = ch ? kits.filter((k) => k.chapter === ch) : [];
+  const take = (k, rule, isOwn) => {
+    const r = routeWidget({ ...need, widget: k.widget }, lib, band);
+    if (r.refused) return null;
+    const rest = kits.filter((x) => x !== k).map((x) => kitEntry(x, x.chapter === ch));
+    const others = comp.refused ? [] : [`${comp.choice.type}.${comp.choice.variant}`, ...(comp.others || [])];
+    return { ...r, why: [rule, ...r.why.filter((x) => x !== 'rule:widget-first')], kit: kitEntry(k, isOwn), others, ...(rest.length ? { kits: rest } : {}) };
+  };
+  if (own.length) { const r = take(own[0], 'rule:kit-chapter-first', true); if (r) return r; }
+  if (comp.refused) {
+    for (const k of kits) { const r = take(k, 'rule:kit-other-chapter', false); if (r) return { ...r, ...(comp.refused.struck ? { struck: comp.refused.struck } : {}) }; }
+    return comp;
+  }
+  return kits.length ? { ...comp, kits: kits.map((k) => kitEntry(k, false)) } : comp;
+}
+
+// Components that serve the need: candidates from the cards' serves, struck by gates, ordered by defaults.
+function routeComponents(need, lib, rules, band, scope, facets) {
   // Candidates: every (type, variant) the given facets all match.
   const cands = [];
   for (const card of Object.values(lib.cards)) {
-    if (card.kit) continue; // chapter kits are named by a person, never routed
+    if (card.kit) continue; // a kit's own picture is reached through its kit widget (kitCandidates), never alone
     for (const [vid, variant] of Object.entries(card.variants || {})) {
       const ok = facets.every(([k, facet]) => {
         const want = bare(need[k]);

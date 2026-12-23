@@ -24,7 +24,7 @@ const line = (s) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); con
 
 /** registry(root) -> { about, chapters: { CODE: { title, curriculum, grade, thread, strand, widgets: { name: {...} } } } } */
 export function registry(root = ROOT) {
-  const out = { about: 'Chapter kits: widgets a person names for a chapter, never routed. Made by node bin/ccr.mjs kits from kits/<CHAPTER>/; do not edit by hand.', chapters: {} };
+  const out = { about: 'Chapter kits: widgets for a chapter, named by a person or found by route and find through their serves (ruling K2). Made by node bin/ccr.mjs kits from kits/<CHAPTER>/; do not edit by hand.', chapters: {} };
   for (const ch of dirs(path.join(root, 'kits'))) {
     const kf = path.join(root, 'kits', ch, 'kit.json');
     if (!has(kf)) continue;
@@ -38,7 +38,7 @@ export function registry(root = ROOT) {
       const presets = has(path.join(d, 'presets')) ? fs.readdirSync(path.join(d, 'presets')).filter((f) => f.endsWith('.json')).sort().map((f) => f.replace(/\.json$/, '')) : [];
       widgets[name] = {
         id: `kit:${ch}/${name}`, line: line(w.purpose), status: w.status, version: w.version,
-        holes: Object.keys(w.holes || {}), presets, picture: has(path.join(d, 'draw.js')),
+        holes: Object.keys(w.holes || {}), presets, picture: has(path.join(d, 'draw.js')), ...(w.serves ? { serves: w.serves } : {}),
         ...(w.from ? { from: w.from } : {}),
       };
     }
@@ -55,6 +55,7 @@ export const text = (root = ROOT) => JSON.stringify(registry(root), null, 2) + '
 /** checkKits(root) -> [problem]: every rule a kit folder keeps (ccr test runs it). */
 export function checkKits(root = ROOT) {
   const bad = [];
+  const sf = path.join(root, 'kits', 'serves.json'), SERVES = has(sf) ? json(sf).serves : null; // the kit widgets' serves, when the repo keeps them in one place
   const seen = new Map();
   for (const ch of dirs(path.join(root, 'kits'))) {
     const kf = path.join(root, 'kits', ch, 'kit.json');
@@ -83,13 +84,15 @@ export function checkKits(root = ROOT) {
       if (!['lab', 'core'].includes(w.status)) bad.push(`${at}/widget.json: status is "${w.status}", not lab or core`);
       if (!Number.isInteger(w.version) || w.version < 1) bad.push(`${at}/widget.json: version is not a whole number from 1 (raise it on every change after a ship)`);
       for (const f of ['purpose', 'holes', 'template']) if (w[f] === undefined) bad.push(`${at}/widget.json: no ${f}`);
+      if (!w.serves || !Object.values(w.serves).some((x) => Array.isArray(x) && x.length)) bad.push(`${at}/widget.json: no serves (maths-model, visual-model, idea: how route and find reach the kit, ruling K2)`);
+      if (SERVES && JSON.stringify(SERVES[id] || null) !== JSON.stringify(w.serves || null)) bad.push(`${at}/widget.json: serves differs from kits/serves.json (edit both, or rerun the kit generator)`);
       const card = has(path.join(d, 'card.json')), draw = has(path.join(d, 'draw.js'));
       if (card !== draw) bad.push(`${at}: card.json and draw.js come together (the kit's own picture)`);
       if (card) {
         const c = json(path.join(d, 'card.json'));
         if (c.type !== id) bad.push(`${at}/card.json: type is "${c.type}", not "${id}"`);
         if (c.kit !== ch) bad.push(`${at}/card.json: kit is "${c.kit}", not "${ch}"`);
-        if (Object.values(c.serves || {}).some((x) => (x || []).length)) bad.push(`${at}/card.json: serves must stay empty (kits are named, never routed)`);
+        if (Object.values(c.serves || {}).some((x) => (x || []).length)) bad.push(`${at}/card.json: serves must stay empty (a kit picture is reached through its kit widget, which carries the serves)`);
         if (Buffer.byteLength(fs.readFileSync(path.join(d, 'card.json'))) >= 5120) bad.push(`${at}/card.json: 5 KB or more`);
       }
       const pd = path.join(d, 'presets');

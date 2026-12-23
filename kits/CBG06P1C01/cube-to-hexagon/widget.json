@@ -5,6 +5,7 @@
   "version": 1,
   "from": "Content Canvas 2.5.0 chapter kit cube-to-hexagon (reference/kits/CBG06P1C01), absorbed 18 Dec 2026",
   "purpose": "A kit sequence on a cube seen from its corner: its shell lights by parts (corner, edges, faces), is summed, travels to a hexagon of dots, and is peeled to leave the cube before; the strip of cubes closes on n x n x n = the last cube + a hexagonal number.",
+  "serves": {"maths-model": ["cubes", "hexagonal-numbers"], "visual-model": ["isometric"], "idea": ["cube-is-sum-of-hexagons"]},
   "notFor": [
     "a growing picture of dots (use growing-picture)",
     "a solid's faces, edges and corners named (a board with figure)",

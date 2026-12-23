@@ -1,0 +1,33 @@
+{
+ "about": "What each chapter kit widget serves (maths-model, visual-model, idea), so route and find reach kits as they reach components (ruling K2). Tags follow the nearest ccr component's tags where one exists. The kit generators (tools/classic-kits.mjs, tools/classic-pages.mjs) copy these into widget.json; edit here, then run them, or edit a hand-made kit's widget.json and this file together. The kits test holds the two the same.",
+ "serves": {
+  "CBG06P1C01/figure-row": {"maths-model": ["sequence", "pattern"], "visual-model": ["strip", "figures"], "idea": ["growing-step"]},
+  "CBG06P1C01/picture-table": {"maths-model": ["sequence", "pattern"], "visual-model": ["strip", "table"], "idea": ["same-step"]},
+  "CBG06P1C01/virahanka-spiral": {"maths-model": ["sequence", "pattern"], "visual-model": ["squares", "spiral"], "idea": ["virahanka-numbers"]},
+  "CBG06P1C01/cube-to-hexagon": {"maths-model": ["cubes", "hexagonal-numbers"], "visual-model": ["isometric"], "idea": ["cube-is-sum-of-hexagons"]},
+  "CBG04P1C05/books-mo06": {"maths-model": ["equal-groups", "counting", "division"], "visual-model": ["collection"], "idea": ["sharing", "one-of-n-groups"]},
+  "CBG04P1C05/books-fraction-chart": {"maths-model": ["part-whole", "equivalent-fractions"], "visual-model": ["length"], "idea": ["lay-on"]},
+  "CBG04P1C05/books-repeat-a-piece": {"maths-model": ["part-whole", "measuring"], "visual-model": ["length"], "idea": ["repeat-a-unit"]},
+  "CBG08P1C01/locker-board": {"maths-model": ["factors", "square-numbers"], "visual-model": ["grid"], "idea": ["number-of-factors"]},
+  "CBG08P1C01/rectangle-board": {"maths-model": ["area", "factors", "square-numbers"], "visual-model": ["array", "area-model"], "idea": ["rectangles-of-n"]},
+  "CBG08P1C01/dot-field": {"maths-model": ["square-numbers", "triangular-numbers", "pattern"], "visual-model": ["dots"], "idea": ["odd-numbers-make-squares"]},
+  "CBG08P1C01/cube-layer": {"maths-model": ["cubes", "volume"], "visual-model": ["isometric"], "idea": ["layer-by-layer"]},
+  "CBG08P1C02/choice-tree": {"maths-model": ["outcomes", "powers"], "visual-model": ["tree"], "idea": ["counting-outcomes"]},
+  "CBG08P1C02/power-line": {"maths-model": ["powers", "exponents"], "visual-model": ["line"], "idea": ["times-base"]},
+  "CBG08P1C02/c02-kit-core": {"maths-model": ["number-line"], "visual-model": ["line"], "idea": ["drop"]},
+  "CBG08P1C02/place-value-powers": {"maths-model": ["place-value", "powers", "large-numbers"], "visual-model": ["place-value-chart"], "idea": ["expanded-form"]},
+  "CBG08P1C02/working-boards": {"maths-model": ["working", "powers"], "visual-model": ["working"], "idea": ["one-change-per-line"]},
+  "CBG08P2C01/hundred-grid": {"maths-model": ["percentages", "part-whole", "decimals"], "visual-model": ["area", "grid"], "idea": ["per-hundred"]},
+  "BOOKS/mo-03-area-square": {"maths-model": ["fraction-multiplication", "part-whole"], "visual-model": ["area"], "idea": ["fraction-of-a-fraction"]},
+  "BOOKS/mo-11-common-unit-grid": {"maths-model": ["part-whole", "equivalent-fractions"], "visual-model": ["area"], "idea": ["common-unit"]},
+  "BOOKS/mo-12-hundred-grid": {"maths-model": ["decimals", "percentages", "part-whole"], "visual-model": ["area", "grid"], "idea": ["per-hundred"]},
+  "CBG07P1C03/column": {"maths-model": ["column", "decimals", "addition", "subtraction"], "visual-model": ["working"], "idea": ["carry", "borrow"]},
+  "CBG07P1C03/place": {"maths-model": ["place-value", "decimals"], "visual-model": ["place-value-chart"], "idea": ["expanded-form"]},
+  "CBG07P1C03/run-row": {"maths-model": ["sequence", "decimals"], "visual-model": ["strip"], "idea": ["same-step"]},
+  "CBG07P1C03/between": {"maths-model": ["decimals", "number-line"], "visual-model": ["line"], "idea": ["between-wholes"]},
+  "CBG07P1C03/lands": {"maths-model": ["decimals", "number-line", "estimation"], "visual-model": ["line"], "idea": ["where-it-lands"]},
+  "CBG07P2C04/point-line": {"maths-model": ["decimals", "place-value"], "visual-model": ["place-value-chart"], "idea": ["times-ten"]},
+  "CBG07P2C04/lines-of-working": {"maths-model": ["decimal-multiplication", "working"], "visual-model": ["working"], "idea": ["count-places"]},
+  "CBG07P2C04/long-division-approach-2": {"maths-model": ["long-division", "decimals"], "visual-model": ["working"], "idea": ["sharing"]}
+ }
+}

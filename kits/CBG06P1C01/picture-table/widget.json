@@ -5,6 +5,7 @@
   "version": 1,
   "from": "Content Canvas 2.5.0 chapter kit picture-table (reference/kits/CBG06P1C01), rebuilt 22 Dec 2026 from its rendered steps",
   "purpose": "The book's Table 1: every number sequence has a picture. Row by row the pictures, their numbers, then the name; or one row comes forward, grows picture by picture with its new part in gold, and its numbers go onto a strip with the steps between them.",
+  "serves": {"maths-model": ["sequence", "pattern"], "visual-model": ["strip", "table"], "idea": ["same-step"]},
   "notFor": [
     "one growing picture counted, step by step (use growing-picture)",
     "one sequence's terms and steps alone (use sequence-strip)"

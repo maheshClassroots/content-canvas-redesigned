@@ -170,7 +170,7 @@ export function pointer(lib) {
     grammar: 'tint = read-only; border + edge = tappable; solid face + deep edge = do this now; gold ring = look now (one); verdict border + badge = judged; grey = not available',
     design: 'canvas://design/{plan|layout|elements|states|colour}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
     widgets, components,
-    ...(Object.keys(kits).length ? { kits: { how: 'Chapter kits: named by a person, never routed. find { kind: "widget", tier: "kit" }; schema kit:<CHAPTER>/<name>; read kits/registry.json.', chapters: kits } } : {}),
+    ...(Object.keys(kits).length ? { kits: { how: 'Chapter kits: name one (widget kit:<CHAPTER>/<name>) and it is the choice; route { ..., chapter } puts that chapter\'s serving kit first, and lists fitting kits from other chapters in kits; find { q } searches kits by idea. A classic kit says so (old look, larger applet). schema kit:<CHAPTER>/<name>; read kits/registry.json.', chapters: kits } } : {}),
     layout: lib.layout ? { frames: Object.keys(lib.layout.frames || {}), flows: Object.keys(lib.layout.flows || {}), slots: 'header, footer, v1-v4, e1-e4, c1-c4, relation', kinds: Object.keys(lib.layout.kinds || {}), presets: Object.keys(lib.presets || {}), read: 'canvas://base/layout' } : undefined,
   };
 }

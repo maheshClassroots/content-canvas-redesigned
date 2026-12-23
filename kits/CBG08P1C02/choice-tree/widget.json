@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit choice-tree (G08P1C02ST1J5), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "Choices that multiply: the king's tree and Roxie's 7 × 2 × 3 grown a level at a time, and the fan of every cap to every dress and of digit to digit.",
+ "serves": {
+  "maths-model": [
+   "outcomes",
+   "powers"
+  ],
+  "visual-model": [
+   "tree"
+  ],
+  "idea": [
+   "counting-outcomes"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

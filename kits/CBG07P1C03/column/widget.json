@@ -5,6 +5,21 @@
  "version": 1,
  "from": "content-kit G07P1C03/column (Column add and subtract), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "Write decimals one under the other, decimal under decimal, then work each place from the right. Carry when a place reaches ten; borrow when there is not enough to take away.",
+ "serves": {
+  "maths-model": [
+   "column",
+   "decimals",
+   "addition",
+   "subtraction"
+  ],
+  "visual-model": [
+   "working"
+  ],
+  "idea": [
+   "carry",
+   "borrow"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

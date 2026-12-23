@@ -5,6 +5,19 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit place-value-powers (G08P1C02ST4J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "The strip of places of GP p.30 (10^4 to 10^-3, the point in the gap after the ones, each place its hue) with digits dragged in, x 10 and / 10 arcs and the expanded form, and the same places stood upright as the table of powers of ten (ST3J2 n4); realises ask:place-value-chart.",
+ "serves": {
+  "maths-model": [
+   "place-value",
+   "powers",
+   "large-numbers"
+  ],
+  "visual-model": [
+   "place-value-chart"
+  ],
+  "idea": [
+   "expanded-form"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

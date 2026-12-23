@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit working boards (G08P1C02ST4J2), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "Colour-anchored working lines for powers, centred as they grow, and the decimal point the learner drags along the digits.",
+ "serves": {
+  "maths-model": [
+   "working",
+   "powers"
+  ],
+  "visual-model": [
+   "working"
+  ],
+  "idea": [
+   "one-change-per-line"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

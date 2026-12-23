@@ -5,6 +5,18 @@
  "version": 1,
  "from": "content-kit G07P1C03/place (Place value table), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "Put a decimal's digits in their places, read what each digit is worth, and line two decimals up by the decimal, filling empty decimal places with 0.",
+ "serves": {
+  "maths-model": [
+   "place-value",
+   "decimals"
+  ],
+  "visual-model": [
+   "place-value-chart"
+  ],
+  "idea": [
+   "expanded-form"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

@@ -5,6 +5,20 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit rectangle-board (G08P1C01ST2J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "Rectangles to 28 × 42 on one tile, resized from a corner or by the learner.",
+ "serves": {
+  "maths-model": [
+   "area",
+   "factors",
+   "square-numbers"
+  ],
+  "visual-model": [
+   "array",
+   "area-model"
+  ],
+  "idea": [
+   "rectangles-of-n"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

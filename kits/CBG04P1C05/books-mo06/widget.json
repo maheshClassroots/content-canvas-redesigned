@@ -5,6 +5,20 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit books-mo06 (MO-06), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "A collection in equal groups: things drawn as themselves (kit icons), scattered, in their own rows or in printed holders, dealt in columns or ringed in place, holders checked, dots joined, each thing tapped and shaded.",
+ "serves": {
+  "maths-model": [
+   "equal-groups",
+   "counting",
+   "division"
+  ],
+  "visual-model": [
+   "collection"
+  ],
+  "idea": [
+   "sharing",
+   "one-of-n-groups"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

@@ -1,6 +1,7 @@
 {
   "widget": "CBTEST01/ring-row", "tier": "kit", "status": "lab", "version": 1,
   "purpose": "A row of rings that enters while the tutor says one line.",
+  "serves": { "maths-model": ["counting"], "visual-model": ["rings"], "idea": ["ring-count"] },
   "holes": {
     "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
     "n": { "means": "how many rings", "kind": "integer", "min": 1, "max": 6 },

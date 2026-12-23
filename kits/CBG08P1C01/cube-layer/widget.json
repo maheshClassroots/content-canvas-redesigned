@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit cube-layer (G08P1C01ST6J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "Unit cubes stacked by layers.",
+ "serves": {
+  "maths-model": [
+   "cubes",
+   "volume"
+  ],
+  "visual-model": [
+   "isometric"
+  ],
+  "idea": [
+   "layer-by-layer"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

@@ -5,6 +5,18 @@
  "version": 1,
  "from": "content-kit G07P2C04/lines-of-working (Lines of working), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "Multiplying decimals worked line by line on the point line's board: multiply as whole numbers and count the places, or go through fractions; pair 2s and 5s to see whether a fraction's decimal ends; estimate first to check where the point goes.",
+ "serves": {
+  "maths-model": [
+   "decimal-multiplication",
+   "working"
+  ],
+  "visual-model": [
+   "working"
+  ],
+  "idea": [
+   "count-places"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

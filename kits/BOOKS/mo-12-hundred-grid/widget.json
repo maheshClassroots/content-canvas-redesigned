@@ -5,6 +5,20 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit MO-12 hundred grid (MO-12), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "A whole cut into tenths, then hundredths, the tenths and the hundredths of a decimal each in its own hue.",
+ "serves": {
+  "maths-model": [
+   "decimals",
+   "percentages",
+   "part-whole"
+  ],
+  "visual-model": [
+   "area",
+   "grid"
+  ],
+  "idea": [
+   "per-hundred"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

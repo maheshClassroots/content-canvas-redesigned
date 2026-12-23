@@ -9,6 +9,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.resolve(process.argv[2] || path.join(ROOT, '../../buildjouney_new/content-kit'));
 const V = path.join(ROOT, 'vendor/content-kit');
+const SERVES = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/serves.json'), 'utf8')).serves; // what each kit widget serves (ruling K2)
 const write = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, 1) + '\n'); };
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '.');
 const times = (t) => String(t).replace(/(\d)\s*x\s*(\d)/g, '$1 × $2').replace(/(\d)\s+-\s+(\d)/g, '$1 − $2').replace(/\s+/g, ' ').trim();
@@ -55,7 +56,7 @@ for (const ch of fs.readdirSync(V).filter((d) => /^G\d\d/.test(d))) {
     write(path.join(ROOT, 'kits', code, name, 'widget.json'), {
       widget: `${code}/${name}`, tier: 'kit', status: 'lab', version: 1,
       from: `content-kit ${ch}/${c.id} (${c.title}), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026`,
-      purpose, notFor: ['new work: build it in ccr'], aliases: [`kit:${ch.toLowerCase()}-${c.id}`],
+      purpose, serves: SERVES[`${code}/${name}`] || {}, notFor: ['new work: build it in ccr'], aliases: [`kit:${ch.toLowerCase()}-${c.id}`],
       holes: HOLES, template: TEMPLATE, events: [], rules: [],
       fixed: ["the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"],
       libs: c.lib || [],

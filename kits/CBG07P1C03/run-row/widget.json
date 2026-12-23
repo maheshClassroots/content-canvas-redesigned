@@ -5,6 +5,18 @@
  "version": 1,
  "from": "content-kit G07P1C03/run-row (Run of numbers), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "A row of numbers that changes by the same amount each time, or by two changes taking turns. Find the change between neighbours, then use it to keep the run going.",
+ "serves": {
+  "maths-model": [
+   "sequence",
+   "decimals"
+  ],
+  "visual-model": [
+   "strip"
+  ],
+  "idea": [
+   "same-step"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

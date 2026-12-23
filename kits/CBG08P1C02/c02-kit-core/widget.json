@@ -5,6 +5,17 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit c02-kit-core (G08P1C02ST3J1), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "A token drawn in a figure dragged onto its places with Canvas's own drag (ContentCanvas.bindDrag, shared with control drag-drop), one line of mathematics with raised exponents and stacked fractions (svgMath, svgFraction), the arc between two points (svgArc), the token reader (token) and reduced motion (reduced).",
+ "serves": {
+  "maths-model": [
+   "number-line"
+  ],
+  "visual-model": [
+   "line"
+  ],
+  "idea": [
+   "drop"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

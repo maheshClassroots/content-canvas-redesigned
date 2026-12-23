@@ -5,6 +5,18 @@
  "version": 1,
  "from": "content-kit G07P2C04/long-division-approach-2 (Long division approach 2), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "The written long division on the left; on the right the number written out by place, 1 Thousand + 3 Hundreds + 2 Tens + 5 Ones, each place shared into the groups and each group's share named in its band. What is left is seen as the next place and carried on.",
+ "serves": {
+  "maths-model": [
+   "long-division",
+   "decimals"
+  ],
+  "visual-model": [
+   "working"
+  ],
+  "idea": [
+   "sharing"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

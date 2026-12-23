@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit books repeat a piece (MO-08), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "A known piece laid end to end until it makes the whole, each landing named.",
+ "serves": {
+  "maths-model": [
+   "part-whole",
+   "measuring"
+  ],
+  "visual-model": [
+   "length"
+  ],
+  "idea": [
+   "repeat-a-unit"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

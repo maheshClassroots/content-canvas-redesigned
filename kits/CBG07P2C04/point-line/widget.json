@@ -5,6 +5,18 @@
  "version": 1,
  "from": "content-kit G07P2C04/point-line (Point line: the point hops), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "The digits stay where they are and the point hops: left to divide, right to multiply, one place for each zero in 10, 100, 1000 or 10000. Each hop is counted, empty places fill with 0, and the answer goes up into the problem line.",
+ "serves": {
+  "maths-model": [
+   "decimals",
+   "place-value"
+  ],
+  "visual-model": [
+   "place-value-chart"
+  ],
+  "idea": [
+   "times-ten"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

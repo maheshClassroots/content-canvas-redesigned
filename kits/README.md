@@ -1,7 +1,9 @@
 # Chapter kits
 
-A chapter kit is a folder of widgets that a person names for one chapter: "use CBG06P1C01 virahanka-spiral".
-Kits are never picked by the router. Rulings K1-K6 in `spec/rulings.md`. The whole workflow (using a kit
+A chapter kit is a folder of widgets for one chapter. A person may name one ("use CBG06P1C01 virahanka-spiral"),
+and an agent may find one: each kit widget carries `serves` (kept in `kits/serves.json`), so `route` offers it (first
+when the need's `chapter` is the kit's, else after the components, labelled with its chapter) and `find { q }` searches
+it by idea. Rulings K1-K7 in `spec/rulings.md`. The whole workflow (using a kit
 in a journey, growing the library chapter by chapter) is in [HANDOFF.md](../HANDOFF.md#chapter-kits).
 
 ```

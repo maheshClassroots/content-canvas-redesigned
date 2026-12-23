@@ -5,6 +5,19 @@
  "version": 1,
  "from": "content-kit G07P1C03/lands (Where it lands), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "Before or after working a sum or difference, find the smallest and the biggest it can be from the whole numbers on each side. The answer must land between them, so a slip shows at once.",
+ "serves": {
+  "maths-model": [
+   "decimals",
+   "number-line",
+   "estimation"
+  ],
+  "visual-model": [
+   "line"
+  ],
+  "idea": [
+   "where-it-lands"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

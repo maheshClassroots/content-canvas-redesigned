@@ -2,6 +2,7 @@
   "widget": "CBG06P1C01/virahanka-spiral", "tier": "kit", "status": "lab", "version": 1,
   "from": "Content Canvas 2.5.0 chapter kit virahanka-spiral (reference/kits/CBG06P1C01, ST1J1 p.3), rebuilt 22 Dec 2026 from its rendered steps",
   "purpose": "Virahanka's numbers as squares: each new square's side is the sum of the two before, laid on the long side; a quarter circle in each makes the spiral; then each side is shown as a sum, and the numbers close in their strip.",
+  "serves": {"maths-model": ["sequence", "pattern"], "visual-model": ["squares", "spiral"], "idea": ["virahanka-numbers"]},
   "notFor": ["the numbers on a strip alone (use sequence-strip)", "a growing picture of dots (use growing-picture)"],
   "aliases": ["kit:virahanka-spiral"],
   "holes": {

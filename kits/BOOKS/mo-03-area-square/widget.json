@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit MO-03 area square (MO-03), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "A unit square cut in columns for one fraction and rows for the other, the part shaded twice the product.",
+ "serves": {
+  "maths-model": [
+   "fraction-multiplication",
+   "part-whole"
+  ],
+  "visual-model": [
+   "area"
+  ],
+  "idea": [
+   "fraction-of-a-fraction"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

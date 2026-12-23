@@ -17,6 +17,7 @@ const SKIP = new Set(['CBG06P1C01']);
 const kebab = (s) => String(s).replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sentence = (s) => { const t = String(s || '').trim(); return t ? t[0].toUpperCase() + t.slice(1).replace(/[.;:]?$/, '.') : ''; };
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '.');
+const SERVES = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/serves.json'), 'utf8')).serves; // what each kit widget serves (ruling K2)
 const write = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, 1) + '\n'); };
 
 // a sample for a variant: the first interaction on that variant that carries one
@@ -90,7 +91,7 @@ for (const ch of chapters) {
     write(path.join(dir, name, 'widget.json'), {
       widget: `${ch.code}/${name}`, tier: 'kit', status: 'lab', version: 1,
       from: `Content Canvas 2.5.0 chapter kit ${c.kit} (${c.key}), brought in as it is on the classic component (${from}), 23 Dec 2026`,
-      purpose, notFor: ['new work: build it in ccr'], aliases: [`kit:${c.id}`],
+      purpose, serves: SERVES[`${ch.code}/${name}`] || {}, notFor: ['new work: build it in ccr'], aliases: [`kit:${c.id}`],
       holes: HOLES, template: TEMPLATE, events: [], rules: [],
       fixed: ['the old component draws and animates itself in the model slot, in Content Canvas 2.5.0 colours and motion'],
       gave: c.pieces.map((p) => p.gave),

@@ -53,6 +53,13 @@ const FIND_FACETS = ['model', 'visual', 'idea', 'info', 'tier', 'status', 'kind'
 const TIER_ORDER = ['widget', 'domain', 'basic', 'open', 'kit'];
 const STOP = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'to', 'for']);
 
+// A classic kit (ruling K7) says so: the old look and a larger applet, or a teacher page not yet bundled offline.
+function kitLook(w) {
+  const c = ((w.template || {}).components || []).find((x) => bare(x.type || '') === 'classic');
+  if (!c) return {};
+  return { classic: c.variant === 'page' ? 'page' : 'piece', note: c.variant === 'page' ? 'classic page kit: a content-kit teacher page, light only, not yet in an offline bundle' : 'classic kit: the old Content Canvas 2.5.0 look; its applet carries the old runtime (about 2 MB more)' };
+}
+
 export async function find(facets = {}, { root = ROOT } = {}) {
   const L = await load(root);
   const v = L.version;
@@ -80,7 +87,9 @@ export async function find(facets = {}, { root = ROOT } = {}) {
     if (facets.q) {
       // every word of q (hyphen and space the same; a, an, the, on, of, in, to, for skipped) is in the id, line or aliases
       const flat = (x) => String(x).toLowerCase().replace(/[-_:.]/g, ' ');
-      const hay = flat(`${it.id} ${it.line || ''} ${(s.aliases || []).join(' ')} ${Object.keys(s.variants || {}).join(' ')}`);
+      // a kit is also found by its holes and what it serves, so an agent can look one up by idea without the chapter code
+      const kitHay = it.tier === 'kit' ? ` ${Object.entries(s.holes || {}).map(([k, d]) => `${k} ${d.means || ''}`).join(' ')} ${Object.values(s.serves || {}).flat().join(' ')} ${s.from || ''}` : '';
+      const hay = flat(`${it.id} ${it.line || ''} ${(s.aliases || []).join(' ')} ${Object.keys(s.variants || {}).join(' ')}${kitHay}`);
       const words = flat(facets.q).split(/\s+/).filter((w) => w && !STOP.has(w));
       if (!words.length || !words.every((w) => hay.includes(w))) return false;
     }
@@ -92,7 +101,7 @@ export async function find(facets = {}, { root = ROOT } = {}) {
     .map((it) => ({ id: it.id, kind: it.kind, tier: it.tier, status: it.status, line: it.line,
       uri: `canvas://${it.kind === 'widget' ? 'widget' : 'card'}/${it.id}`,
       ...(it.kind === 'component' ? { variants: Object.keys(it.src.variants || {}) } : {}),
-      ...(it.tier === 'kit' ? { version: it.src.version, holes: Object.keys(it.src.holes || {}) } : {}) }));
+      ...(it.tier === 'kit' ? { version: it.src.version, holes: Object.keys(it.src.holes || {}), chapter: it.id.split('/')[0], ...kitLook(it.src) } : {}) }));
   return { version: v, count: results.length, results };
 }
 

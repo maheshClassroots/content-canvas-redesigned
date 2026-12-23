@@ -5,6 +5,18 @@
  "version": 1,
  "from": "Content Canvas 2.5.0 chapter kit books fraction chart (MO-07), brought in as it is on the classic component (content_canvas 2.5.0 591918b 2026-12-16), 23 Dec 2026",
  "purpose": "The fraction chart of Books' Grade 4 fractions: rows of equal wholes, pieces named, a run laid on a run.",
+ "serves": {
+  "maths-model": [
+   "part-whole",
+   "equivalent-fractions"
+  ],
+  "visual-model": [
+   "length"
+  ],
+  "idea": [
+   "lay-on"
+  ]
+ },
  "notFor": [
   "new work: build it in ccr"
  ],

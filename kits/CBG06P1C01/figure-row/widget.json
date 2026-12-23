@@ -5,6 +5,7 @@
   "version": 1,
   "from": "Content Canvas 2.5.0 chapter kit figure-row (reference/kits/CBG06P1C01), absorbed 22 Dec 2026",
   "purpose": "Each figure gives a number: a row of figures over the sequence strip, figure k over box k, each drawn or built up, its count travelling into its box and the step written on the arc. Polygons (sides = corners), complete graphs (the new point joins all before it), the Koch snowflake (each side becomes 4), copy and join (two copies of the last).",
+  "serves": {"maths-model": ["sequence", "pattern"], "visual-model": ["strip", "figures"], "idea": ["growing-step"]},
   "notFor": [
     "one picture that grows in place (use growing-picture)",
     "a number sequence with no figures (use sequence-strip)",

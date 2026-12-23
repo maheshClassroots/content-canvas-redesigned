@@ -79,7 +79,9 @@ Set the same `NODE_PATH` in the `ccr` MCP entry's shell line so `check` with `re
 | 6. One applet page | `bundle { specs, out }` | `ccr bundle spec.json --out a.html` |
 
 When the human names a chapter kit ("use CBG06P1C01 virahanka-spiral"), skip steps 1 and 2's
-routing: the kit is the choice. See **Chapter kits** below.
+routing: the kit is the choice. Otherwise give `route` the need's `chapter` (CBG07P1C03): that chapter's
+own kit that serves the need comes first; fitting kits from other chapters come back in `kits`. See
+**Chapter kits** below.
 
 Fix every error with the `fix` it gives. The prompts `build-board` and `build-phase` walk the same
 steps. Play the page in both themes (`?theme=dark`) before calling it done.
@@ -91,7 +93,7 @@ To look around: `node tools/serve.mjs`, then `/catalogue.html`, `/library.html`,
 
 A **chapter kit** is a set of ready-made boards for one chapter, kept in `kits/<CHAPTER>/`. Each kit
 widget has an id like `kit:CBG06P1C01/virahanka-spiral`, a version, holes to fill, and presets (the
-book's own numbers and lines). Kits are **named by a person and never picked by routing**. The rules
+book's own numbers and lines). Kits are **named by a person, or found**: each kit widget carries `serves` (kept in `kits/serves.json`); `route` with the need's `chapter` puts that chapter's kit first, lists kits from other chapters after the components (a classic kit, ruling K7, says it has the old look and a larger applet), and `find { q }` searches kits by idea (ruling K2). The rules
 are rulings K1-K6 in [spec/rulings.md](spec/rulings.md); the folder format is in
 [kits/README.md](kits/README.md); see them all at `/guide/kits.html`.
 

@@ -91,7 +91,7 @@ kits/<CHAPTER>/kit.json                     kit, title, curriculum, grade, threa
 kits/<CHAPTER>/<name>/widget.json           widget "<CHAPTER>/<name>", tier "kit", version 1, status "lab",
                                             purpose, holes, template, from (provenance)
 kits/<CHAPTER>/<name>/card.json + draw.js   only if needed: type "<CHAPTER>/<name>", kit "<CHAPTER>",
-                                            tier "domain", serves {} (kits are never routed)
+                                            tier "domain", serves {} (the kit widget carries the serves)
 kits/<CHAPTER>/<name>/presets/*.json        at least one; "widget": "kit:<CHAPTER>/<name>"
 kits/<CHAPTER>/presets/*.json               the chapter's boards on shared widgets
 ```
