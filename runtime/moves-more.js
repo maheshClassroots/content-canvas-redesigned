@@ -147,6 +147,19 @@ M.transform = {
 };
 // Draw: a stroke draws from its start through a mask (its own dashes kept); strike and reach draw ink overlays
 async function drawIn(el, ms, ease, r) {
+  // a group (an arc: its line, arrowhead and label) draws its stroked line from start to end; the rest of the
+  // group (the head, the label) arrives as the line reaches it. An empty mask would hide it all, then pop it in.
+  if (el.tagName === 'g') {
+    const kids = [...el.querySelectorAll('path,line,polyline,circle,ellipse,rect,polygon,text')];
+    const line = kids.find((n) => /^(path|line|polyline)$/.test(n.tagName) && getComputedStyle(n).fill === 'none' && getComputedStyle(n).stroke !== 'none');
+    if (line) {
+      const rest = kids.filter((n) => n !== line && !line.contains(n));
+      const late = rest.map((n) => { const x = n.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: Math.max(0, ms / r.pacing), fill: 'backwards' });
+        r.anims.add(x); if (r.fast) x.finish(); else if (r.paused) x.pause(); return x.finished.catch(() => null); });
+      await Promise.all([drawIn(line, ms, ease, r), ...late]);
+      return;
+    }
+  }
   const svg = el.ownerSVGElement, b = el.getBBox(), id = `ccr-d${Math.random().toString(36).slice(2, 8)}`;
   const defs = svg.querySelector(':scope>defs[data-ccr-motion]') || svg.insertBefore(mk('defs', '', { 'data-ccr-motion': 'defs' }, 1), svg.firstChild);
   const m = defs.appendChild(mk('mask', '', { id, maskUnits: 'userSpaceOnUse', x: b.x - 50, y: b.y - 50, width: b.width + 100, height: b.height + 100 }, 1));

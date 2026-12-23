@@ -312,6 +312,6 @@ async function work(ctx, want) {
     if (!src) return K.typeIn([m]);
     const a = box(src), b = box(m), sc = (ctx.el.offsetWidth ? box(ctx.el).width / ctx.el.offsetWidth : 1) || 1;
     K.sound('sound:whoosh');
-    return K.arrive(m, (a.left - b.left) / sc, (a.top - b.top) / sc, { lift: K.X('arcLift') / 2 });
+    return K.arrive(m, (a.left - b.left) / sc, (a.top - b.top) / sc, { lift: K.X('arcLift') });
   }));
 }

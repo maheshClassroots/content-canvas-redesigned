@@ -28,10 +28,12 @@ export function kit(ctx) {
     const d = Math.hypot(dx, dy) || 1;
     const back = Math.min(X('anticipate') || 6, d * 0.05) / d, over = 0.035;
     const cv = bezier(0.65, 0, 0.35, 1);
+    // the apex sits `lift` above the HIGHER end (the motion rule for an arc), not above the straight line between them
+    const L = lift ? lift + Math.sign(lift) * Math.abs(dy) / 2 : 0;
     const bump = (t, a, b) => (t <= a || t >= b ? 0 : Math.sin((Math.PI * (t - a)) / (b - a)) ** 2);
     const fr = [];
     for (let i = 0; i <= 40; i++) {
-      const t = i / 40, q = cv(t), p = q - back * bump(t, 0, 0.2) + over * bump(t, 0.62, 1), bend = 4 * q * (1 - q) * lift;
+      const t = i / 40, q = cv(t), p = q - back * bump(t, 0, 0.2) + over * bump(t, 0.62, 1), bend = 4 * q * (1 - q) * L;
       const k = away ? p : 1 - p; // away: from where it is drawn out to (dx, dy); else from (dx, dy) home
       fr.push({ translate: `${(dx * k).toFixed(2)}px ${(dy * k - bend).toFixed(2)}px`, opacity: t < 0.08 ? t / 0.08 * (1 - from) + from : 1, offset: t });
     }
@@ -79,26 +81,50 @@ export function kit(ctx) {
       return done(anim(el, [{ fill: from }, { fill: to }], { duration: D('enter'), delay, easing: E('move') }));
     },
     /** A number travels from one drawn element to another anywhere on the board (even another component's):
-     *  a copy in the board's own layer, looking like `look` (default: `to`), lands where `to` is drawn, then goes.
-     *  `to` is held hidden meanwhile (shown when the copy lands). */
-    async fly(from, to, { look = to, text, lift = X('arcLift') / 2 } = {}) {
+     *  a copy in the board's own layer travels AS IT IS (its own size and look) on an arc to where `to` is drawn;
+     *  only when it has arrived does it morph into the size and look of what replaces it (`look`, default `to`).
+     *  - to is the value itself (default): `to` is held hidden while the copy travels; on arrival the copy grows
+     *    into it and they cross-fade.
+     *  - wait: true: `to` is a space waiting for the value (a blank). It stays in view until the copy arrives,
+     *    then gives way as the copy grows to `look`'s size over it.
+     *  - handoff: true (with wait): the grown copy stays a beat and fades while the step brings `look` in
+     *    where it stands (enter form fade), so the value never leaves the box. */
+    async fly(from, to, { look = to, text, lift = X('arcLift'), wait: holdSpace = false, handoff = false } = {}) {
       if (reduced || !from || !to) return;
       const host = to.closest('.ccr-board') || document.body;
       const hb = host.getBoundingClientRect(), sc = host.offsetWidth ? hb.width / host.offsetWidth : 1;
-      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), cs = getComputedStyle(look);
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), cs = getComputedStyle(from), ls = getComputedStyle(look);
       const copy = document.createElement('div');
       copy.textContent = text ?? from.textContent;
-      for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor', 'borderRadius', 'padding', 'fontVariantNumeric']) copy.style[k] = cs[k];
-      Object.assign(copy.style, { position: 'absolute', margin: '0', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', zIndex: '3', pointerEvents: 'none',
-        width: `${b.width / sc}px`, height: `${b.height / sc}px`, left: `${(a.left + a.width / 2 - hb.left) / sc - b.width / sc / 2}px`, top: `${(a.top + a.height / 2 - hb.top) / sc - b.height / sc / 2}px` });
+      for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'fontVariantNumeric']) copy.style[k] = cs[k];
+      if (cs.color === 'rgba(0, 0, 0, 0)' || !from.textContent.trim()) copy.style.color = ls.color;
+      Object.assign(copy.style, { position: 'absolute', margin: '0', padding: '0', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', zIndex: '3', pointerEvents: 'none',
+        left: `${(a.left + a.width / 2 - hb.left) / sc}px`, top: `${(a.top + a.height / 2 - hb.top) / sc}px`, width: '0', height: '0', overflow: 'visible' });
       copy.dataset.ccrMotion = ''; copy.setAttribute('aria-hidden', 'true');
       host.append(copy);
-      const was = to.style.visibility; to.style.visibility = 'hidden';
+      const was = to.style.visibility;
+      if (!holdSpace) to.style.visibility = 'hidden';
       const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / sc, dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / sc;
       sound('sound:whoosh');
       await this.go(copy, dx, dy, { lift });
       sound('sound:drop');
+      // arrived: now it takes the size of what it becomes (and, where that is in view, its look by a cross-fade)
+      const k = (parseFloat(ls.fontSize) || 1) / (parseFloat(cs.fontSize) || 1), T = D('fast') + D('enter') / 2;
+      const grow = anim(copy, [{ scale: '1' }, { scale: String(k) }], { duration: T, easing: E('out'), fill: 'forwards' });
+      if (holdSpace) {
+        const gone = anim(to, [{ opacity: 1 }, { opacity: 0 }], { duration: T, easing: E('out'), fill: 'forwards' });
+        await Promise.all([done(grow), done(gone)]);
+        to.style.visibility = 'hidden'; if (gone) gone.cancel();
+        if (!handoff) { copy.remove(); to.style.visibility = was; return; }
+        // the step brings the value in where it stands now: the copy fades as it comes, then steps aside
+        const fade = anim(copy, [{ opacity: 1 }, { opacity: 0 }], { duration: D('enter'), easing: E('in'), fill: 'forwards' });
+        done(fade).then(() => { copy.remove(); to.style.visibility = was; });
+        return;
+      }
       to.style.visibility = was;
+      const show = anim(to, [{ opacity: 0 }, { opacity: 1 }], { duration: T, easing: E('out') });
+      const fade = anim(copy, [{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: T, easing: E('out'), fill: 'forwards' });
+      await Promise.all([done(grow), done(show), done(fade)]);
       copy.remove();
     },
     /** A copy of what was drawn, laid over the new drawing and faded away (what changed cross-fades; the rest holds). */

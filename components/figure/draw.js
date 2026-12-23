@@ -325,7 +325,7 @@ function boardMoves(ctx, v, n, hex) {
       const a = big.getBoundingClientRect(), b = blank.getBoundingClientRect();
       const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / sc, dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / sc;
       K.sound('sound:whoosh');
-      await K.go(fly, dx, dy, { lift: K.X('arcLift') / 2 });
+      await K.go(fly, dx, dy, { lift: K.X('arcLift') });
       K.sound('sound:drop');
       // it rests in the box while the box takes it (the step's enter), then goes
       K.done(K.anim(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: K.D('enter'), delay: K.D('fast'), fill: 'forwards' })).then(() => fly.remove());

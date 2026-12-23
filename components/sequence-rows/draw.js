@@ -136,7 +136,7 @@ function sums(ctx, v) {
         const src = ctx.el.querySelectorAll('.ccr-sr-chip')[i];
         const to = [...ctx.el.querySelectorAll('[data-hue="blue"] .ccr-sr-box')][i];
         K.sound('sound:whoosh');
-        if (src && to) { await K.fly(src, to, { look: to, text: String(totals[i]), lift: K.X('arcLift') / 3 }); await K.bounce(to); }
+        if (src && to) { await K.fly(src, to, { look: to, text: String(totals[i]) }); await K.bounce(to); }
       },
     },
     update(values) {

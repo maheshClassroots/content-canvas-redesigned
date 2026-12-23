@@ -362,7 +362,8 @@ export function draw(ctx) {
     if (K.reduced || !runEl) return;
     const up = (ctx.values.upto ?? -1), src = up > 0 ? run.tot[up] : run.terms[Math.max(0, up)];
     const to = blankEls[at] || boxes[at];
-    if (src && to) await K.fly(src, to, { look: src, lift: K.X('arcLift') / 3 });
+    // the total travels as it is, on an arc; the blank waits; on arrival it grows to the box's number and the step brings the term in
+    if (src && to) await K.fly(src, to, { look: boxes[at] || to, wait: !!blankEls[at], handoff: !!blankEls[at] });
   }
   /** close: the close's words after the running sum are written (= 5 times 5). */
   async function closeUp() {

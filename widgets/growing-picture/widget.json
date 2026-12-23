@@ -31,7 +31,7 @@
       {"id": "drop-1", "by": "app", "line": {"$hole": "start.drop"},
         "do": [ {"move": "highlight", "target": {"id": "pics", "part": "dot"}, "args": {"release": true}},
                 {"move": "drop", "target": {"id": "strip"}, "args": {"at": 0}},
-                {"together": [{"move": "exit", "target": {"id": "strip", "part": "blank", "index": 0}}, {"move": "enter", "target": {"id": "strip", "part": "term", "index": 0}}]},
+                {"together": [{"move": "exit", "target": {"id": "strip", "part": "blank", "index": 0}}, {"move": "enter", "target": {"id": "strip", "part": "term", "index": 0}, "args": {"form": "fade"}}]},
                 {"move": "highlight", "target": {"id": "strip", "part": "term", "index": 0}} ] },
       { "$each": "stages", "$group": [
         {"id": {"$item": "grow.id"}, "by": "app", "line": {"$item": "grow.line"},
@@ -48,7 +48,7 @@
         {"id": {"$item": "drop.id"}, "by": "app", "line": {"$item": "drop.line"},
           "do": [ {"move": "highlight", "target": {"id": "strip", "part": "run-term"}, "args": {"release": true}},
                   {"move": "drop", "target": {"id": "strip"}, "args": {"at": {"$item": "at"}}},
-                  {"together": [{"move": "exit", "target": {"id": "strip", "part": "blank", "index": {"$item": "at"}}}, {"move": "enter", "target": {"id": "strip", "part": "term", "index": {"$item": "at"}}}]},
+                  {"together": [{"move": "exit", "target": {"id": "strip", "part": "blank", "index": {"$item": "at"}}}, {"move": "enter", "target": {"id": "strip", "part": "term", "index": {"$item": "at"}}, "args": {"form": "fade"}}]},
                   {"move": "highlight", "target": {"id": "strip", "part": "term", "index": {"$item": "at"}}} ] } ] },
       {"id": "result", "by": "app", "line": {"$hole": "result"},
         "do": [ {"move": "highlight", "target": {"id": "strip", "part": "term"}, "args": {"release": true}},
