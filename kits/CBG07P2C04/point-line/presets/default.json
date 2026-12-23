@@ -1,0 +1,53 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P2C04/point-line",
+ "key": "point-line-default",
+ "band": "middle",
+ "holes": {
+  "claim": "× and ÷ by 10 to 10000, units, clearing a decimal divisor, the hidden number.",
+  "title": "Point line: the point hops",
+  "page": "G07P2C04/point-line",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The problem appears."
+   },
+   {
+    "id": "step-2",
+    "line": "The hidden point appears at the end."
+   },
+   {
+    "id": "step-3",
+    "line": "The number is copied down under the 1000."
+   },
+   {
+    "id": "step-4",
+    "line": "Zero 1 counted, the point hops 1 place left."
+   },
+   {
+    "id": "step-5",
+    "line": "Zero 2 counted, the point hops 1 place left."
+   },
+   {
+    "id": "step-6",
+    "line": "Zero 3 counted, the point hops 1 place left."
+   },
+   {
+    "id": "step-7",
+    "line": "The number settles: its zeros are written."
+   },
+   {
+    "id": "step-8",
+    "line": "Zeros and a point that do nothing leave."
+   },
+   {
+    "id": "step-9",
+    "line": "The answer forms in the problem line."
+   },
+   {
+    "id": "step-10",
+    "line": "The answer is framed."
+   }
+  ]
+ }
+}

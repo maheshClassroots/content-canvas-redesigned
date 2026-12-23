@@ -1,0 +1,45 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/place",
+ "key": "place-default",
+ "band": "middle",
+ "holes": {
+  "claim": "Put a decimal's digits in their places.",
+  "title": "Place value table",
+  "page": "G07P1C03/place",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The board is set out: Put 25.936 in the place value table. What is each digit worth?"
+   },
+   {
+    "id": "step-2",
+    "line": "25.936: 2 tens, 5 ones, 9 tenths, 3 hundredths and 6 thousandths."
+   },
+   {
+    "id": "step-3",
+    "line": "The 2 is in the tens place: 2 tens, worth 20."
+   },
+   {
+    "id": "step-4",
+    "line": "The 5 is in the ones place: 5 ones."
+   },
+   {
+    "id": "step-5",
+    "line": "The 9 is in the tenths place: 9 tenths, worth 0.9."
+   },
+   {
+    "id": "step-6",
+    "line": "The 3 is in the hundredths place: 3 hundredths, worth 0.03."
+   },
+   {
+    "id": "step-7",
+    "line": "The 6 is in the thousandths place: 6 thousandths, worth 0.006."
+   },
+   {
+    "id": "step-8",
+    "line": "So 25.936 = 20 + 5 + 0.9 + 0.03 + 0.006."
+   }
+  ]
+ }
+}

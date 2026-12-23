@@ -1,0 +1,41 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/column",
+ "key": "column-default",
+ "band": "middle",
+ "holes": {
+  "claim": "Add and take away decimals, place by place.",
+  "title": "Column add and subtract",
+  "page": "G07P1C03/column",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The board is set out: 4.6 + 1.85: write the numbers in columns, decimal under decimal."
+   },
+   {
+    "id": "step-2",
+    "line": "4.6 becomes 4.60: a 0 in each empty place, so both have 2 decimal places."
+   },
+   {
+    "id": "step-3",
+    "line": "Hundredths: 5 = 5."
+   },
+   {
+    "id": "step-4",
+    "line": "Tenths: 6 + 8 = 14. Write 4, carry 1 to the ones."
+   },
+   {
+    "id": "step-5",
+    "line": "Bring the decimal straight down into the answer."
+   },
+   {
+    "id": "step-6",
+    "line": "Ones: 4 + 1 + 1 = 6."
+   },
+   {
+    "id": "step-7",
+    "line": "So 4.6 + 1.85 = 6.45."
+   }
+  ]
+ }
+}

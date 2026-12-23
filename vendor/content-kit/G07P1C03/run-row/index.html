@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run of numbers - G07P1C03 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/column-kit/column-kit.css">
+<link rel="stylesheet" href="../../lib/sums-kit/sums-kit.css">
+<link rel="stylesheet" href="../shared/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Decimals (G07P1C03)</span><span class="sep">/</span><b>Run of numbers</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp" href="../column/"><b>Column add and subtract</b><span>Add and take away decimals, place by place</span></a>
+    <a class="comp" href="../place/"><b>Place value table</b><span>Put a decimal's digits in their places</span></a>
+    <a class="comp on" href="#"><b>Run of numbers</b><span>Keep a run going: add or take away the same amount</span></a>
+    <a class="comp" href="../between/"><b>Between</b><span>Which two whole numbers is it between?</span></a>
+    <a class="comp" href="../lands/"><b>Where it lands</b><span>Where a sum or difference lands</span></a>
+    
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Run of numbers</h1>
+      <p>A row of numbers that changes by the same amount each time, or by two changes taking turns. Find the change between neighbours, then use it to keep the run going.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="board" class="board-host cc-tokens" data-theme="light"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Next</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote" id="fillnote">Learners type or tap below the run. Try it yourself.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div class="frow"><span class="fl">Start at</span><input id="start" class="num" inputmode="decimal" aria-label="Start at" value="4.4"></div>
+          <div class="frow"><span class="fl">Change</span>
+            <div class="seg small" role="group" aria-label="First change" data-c="0"><button type="button" data-d="add" class="on">add</button><button type="button" data-d="take away">take away</button></div>
+            <input id="amt0" class="num sm" inputmode="decimal" aria-label="First change amount" value="0.4">
+          </div>
+          <label class="chk"><input type="checkbox" id="two"> A second change, taking turns</label>
+          <div class="frow" id="row1" hidden><span class="fl">Then</span>
+            <div class="seg small" role="group" aria-label="Second change" data-c="1"><button type="button" data-d="add">add</button><button type="button" data-d="take away" class="on">take away</button></div>
+            <input id="amt1" class="num sm" inputmode="decimal" aria-label="Second change amount" value="0.01">
+          </div>
+          <div class="frow"><span class="fl">Numbers shown</span><div class="stepper" data-k="shown"><button type="button" data-s="-1" aria-label="Fewer">-</button><b id="shown">4</b><button type="button" data-s="1" aria-label="More">+</button></div></div>
+          <div class="frow"><span class="fl">Empty places</span><div class="stepper" data-k="blanks"><button type="button" data-s="-1" aria-label="Fewer">-</button><b id="nblanks">2</b><button type="button" data-s="1" aria-label="More">+</button></div></div>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <div class="seg" role="group" aria-label="Scene" id="segScene">
+            <button type="button" data-v="plain" class="on">Plain cards</button><button type="button" data-v="train">Train</button><button type="button" data-v="river">River</button>
+          </div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="pPair" checked> Light up the pair being compared</label>
+          <label class="chk"><input type="checkbox" id="pHush"> Fade the rest while a column works</label>
+          <label class="chk" id="pFracL"><input type="checkbox" id="pFrac"> Write the numbers as fractions first</label>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div><p class="hint" id="hSteps" hidden></p>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy">
+            <button type="button" data-v="app" class="on">I show</button><button type="button" data-v="learner">Learners answer</button>
+          </div>
+          <div id="learnerParts" class="blanks" hidden>
+            <div class="bh">Which parts learners do</div>
+            <label class="chk"><input type="checkbox" id="bChange" checked> The change between neighbours</label>
+            <label class="chk"><input type="checkbox" id="bNext" checked> The next numbers</label>
+          </div>
+        </div>
+
+        <div class="grp row">
+          <label class="chk"><input type="checkbox" id="sound" checked> Sound</label>
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>Spotting a pattern in decimals: what is the change, and what comes next?</li>
+          <li>Two changes taking turns (add 0.9, take away 0.01) once one change is easy.</li>
+          <li>Fractions first: when learners meet the run as tenths before writing decimals.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>5.6 add 0.4 written as 5.10: the tenths added without carrying into the ones.</li>
+          <li>Reading a change one place out: 0.04 for 0.4.</li>
+          <li>Add for a run that goes down. More or less first, then by how much.</li>
+          <li>There are no minus signs: a change is said in words, add or take away.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li><b>Column add and subtract</b>: each change is worked as one column sum.</li>
+          <li><b>Between</b> after it: where the next number lands.</li>
+          <li>An add arrow sits above the run, a take away arrow below it.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/column-kit/column-kit.js"></script>
+<script src="../../lib/sums-kit/media/rive/rive.js"></script>
+<script src="../../lib/sums-kit/sums-kit.js"></script>
+<script src="../shared/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

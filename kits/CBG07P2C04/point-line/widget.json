@@ -1,0 +1,95 @@
+{
+ "widget": "CBG07P2C04/point-line",
+ "tier": "kit",
+ "status": "lab",
+ "version": 1,
+ "from": "content-kit G07P2C04/point-line (Point line: the point hops), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
+ "purpose": "The digits stay where they are and the point hops: left to divide, right to multiply, one place for each zero in 10, 100, 1000 or 10000. Each hop is counted, empty places fill with 0, and the answer goes up into the problem line.",
+ "notFor": [
+  "new work: build it in ccr"
+ ],
+ "aliases": [
+  "kit:g07p2c04-point-line"
+ ],
+ "holes": {
+  "claim": {
+   "means": "the one sentence the board shows",
+   "kind": "string",
+   "maxLength": 200
+  },
+  "title": {
+   "means": "a caption over the board",
+   "kind": "string",
+   "maxLength": 60,
+   "optional": true
+  },
+  "page": {
+   "means": "the content-kit teacher page under vendor/content-kit (<chapter>/<component>)",
+   "kind": "string"
+  },
+  "plays": {
+   "means": "the page's own steps, in order, each played with its Next: { id, line } each",
+   "kind": "list",
+   "max": 60
+  }
+ },
+ "template": {
+  "ccr": 1,
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": {
+   "$hole": "claim"
+  },
+  "header": {
+   "$if": "title",
+   "caption": {
+    "$hole": "title"
+   }
+  },
+  "components": [
+   {
+    "id": "piece",
+    "slot": "v1",
+    "type": "classic",
+    "variant": "page",
+    "role": "explanation",
+    "focus": true,
+    "values": {
+     "page": {
+      "$hole": "page"
+     }
+    }
+   }
+  ],
+  "steps": [
+   {
+    "$each": "plays",
+    "id": {
+     "$item": "id"
+    },
+    "by": "app",
+    "line": {
+     "$item": "line"
+    },
+    "do": [
+     {
+      "move": "next",
+      "target": {
+       "id": "piece"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "events": [],
+ "rules": [],
+ "fixed": [
+  "the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"
+ ],
+ "libs": [
+  "g07p2c04-kit",
+  "teacher-page"
+ ]
+}

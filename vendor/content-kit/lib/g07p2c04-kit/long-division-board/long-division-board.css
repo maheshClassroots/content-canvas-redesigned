@@ -1,0 +1,33 @@
+/* long-division-board.css v4 - Canvas tokens only (applet-canvas-09). Copy law: hyphens only.
+   Every rule is scoped under .ld-board so it outranks Canvas's own `.cc-figure text` (label size) on this board. */
+.ld-board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ld-board .ld-t { fill: var(--cc-ink); font-weight: var(--cc-w-control); font-variant-numeric: tabular-nums; }
+.ld-board .ld-t-title { font-size: var(--cc-title); }
+.ld-board .ld-t-body { font-size: var(--cc-body-size); }
+.ld-board .ld-t-label { font-size: var(--cc-label); fill: var(--cc-muted); }
+.ld-board .ld-t[data-hue], .ld-board .ld-t [data-hue], .ld-board .ld-name[data-hue] { fill: var(--cc-base); }
+.ld-board .ld-faint { fill: var(--cc-faint); }
+.ld-board .ld-t[data-state=muted] { fill: var(--cc-muted); }
+.ld-board .ld-t.ld-anchor { fill: none; }
+.ld-board .ld-rule { fill: none; stroke: var(--cc-ink); stroke-width: calc(var(--cc-border) * 2); }
+.ld-board .ld-tray { fill: none; stroke: var(--cc-line2); stroke-width: calc(var(--cc-border) * 2); stroke-dasharray: 6 5; }
+.ld-board .ld-group { fill: var(--cc-surface2); stroke: var(--cc-line); stroke-width: calc(var(--cc-border) * 1.5); }
+.ld-board .ld-band { fill: var(--cc-fill); }
+.ld-board .ld-chip { fill: var(--cc-base); stroke: var(--cc-edge); stroke-width: calc(var(--cc-border) * 1.5); }
+/* round 2 (2026-12-07): the dividend comes down grey and takes its place colours one by one */
+.ld-board .ld-t.ld-grey { fill: var(--cc-muted); }
+.ld-board .ld-t { transition: fill var(--cc-enter) var(--cc-ease-out); }
+/* round 3 (2026-12-07, Frame 77): white group cards, hollow counters after the point, the caption and quotient digits */
+.ld-board .ld-group { fill: var(--cc-surface); stroke: none; }
+.ld-board .ld-chip.ld-chip-hollow { fill: var(--cc-fill2); stroke: var(--cc-base); }
+.ld-board .ld-caption { font-weight: var(--cc-w-content); }
+/* round 4 (2026-12-07): place names 20% smaller; rings round the number in hand */
+.ld-board .ld-name { font-size: calc(var(--cc-label) * 0.8); }
+.ld-board .ld-ring { fill: var(--cc-highlight); stroke: none; }  /* round 5: golden surface highlight */
+/* round 5: the quotient digits a little smaller, to sit in their own white surfaces */
+.ld-board .ld-quot { font-size: calc(var(--cc-body-size) * 0.85); }
+/* round 6 (2026-12-08): solid counters have no edge (only the hollow ones after the point keep a ring);
+   a light dotted arrow as a digit comes down */
+.ld-board .ld-chip { stroke: none; }
+.ld-board .ld-down path { fill: none; stroke: var(--cc-base); stroke-opacity: 0.7; stroke-width: calc(var(--cc-border) * 2); stroke-linecap: round; stroke-linejoin: round; }
+.ld-board .ld-down .ld-down-shaft { stroke-dasharray: 2 4; }

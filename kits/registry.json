@@ -249,6 +249,160 @@
         }
       }
     },
+    "CBG07P1C03": {
+      "title": "A Peek Beyond the Point (CBSE Grade 7, posted kit)",
+      "curriculum": "cbse",
+      "grade": "G7",
+      "thread": "numbers",
+      "strand": "decimals",
+      "widgets": {
+        "column": {
+          "id": "kit:CBG07P1C03/column",
+          "line": "Write decimals one under the other, decimal under decimal, then work each place from the right",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P1C03/column (Column add and subtract), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "place": {
+          "id": "kit:CBG07P1C03/place",
+          "line": "Put a decimal's digits in their places, read what each digit is worth, and line two decimals up by the decimal, filling empty decimal places",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P1C03/place (Place value table), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "run-row": {
+          "id": "kit:CBG07P1C03/run-row",
+          "line": "A row of numbers that changes by the same amount each time, or by two changes taking turns",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P1C03/run-row (Run of numbers), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "between": {
+          "id": "kit:CBG07P1C03/between",
+          "line": "Which two whole numbers is a decimal between? The whole number part is the one below; the next whole number is the one above",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P1C03/between (Between), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "lands": {
+          "id": "kit:CBG07P1C03/lands",
+          "line": "Before or after working a sum or difference, find the smallest and the biggest it can be from the whole numbers on each side",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P1C03/lands (Where it lands), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        }
+      }
+    },
+    "CBG07P2C04": {
+      "title": "Another Peek Beyond the Point (CBSE Grade 7, posted kit)",
+      "curriculum": "cbse",
+      "grade": "G7",
+      "thread": "numbers",
+      "strand": "decimals",
+      "widgets": {
+        "point-line": {
+          "id": "kit:CBG07P2C04/point-line",
+          "line": "The digits stay where they are and the point hops",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P2C04/point-line (Point line: the point hops), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "lines-of-working": {
+          "id": "kit:CBG07P2C04/lines-of-working",
+          "line": "Multiplying decimals worked line by line on the point line's board",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P2C04/lines-of-working (Lines of working), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        },
+        "long-division-approach-2": {
+          "id": "kit:CBG07P2C04/long-division-approach-2",
+          "line": "The written long division on the left; on the right the number written out by place, 1 Thousand + 3 Hundreds + 2 Tens + 5 Ones, each place s",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "plays"
+          ],
+          "presets": [
+            "default"
+          ],
+          "picture": false,
+          "from": "content-kit G07P2C04/long-division-approach-2 (Long division approach 2), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026"
+        }
+      }
+    },
     "CBG08P1C01": {
       "title": "A Square and A Cube (CBSE Grade 8, numbers, exponents-and-roots)",
       "curriculum": "cbse",

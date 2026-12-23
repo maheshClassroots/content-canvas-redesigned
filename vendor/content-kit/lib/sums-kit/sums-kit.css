@@ -1,0 +1,188 @@
+/* sums-kit.css 0.19.2 (2026-12-08: soft engine smoke puffs; 0.16.0 number cards take the Canvas surface states); was 0.1.0 (2026-12-01, G07P1C03ST4J4) - look and layout of the run-and-between kit. Sits on column-kit.css (the .ck-o parts).
+ * Colours, sizes and times are Content Canvas tokens (--cc-*). The run row and the between row are plain ink; place colours only
+ * where ST4J1's column uses them. Spark is pink (hue 335, set out as hex). Hyphens only. Reduced motion: every transition is off. */
+.sk-board{--sk-spark:#c2255c;--sk-sparkfill:#fff0f6}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-svg{position:absolute;left:0;top:0;width:924px;height:520px;z-index:1;pointer-events:none;overflow:visible}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-card{display:flex;align-items:center;justify-content:center;background:var(--cc-surface);border:var(--cc-border) solid var(--cc-line2);border-radius:14px;   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+  box-shadow:0 2px 0 var(--cc-line2);font-weight:700;font-variant-numeric:tabular-nums;color:var(--cc-ink);z-index:3}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-card.sk-big{border-radius:18px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-slot{display:flex;align-items:center;justify-content:center;border:2px dashed var(--cc-line2);border-radius:14px;color:var(--cc-faint);font-weight:600;z-index:3}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-dim{opacity:.32}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.sk-lift{border:var(--cc-emphasis-stroke) solid var(--cc-base)!important;background:var(--cc-fill)!important;scale:1.06;z-index:5}   /* canvas-check: allow the kit's own scale moves (approved look, 14 Dec handoff) */
+.sk-pairband{background:var(--cc-fill);border:var(--cc-emphasis-stroke) solid var(--cc-base);border-radius:22px;opacity:.5;z-index:1}   /* canvas-check: allow the kit's own sizes, fades (approved look, 14 Dec handoff) */
+.sk-swapout{opacity:0}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.sk-tok{font-weight:700;font-variant-numeric:tabular-nums;color:var(--cc-ink);z-index:3}
+.sk-tok.sk-op{color:var(--cc-muted)}
+.sk-tok.sk-dots{color:var(--cc-muted);letter-spacing:.1em}
+.sk-chip{font-weight:700;font-variant-numeric:tabular-nums;color:var(--cc-ink);z-index:3}
+.sk-sep{width:3px;border-radius:2px;background:var(--cc-line2);z-index:2}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-lab{background:#fbfaf7;border-radius:10px;padding:1px 6px;font-weight:700;font-variant-numeric:tabular-nums;font-size:20px;color:var(--cc-text);z-index:4}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-lab.sk-sp{color:var(--sk-spark)}
+.sk-bar{background:var(--cc-ink)}
+.sk-arc{fill:none;stroke:var(--cc-base);stroke-width:3;stroke-dasharray:8 7;stroke-linecap:round;transition:stroke var(--cc-enter)}
+.sk-chev{fill:none;stroke:var(--cc-base);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--cc-enter)}
+.sk-sp .sk-arc,.sk-sp .sk-chev{stroke:var(--sk-spark)}
+.sk-slipcard{border:2px solid var(--cc-line2);z-index:1}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+/* the river */
+.sk-scene{overflow:hidden;z-index:0;pointer-events:none}
+.sk-actor{z-index:4;pointer-events:none}
+button.sk-stone{padding:0;border:0;background:transparent;cursor:pointer;display:block}
+.sk-sn{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:1em;font-weight:700;color:var(--cc-ink);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.sk-rm-on .ck-o,.ck-rm-on .sk-arc,.ck-rm-on .sk-chev{transition:none!important;animation:none!important}
+.sk-hide{visibility:hidden}
+.sk-lab .sk-w{display:inline-block}
+.sk-gap{border:var(--cc-emphasis-stroke) dashed rgba(255,255,255,.9);border-radius:var(--cc-r-circle);z-index:2;pointer-events:none}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-head{font-size:var(--cc-label);font-weight:700;color:var(--cc-muted);z-index:4}
+.sk-rule{height:3px;border-radius:2px;background:var(--cc-ink);z-index:4}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-o.sk-lab2{white-space:normal;text-align:center;width:68px;line-height:1.1;font-size:15px;padding:4px 3px;background:#f4f9ff;border:var(--cc-border) solid var(--cc-line2);border-radius:var(--cc-r-row);z-index:6}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-strip{background:rgba(16,60,110,.30);border-radius:18px;z-index:1;pointer-events:none}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+/* round 2 (2026-12-02, spine v3) */
+.sk-stonelift{scale:1.14;z-index:5;filter:drop-shadow(0 0 7px var(--cc-base))}   /* canvas-check: allow the kit's own sizes, tints, scale moves (approved look, 14 Dec handoff) */
+.sk-more{font-size:22px;font-weight:800;color:var(--cc-text);z-index:5;background:var(--cc-surface);border:2px solid var(--cc-base);border-radius:14px;padding:5px 12px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-spk .sk-sn{color:var(--sk-spark)}
+.sk-panel{background:rgba(255,255,255,.96);border:var(--cc-border) solid var(--cc-line2);border-radius:22px;z-index:1}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+/* the steps card (snap, steps and vault cards). Folded in from target-kit.css on 2026-12-16: that file was the old "closest to a target" kit,
+ * whose script is not in this kit; these are the only rules of it a page drew. Class names kept (tk-). Colours, radii, gaps and times are Canvas
+ * tokens (with the values these pages drew as backups: the G07P1C03 pages open no Canvas scope); the card's own sizes stay as drawn since 1 Dec, each line marked. Reduced motion: column kit's .ck-o * rule turns these transitions off. */
+.tk-vault{background:var(--cc-fill);border:0;border-radius:var(--cc-r-shape);display:flex;flex-direction:column;gap:var(--cc-gap-tight);white-space:normal;z-index:2;color:var(--cc-text);transition:opacity var(--cc-enter)}
+.tk-vault{width:460px;padding:18px 18px 14px}   /* canvas-check: allow the card's own width and padding (a page passes its width) */
+.tk-vault h3{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--cc-text)}   /* canvas-check: allow the card title's own size */
+.tk-vault.tk-locked .tk-step{opacity:.9}   /* canvas-check: allow locked steps settle back a touch; Canvas's muted is far fainter */
+.tk-vault.tk-locked h3::after{content:" - locked";font-weight:600;font-size:15px}   /* canvas-check: allow the tag's own size */
+.tk-step{display:flex;align-items:center;border:var(--cc-emphasis-stroke) solid transparent;color:var(--cc-ink);transition:background-color var(--cc-enter),border-color var(--cc-enter)}
+.tk-step{gap:12px;font-size:21px;line-height:1.2;padding:10px 12px;border-radius:14px}   /* canvas-check: allow a step line's own size, gap and corner */
+.tk-step b{flex:none;border-radius:var(--cc-r-circle);background:var(--cc-line);display:flex;align-items:center;justify-content:center}
+.tk-step b{width:32px;height:32px;font-size:17px}   /* canvas-check: allow the step number's own size */
+.tk-step.tk-lit{border-color:var(--cc-base);color:var(--cc-text)}
+.tk-step.tk-lit b{background:var(--cc-base);color:var(--cc-on-base)}
+.sk-snapcard,.sk-vaultcard{align-items:stretch}
+.tk-vault.sk-snapcard{background:var(--cc-fill);padding:22px 26px;gap:12px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-snapcard p{margin:0}
+.sk-sn1{font-size:22px;line-height:1.3;font-weight:600;color:var(--cc-text)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-sn2{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cc-ink);text-align:center}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.tk-vault.sk-vaultcard .tk-step{font-size:20px;align-items:flex-start}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-rm-on .sk-stonelift,.ck-rm-on .sk-more,.ck-rm-on .sk-panel{transition:none!important;animation:none!important}
+/* the train */
+.sk-col{flex-direction:column;gap:3px;line-height:1.05}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-card.sk-spkc{border-color:var(--sk-spark);color:var(--sk-spark);background:var(--sk-sparkfill)}
+.sk-car{border:2px solid #2b2f3a;background:#ffe8b3;box-shadow:none;position:absolute;font-weight:800}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-car::before,.sk-car::after{content:'';position:absolute;bottom:-9px;width:16px;height:16px;border-radius:var(--cc-r-circle);background:var(--cc-body);border:2px solid #2b2f3a;box-sizing:border-box}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-car::before{left:12px}.sk-car::after{right:12px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-slot.sk-car{border:2px dashed var(--cc-faint);background:transparent;color:var(--cc-faint)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-slot.sk-car::before,.sk-slot.sk-car::after{background:#dee2e6;border-color:var(--cc-faint)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-card.sk-car.sk-spkc{border-color:var(--sk-spark);background:var(--sk-sparkfill)}
+.sk-rail{background:#6c757d;border-radius:2px;z-index:1;pointer-events:none}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-coupler{background:#2b2f3a;border-radius:2px;z-index:2}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-engine{z-index:3;pointer-events:none}
+.sk-engine svg{display:block}
+.sk-pill{white-space:nowrap;font-size:var(--cc-label);padding:3px 10px;background:#f4f9ff;border:var(--cc-border) solid var(--cc-line2);border-radius:var(--cc-r-row);z-index:6}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.sk-wallstrip{background:rgba(120,90,60,.22)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+button.sk-traycard{width:66px;height:42px;padding:0;border:var(--cc-border) solid var(--cc-line2);border-radius:10px;background:var(--cc-surface);box-shadow:0 2px 0 var(--cc-line2);font-weight:700;font-variant-numeric:tabular-nums;color:var(--cc-ink);cursor:pointer;z-index:3}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-mline{display:flex;align-items:center;gap:var(--cc-gap-inner);font-size:var(--cc-body-size);font-weight:600;color:var(--cc-ink);white-space:normal;z-index:2}
+.sk-mline b{flex:none;width:34px;height:34px;border-radius:var(--cc-r-circle);background:var(--cc-base);color:var(--cc-on-base);display:flex;align-items:center;justify-content:center;font-size:19px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-ask{font-size:28px;font-weight:800;color:var(--cc-text);background:var(--cc-fill);border-radius:18px;padding:12px 26px;z-index:2}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-pooled{border-radius:var(--cc-r-row)}
+.sk-pooled.sk-picked{background:#fff3bf;border-color:#e0b400;scale:1.08;z-index:5}   /* canvas-check: allow the kit's own colours, scale moves (approved look, 14 Dec handoff) */
+.sk-pooled.sk-faded{opacity:.28}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-rm-on .sk-pooled{transition:none!important}
+.sk-ask.sk-askwrap{white-space:normal;text-align:center;line-height:1.2}
+.tk-vault.sk-stepscard .tk-step{font-size:21px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.tk-vault.sk-stepscard.sk-compact{padding:14px 20px;gap:2px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.tk-vault.sk-stepscard.sk-compact .tk-step{font-size:18px;padding:5px 10px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.tk-vault.sk-stepscard.sk-compact .tk-step b{width:28px;height:28px;font-size:15px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.tk-vault.sk-stepscard.sk-compact h3{font-size:18px;margin:0}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+/* round 3: everything keeps its place while a column stands; 0.15.0: it goes to its muted state (.sk-muted, below), no blur */
+.sk-board .ck-o{transition:left var(--cc-morph) var(--cc-ease-move),top var(--cc-morph) var(--cc-ease-move),font-size var(--cc-enter),opacity var(--cc-enter),color var(--cc-enter),background-color var(--cc-enter),border-color var(--cc-enter),width var(--cc-morph) var(--cc-ease-move),scale var(--cc-morph) var(--cc-ease-move),filter var(--cc-enter),height var(--cc-morph) var(--cc-ease-move)}
+.ck-rm-on .sk-board .ck-o{transition:none!important}
+/* 0.3.0: column kit 0.24.2 inside the sums kit. Its column card (z 0) would sit under the column's white panel (sk-panel, z 1):
+   lift the card over the panel and keep the place names over the card, as on the ST4J1 board. */
+.sk-board .ck-colcard,.sk-board .ck-band{z-index:1}
+.sk-board .ck-tile[data-look=name]{z-index:2}
+/* 0.3.1: the column's panel has no border (the surface alone sets the column apart). The method card keeps its border. */
+.sk-panel.sk-colpanel{border:0}
+/* 0.7.0: the Rive monkey glides only by the kit's own keyframes, timed to the jump (no CSS slide of left/top under them) */
+.sk-board .ck-o.sk-rive{transition:opacity var(--cc-enter),filter var(--cc-enter)}
+.sk-rive canvas{pointer-events:none}
+/* 0.9.0: a highlighted stone is solid yellow, its number dark gold; no zoom, no glow (0.14.0: the Rive stone is tinted, below) */
+.sk-stonehl{z-index:5}
+.sk-stonehl .sk-sn{color:#6E5400}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+/* 0.11.0: every text card (steps, vault, statement) is white, like the ST4J1 step card; the step being read is lit with the light purple fill, no border */
+.sk-board .tk-vault,.sk-board .tk-vault.sk-snapcard{background:var(--cc-surface)}
+.sk-board .tk-step.tk-lit{background:var(--cc-fill)!important;border-color:transparent!important;box-shadow:none;color:var(--cc-text)}
+.sk-board .tk-step.tk-lit b{background:var(--cc-base);color:var(--cc-on-base)}
+/* 0.11.0: a borrow or carry box (column kit carry tile, z 1) lay under the column band (z 1 here since 0.3.0, drawn later), so its gold never showed
+   when the column was read from the top: the "12" and a carried 1 did not light. Boxes go over the band, digits over the boxes (strikes stay on top, z 5). */
+.sk-board .ck-tile-carry{z-index:2}
+.sk-board .ck-d{z-index:3}
+/* 0.12.0: the train comes in. A carriage waits blank; it lights gold as its number comes in (an empty one becomes the muted "?" carriage), then rests.
+   The question stands top right over the train in its own words and colour, with no box (right edge at x 900). */
+.sk-car.sk-blank{color:transparent}
+.sk-board .sk-car.sk-carlit{background:var(--cc-highlight);border:2px solid #D4A800;box-shadow:0 0 0 4px rgba(243,213,95,.55);color:#6E5400;scale:1.06;z-index:4}   /* canvas-check: allow the kit's own colours, sizes, scale moves (approved look, 14 Dec handoff) */
+.sk-ask.sk-asktop{background:none;padding:0;border-radius:0;transform:translate(-100%,-50%);white-space:nowrap}
+/* 0.12.1: label pills keep their pale surface but have no border (the train's change pill, the river's two-line label) */
+.sk-pill,.ck-o.sk-lab2{border:0}
+/* 0.13.0 (Jeevan): carriages in the engine's red (#d9625a, its cab) with white numbers; Spark's stay pink, empty ones muted, a lit one gold */
+.sk-car.sk-card{background:#d9625a;color:var(--cc-on-base)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-card.sk-car.sk-spkc{color:var(--sk-spark)}
+.sk-car.sk-card.sk-blank{color:transparent}
+/* every add / take-away arc and its label are violet (the highlight text colour), Spark's too; a label is text only, no pill or surface.
+   A thin halo of the board colour keeps it readable over the river scene. */
+.sk-arc,.sk-chev,.sk-sp .sk-arc,.sk-sp .sk-chev{stroke:var(--cc-text)}
+.sk-lab,.sk-lab.sk-sp,.sk-pill,.sk-pill.sk-sp{background:transparent;border:0;color:var(--cc-text);text-shadow:0 0 3px #fbfaf7,0 0 3px #fbfaf7}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+/* comparing two neighbours: the yellow highlight theme (column kit gold: fill var(--cc-highlight), border #F3D55F, ink #6E5400) */
+.sk-lift{border-color:#E0B400!important;background:var(--cc-highlight)!important;color:#6E5400}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-pairband{background:#FFF6D6;border-color:#F3D55F;opacity:.7}   /* canvas-check: allow the kit's own colours, fades (approved look, 14 Dec handoff) */
+.sk-more{background:var(--cc-highlight);border-color:#F3D55F;color:#6E5400}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-board .sk-card.sk-lift{color:#6E5400}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+/* 0.14.0: the stones are Rive (stone.riv); the canvas draws past the stone's box (its ripples), under the number */
+.sk-stone .sk-stonecv{display:block;z-index:0}
+.sk-stone .sk-sn{z-index:1}
+.sk-stone{overflow:visible}
+.sk-stonehl .sk-stonecv{filter:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.25)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+.sk-spk .sk-stonecv{filter:sepia(1) saturate(5) hue-rotate(290deg) brightness(.95)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+.sk-spk.sk-stonehl .sk-stonecv{filter:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.25)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+/* 0.14.1: the ripples of a press spread a little less. stone.riv's press ripples reach x 19-620 of its 640 x 360 artboard (rest 167-485); this
+ * soft ellipse round the stone (middle 319.5, 195) keeps the stone and its resting ripples whole and fades the press ripples out by x 96-543 */
+.sk-stone .sk-stonecv{-webkit-mask-image:radial-gradient(ellipse var(--sk-ripple-w) var(--sk-ripple-h) at 49.9% 54.2%,#000 var(--sk-ripple-fade),transparent 100%);mask-image:radial-gradient(ellipse var(--sk-ripple-w) var(--sk-ripple-h) at 49.9% 54.2%,#000 var(--sk-ripple-fade),transparent 100%)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+/* 0.14.2: the tray behind the loose stones is solid blue; a stone's number is white with a dark edge (dark gold-brown with a light halo on a
+ * highlighted gold stone), so it reads on the grey stone, the pink Spark stone and the gold one */
+.sk-board .sk-strip{background:var(--sk-tray)}
+.sk-board .sk-stone .sk-sn{color:var(--sk-stone-num);text-shadow:var(--sk-stone-num-edge)}
+.sk-board .sk-stone.sk-stonehl .sk-sn{color:var(--sk-stone-num-hl);text-shadow:var(--sk-stone-num-hl-edge)}
+/* 0.15.0: the river's look in one place. Set any of these on .sk-board (or a wrapper) to customize; the river's places and sizes are
+ * SK.river options (KIT-NOTES "Customize the river").
+ *   --sk-tray               the tray behind the loose stones
+ *   --sk-stone-num(-edge)   a stone's number and its edge; -hl: on a highlighted (gold) stone
+ *   --sk-stone-hl           the filter that tints a highlighted Rive stone gold; --sk-stone-spark: Spark's pink
+ *   --sk-ripple-w / -h      how far a stone's ripples spread (share of the stone canvas); --sk-ripple-fade: where they start to fade
+ *   --sk-mute-filter / --sk-mute-opacity  the muted state of everything else while a column stands */
+.sk-board{--sk-tray:#1f6fc4;--sk-stone-num:var(--cc-surface);--sk-stone-num-edge:0 1px 2px rgba(0,0,0,.6),0 0 4px rgba(0,0,0,.4);--sk-stone-num-hl:#3d2b00;--sk-stone-num-hl-edge:0 0 3px #fff6c8,0 0 6px #fff6c8;   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+  --sk-stone-hl:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.25);--sk-stone-spark:sepia(1) saturate(5) hue-rotate(290deg) brightness(.95);
+  --sk-ripple-w:36%;--sk-ripple-h:23.5%;--sk-ripple-fade:72%;--sk-mute-filter:saturate(.15) brightness(1.06);--sk-mute-opacity:.5}   /* canvas-check: allow the kit's own fades, tints (approved look, 14 Dec handoff) */
+.sk-board .sk-stonehl .sk-stonecv,.sk-board .sk-spk.sk-stonehl .sk-stonecv{filter:var(--sk-stone-hl)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+.sk-board .sk-spk .sk-stonecv{filter:var(--sk-stone-spark)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+.sk-board .sk-spk.sk-stonehl .sk-stonecv{filter:var(--sk-stone-hl)}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+/* 0.15.0 (Jeevan): while a column stands, the rest of the board is muted (desaturated, faded), not blurred */
+.sk-board > .sk-muted{filter:var(--sk-mute-filter)!important;opacity:var(--sk-mute-opacity)!important;z-index:0!important}   /* canvas-check: allow the kit's own tints (approved look, 14 Dec handoff) */
+
+/* 0.16.0 (Jeevan, 2026-12-08): every number card takes the Content Canvas 2.5 surface and its states (canvas.css 2026-12-07, ".cc-surface").
+   Rest: the concept tint, no border. Tappable (the pick row, the train's tray): + a 2px light-stop border and a 1px edge.
+   Emphasis (a picked card): the face one stop up, border and edge in the colour stop. Disabled (the rest once the pick is made): grey, faint text.
+   Carriages keep their red, Spark's cards their pink, a compared pair the yellow highlight. Change a look here with the --sk-card-* variables. */
+.sk-board{--sk-card-r:var(--cc-r-shape);--sk-card-fill:var(--cc-fill);--sk-card-fill2:var(--cc-fill2);--sk-card-base:var(--cc-base);--sk-card-ink:var(--cc-text);--sk-card-off:var(--cc-surface2);--sk-card-off-ink:var(--cc-faint)}
+.sk-board .sk-card:not(.sk-car),.sk-board button.sk-traycard{background:var(--sk-card-fill);color:var(--sk-card-ink);border:0;border-radius:var(--sk-card-r);box-shadow:none}
+.sk-board .sk-card.sk-pooled,.sk-board button.sk-traycard{box-shadow:inset 0 0 0 2px var(--sk-card-fill2),0 1px 0 var(--sk-card-fill2)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-board button.sk-traycard:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px var(--sk-card-fill2)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.sk-board .sk-card.sk-pooled.sk-picked{background:var(--sk-card-fill2);color:var(--sk-card-ink);box-shadow:inset 0 0 0 2px var(--sk-card-base),0 1px 0 var(--sk-card-base);scale:none}   /* canvas-check: allow the kit's own sizes, scale moves (approved look, 14 Dec handoff) */
+.sk-board .sk-card.sk-pooled.sk-faded{background:var(--sk-card-off);color:var(--sk-card-off-ink);box-shadow:none;opacity:1}
+.sk-board .sk-card.sk-spkc:not(.sk-car){background:var(--sk-sparkfill);color:var(--sk-spark);box-shadow:inset 0 0 0 2px #fcc2d7}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+/* 0.19.0: a smoke puff from the engine's chimney (SK.smoke); soft grey, round, no edge. Colour with --sk-smoke. */
+.sk-board{--sk-smoke:#c3c9cf;--sk-smoke-light:#eef0f2}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.sk-smoke{border-radius:var(--cc-r-circle);background:radial-gradient(circle at 42% 40%,var(--sk-smoke-light) 0,var(--sk-smoke) 45%,color-mix(in srgb,var(--sk-smoke) 0%,transparent) 72%);filter:blur(2px);pointer-events:none;z-index:4;opacity:0;transition:none!important}   /* canvas-check: allow the kit's own colours, sizes, fades, tints (approved look, 14 Dec handoff) */
+.ck-rm-on .sk-smoke{display:none}
+
+
+/* review 2026-12-11 (blanks): every empty place is Content Canvas's blank (07 / Components: every drop target waits as
+   a blank), a white face and a 2px dashed light grey outline: the answer slot, and an empty carriage (its wheels stay) */
+.sk-slot{background:var(--cc-surface)}
+.sk-slot.sk-car{background:var(--cc-surface);border:2px dashed var(--cc-line2)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */

@@ -1,0 +1,41 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/lands",
+ "key": "lands-default",
+ "band": "middle",
+ "holes": {
+  "claim": "Where a sum or difference lands.",
+  "title": "Where it lands",
+  "page": "G07P1C03/lands",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "Work it out exactly: 25.936 + 8.202 = 34.138."
+   },
+   {
+    "id": "step-2",
+    "line": "25.936 is between 25 and 26."
+   },
+   {
+    "id": "step-3",
+    "line": "8.202 is between 8 and 9."
+   },
+   {
+    "id": "step-4",
+    "line": "Smallest it can be: 25 + 8 = 33."
+   },
+   {
+    "id": "step-5",
+    "line": "Biggest it can be: 26 + 9 = 35."
+   },
+   {
+    "id": "step-6",
+    "line": "So 25.936 + 8.202 lands between 33 and 35."
+   },
+   {
+    "id": "step-7",
+    "line": "34.138 moves between them: 33 < 34.138 < 35."
+   }
+  ]
+ }
+}

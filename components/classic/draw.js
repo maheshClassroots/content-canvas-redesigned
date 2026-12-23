@@ -14,6 +14,8 @@ export const css = `
 .ccr-classic{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .ccr-classic > .cc-theme{width:100%;height:100%;background:none}
 .ccr-classic .ccr-classic-host{width:100%;height:100%}
+.ccr-classic-page{position:relative;overflow:hidden}
+.ccr-classic-frame{border:0;position:absolute;left:50%;top:50%;translate:-50% -50%;transform-origin:50% 50%;background:none}
 `;
 
 function boot(doc) {
@@ -26,6 +28,7 @@ function boot(doc) {
 }
 
 export function draw(ctx) {
+  if (ctx.variant === 'page') return drawPage(ctx);
   const doc = ctx.el.ownerDocument, CC = boot(doc), v = ctx.values;
   const theme = ctx.h('div', { class: 'cc-theme', 'data-theme': ctx.theme === 'dark' ? 'dark' : 'light' });
   const host = ctx.h('div', { class: 'ccr-classic-host' });
@@ -72,6 +75,61 @@ export function draw(ctx) {
         // what the old sample plays first to make the state this interaction needs ([[name, args], ...])
         for (const b of args.before || []) await api.interact(b[0], b[1] || {});
         await api.interact(args.name, args.with || {});
+      },
+    },
+  };
+}
+
+// ----- page: a content-kit teacher page (vendor/content-kit/<page>/index.html, unchanged) -----
+// The page runs in a frame with ?in=kits; only its board shows, scaled to the slot, always in its own light theme. Move next presses the page's own
+// Next and rests when its step is done (the page's "Step i of n" moves on and no dot is playing).
+const PAGE_HIDE = `.top,.side,.panel,.teaches,.intro,.steps,.say,.mock,.err{display:none!important}
+html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important}
+.shell,.work,.play,.stage,main{display:block!important;margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:transparent!important}`;
+
+function drawPage(ctx) {
+  const doc = ctx.el.ownerDocument, v = ctx.values;
+  const url = new URL(`../../vendor/content-kit/${v.page}/index.html?in=kits`, import.meta.url).href;
+  const wrap = ctx.h('div', { class: 'ccr-classic ccr-classic-page' });
+  // the page lays out at the old board's width (924), then the whole board is scaled into the slot
+  const frame = ctx.h('iframe', { class: 'ccr-classic-frame', src: url, title: v.page, scrolling: 'no', style: 'width:924px;height:520px' });
+  wrap.append(frame); ctx.el.append(wrap);
+  ctx.part(frame, { name: 'piece', kind: 'figure', look: 'figure' });
+  let ready;
+  const loaded = new Promise((r) => { ready = r; });
+  // the teacher pages were made light only: the page keeps its light board, a light card on a dark board
+  const theme = () => { const d = frame.contentDocument; if (!d) return; d.documentElement.dataset.theme = 'light'; const b = d.getElementById('board'); if (b) b.dataset.theme = 'light'; };
+  const fit = () => {
+    const d = frame.contentDocument, b = d && d.getElementById('board'); if (!b) return;
+    frame.style.width = '924px';
+    const r = b.getBoundingClientRect(), W = Math.max(1, Math.ceil(r.right) + Math.floor(r.left)), H = Math.max(1, Math.ceil(r.bottom) + Math.floor(r.top));
+    const box = wrap.getBoundingClientRect(), k = Math.min(box.width / W, box.height / H) || 1;
+    frame.style.height = H + 'px'; frame.style.transform = `scale(${Math.min(k * W / 924, box.height / H) || 1})`;
+  };
+  frame.addEventListener('load', () => {
+    const d = frame.contentDocument;
+    const st = d.createElement('style'); st.textContent = PAGE_HIDE; d.head.append(st);
+    d.documentElement.classList.add('ccr-host');
+    theme(); requestAnimationFrame(() => { fit(); ready(); });
+  });
+  const board = ctx.el.closest('[data-theme]');
+  if (board && doc.defaultView.MutationObserver) new doc.defaultView.MutationObserver(theme).observe(board, { attributes: true, attributeFilter: ['data-theme'] });
+  if (doc.defaultView.ResizeObserver) new doc.defaultView.ResizeObserver(fit).observe(wrap);
+  const busy = (d) => !!d.querySelector('#dots i.now') || (d.getElementById('next') || {}).disabled && !/of/.test((d.getElementById('count') || {}).textContent || '');
+  return {
+    verbs: { tap: (dt = {}) => ({ value: dt, target: { part: 'piece', index: 0 } }) },
+    moves: {
+      next: async () => {
+        await loaded;
+        const d = frame.contentDocument, n = d.getElementById('next'), c = d.getElementById('count');
+        if (!n || n.disabled) return;
+        const before = c ? c.textContent : '';
+        n.click();
+        const t0 = Date.now();
+        await new Promise((res) => { const t = setInterval(() => {
+          const moved = !c || c.textContent !== before;
+          if ((moved && !busy(d)) || Date.now() - t0 > 60000) { clearInterval(t); res(); } }, 60); });
+        fit();
       },
     },
   };

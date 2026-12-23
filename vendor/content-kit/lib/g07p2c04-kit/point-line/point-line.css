@@ -1,0 +1,160 @@
+/* point-line.css - layout only. Every colour, size and weight is Content Canvas's own (.cc-work-token, .cc-work-badge,
+   --cc-work-x, --cc-work-y, --cc-work-pitch, --cc-rest, --cc-muted). v0.2: digits in fixed slots; the point travels
+   below them on a dotted path; faint until it lands. */
+.g7k-pl { position: absolute; inset: 0; }
+.g7k-line { position: absolute; left: var(--cc-work-x); display: flex; align-items: baseline; white-space: nowrap; }
+.g7k-line .cc-work-token { position: relative; left: auto; top: auto; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-num { display: inline-flex; align-items: baseline; }
+.g7k-line .cc-work-token[data-kind=op] { margin: 0 .3em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .cc-work-token[data-kind=unit] { margin-left: .28em; }          /* k2: a space between the number and its unit */   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .cc-work-token[data-kind=note] { margin-left: .6em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .cc-work-token[data-result] + .cc-work-token[data-kind=unit] { margin-left: .55em; }   /* clear of the answer's frame */   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-pl .g7k-slot { text-align: center; }                               /* one digit per fixed slot (Canvas places it) */
+.g7k-pl .g7k-faint { opacity: var(--cc-rest) !important; }               /* not settled yet: the point while it hops, a zero it brought */
+.g7k-pl .g7k-pt { transform-origin: 50% 80%; }                           /* the landing pop grows the dot about itself (k9) */
+.g7k-ov { position: absolute; inset: 0; pointer-events: none; }
+.g7k-ov .cc-work-badge { position: absolute; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-pl-paths { position: absolute; left: 0; top: 0; overflow: visible; }
+.g7k-pl-paths .g7k-hop-path { fill: none; stroke: var(--cc-muted); stroke-width: var(--cc-geometry-stroke); stroke-dasharray: 2 6; stroke-linecap: round; }
+.g7k-blank { display: inline-block; min-width: .8em; border-bottom: var(--cc-geometry-stroke) solid currentColor; }
+
+/* ---- v1.0 design pass (Content Canvas 2.5.0). Colours are Canvas's ladder stops by hue (--cc-fill, --cc-fill2,
+   --cc-base, --cc-text, --cc-highlight); sizes are its type tokens. ---- */
+
+/* the point is the Concept: the one referent this piece teaches, violet wherever it is written */
+.g7k-pl .g7k-pt-mark { color: var(--cc-base); font-weight: var(--cc-w-destination); }
+
+/* the hops are the point's trail: same learning group, so its hue (they were muted grey) */
+.g7k-pl-paths .g7k-hop-path { stroke: var(--cc-base); }
+
+/* a highlight on a working token is Canvas's Highlight: gold tint 2 behind it, the glyph in dark gold */
+.g7k-pl .cc-work-token[data-hue=gold] { background: var(--cc-highlight); border-radius: var(--cc-r-chip); box-shadow: 0 0 0 var(--cc-small-edge) var(--cc-highlight); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* the places: one column per power of ten, anchored to the point, seen through a window the row's width.
+   Faces follow the place-value chart: a whole-number place on its border step (--cc-fill2), a decimal place on the
+   lighter face (--cc-fill), an unhued place (past 10 to the power 4 or below 1/1000) on the neutral surface. */
+.g7k-strip { position: absolute; overflow: hidden; border-radius: var(--cc-r-row); pointer-events: none; }
+.g7k-strip-track { position: absolute; left: 0; top: 0; bottom: 0; }
+.g7k-place { position: absolute; top: 0; bottom: 0; background: var(--cc-fill2); box-shadow: inset calc(-1 * var(--cc-border)) 0 0 var(--cc-room, transparent); }
+.g7k-place[data-side=dec] { background: var(--cc-fill); }
+.g7k-place:not([data-hue]) { background: var(--cc-surface2); }
+.g7k-place-lab { position: absolute; left: 0; right: 0; top: var(--cc-small-edge); text-align: center; font-size: var(--cc-micro);
+  font-weight: var(--cc-w-control); color: var(--cc-text); line-height: 1; letter-spacing: -.02em; }
+.g7k-place:not([data-hue]) .g7k-place-lab { color: var(--cc-muted); }
+.g7k-frac { display: inline-flex; flex-direction: column; align-items: center; top: var(--cc-border); }
+.g7k-frac .g7k-frac-n { border-bottom: var(--cc-border) solid currentColor; padding: 0 var(--cc-ring-grow) var(--cc-border); }
+.g7k-frac .g7k-frac-d { padding-top: var(--cc-border); }
+
+/* ---- v1.1 (Mahesh's review pointers 1-8, 2026-12-02) ---- */
+
+/* a number on the problem line: one digit per slot-wide box, its point taking no width, so it has the working row's
+   spacing and a copy lands digit on digit (pointers 2, 3) */
+.g7k-line .g7k-snum { display: inline-flex; align-items: baseline; }
+.g7k-line .cc-work-token.g7k-sw { display: inline-block; text-align: center; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .cc-work-token.g7k-ptw { display: inline-block; width: 0; overflow: visible; left: -.13em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .g7k-rhs { display: inline-flex; align-items: baseline; }
+
+/* a live copy in flight (pointers 2, 4, 6, 8): it looks exactly like what it was copied from */
+.g7k-ghost { position: absolute; display: inline-flex; align-items: baseline; white-space: nowrap; pointer-events: none; z-index: 2; }
+.g7k-ghost .cc-work-token { position: relative; left: auto; top: auto; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-ghost .cc-work-token.g7k-ptw { left: -.13em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* pointer 5: the unit fact is a reference, not working: a grouping surface (tint, no border, no edge: read, not
+   tapped) in the body type size, below the problem and the working in the hierarchy */
+.g7k-line.g7k-card { background: var(--cc-fill); border-radius: var(--cc-r-row); padding: 6px 16px; }   /* canvas-check: allow the kit's own card padding and gap (approved look, 14 Dec handoff) */
+.g7k-line.g7k-card .cc-work-token { font-size: var(--cc-body-size); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line.g7k-card .cc-work-token[data-kind=op] { margin: 0 .25em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* pointer 7: while the row works it sits on a surface whose hue says the operation (data-hue: orange divides, pink
+   multiplies), the hue's lightest working tint, no border: it groups, it is not tapped */
+.g7k-op { position: absolute; background: var(--cc-fill); border-radius: var(--cc-r-row); pointer-events: none; }
+
+/* the places, fixed with the point (the digits walk through them): on the operation surface they are drawn in ink
+   only, a hairline between columns and the place named above, so the surface's one hue carries the colour */
+.g7k-strip-fixed { overflow: visible; }
+.g7k-strip-fixed .g7k-place, .g7k-strip-fixed .g7k-place[data-side=dec], .g7k-strip-fixed .g7k-place:not([data-hue]) {
+  background: transparent; box-shadow: inset calc(-1 * var(--cc-border)) 0 0 var(--cc-line2); }
+.g7k-strip-fixed .g7k-place:first-child { box-shadow: inset var(--cc-border) 0 0 var(--cc-line2), inset calc(-1 * var(--cc-border)) 0 0 var(--cc-line2); }
+.g7k-strip-fixed .g7k-place-lab, .g7k-strip-fixed .g7k-place:not([data-hue]) .g7k-place-lab { color: var(--cc-muted); }
+
+/* ---- round 2: the row's parts in one box, so the row re-centres on its point as one (Canvas glide) ---- */
+.g7k-rowbox { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
+.g7k-rowbox .g7k-pl-paths { position: absolute; left: 0; top: 0; overflow: visible; }
+.g7k-rowbox .cc-work-badge { position: absolute; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* ---- round 3: one reference card right of the problem line (the unit fact, and the more-or-fewer reason under it) ---- */
+.g7k-card-ref { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: var(--cc-ring-grow);
+  background: var(--cc-fill); border-radius: var(--cc-r-row); padding: 8px 16px; white-space: nowrap; }   /* canvas-check: allow the kit's own card padding and gap (approved look, 14 Dec handoff) */
+.g7k-card-ref .g7k-line.g7k-cardrow { position: static; left: auto; }
+.g7k-card-ref .cc-work-token { font-size: var(--cc-body-size); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-card-ref .cc-work-token[data-kind=op] { margin: 0 .25em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-card-ref .g7k-cardnote .cc-work-token[data-kind=note] { margin-left: 0; font-size: var(--cc-label); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+/* the card's 1000 copied at card size (it hands over where it lands, never scaled) */
+.g7k-ghost.g7k-ghost-card .cc-work-token { font-size: var(--cc-body-size); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* ---- Canvas 12-02 update ----
+   the reference is two stacked fact flashes (.cc-fact, Canvas's own look): the holder only lays them out */
+.g7k-card-ref { background: none; padding: 0; border-radius: 0; gap: 6px; }   /* canvas-check: allow the kit's own card padding and gap (approved look, 14 Dec handoff) */
+.g7k-card-ref .g7k-fact { align-self: flex-start; }
+/* the fact's 1000 copied at the fact flash's own size and weight (it hands over where it lands, never scaled) */
+.g7k-ghost.g7k-ghost-card { font-size: var(--cc-label); font-weight: 700; color: var(--cc-fact-ink); }
+/* numbers on the problem line are Canvas digits (.cc-num > .cc-digit) so one can take the digit highlight; they keep the
+   working's own type (size and weight) */
+.g7k-line .g7k-snum.cc-num { font-weight: inherit; line-height: inherit; color: inherit; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* ---- round 5: missing-divisor's blank, opened from the "?": an empty box on the surface (white on the light theme),
+   no border and no edge: the board fills it, the learner does not type in it ---- */
+.g7k-line .g7k-blankbox { display: inline-block; align-self: center; margin: 0 .15em; background: var(--cc-surface);
+  border-radius: var(--cc-r-chip); }
+
+/* ---- round 6: a highlight on a number, a side of an equation or a whole line is ONE gold surface behind it (Canvas's
+   Highlight: gold tint 2 behind, the glyphs keep their own ink), never a box per digit: per-digit boxes split the
+   number and covered its point (the point takes no width). A single digit inside a number uses Canvas's digit highlight. */
+.g7k-pl .g7k-snum[data-hue=gold], .g7k-pl .g7k-rhs[data-hue=gold], .g7k-pl .g7k-line[data-hue=gold] {
+  background: var(--cc-highlight); border-radius: var(--cc-r-chip); box-shadow: 0 0 0 calc(var(--cc-ring) * 2) var(--cc-highlight); }
+.g7k-pl .g7k-snum[data-hue=gold] .cc-work-token:not([data-role]), .g7k-pl .g7k-rhs[data-hue=gold] .cc-work-token:not([data-role]),
+.g7k-pl .g7k-line[data-hue=gold] .cc-work-token:not([data-role]) { color: oklch(32% .07 90); }   /* canvas-check: allow the ink of Canvas's own .cc-hl (canvas.css writes this literal; it has no token) */
+.cc-theme[data-theme=dark] .g7k-pl [data-hue=gold] .cc-work-token:not([data-role]) { color: oklch(93% .07 95); }   /* canvas-check: allow the dark-theme ink of Canvas's own .cc-hl (canvas.css writes this literal; it has no token) */
+.g7k-pl .g7k-ptw { z-index: 1; }
+
+/* ---- round 7: a "?" on a problem line sits in a white box (the surface fill, no border or edge) ---- */
+.g7k-line .cc-work-token.g7k-qbox { background: var(--cc-surface); border-radius: var(--cc-r-chip); padding: 0 .3em; margin: 0 .15em; }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+
+/* ---- round 8: the hop arrow grows solid, takes its head, then turns dotted (G7Kit.drawArrow) ---- */
+.g7k-pl-paths .g7k-hop-path.g7k-arrow-growing { stroke-dasharray: none; }
+
+/* v4 lines-of-working redesign 2 (fraction route on the point line's board): a fraction bar, the ink's own line */
+.g7k-pl .g7k-fbar { position: absolute; height: var(--cc-ring); border-radius: var(--cc-ring-grow); background: var(--cc-ink); }
+
+/* v4 lines-of-working redesign 3 (2s and 5s on the point line's board): a pair's underline in its hue; the verdict pill */
+.g7k-pl .g7k-pairline { position: absolute; height: var(--cc-ring); border-radius: var(--cc-ring-grow); background: var(--cc-base); }
+.g7k-pl .g7k-verdict { position: absolute; white-space: nowrap; }
+/* redesign 4: a pair on one group surface (the Concept violet's fill, one radius); the blank sits inside it */
+.g7k-pl .g7k-group { display: inline-flex; align-items: baseline; border-radius: var(--cc-r-chip); padding: 0 .12em; transition: background-color var(--cc-enter) ease; }
+.g7k-pl .g7k-group.g7k-on { background: var(--cc-fill); }
+/* round 14: the sum's number travelling from its pill to the hops pill, in the pill's own type */
+.g7k-pl .g7k-chip-num { position: absolute; font-size: var(--cc-label); font-weight: 700; color: var(--cc-text); line-height: 1.3; }
+/* round 15: the count's text pills on the light gold surface (the highlight's own fill and ink) */
+.g7k-pl .g7k-gold-chip { background: var(--cc-highlight); color: oklch(32% .07 90); }   /* canvas-check: allow the ink of Canvas's own .cc-hl (canvas.css writes this literal; it has no token) */
+/* round 16: the working surface is one lightest violet everywhere (Canvas's violet fill, lightened toward the surface) */
+.g7k-pl .g7k-op { background: color-mix(in oklch, var(--cc-fill) 55%, var(--cc-surface)); }   /* canvas-check: allow the operation's working surface: Canvas's own fill toward its own surface; Canvas has no lighter fill token (approved look, 14 Dec handoff) */
+
+/* ---- review 2026-12-11 (blanks): every empty place is Canvas's blank (07 / Components: every drop target waits as a
+   blank), a white face and a 2px dashed light grey outline: the "?" on a problem line (round 7's white box) and the
+   box it opens into (round 5). Drawn inset as an outline so no measured width changes. Once filled, the dash goes. ---- */
+.g7k-line .cc-work-token.g7k-qbox, .g7k-line .g7k-blankbox {   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+  background: var(--cc-surface); outline: 2px dashed var(--cc-line2); outline-offset: -2px; }   /* canvas-check: allow a blank's 2px dashed edge and 14px corner, as run-row's empty slot (review 2026-12-11, approved in the 14 Dec handoff) */
+/* review 2026-12-11: the "?" inside the blank is light grey, Canvas's faint ink (as .cc-blank draws it) */
+.g7k-line .cc-work-token.g7k-qbox { color: var(--cc-faint); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+.g7k-line .g7k-blankbox:not(:empty), .g7k-line .g7k-blankbox[data-filled] { outline: none; }
+
+/* review 2026-12-11 ("Keep it same as how empty places are in run of numbers in G07P1C03"): the "?" is run-row's empty
+   slot (sums-kit .sk-slot): a box the size of a number card (1.85 as wide as tall, the line's height), a real 2px dashed
+   light grey border, a 14px corner, white face, the "?" centred, light grey, 0.8 of the line's size at weight 600. The
+   box it opens into takes the same border and corner. Replaces the inset outline above. */
+.g7k-line .cc-work-token.g7k-qbox {   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  --g7k-q: var(--cc-work-size); font-size: calc(var(--g7k-q) * .8); font-weight: 600; line-height: 1; height: 1.5em; min-width: 2.78em; padding: 0; margin: 0 .2em;
+  border: 2px dashed var(--cc-line2); border-radius: 14px; outline: none; background: var(--cc-surface); color: var(--cc-faint); }   /* canvas-check: allow a blank's 2px dashed edge and 14px corner, as run-row's empty slot (review 2026-12-11, approved in the 14 Dec handoff) */
+.g7k-line .g7k-blankbox { box-sizing: border-box; border: 2px dashed var(--cc-line2); border-radius: 14px; outline: none; }   /* canvas-check: allow a blank's 2px dashed edge and 14px corner, as run-row's empty slot (review 2026-12-11, approved in the 14 Dec handoff) */
+.g7k-line.g7k-card .cc-work-token.g7k-qbox { --g7k-q: var(--cc-body-size); }   /* canvas-check: allow the kit lays out Canvas's own working tokens and badges in its hop lines (see COMPONENT-ASK.md); approved look, 14 Dec handoff */

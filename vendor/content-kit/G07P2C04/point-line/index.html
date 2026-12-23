@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point line: the point hops - G07P2C04 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/g07p2c04-kit/point-line/point-line.css">
+<link rel="stylesheet" href="../../lib/g07p2c04-kit/skin/playbook.css">
+<link rel="stylesheet" href="../../lib/teacher-page/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Another Peek Beyond the Point (G07P2C04)</span><span class="sep">/</span><b>Point line: the point hops</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp on" href="#"><b>Point line: the point hops</b><span>× and ÷ by 10 to 10000, units, a decimal divisor, the hidden number</span></a>
+    <a class="comp" href="../lines-of-working/"><b>Lines of working</b><span>Count places, the fraction route, 2s and 5s, the estimate</span></a>
+    <a class="comp" href="../long-division-approach-2/"><b>Long division approach 2</b><span>The written division beside the number shared out by place</span></a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Point line: the point hops</h1>
+      <p>The digits stay where they are and the point hops: left to divide, right to multiply, one place for each zero in 10, 100, 1000 or 10000. Each hop is counted, empty places fill with 0, and the answer goes up into the problem line.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="host" class="board-host cc-theme" data-theme="light"><div class="cc-viewport"><section class="cc-board" id="board" data-board-kind="explore"></section></div></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="opts" id="opts"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Start</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote">Learners answer first; then the board shows the move.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+          <div class="grp" id="gIdea" hidden>
+            <div class="gh">What it teaches</div>
+            <div class="ideas" id="ideas"></div>
+          </div>
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div id="params"></div>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h" id="presetsH">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <div id="parts"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy"></div>
+          <div id="learnerParts" class="blanks" hidden></div>
+        </div>
+
+        <div class="grp row">
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>Multiplying and dividing a decimal by 10, 100, 1000 or 10000 (ST1J1, ST2J3).</li>
+          <li>Changing units: ask "more or fewer?" first, then hop (5.5 km in m).</li>
+          <li>Clearing a decimal divisor before a long division (4.68 ÷ 0.13 becomes 468 ÷ 13).</li>
+          <li>Learners answer: once they have seen two or three hops shown.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>Adding or taking away a 0 at the end instead of moving the point: 4.7 × 10 written as 4.70.</li>
+          <li>Hopping the wrong way: dividing makes the number smaller, so the point goes left.</li>
+          <li>Forgetting the hidden point of a whole number: 12 is 12.0.</li>
+          <li>Losing the 0 that holds an empty place: 12 ÷ 1000 is 0.012, not 0.12.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li><b>Lines of working</b> after it: the count places method ends with these same hops.</li>
+          <li><b>Long division approach 2</b>, once a decimal divisor has been cleared here.</li>
+          <li>Say "the point hops", never "the digits move".</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../lib/teacher-page/motion.js"></script>
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/g07p2c04-kit/core/g07p2c04-kit-core.js"></script>
+<script src="../../lib/g07p2c04-kit/point-line/point-line.js"></script>
+<script src="../../lib/teacher-page/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

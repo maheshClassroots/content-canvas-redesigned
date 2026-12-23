@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where it lands - G07P1C03 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/column-kit/column-kit.css">
+<link rel="stylesheet" href="../../lib/sums-kit/sums-kit.css">
+<link rel="stylesheet" href="../shared/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Decimals (G07P1C03)</span><span class="sep">/</span><b>Where it lands</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp" href="../column/"><b>Column add and subtract</b><span>Add and take away decimals, place by place</span></a>
+    <a class="comp" href="../place/"><b>Place value table</b><span>Put a decimal's digits in their places</span></a>
+    <a class="comp" href="../run-row/"><b>Run of numbers</b><span>Keep a run going: add or take away the same amount</span></a>
+    <a class="comp" href="../between/"><b>Between</b><span>Which two whole numbers is it between?</span></a>
+    <a class="comp on" href="#"><b>Where it lands</b><span>Where a sum or difference lands</span></a>
+    
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Where it lands</h1>
+      <p>Before or after working a sum or difference, find the smallest and the biggest it can be from the whole numbers on each side. The answer must land between them, so a slip shows at once.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="board" class="board-host cc-tokens" data-theme="light"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Next</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote">Learners type each number on the board, or tap a choice. Try it yourself.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div class="nums">
+            <input id="na" inputmode="decimal" aria-label="First number" value="25.936">
+            <div class="seg small" role="group" aria-label="Add or take away" id="segOp">
+              <button type="button" data-v="+" class="on">+</button><button type="button" data-v="-">-</button>
+            </div>
+            <input id="nb" inputmode="decimal" aria-label="Second number" value="8.202">
+          </div>
+          <div class="frow" style="margin-top:10px"><span class="fl">Answer to check</span><input id="claim" class="num wide2" inputmode="decimal" aria-label="An answer to check (optional)" placeholder="optional"></div>
+          <p class="hint" style="margin-top:2px">Leave it empty to work the real answer. Type someone's answer to check whether it can be right.</p>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <label class="chk"><input type="checkbox" id="pPool"> Numbers start in a row of cards</label>
+          <label class="chk" id="pColL"><input type="checkbox" id="pCol" checked> Work the exact answer in a column first</label>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div><p class="hint" id="hSteps" hidden></p>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy">
+            <button type="button" data-v="app" class="on">I show</button><button type="button" data-v="learner">Learners answer</button>
+          </div>
+          <div id="learnerParts" class="blanks" hidden>
+            <div class="bh">Which parts learners do</div>
+            <label class="chk"><input type="checkbox" id="bLo" checked> The smallest it can be</label>
+            <label class="chk"><input type="checkbox" id="bHi" checked> The biggest it can be</label>
+            <label class="chk" id="bVerL"><input type="checkbox" id="bVer" checked> Whether the answer can be right</label>
+          </div>
+        </div>
+
+        <div class="grp row">
+          <label class="chk"><input type="checkbox" id="sound" checked> Sound</label>
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>After <b>Between</b>: each number between its two whole numbers, then the sum or difference between two more.</li>
+          <li>To check an answer: 12.3 + 4.75 = 5.98 cannot be right, it must be between 16 and 18.</li>
+          <li>Before working a column, as an estimate; after it, as a check.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>Take away pairs crosswise: the biggest is the bigger top take away the smaller bottom (13 - 4), the smallest the other way (12 - 5).</li>
+          <li>Pairing straight across for take away: 12 - 4 and 13 - 5 give 8 and 8, not an in-between.</li>
+          <li>An answer outside the two ends is wrong, but one inside is not proved right: it only could be.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li><b>Between</b> before it, for each number.</li>
+          <li><b>Column add and subtract</b> for the exact answer.</li>
+          <li>No minus signs below 0: take away the smaller number from the bigger one.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/column-kit/column-kit.js"></script>
+<script src="../../lib/sums-kit/sums-kit.js"></script>
+<script src="../shared/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

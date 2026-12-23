@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long division approach 2 - G07P2C04 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/g07p2c04-kit/long-division-board/long-division-board.css">
+<link rel="stylesheet" href="../../lib/g07p2c04-kit/long-division-approach-2/long-division-approach-2.css">
+<link rel="stylesheet" href="../../lib/teacher-page/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Another Peek Beyond the Point (G07P2C04)</span><span class="sep">/</span><b>Long division approach 2</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp" href="../point-line/"><b>Point line: the point hops</b><span>× and ÷ by 10 to 10000, units, a decimal divisor, the hidden number</span></a>
+    <a class="comp" href="../lines-of-working/"><b>Lines of working</b><span>Count places, the fraction route, 2s and 5s, the estimate</span></a>
+    <a class="comp on" href="#"><b>Long division approach 2</b><span>The written division beside the number shared out by place</span></a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Long division approach 2</h1>
+      <p>The written long division on the left; on the right the number written out by place, 1 Thousand + 3 Hundreds + 2 Tens + 5 Ones, each place shared into the groups and each group's share named in its band. What is left is seen as the next place and carried on.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="host" class="board-host cc-theme" data-theme="light"><div class="cc-viewport"><section class="cc-board" id="board" data-board-kind="explore"></section></div></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="opts" id="opts"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Start</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote">Learners answer first; then the board shows the move.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+          <div class="grp" id="gIdea" hidden>
+            <div class="gh">What it teaches</div>
+            <div class="ideas" id="ideas"></div>
+          </div>
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div id="params"></div>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h" id="presetsH">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <div id="parts"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy"></div>
+          <div id="learnerParts" class="blanks" hidden></div>
+        </div>
+
+        <div class="grp row">
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>Long division by a counting number, with its meaning beside it (ST3J2).</li>
+          <li>A decimal number divided, or a division that goes on past the point (ST3J3, ST4J1).</li>
+          <li>Sharing view: 12 groups or fewer; use the written only view for bigger divisors.</li>
+          <li>Learners answer: each group's share, place by place, once one place has been shown.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>Skipping a place that is too few to share and losing its 0 in the answer (1325 ÷ 4 has no thousands).</li>
+          <li>Not seeing what is left as the next place: 1 hundred is 10 tens.</li>
+          <li>Stopping at a remainder when the division can go on past the point.</li>
+          <li>Writing the point in the answer in the wrong column.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li><b>Point line</b> first, to clear a decimal divisor.</li>
+          <li><b>Lines of working</b> 2s and 5s, to know before dividing whether the decimal ends.</li>
+          <li>Say "share into groups" and "what is left", not "bring down" alone.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../lib/teacher-page/motion.js"></script>
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/g07p2c04-kit/long-division-approach-2/long-division-approach-2.js"></script>
+<script src="../../lib/teacher-page/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

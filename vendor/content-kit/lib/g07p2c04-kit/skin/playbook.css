@@ -1,0 +1,23 @@
+/* skin/playbook.css - the Applet Design Playbook's look on Content Canvas 2.5's dark theme (v4 design pass, 2026-12-02).
+
+   A PROPOSAL for the Content Canvas team, not an edit to their files: Canvas says a host may select the theme but not
+   replace palette values, so this lives outside vendor/ and is listed in DESIGN-CHANGES.md.
+
+   The split follows the Playbook's own rule: applet-level colours are structural, learning-area colours carry meaning.
+   So only the structural neutrals change here (the room behind the board, surfaces, lines, ink): the Playbook's navy
+   Window and Surface stack. Every meaning colour stays Canvas's: the hue ladder, the roles (Concept violet, Attention
+   gold, Action blue), the place-value hues, correct and wrong. Use with <... class="cc-theme g7k-skin-playbook"
+   data-theme="dark">. */
+.cc-theme[data-theme=dark].g7k-skin-playbook,
+.g7k-skin-playbook .cc-theme[data-theme=dark] {
+  --cc-room: #0A2B3F; --cc-room-top: #0A2B3F; --cc-room-bottom: #0B3044;   /* the Window: where the maths runs */
+  --cc-surface: #0F4967; --cc-surface2: #216586;                           /* the Surface: where the learner acts */
+  --cc-line: #1B5674; --cc-line2: #2A6A8A;
+  --cc-ink: #F3F3F3; --cc-body: #DCE7EE; --cc-muted: #9FB7C4; --cc-faint: #5D7A8A;
+  --cc-on-base: #07202C;
+  --cc-neutral-face: #0D5C7E; --cc-neutral-edge: #07202C;
+  --cc-thumb: #00B0F0; --cc-thumb-edge: #0D5C7E;                           /* the slider thumb: the Playbook's bright accent */
+  --cc-select: #00B0F0;
+  --cc-grid-minor: #123B52; --cc-grid-major: #1B4D68;
+  --cc-shadow-rest: 0 0 #0000;   /* Canvas 2026-12-11: nothing at rest takes a blurred shadow (was 0 2px 7px) */ --cc-shadow-raised: 0 20px 60px rgba(0,0,0,.45);
+}

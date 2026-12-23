@@ -1,0 +1,45 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/between",
+ "key": "between-default",
+ "band": "middle",
+ "holes": {
+  "claim": "Which two whole numbers is it between?.",
+  "title": "Between",
+  "page": "G07P1C03/between",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The board is set out: Which two whole numbers is each number between?"
+   },
+   {
+    "id": "step-2",
+    "line": "The whole number part of 25.936 is 25, so 25.936 is more than 25."
+   },
+   {
+    "id": "step-3",
+    "line": "The next whole number is 26, and 25.936 is less than 26."
+   },
+   {
+    "id": "step-4",
+    "line": "So 25 < 25.936 < 26."
+   },
+   {
+    "id": "step-5",
+    "line": "The whole number part of 8.202 is 8, so 8.202 is more than 8."
+   },
+   {
+    "id": "step-6",
+    "line": "The next whole number is 9, and 8.202 is less than 9."
+   },
+   {
+    "id": "step-7",
+    "line": "So 8 < 8.202 < 9."
+   },
+   {
+    "id": "step-8",
+    "line": "Each number sits between two whole numbers: 25 and 26 and 8 and 9."
+   }
+  ]
+ }
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Column add and subtract - G07P1C03 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/column-kit/column-kit.css">
+<link rel="stylesheet" href="../shared/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Decimals (G07P1C03)</span><span class="sep">/</span><b>Column add and subtract</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp on" href="#"><b>Column add and subtract</b><span>Add and take away decimals, place by place</span></a>
+    <a class="comp" href="../place/"><b>Place value table</b><span>Put a decimal's digits in their places</span></a>
+    <a class="comp" href="../run-row/"><b>Run of numbers</b><span>Keep a run going: add or take away the same amount</span></a>
+    <a class="comp" href="../between/"><b>Between</b><span>Which two whole numbers is it between?</span></a>
+    <a class="comp" href="../lands/"><b>Where it lands</b><span>Where a sum or difference lands</span></a>
+    
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Column add and subtract</h1>
+      <p>Write decimals one under the other, decimal under decimal, then work each place from the right. Carry when a place reaches ten; borrow when there is not enough to take away.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="board" class="board-host cc-tokens" data-theme="light"></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Next</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote">Learners type on the pad. Try it yourself.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div class="nums">
+            <input id="na" inputmode="decimal" aria-label="First number" value="4.6">
+            <div class="seg small" role="group" aria-label="Add or take away">
+              <button type="button" data-op="+" class="on">+</button><button type="button" data-op="-">-</button>
+            </div>
+            <input id="nb" inputmode="decimal" aria-label="Second number" value="1.85">
+          </div>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <label class="chk"><input type="checkbox" id="pNames" checked> Place names on top</label>
+          <label class="chk"><input type="checkbox" id="pColours" checked> A colour for each place</label>
+          <label class="chk"><input type="checkbox" id="pLine" checked> Line through the decimals</label>
+          <label class="chk"><input type="checkbox" id="pTiles"> Digits in boxes (place value table)</label>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div><p class="hint" id="hSteps" hidden></p>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy">
+            <button type="button" data-v="app" class="on">I show</button><button type="button" data-v="learner">Learners answer</button>
+          </div>
+          <div id="learnerParts" class="blanks" hidden>
+            <div class="bh">Which parts learners do</div>
+            <label class="chk dis"><input type="checkbox" checked disabled> The answer digits</label>
+            <label class="chk"><input type="checkbox" id="bWork"> Carries and borrows</label>
+            <label class="chk"><input type="checkbox" id="bDot" checked> The decimal in the answer</label>
+            <label class="chk" id="bZeroL"><input type="checkbox" id="bZero" checked> The 0 in an empty place</label>
+          </div>
+        </div>
+
+        <div class="grp row">
+          <label class="chk"><input type="checkbox" id="sound" checked> Sound</label>
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>Adding or taking away decimals, especially with a different number of places (4.6 and 1.85).</li>
+          <li>After learners can put a decimal's digits in a place value table.</li>
+          <li>Learners answer: practice after one or two shown examples; turn on carries and borrows once the digits are secure.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>Lining up the last digits instead of the decimals: 12.3 + 4.75 worked as 1.23 + 4.75.</li>
+          <li>Leaving the decimal out of the answer.</li>
+          <li>Borrowing across the decimal: 17 - 0.05 needs 17.00 first.</li>
+          <li>Writing a 0 on the left of a number. A 0 is only written to the right of the decimal.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li><b>Place value table</b> before it, to place the digits.</li>
+          <li><b>Run of numbers</b> after it: each change in a run is one column sum.</li>
+          <li>Say "ones", never "units".</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/column-kit/column-kit.js"></script>
+<script src="../shared/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

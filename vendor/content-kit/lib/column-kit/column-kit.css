@@ -1,0 +1,187 @@
+/* column-kit.css 0.25.0 (2026-12-03, G07P1C03ST4J1) - look and layout of the column kit.
+ * Colours, sizes and times are Content Canvas tokens (--cc-*); the place colours are the Content Canvas 2026-12-03 palette
+ * (ones orange, tenths teal, hundredths pink, thousandths blue), four stops each, set per tile by CK.tile. Hyphens only. Reduced motion: every transition and animation is off. */
+.ck-frame{position:absolute;left:0;top:0;width:924px;height:520px;background:#fbfaf7;border:var(--cc-border) solid var(--cc-line);border-radius:10px;overflow:hidden;transform-origin:0 0;box-sizing:border-box}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-wrap{position:relative;max-width:100%;overflow:hidden}
+.ck-board{position:absolute;inset:0;color:var(--cc-ink);--ck-spark:#e0782b}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-o{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;z-index:2;box-sizing:border-box;
+  transition:left var(--cc-morph) var(--cc-ease-move),top var(--cc-morph) var(--cc-ease-move),
+  font-size var(--cc-enter) var(--cc-ease-out),opacity var(--cc-enter) var(--cc-ease-out),
+  color var(--cc-enter),background-color var(--cc-enter),border-color var(--cc-enter),width var(--cc-morph) var(--cc-ease-move),
+  scale var(--cc-morph) var(--cc-ease-move),height var(--cc-morph) var(--cc-ease-move)}
+.ck-out{opacity:0}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-d{font-weight:700;font-size:52px;font-variant-numeric:tabular-nums}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-dot{color:var(--cc-ink)}
+.ck-small{font-weight:700}
+.ck-jerk{animation:ck-jerk 380ms ease-in-out 1}   /* canvas-check: allow the kit's own timing (approved look, 14 Dec handoff) */
+@keyframes ck-jerk{0%,100%{translate:0 0}30%{translate:0 -9px}60%{translate:0 4px}}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-teeter{animation:ck-teeter 420ms ease-in-out 2}   /* canvas-check: allow the kit's own timing (approved look, 14 Dec handoff) */
+@keyframes ck-teeter{0%,100%{rotate:0deg}25%{rotate:-5deg}75%{rotate:5deg}}
+.ck-carry{color:var(--cc-muted)}
+.ck-new{color:var(--cc-muted)}
+.ck-ten{color:var(--cc-muted);font-weight:800}
+.ck-strike{height:4px;border-radius:2px;background:var(--cc-ink);transform:none;transform-origin:0 50%;scale:1 1;z-index:5}   /* canvas-check: allow the kit's own sizes, scale moves (approved look, 14 Dec handoff) */
+.ck-strike.ck-out{opacity:1;scale:0 1}   /* canvas-check: allow the kit's own scale moves (approved look, 14 Dec handoff) */
+.ck-rule{height:4px;border-radius:2px;background:var(--cc-ink);transform-origin:0 50%;scale:1 1}   /* canvas-check: allow the kit's own sizes, scale moves (approved look, 14 Dec handoff) */
+.ck-rule.ck-out{opacity:1;scale:0 1}   /* canvas-check: allow the kit's own scale moves (approved look, 14 Dec handoff) */
+.ck-band{background:var(--cc-fill);border-radius:var(--cc-r-shape);z-index:0;opacity:.55}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-ring{--t-base:var(--cc-body);border-radius:var(--cc-r-row);background:var(--cc-surface);border:var(--cc-emphasis-stroke) solid var(--t-base);z-index:1}
+.ck-colcard{--t-tint:var(--cc-surface2);--t-soft:var(--cc-line2);--t-base:var(--cc-body);border-radius:14px;z-index:0;   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+  background:color-mix(in srgb,var(--t-tint) 72%,var(--cc-surface))}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-chip{background:var(--cc-highlight);border:2px solid #F3D55F;border-radius:14px;z-index:1;scale:1;transition:opacity var(--cc-enter) ease,scale var(--cc-enter) cubic-bezier(.34,1.4,.64,1)}   /* canvas-check: allow the kit's own colours, sizes, timing, scale moves (approved look, 14 Dec handoff) */
+.ck-chip.ck-out{scale:.8}   /* canvas-check: allow the kit's own scale moves (approved look, 14 Dec handoff) */
+.ck-hole{border:2px dashed var(--cc-line2);border-radius:var(--cc-r-row);z-index:1}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-helper{color:var(--cc-base)}
+.ck-lit{background:var(--cc-fill);border-radius:10px;box-shadow:0 0 0 3px var(--cc-base)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-hit{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;margin:0;cursor:pointer;z-index:6;border-radius:var(--cc-r-row)}
+.ck-hit:focus-visible{outline:var(--cc-selected) solid var(--cc-base)}
+.ck-hit:disabled{cursor:default}
+.ck-cell{border:var(--cc-border) solid var(--cc-line2);background:transparent;z-index:0}
+.ck-tile{--t-tint:var(--cc-surface2);--t-soft:var(--cc-line2);--t-base:var(--cc-body);--t-deep:var(--cc-ink);display:flex;align-items:center;justify-content:center;border-radius:var(--cc-r-row);border:2px solid var(--t-base);background-color:var(--t-base);color:var(--cc-on-base);font-weight:700;font-size:14px;z-index:1;box-shadow:0 0 0 0 transparent;   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+  transition:left var(--cc-morph) var(--cc-ease-move),top var(--cc-morph) var(--cc-ease-move),width var(--cc-morph) var(--cc-ease-move),opacity var(--cc-enter),background-color var(--cc-enter),border-color var(--cc-enter),color var(--cc-enter),box-shadow var(--cc-enter)}
+.ck-tile[data-look=name]{background-color:var(--t-base);border-color:var(--t-base);color:var(--cc-on-base)}
+.ck-tile[data-state=default]{background-color:var(--t-tint);border-color:transparent;background-clip:border-box;color:var(--t-deep)}
+.ck-tile[data-look=empty]{background-color:color-mix(in srgb,var(--t-tint) 32%,var(--cc-surface));border-color:var(--t-soft);border-style:dashed;color:var(--t-deep)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-tile[data-look=input]{background-color:var(--cc-surface);border:var(--cc-emphasis-stroke) solid var(--t-base);color:var(--t-deep)}
+.ck-tile[data-look=empty][data-lit]{background-color:var(--t-tint);border-color:var(--t-base)}
+.ck-tile[data-state=correct]{background-color:var(--cc-correct-tint);border-color:var(--cc-correct-mark);color:var(--cc-correct-ink)}
+.ck-tile[data-state=wrong]{background-color:var(--cc-wrong-tint);border-color:var(--cc-wrong-mark);color:var(--cc-wrong-ink)}
+.ck-tile[data-look=highlight]{background-color:var(--cc-highlight);border-color:#F3D55F;color:#6E5400}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-tile.ck-tile-carry{border-radius:10px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-tile.ck-tile-carry[data-state=default]{background-color:transparent;border-color:transparent;color:var(--t-base)}
+.ck-tile.ck-tile-carry[data-look=empty]{background-color:var(--t-tint);border-style:dotted}
+.ck-number{font-variant-numeric:normal;letter-spacing:0}
+.ck-number span{display:inline-block;padding:.06em 0;transition:margin var(--cc-enter) var(--cc-ease-move),padding var(--cc-enter) var(--cc-ease-move),background-color var(--cc-enter) ease}
+.ck-number span.ck-hl{background-color:var(--cc-highlight)}
+.ck-number span.ck-hl-l{margin-left:.1em;padding-left:.1em;border-radius:.16em 0 0 .16em}
+.ck-number span.ck-hl-r{margin-right:.1em;padding-right:.1em;border-radius:0 .16em .16em 0}
+.ck-number span.ck-hl-l.ck-hl-r{border-radius:.16em}
+.ck-dline{z-index:1;pointer-events:none}
+.ck-dline svg{display:block;width:100%;height:100%;overflow:visible}
+.ck-piece{border-radius:6px;z-index:2}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-ghost{opacity:.22}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-lab{font-weight:700;font-size:var(--cc-label);font-style:italic}
+.ck-num{font-weight:700;font-size:var(--cc-statement)}
+.ck-card{background:var(--cc-surface);border:var(--cc-border) solid var(--cc-line2);border-radius:var(--cc-r-shape);z-index:1}
+.ck-card.ck-sel{border:var(--cc-emphasis-stroke) solid var(--cc-base);box-shadow:0 0 0 var(--cc-selected) var(--cc-base)}
+.ck-card.ck-hot{cursor:pointer}
+.ck-stepcard{background:var(--cc-surface);border-radius:var(--cc-r-shape);padding:14px;display:flex;flex-direction:column;gap:var(--cc-gap-tight);white-space:normal;z-index:1}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-step{display:flex;align-items:center;gap:10px;font-size:19px;line-height:1.2;padding:8px 10px;border-radius:var(--cc-r-row);border:var(--cc-emphasis-stroke) solid transparent;color:var(--cc-ink);transition:background-color var(--cc-enter)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-step b{flex:none;width:30px;height:30px;border-radius:var(--cc-r-circle);background:var(--cc-line);display:flex;align-items:center;justify-content:center;font-size:var(--cc-label)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-step.ck-lit{background:var(--cc-fill);box-shadow:none;color:var(--cc-text)}
+.ck-step.ck-lit b{background:var(--cc-base);color:var(--cc-on-base)}
+.ck-rowband{background:var(--cc-fill);border:var(--cc-emphasis-stroke) solid var(--cc-base);border-radius:14px;z-index:0;opacity:.55}   /* canvas-check: allow the kit's own sizes, fades (approved look, 14 Dec handoff) */
+.ck-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.6em;line-height:1.1;margin:0 .15em}
+.ck-fr i{font-style:normal;padding:0 .2em}
+.ck-fr i:first-child{border-bottom:var(--cc-emphasis-stroke) solid currentColor}
+.ck-mixed{display:inline-flex;align-items:center;gap:.1em}
+/* 10 the number pad's input: the Canvas numpad box (2026-12-03), no mark. Every look is its data-state */
+.ck-box{--k-line:var(--cc-fill2);--k-fill:var(--cc-surface);--k-ink:var(--cc-base);display:flex;align-items:center;justify-content:center;border-radius:var(--cc-r-row);border:2px solid var(--k-line);font-weight:700;font-variant-numeric:tabular-nums;z-index:3;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+  transition:opacity var(--cc-enter),background-color var(--cc-enter),border-color var(--cc-enter),color var(--cc-enter)}
+.ck-board .ck-box.ck-box.ck-box{background:var(--k-fill);color:var(--k-ink);border-color:var(--k-line);box-shadow:0 2px 6px -3px rgba(70,46,146,.16);opacity:1;outline:none;animation-duration:768ms}   /* canvas-check: allow the kit's own colours, sizes, timing (approved look, 14 Dec handoff) */
+.ck-board .ck-box.ck-box.ck-box.ck-out{opacity:0}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-box-carry{--k-ink:var(--cc-muted)}
+.ck-box[data-state=disabled]{--k-fill:var(--cc-fill);--k-line:transparent;--k-ink:var(--cc-text);cursor:default}
+.ck-box[data-state=correct]{--k-fill:var(--cc-correct-tint);--k-line:var(--cc-correct-mark);--k-ink:var(--cc-correct-ink);cursor:default}
+.ck-box[data-state=wrong]{--k-fill:var(--cc-wrong-tint);--k-line:var(--cc-wrong-mark);--k-ink:var(--cc-wrong-ink)}
+.ck-box[data-look=written]{--k-fill:transparent;--k-line:transparent;cursor:default}
+.ck-board .ck-box.ck-box.ck-box:is([data-state=disabled],[data-state=correct],[data-state=wrong],[data-look=written]){box-shadow:none}
+.ck-board .ck-box.ck-box.ck-box::after{content:none}
+.ck-board .ck-box.ck-box.ck-box::before{content:'';position:absolute;inset:-4px -2px;background:none;border:0} /* a small box is still easy to hit */   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-box.ck-box.ck-box:is([data-state=attention],[data-state=default]:focus-visible,[data-state=wrong]:focus-visible){outline:3px solid oklch(84% .155 95);outline-offset:3px}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-box.ck-box.ck-box[data-state=attention]{animation:ck-ringpulse var(--cc-pulse) ease-out 2;box-shadow:none}
+@keyframes ck-ringpulse{0%,100%{outline-offset:3px}50%{outline-offset:7px}}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+
+/* the pad: the Canvas numpad panel and keys, with no tail */
+.ck-padbox{display:grid;gap:var(--cc-gap-tight);padding:8px 8px 13px;background:var(--cc-fill);border-radius:var(--cc-r-shape);box-shadow:0 2px 6px -3px rgba(70,46,146,.16);z-index:6;transition:background-color var(--cc-enter) ease}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+/* the whole pad disabled (the tutor speaks, or the pad is off): its surface goes grey with its keys */
+.ck-board .ck-padbox.ck-padbox[data-state=disabled]{background:var(--cc-line);box-shadow:none}
+.ck-key{--k-face:var(--cc-neutral-face);--k-ink:var(--cc-ink);--k-edge:var(--cc-neutral-edge);border:0;border-radius:var(--cc-r-control);padding:0;margin:0;font:inherit;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation;transition:translate var(--cc-press),box-shadow var(--cc-press),background-color var(--cc-enter),color var(--cc-enter)}
+.ck-kback{--k-face:oklch(88.9% .07 25);--k-ink:oklch(37.3% .147 25);--k-edge:oklch(37.3% .147 25)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-ktick{--k-face:oklch(88.9% .07 145);--k-ink:oklch(37.3% .147 145);--k-edge:oklch(37.3% .147 145)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-key[data-state=disabled]{--k-face:var(--cc-surface2);--k-ink:var(--cc-faint);--k-edge:var(--cc-line2);cursor:not-allowed}
+.ck-board .ck-key.ck-key.ck-key{background:var(--k-face);color:var(--k-ink);box-shadow:0 5px 0 var(--k-edge);opacity:1;outline:none}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-key.ck-key.ck-key:not([data-state=disabled]):hover{background:oklch(from var(--k-face) calc(l + .02) c h)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-board .ck-key.ck-key.ck-key:not([data-state=disabled]):focus-visible{box-shadow:0 5px 0 var(--k-edge),0 0 0 3px oklch(84% .155 95),0 5px 0 3px oklch(84% .155 95)}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-key.ck-key.ck-key:not([data-state=disabled]):active{translate:0 5px;box-shadow:0 0 0 var(--k-edge)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-rm-on .ck-key,.ck-rm-on .ck-box{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.ck-key,.ck-box{transition:none!important;animation:none!important}}
+.ck-spark{color:var(--ck-spark,#e0782b)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-shake{animation:ck-shake var(--cc-step) 1}
+@keyframes ck-shake{0%,100%{translate:0}25%{translate:-5px 0}75%{translate:5px 0}}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+/* reduced motion: everything jumps to its end state, nothing runs */
+.ck-rm-on .ck-o,.ck-rm-on .ck-step,.ck-rm-on .ck-o *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.ck-o,.ck-step,.ck-o *{transition:none!important;animation:none!important}}
+
+.ck-circ{border:var(--cc-emphasis-stroke) solid #d9232d;border-radius:var(--cc-r-circle);background:transparent;z-index:4}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+
+/* the Reveal button: the Content Canvas primary button (2026-12-03), states emphasis, hover, pressed, disabled. No ring and no emphasis while disabled. */
+.ck-btn{--k-face:var(--cc-base);--k-edge:var(--cc-text);position:absolute;transform:translate(-50%,-50%);font:inherit;font-weight:800;font-size:var(--cc-body-size);line-height:1;padding:0;border-radius:var(--cc-r-control);border:0;background:var(--k-face);color:var(--cc-on-base);box-shadow:0 5px 0 var(--k-edge);cursor:pointer;z-index:6;   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+  transition:translate var(--cc-press),box-shadow var(--cc-press),background-color var(--cc-enter),color var(--cc-enter)}
+.ck-btn:hover{background:oklch(51.1% .188 292.7)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-btn:active{background:oklch(57.1% .188 292.7);translate:0 5px;box-shadow:0 0 0 var(--k-edge)}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-btn:focus-visible{outline:3px solid #D1ABF5;outline-offset:4px}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-btn.ck-btn.ck-btn[data-state=disabled],.ck-board .ck-btn.ck-btn.ck-btn[data-state=disabled]:is(:hover,:active,:focus-visible){background:var(--cc-surface2);color:var(--cc-faint);box-shadow:0 5px 0 var(--cc-line2);translate:none;outline:none;cursor:not-allowed}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-rm-on .ck-btn{transition:none!important}
+@media (prefers-reduced-motion:reduce){.ck-btn{transition:none!important}}
+.ck-finger{width:34px;height:34px;border-radius:var(--cc-r-circle);background:rgba(33,37,41,.8);border:var(--cc-emphasis-stroke) solid var(--cc-surface);box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:7}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-finger.ck-tapping{animation:ck-tap var(--cc-enter) ease-out 1}
+@keyframes ck-tap{0%{scale:1;box-shadow:0 0 0 0 rgba(91,63,192,.5)}50%{scale:.8}100%{scale:1;box-shadow:0 0 0 16px rgba(91,63,192,0)}}   /* canvas-check: allow the kit's own colours, sizes, scale moves (approved look, 14 Dec handoff) */
+.bk-pv-note{}
+
+/* 12 drag into the table */
+.ck-surf{background:oklch(93.4% .0385 307.6);border-radius:var(--cc-r-shape);z-index:1}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-pill{display:flex;align-items:center;justify-content:center;border-radius:var(--cc-r-row);font-weight:700;font-variant-numeric:tabular-nums;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:5;
+  --k-fill:oklch(83.5% .105 307.6);--k-line:var(--cc-base);--k-ink:var(--cc-text);--k-edge:1px;   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+  background-color:var(--k-fill);color:var(--k-ink);box-shadow:inset 0 0 0 2px var(--k-line),0 var(--k-edge) 0 var(--k-line)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-pill[data-look=ghost]{--k-fill:oklch(93.5% .04 307.6);--k-line:oklch(83.5% .105 307.6)}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-pill[data-state=correct]{--k-fill:var(--cc-correct-tint);--k-line:var(--cc-correct-mark);--k-ink:var(--cc-correct-ink);--k-edge:0px;cursor:default}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-pill[data-state=wrong]{--k-fill:var(--cc-wrong-tint);--k-line:var(--cc-wrong-mark);--k-ink:var(--cc-wrong-ink);--k-edge:0px;cursor:default}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-pill.ck-pill.ck-pill{outline:none}
+.ck-board .ck-pill.ck-pill.ck-pill:is([data-state=default],[data-look=ghost]):focus-visible:not(.ck-ptr){outline:3px solid #D1ABF5;outline-offset:3px} /* the keyboard's ring; a pill held by a finger or mouse has none */   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-pill.ck-lifted{z-index:8}
+.ck-pill.ck-dragging{transition:none!important;cursor:grabbing;z-index:8;outline:none}
+.ck-pill.ck-snap{z-index:7;transition-duration:var(--cc-enter)}
+.ck-pshake{animation:ck-pshake 768ms var(--cc-ease-move) 1}   /* canvas-check: allow the kit's own timing (approved look, 14 Dec handoff) */
+@keyframes ck-pshake{0%,100%{translate:0;rotate:0deg}16.7%{translate:3px 0;rotate:4deg}33.3%{translate:-3px 0;rotate:-4deg}50%{translate:3px 0;rotate:4deg}66.7%{translate:-3px 0;rotate:-4deg}83.3%{translate:1.5px 0;rotate:2deg}}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+/* 13 written working */
+.ck-wpanel{background:var(--cc-surface);border-radius:var(--cc-r-shape);z-index:0}
+.ck-wtitle{font-size:14px;font-weight:700;color:var(--cc-muted);letter-spacing:.02em}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-o.ck-wline{transform:translate(0,-50%);display:flex;align-items:center;gap:6px;font-weight:700;padding:2px 4px;border-radius:var(--cc-r-row)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-wa{display:inline-flex;align-items:center;justify-content:center;position:relative;border-radius:var(--cc-r-chip);padding:2px 3px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-wm{gap:2px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-wop{color:var(--cc-ink)}
+.ck-wlit{background:var(--cc-fill);box-shadow:0 0 0 3px var(--cc-fill);border-radius:var(--cc-r-chip)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-wrowlit{background:var(--cc-fill)}
+.ck-wdim{opacity:.55}   /* canvas-check: allow the kit's own fades (approved look, 14 Dec handoff) */
+.ck-wsk{position:absolute;left:-6px;right:-6px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--cc-ink);transform-origin:50% 50%;transform:rotate(-24deg) scaleX(0);transition:transform var(--cc-morph) var(--cc-ease-move)}   /* canvas-check: allow the kit's own sizes, scale moves (approved look, 14 Dec handoff) */
+.ck-wsk.ck-on{transform:rotate(-24deg) scaleX(1)}   /* canvas-check: allow the kit's own scale moves (approved look, 14 Dec handoff) */
+/* 14 MCQ practice board */
+.ck-q{font-weight:700;color:var(--cc-ink)}
+/* the Canvas answer option (2026-12-03), data-mark="none". Every look is its data-state */
+.ck-opt{position:absolute;transform:translate(-50%,-50%);border-radius:var(--cc-r-control);border:0;padding:0;font:inherit;font-weight:800;font-size:var(--cc-body-size);line-height:1;cursor:pointer;z-index:6;
+  --k-fill:var(--cc-surface);--k-line:var(--cc-line2);--k-ink:var(--cc-body);--k-edge:var(--cc-line2);transition:background-color var(--cc-enter),color var(--cc-enter),box-shadow var(--cc-press)}
+.ck-board .ck-opt.ck-opt.ck-opt{background:var(--k-fill);color:var(--k-ink);box-shadow:inset 0 0 0 2px var(--k-line),0 1px 0 var(--k-edge);outline:none;opacity:1}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-opt.ck-opt.ck-opt::before,.ck-board .ck-opt.ck-opt.ck-opt::after{content:none}
+.ck-opt[data-state=selected]{--k-fill:oklch(94.9% .0315 307.6);--k-line:var(--cc-base);--k-edge:transparent}   /* canvas-check: allow the kit's own colours (approved look, 14 Dec handoff) */
+.ck-opt[data-state=correct]{--k-fill:var(--cc-correct-tint);--k-line:var(--cc-correct-mark);--k-ink:var(--cc-correct-ink);--k-edge:transparent;cursor:default}
+.ck-opt[data-state=wrong]{--k-fill:var(--cc-wrong-tint);--k-line:var(--cc-wrong-mark);--k-ink:var(--cc-wrong-ink);--k-edge:transparent;cursor:default}
+.ck-opt[data-state=disabled]{--k-fill:var(--cc-surface2);--k-line:transparent;--k-ink:var(--cc-faint);cursor:not-allowed}
+.ck-board .ck-opt.ck-opt.ck-opt:is([data-state=default],[data-state=attention]):active{box-shadow:inset 0 0 0 2px var(--k-line);translate:0 1px}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-opt.ck-opt.ck-opt[data-state=attention]{outline:3px solid oklch(84% .155 95);outline-offset:4px;animation:none}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-board .ck-opt.ck-opt.ck-opt:is([data-state=default],[data-state=selected]):focus-visible{outline:3px solid oklch(84% .155 95);outline-offset:1px}   /* canvas-check: allow the kit's own colours, sizes (approved look, 14 Dec handoff) */
+.ck-rm-on .ck-opt{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.ck-opt{transition:none!important;animation:none!important}}
+.ck-wlabel{font-size:15px;font-weight:700;color:var(--cc-muted);letter-spacing:.03em}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-dt{font-weight:700;color:var(--cc-body)}
+.ck-dt .ck-fr{margin:0 .1em}
+.ck-xv{color:var(--cc-body)}
+.ck-rm-on .ck-wsk{transition:none!important}
+
+/* review 2026-12-11 (blanks): an empty place is Content Canvas's blank, a white face and a 2px dashed light grey outline
+   (was its place colour's pale tint and soft edge); the one to fill now keeps that face and outlines it in its place
+   colour, as Canvas's blank in emphasis (white face, the hue's outline); a carry's empty box is a blank too */
+.ck-hole{background:var(--cc-surface)}
+.ck-tile[data-look=empty]{background-color:var(--cc-surface);border:2px dashed var(--cc-line2);color:var(--cc-faint)}   /* the "?" light grey, as .cc-blank */   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-tile[data-look=empty][data-lit]{background-color:var(--cc-surface);border:2px solid var(--t-base);color:var(--t-base)}   /* the one to fill now: its "?" in the outline's colour, as .cc-blank in emphasis */   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */
+.ck-tile.ck-tile-carry[data-look=empty]{background-color:var(--cc-surface);border:2px dashed var(--cc-line2);color:var(--cc-faint)}   /* canvas-check: allow the kit's own sizes (approved look, 14 Dec handoff) */

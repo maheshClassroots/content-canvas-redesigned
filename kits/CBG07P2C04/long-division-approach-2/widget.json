@@ -1,0 +1,95 @@
+{
+ "widget": "CBG07P2C04/long-division-approach-2",
+ "tier": "kit",
+ "status": "lab",
+ "version": 1,
+ "from": "content-kit G07P2C04/long-division-approach-2 (Long division approach 2), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
+ "purpose": "The written long division on the left; on the right the number written out by place, 1 Thousand + 3 Hundreds + 2 Tens + 5 Ones, each place shared into the groups and each group's share named in its band. What is left is seen as the next place and carried on.",
+ "notFor": [
+  "new work: build it in ccr"
+ ],
+ "aliases": [
+  "kit:g07p2c04-long-division-approach-2"
+ ],
+ "holes": {
+  "claim": {
+   "means": "the one sentence the board shows",
+   "kind": "string",
+   "maxLength": 200
+  },
+  "title": {
+   "means": "a caption over the board",
+   "kind": "string",
+   "maxLength": 60,
+   "optional": true
+  },
+  "page": {
+   "means": "the content-kit teacher page under vendor/content-kit (<chapter>/<component>)",
+   "kind": "string"
+  },
+  "plays": {
+   "means": "the page's own steps, in order, each played with its Next: { id, line } each",
+   "kind": "list",
+   "max": 60
+  }
+ },
+ "template": {
+  "ccr": 1,
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": {
+   "$hole": "claim"
+  },
+  "header": {
+   "$if": "title",
+   "caption": {
+    "$hole": "title"
+   }
+  },
+  "components": [
+   {
+    "id": "piece",
+    "slot": "v1",
+    "type": "classic",
+    "variant": "page",
+    "role": "explanation",
+    "focus": true,
+    "values": {
+     "page": {
+      "$hole": "page"
+     }
+    }
+   }
+  ],
+  "steps": [
+   {
+    "$each": "plays",
+    "id": {
+     "$item": "id"
+    },
+    "by": "app",
+    "line": {
+     "$item": "line"
+    },
+    "do": [
+     {
+      "move": "next",
+      "target": {
+       "id": "piece"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "events": [],
+ "rules": [],
+ "fixed": [
+  "the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"
+ ],
+ "libs": [
+  "g07p2c04-kit",
+  "teacher-page"
+ ]
+}

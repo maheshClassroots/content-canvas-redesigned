@@ -247,6 +247,10 @@
    "useWhen": "Only through a chapter kit brought in from Content Canvas 2.5.0 (ruling K7): the old piece drawn and played as it was; never for new work.",
    "lookAlikes": []
   },
+  "classic.page": {
+   "useWhen": "Only through a posted chapter kit brought in from content-kit (ruling K7): the teacher page's board, its own steps played by ccr steps; never for new work.",
+   "lookAlikes": []
+  },
   "construction-mark.angle-arcs": {
    "useWhen": "Angles in a figure named by an arc and a size (angle sum of a triangle, the missing angle), grades 6 to 9. One lone angle to classify wants shape-angle.",
    "lookAlikes": [

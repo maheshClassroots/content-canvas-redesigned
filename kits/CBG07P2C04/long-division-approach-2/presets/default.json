@@ -1,0 +1,185 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P2C04/long-division-approach-2",
+ "key": "long-division-approach-2-default",
+ "band": "middle",
+ "holes": {
+  "claim": "The written division beside the dividend shared out by place.",
+  "title": "Long division approach 2",
+  "page": "G07P2C04/long-division-approach-2",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "Divide 1325 by 4."
+   },
+   {
+    "id": "step-2",
+    "line": "Set it out as a long division."
+   },
+   {
+    "id": "step-3",
+    "line": "The number has 1 thousand, 3 hundreds, 2 tens and 5 ones."
+   },
+   {
+    "id": "step-4",
+    "line": "Let's share it into 4 groups and see how much each group gets."
+   },
+   {
+    "id": "step-5",
+    "line": "1 thousand is too few to share into 4 groups as thousands."
+   },
+   {
+    "id": "step-6",
+    "line": "Let's see 1 thousand as hundreds: 1 thousand is 10 hundreds."
+   },
+   {
+    "id": "step-7",
+    "line": "Add these 10 hundreds to the 3 hundreds already in the number."
+   },
+   {
+    "id": "step-8",
+    "line": "We have 13 hundreds to share into 4 groups."
+   },
+   {
+    "id": "step-9",
+    "line": "Let's share: one to each group, round and round."
+   },
+   {
+    "id": "step-10",
+    "line": "Each group gets 3 hundreds."
+   },
+   {
+    "id": "step-11",
+    "line": "4 groups of 3 hundreds is 12 hundreds."
+   },
+   {
+    "id": "step-12",
+    "line": "Now we have 1 hundred, 2 tens and 5 ones left to share. 1 hundred is too few to share into 4 groups as hundreds."
+   },
+   {
+    "id": "step-13",
+    "line": "So when we see it as tens, 1 hundred is 10 tens."
+   },
+   {
+    "id": "step-14",
+    "line": "Add these 10 tens to the 2 tens already in the number."
+   },
+   {
+    "id": "step-15",
+    "line": "We have 12 tens to share into 4 groups."
+   },
+   {
+    "id": "step-16",
+    "line": "Let's share: one to each group, round and round."
+   },
+   {
+    "id": "step-17",
+    "line": "Each group gets 3 tens."
+   },
+   {
+    "id": "step-18",
+    "line": "4 groups of 3 tens is 12 tens."
+   },
+   {
+    "id": "step-19",
+    "line": "Nothing is left in tens."
+   },
+   {
+    "id": "step-20",
+    "line": "We have 5 ones to share into 4 groups."
+   },
+   {
+    "id": "step-21",
+    "line": "Let's share: one to each group, round and round."
+   },
+   {
+    "id": "step-22",
+    "line": "Each group gets 1 one."
+   },
+   {
+    "id": "step-23",
+    "line": "4 groups of 1 one is 4 ones."
+   },
+   {
+    "id": "step-24",
+    "line": "Now we have 1 one left to share. 1 one is too few to share into 4 groups as ones."
+   },
+   {
+    "id": "step-25",
+    "line": "Write the point and a 0 for the tenths, so the sharing can go on."
+   },
+   {
+    "id": "step-26",
+    "line": "So when we see it as tenths, 1 one is 10 tenths."
+   },
+   {
+    "id": "step-27",
+    "line": "Add these 10 tenths to the 0 tenths already in the number."
+   },
+   {
+    "id": "step-28",
+    "line": "We have 10 tenths to share into 4 groups."
+   },
+   {
+    "id": "step-29",
+    "line": "Let's share: one to each group, round and round."
+   },
+   {
+    "id": "step-30",
+    "line": "Each group gets 2 tenths."
+   },
+   {
+    "id": "step-31",
+    "line": "4 groups of 2 tenths is 8 tenths."
+   },
+   {
+    "id": "step-32",
+    "line": "Now we have 2 tenths left to share. 2 tenths is too few to share into 4 groups as tenths."
+   },
+   {
+    "id": "step-33",
+    "line": "Write a 0 for the hundredths."
+   },
+   {
+    "id": "step-34",
+    "line": "So when we see it as hundredths, 2 tenths is 20 hundredths."
+   },
+   {
+    "id": "step-35",
+    "line": "Add these 20 hundredths to the 0 hundredths already in the number."
+   },
+   {
+    "id": "step-36",
+    "line": "We have 20 hundredths to share into 4 groups."
+   },
+   {
+    "id": "step-37",
+    "line": "Let's share: one to each group, round and round."
+   },
+   {
+    "id": "step-38",
+    "line": "Each group gets 5 hundredths."
+   },
+   {
+    "id": "step-39",
+    "line": "4 groups of 5 hundredths is 20 hundredths."
+   },
+   {
+    "id": "step-40",
+    "line": "Nothing is left in hundredths."
+   },
+   {
+    "id": "step-41",
+    "line": "Nothing is left to share."
+   },
+   {
+    "id": "step-42",
+    "line": "So 1325 ÷ 4 = 331.25."
+   },
+   {
+    "id": "step-43",
+    "line": "Each of the 4 groups gets 331.25."
+   }
+  ]
+ }
+}

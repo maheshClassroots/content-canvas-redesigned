@@ -1,0 +1,9 @@
+/* long-division-approach-2.css - the right half of "Long division approach 2" (Frame 84). Canvas tokens only.
+   Loaded after long-division-board.css, whose .ld-* rules this piece shares. Copy law: hyphens only. */
+.ld-board .ld2-op { fill: var(--cc-muted); }
+.ld-board .ld2-t1, .ld-board .ld2-cap, .ld-board .ld2-gname { font-weight: var(--cc-w-content); }
+.ld-board .ld2-pill, .ld-board .ld2-gband { stroke: none; }
+/* a finished place in the expanded form: light grey, as Frame 84 draws it */
+.ld-board .ld2-t1.ld-grey { fill: var(--cc-faint); }
+/* round 3: the sample dialogue along the bottom of the board, plain ink as the storyboard writes it */
+.ld-board .ld2-say { fill: var(--cc-ink); font-weight: var(--cc-w-content); }

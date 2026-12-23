@@ -1,0 +1,19 @@
+{
+ "kit": "CBG07P1C03",
+ "title": "A Peek Beyond the Point (CBSE Grade 7, posted kit)",
+ "curriculum": "cbse",
+ "grade": "G7",
+ "thread": "numbers",
+ "strand": "decimals",
+ "about": "A Peek Beyond the Point: the posted content-kit chapter kit brought in as it is (ruling K7). Each kit widget hosts the chapter's teacher page (vendor/content-kit/G07P1C03) on the classic component and plays its own steps.",
+ "widgets": [
+  "column",
+  "place",
+  "run-row",
+  "between",
+  "lands"
+ ],
+ "notes": {
+  "from": "content-kit/G07P1C03 (chapter.json, teacher pages and lib/, unchanged)"
+ }
+}

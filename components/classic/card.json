@@ -3,7 +3,7 @@
  "tier": "domain",
  "status": "lab",
  "bridge": "Content Canvas 2.5.0",
- "purpose": "A component of Content Canvas 2.5.0, drawn and played by its own runtime, unchanged, in a ccr slot: the old chapter kits' pieces, brought in as they are (ruling K7).",
+ "purpose": "A piece of Content Canvas 2.5.0 or of a content-kit teacher page, drawn and played by its own code, unchanged, in a ccr slot: the old chapter kits brought in as they are (ruling K7).",
  "notFor": [
   "anything a ccr component already draws: use that",
   "new work: build it in ccr"
@@ -15,8 +15,9 @@
  "params": {
   "of": {
    "type": "string",
-   "required": true,
-   "means": "the old component type (counting, fraction, number-line ...)"
+   "required": false,
+   "means": "the old component type (counting, fraction, number-line ...)",
+   "default": ""
   },
   "form": {
    "type": "string",
@@ -32,6 +33,11 @@
    "type": "string",
    "default": "",
    "means": "an old state for the whole component, if any"
+  },
+  "page": {
+   "type": "string",
+   "default": "",
+   "means": "a content-kit teacher page under vendor/content-kit (G07P1C03/column ...)"
   }
  },
  "variants": {
@@ -60,6 +66,27 @@
     "correct",
     "wrong"
    ]
+  },
+  "page": {
+   "purpose": "a content-kit teacher page's board, its own steps played by ccr steps",
+   "params": [
+    "page"
+   ],
+   "parts": [
+    "piece"
+   ],
+   "verbs": [
+    "tap"
+   ],
+   "moves": [
+    "next"
+   ],
+   "states": [
+    "default",
+    "muted",
+    "emphasis",
+    "attention"
+   ]
   }
  },
  "moves": {
@@ -70,6 +97,10 @@
     "with": "its old args",
     "before": "old interactions played first, [[name, args], ...]"
    }
+  },
+  "next": {
+   "means": "plays the page's next step (its own Next), and rests when it is done",
+   "args": {}
   }
  },
  "rules": [],
