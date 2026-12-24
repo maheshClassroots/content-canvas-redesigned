@@ -607,7 +607,7 @@ def layout_page():
         e(", ".join("%s %d%%" % (plain(m).replace("-", " "), round(f * 100)) for m, f in (v.get("flat") or {}).items()) or "-")) for k, v in kinds.items())
     legend = '<div class="lleg"><span class="lk lk-h"></span>Header context<span class="lk lk-v"></span>Visualisation and explanation<span class="lk lk-f"></span>Footer and controls<span class="lnum">1</span>Reading order</div>'
     return """
-  <span class="kicker">08 · Layout &amp; fit</span>
+  <span class="kicker">09 · Layout &amp; fit</span>
   <h2>A fixed board. A measured fit.</h2>
   <p class="lede">Every board is drawn in one coordinate space, %d x %s board units, and scaled whole to its frame. Nobody places a box: a board names a frame, a flow and a slot for each component, and the runtime solves every box. Every diagram below is the solver's own answer.</p>
   <h3>Three zones: header context, visualisation and explanation, footer</h3>
@@ -690,7 +690,7 @@ def states_page():
                        e(EL_NAME.get(el, el)), e(sentence(m["about"])), e(judged),
                        (" Conditions: %s." % e("; ".join(conds))) if conds else "", "".join(func), "".join(learn)))
     return """
-  <span class="kicker">10 · States</span>
+  <span class="kicker">11 · States</span>
   <h2>Eleven names. No improvised treatments.</h2>
   <p class="lede">Components never paint their own states. A step sets a state on a part, and the runtime paints it the same way on every element, in both themes. An element takes only the states chapter 06 lists for it; any other is refused by the check before a board is drawn.</p>
   <h3>The states playbook: two folds</h3>
@@ -729,6 +729,25 @@ BLOCK_TABLE = [
 ]
 
 
+# the building-block approach (the four marks): drawn on the components page and in Foundations on the main page
+APPROACH_ABOUT = "Every building block is a tint, a border, an edge and a ring, each with one job. A tint says this belongs together or this is named; a border and an edge say this can be pressed; a ring says act now. Each block adds one of these to the one before it, so a learner reads what a piece does before touching it. Violet is the default; another hue only where the board anchors one, and gold only to highlight one element now."
+APPROACH_LADDER = [("Surface", "A tint behind words or things: read-only. Structure, grouping, a highlight behind elements."),
+    ("Group", "A lighter tint, close to the background, drawn behind a set of controls or content it holds."),
+    ("Text pill", "A word, term or value named on a tint: read-only."),
+    ("Tap pill", "The text pill with a border and an edge: tap it to choose, move or open it."),
+    ("Card", "A tint with a clear border and a deeper edge: one subject, acted on as a whole."),
+    ("Button", "A solid face and a deeper edge: do this now.")]
+
+def approach_html(wrap_id, heading):
+    figs = "".join('<figure class="dm">%s<figcaption>%s</figcaption></figure>' % (dimg(d), e(sentence(d["caption"]))) for d in DEM["demos"] if d["set"] == "b-textforms")
+    return ('<div class="cgroup" id="%s">%s<p class="gabout">%s</p>'
+            '<ol class="marks">%s</ol>'
+            '<h3>One piece of text, rising through the forms</h3><div class="dms">%s</div>'
+            '<table><tr><th>Block</th><th>Use it for</th><th>Reads as</th></tr>%s</table></div>'
+            % (wrap_id, heading, APPROACH_ABOUT, "".join('<li><b>%s</b><span>%s</span></li>' % (e(a), e(b)) for a, b in APPROACH_LADDER), figs,
+               "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)))
+
+
 def icons_html():
     ic = load("base/icons.json")
     g, sw = ic.get("grid", 20), ic.get("stroke", 2.6)
@@ -761,7 +780,7 @@ def blocks_page():
     table = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)
     toc = "".join('<a href="#%s">%s</a>' % (e(sid), e(n)) for sid, n, _ in BLOCK_SETS)
     return """
-  <span class="kicker">14 · Components</span>
+  <span class="kicker">15 · Components</span>
   <h2>The vocabulary, already built.</h2>
   <p class="lede">The everyday pieces every board is made from. Every picture below is the runtime drawing the block, in the theme you are reading in. They are a workbench, not one teaching board; the one-focus and density rules apply within a board.</p>
   <h3>Building blocks: surfaces, pills, options, cards, buttons</h3>
@@ -846,6 +865,7 @@ for k, val in {
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
     "N_WIDGETS": str(len(ALL_WIDGETS)), "N_GEN_WIDGETS": str(len(widgets)), "N_KIT_WIDGETS": str(len(ALL_WIDGETS) - len(widgets)), "N_INTENTS": str(len(INTENTS["intents"])), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),
+    "APPROACH": approach_html("approach-body", ""),
     "INTENT_WORDS": ", ".join(e(i["id"]) for i in INTENTS["intents"]), "VERB_WORDS": ", ".join(e(v) for v in verbs),
     "LAYOUT_PAGE": layout_page(), "STATES_PAGE": states_page(), "BLOCKS_PAGE": blocks_page(),
     "FRAMES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["frames"].items()),
@@ -1102,21 +1122,7 @@ def components_page():
         nav_b.append('<a href="#b-other">Other</a>')
         body_b.append('<div class="cgroup" id="b-other"><h2>Other building blocks</h2>%s</div>' % "".join(comp_item(c, "Other") for c in rest))
     nb = sum(1 for c in cards if c["tier"] == "basic")
-    # the approach: one block a step (surface, group, text pill, tap pill), from the design system's own words
-    ladder = [("Surface", "A tint behind words or things: read-only. Structure, grouping, a highlight behind elements."),
-              ("Group", "A lighter tint, close to the background, drawn behind a set of controls or content it holds."),
-              ("Text pill", "A word, term or value named on a tint: read-only."),
-              ("Tap pill", "The text pill with a border and an edge: tap it to choose, move or open it."),
-              ("Card", "A tint with a clear border and a deeper edge: one subject, acted on as a whole."),
-              ("Button", "A solid face and a deeper edge: do this now.")]
-    intro_figs = "".join('<figure class="dm">%s<figcaption>%s</figcaption></figure>' % (dimg(d), e(sentence(d["caption"]))) for d in dem.get("b-textforms", []))
-    intro = ('<div class="cgroup" id="b-intro"><h2>The approach</h2>'
-             '<p class="gabout">Every building block is a tint, a border, an edge and a ring, each with one job. A tint says this belongs together or this is named; a border and an edge say this can be pressed; a ring says act now. Each block adds one of these to the one before it, so a learner reads what a piece does before touching it. Violet is the default; another hue only where the board anchors one, and gold only to highlight one element now.</p>'
-             '<ol class="ladder">%s</ol>'
-             '<h3>One piece of text, rising through the forms</h3><div class="dms">%s</div>'
-             '<table><tr><th>Block</th><th>Use it for</th><th>Reads as</th></tr>%s</table></div>'
-             % ("".join('<li><b>%s</b><span>%s</span></li>' % (e(a), e(b)) for a, b in ladder), intro_figs,
-                "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)))
+    intro = approach_html('b-intro', '<h2>The approach</h2>')
     nplay = sum(len(v) for v in BOARDS_OF.values())
     extra = """
 .side nav details{margin:2px 0}
@@ -1150,11 +1156,11 @@ main .cgroup>h2 small{font-size:14px;color:var(--faint);font-weight:700}
 details.states,details.oldmap{margin:10px 0;border:1px solid var(--rule);border-radius:12px;padding:10px 14px;background:var(--panel)}
 details.states summary,details.oldmap summary{cursor:pointer;font-weight:700}
 .oldmap .gap{color:var(--o-base);font-weight:700}
-.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0;list-style:none;counter-reset:l}
-.ladder li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;counter-increment:l}
-.ladder li b{display:block;margin-bottom:4px}
-.ladder li b::before{content:counter(l) ' · ';color:var(--accent)}
-.ladder li span{font-size:13px;color:var(--muted)}
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0;list-style:none;counter-reset:l}
+.marks li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;counter-increment:l}
+.marks li b{display:block;margin-bottom:4px}
+.marks li b::before{content:counter(l) ' · ';color:var(--accent)}
+.marks li span{font-size:13px;color:var(--muted)}
 /* one item at a time: the sidebar picks what the page shows (a model, a block group, the approach) */
 body:not(.searching) main :is(.hero,.bigpart,.cgroup,.citem):not(.view-on):not(.view-pick .citem){display:none}
 body:not(.searching) .bigpart.view-on>:is(.kicker,h1,.lede){display:none}

@@ -43,6 +43,14 @@ h1,h2,h3,h4,h5{color:var(--ink);margin:0}
 .side nav a{display:flex;gap:12px;font-size:12px;line-height:1.5;padding:8px 8px;border-radius:7px;color:var(--muted)}
 .side nav a span{font-size:10px;color:var(--faint);width:15px;padding-top:2px;font-variant-numeric:tabular-nums;flex:none}
 .side nav a:hover,.side nav a.on{background:var(--soft);color:var(--accent)}
+.side nav details{margin:2px 0}
+.side nav summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;font-weight:700;font-size:12px;color:var(--ink)}
+.side nav summary::-webkit-details-marker{display:none}
+.side nav summary::before{content:'';width:5px;height:5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;opacity:.6}
+.side nav details[open]>summary::before{transform:rotate(45deg)}
+.side nav summary small{margin-left:auto;font-size:10px;color:var(--faint);font-weight:600}
+.side nav summary:hover{background:var(--soft)}
+.side nav details>a{margin-left:10px}
 .side .grp{margin:14px 8px 4px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
 .side-foot{margin-top:auto;padding-top:30px;font-size:10px;line-height:1.8;color:var(--muted)}
 
@@ -211,6 +219,11 @@ html[data-theme=dark] .lz-f{stroke:#F48FB1}
 .sc figcaption{font-size:11px;font-weight:700;color:var(--text);margin-top:4px;text-align:center}
 
 /* building blocks */
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0;list-style:none;counter-reset:l;margin:18px 0}
+.marks li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;counter-increment:l}
+.marks li b{display:block;margin-bottom:4px;color:var(--ink)}
+.marks li b::before{content:counter(l) ' · ';color:var(--accent)}
+.marks li span{font-size:13px;color:var(--muted)}
 .dms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:12px 0 22px}
 .dm{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .dm>img{background:var(--board);width:100%;height:150px;object-fit:contain;padding:12px;border-bottom:1px solid var(--rule)}

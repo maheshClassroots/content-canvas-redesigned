@@ -43,6 +43,14 @@ h1,h2,h3,h4,h5{color:var(--ink);margin:0}
 .side nav a{display:flex;gap:12px;font-size:12px;line-height:1.5;padding:8px 8px;border-radius:7px;color:var(--muted)}
 .side nav a span{font-size:10px;color:var(--faint);width:15px;padding-top:2px;font-variant-numeric:tabular-nums;flex:none}
 .side nav a:hover,.side nav a.on{background:var(--soft);color:var(--accent)}
+.side nav details{margin:2px 0}
+.side nav summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;font-weight:700;font-size:12px;color:var(--ink)}
+.side nav summary::-webkit-details-marker{display:none}
+.side nav summary::before{content:'';width:5px;height:5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;opacity:.6}
+.side nav details[open]>summary::before{transform:rotate(45deg)}
+.side nav summary small{margin-left:auto;font-size:10px;color:var(--faint);font-weight:600}
+.side nav summary:hover{background:var(--soft)}
+.side nav details>a{margin-left:10px}
 .side .grp{margin:14px 8px 4px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
 .side-foot{margin-top:auto;padding-top:30px;font-size:10px;line-height:1.8;color:var(--muted)}
 
@@ -211,6 +219,11 @@ html[data-theme=dark] .lz-f{stroke:#F48FB1}
 .sc figcaption{font-size:11px;font-weight:700;color:var(--text);margin-top:4px;text-align:center}
 
 /* building blocks */
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0;list-style:none;counter-reset:l;margin:18px 0}
+.marks li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;counter-increment:l}
+.marks li b{display:block;margin-bottom:4px;color:var(--ink)}
+.marks li b::before{content:counter(l) ' · ';color:var(--accent)}
+.marks li span{font-size:13px;color:var(--muted)}
 .dms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:12px 0 22px}
 .dm{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .dm>img{background:var(--board);width:100%;height:150px;object-fit:contain;padding:12px;border-bottom:1px solid var(--rule)}
@@ -287,26 +300,37 @@ ul.chips b{flex:none;color:var(--ink)}
   <div class="version">Redesigned <b>0.1.0</b></div>
   <div class="segment" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
   <nav aria-label="Sections">
-    <a href="#welcome"><span>01</span>Welcome</a>
-    <a href="#how"><span>02</span>What ccr is</a>
-    <a href="#ladder"><span>03</span>Choosing what to use</a>
-    <a href="#design"><span>04</span>Designing a board</a>
-    <a href="#workflows"><span>05</span>Workflows</a>
-    <a href="#colour"><span>06</span>Colour &amp; meaning</a>
-    <a href="#type"><span>07</span>Typography</a>
-    <a href="#layout"><span>08</span>Layout &amp; fit</a>
-    <a href="#bands"><span>09</span>Bands &amp; space</a>
-    <a href="#states"><span>10</span>States</a>
-    <a href="#hints"><span>11</span>Interaction hints</a>
-    <a href="#anatomy"><span>12</span>From token to lesson</a>
-    <a href="components.html#models"><span>13</span>Maths models &rarr;</a>
-    <a href="components.html#blocks"><span>14</span>Building blocks &rarr;</a>
-    <a href="#widgets"><span>15</span>Widgets by intent</a>
-    <a href="kits.html"><span>16</span>Chapter kits &rarr;</a>
-    <a href="#compose"><span>17</span>Compose your own</a>
-    <a href="#boards"><span>18</span>Example boards</a>
-    <a href="#motion"><span>19</span>Motion</a>
-    <a href="#rules"><span>20</span>Rules &amp; acceptance</a>
+    <details open><summary>Get started<small>5</small></summary>
+      <a href="#welcome"><span>01</span>Welcome</a>
+      <a href="#how"><span>02</span>What ccr is</a>
+      <a href="#ladder"><span>03</span>Choosing what to use</a>
+      <a href="#design"><span>04</span>Designing a board</a>
+      <a href="#workflows"><span>05</span>Workflows</a>
+    </details>
+    <details><summary>Foundations<small>5</small></summary>
+      <a href="#approach"><span>06</span>Building blocks: the approach</a>
+      <a href="#colour"><span>07</span>Colour &amp; meaning</a>
+      <a href="#type"><span>08</span>Typography</a>
+      <a href="#layout"><span>09</span>Layout &amp; fit</a>
+      <a href="#bands"><span>10</span>Bands &amp; space</a>
+    </details>
+    <details><summary>States and interaction<small>3</small></summary>
+      <a href="#states"><span>11</span>States</a>
+      <a href="#hints"><span>12</span>Interaction hints</a>
+      <a href="#anatomy"><span>13</span>From token to lesson</a>
+    </details>
+    <details><summary>The library<small>6</small></summary>
+      <a href="components.html#models"><span>14</span>Maths models &rarr;</a>
+      <a href="components.html#blocks"><span>15</span>Building blocks &rarr;</a>
+      <a href="#widgets"><span>16</span>Widgets by intent</a>
+      <a href="kits.html"><span>17</span>Chapter kits &rarr;</a>
+      <a href="#compose"><span>18</span>Compose your own</a>
+      <a href="#boards"><span>19</span>Example boards</a>
+    </details>
+    <details><summary>Motion and rules<small>2</small></summary>
+      <a href="#motion"><span>20</span>Motion</a>
+      <a href="#rules"><span>21</span>Rules &amp; acceptance</a>
+    </details>
   </nav>
   <div class="side-foot">Drawn by the ccr runtime<br>Light &amp; dark, checked<br>Every picture is a live render</div>
 </aside>
@@ -432,8 +456,15 @@ ul.chips b{flex:none;color:var(--ink)}
   </div>
 </section>
 
-<section class="chapter" id="colour">
+<section class="chapter" id="approach">
   <span class="kicker">06 · Foundations</span>
+  <h2>Building blocks: the approach</h2>
+  <div class="cgroup" id="approach-body"><p class="gabout">Every building block is a tint, a border, an edge and a ring, each with one job. A tint says this belongs together or this is named; a border and an edge say this can be pressed; a ring says act now. Each block adds one of these to the one before it, so a learner reads what a piece does before touching it. Violet is the default; another hue only where the board anchors one, and gold only to highlight one element now.</p><ol class="marks"><li><b>Surface</b><span>A tint behind words or things: read-only. Structure, grouping, a highlight behind elements.</span></li><li><b>Group</b><span>A lighter tint, close to the background, drawn behind a set of controls or content it holds.</span></li><li><b>Text pill</b><span>A word, term or value named on a tint: read-only.</span></li><li><b>Tap pill</b><span>The text pill with a border and an edge: tap it to choose, move or open it.</span></li><li><b>Card</b><span>A tint with a clear border and a deeper edge: one subject, acted on as a whole.</span></li><li><b>Button</b><span>A solid face and a deeper edge: do this now.</span></li></ol><h3>One piece of text, rising through the forms</h3><div class="dms"><figure class="dm"><img loading="lazy" src="img/d-b-tf-1-light.png" alt="1 · Plain text"><figcaption>1 · Plain text</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-2-light.png" alt="2 · Anchored: heavier, in the hue"><figcaption>2 · Anchored: heavier, in the hue</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-3-light.png" alt="3 · Highlighted: gold, now"><figcaption>3 · Highlighted: gold, now</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-4-light.png" alt="4 · Text pill: a tint"><figcaption>4 · Text pill: a tint</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-5-light.png" alt="5 · Tap pill: border and edge"><figcaption>5 · Tap pill: border and edge</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-6-light.png" alt="6 · Definition"><figcaption>6 · Definition</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-7-light.png" alt="Any form + attention"><figcaption>Any form + attention</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-heading-light.png" alt="Heading with an eyebrow"><figcaption>Heading with an eyebrow</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-key-light.png" alt="Key idea"><figcaption>Key idea</figcaption></figure><figure class="dm"><img loading="lazy" src="img/d-b-tf-cue-light.png" alt="Footer cue"><figcaption>Footer cue</figcaption></figure></div><table><tr><th>Block</th><th>Use it for</th><th>Reads as</th></tr><tr><td>Surface</td><td>Structure, grouping, a highlight behind elements</td><td>A tint: read-only. Border and edge: the whole surface can be tapped</td></tr><tr><td>Group</td><td>Holding a set of controls or content as one block</td><td>A lighter tint, close to the background, drawn behind what it holds</td></tr><tr><td>Text pill</td><td>A word, term or value named on the board</td><td>A tint behind the text: read-only</td></tr><tr><td>Tap pill</td><td>Choices, draggable options, expanding terms, scaffolds</td><td>Tint, border and edge: tap it</td></tr><tr><td>Answer option</td><td>One choice in a multiple-choice set</td><td>A tap pill with a white face: border and edge</td></tr><tr><td>Card</td><td>A self-contained subject acted on as a whole</td><td>Tint, clear border, deeper edge</td></tr><tr><td>Button</td><td>Learning actions; a maths operation</td><td>A solid face and a deeper edge: do this now</td></tr><tr><td>Field</td><td>A box the learner fills</td><td>A white box with a dashed edge while it waits</td></tr><tr><td>Pad</td><td>The keys that fill a box</td><td>Raised keys; a put key and a remove key</td></tr><tr><td>Slider, counter, switch</td><td>Setting a value</td><td>A track and a thumb; two keys and a value; a switch</td></tr><tr><td>Text</td><td>Words and notation on the board</td><td>Its role on the type ladder; never a panel</td></tr></table></div>
+  <p class="note">Each block, playable: <a href="components.html#blocks">Building blocks &rarr;</a></p>
+</section>
+
+<section class="chapter" id="colour">
+  <span class="kicker">07 · Foundations</span>
   <h2>Colour &amp; meaning</h2>
   <p class="lede">Eight hues, each a ramp made for light and dark. A hue is chosen by name, never by value. Every text and meaningful line is measured for contrast in both themes.</p>
   <div class="grid3">
@@ -457,7 +488,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="type">
-  <span class="kicker">07 · Foundations</span>
+  <span class="kicker">08 · Foundations</span>
   <h2>Typography</h2>
   <p class="lede">One font, Roboto, ships with the system. One ladder of roles: text names its role, never a size. Weights are 500, 600, 700 and 800 only.</p>
   <table><tr><th>Sample</th><th>Role · size / weight · use</th></tr>
@@ -479,7 +510,7 @@ ul.chips b{flex:none;color:var(--ink)}
 
 <section class="chapter" id="layout">
 
-  <span class="kicker">08 · Layout &amp; fit</span>
+  <span class="kicker">09 · Layout &amp; fit</span>
   <h2>A fixed board. A measured fit.</h2>
   <p class="lede">Every board is drawn in one coordinate space, 924 x 519.75 board units, and scaled whole to its frame. Nobody places a box: a board names a frame, a flow and a slot for each component, and the runtime solves every box. Every diagram below is the solver's own answer.</p>
   <h3>Three zones: header context, visualisation and explanation, footer</h3>
@@ -544,7 +575,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="bands">
-  <span class="kicker">09 · Layout</span>
+  <span class="kicker">10 · Layout</span>
   <h2>Bands &amp; space</h2>
   <p class="lede">The band is set once on the board. It sets the tap size, the sentence size and how much a board may hold.</p>
   <table><tr><th>Band</th><th>Grades</th><th>Tap target</th><th>Sentence</th><th>Words</th><th>Items</th><th>Steps in view</th></tr>
@@ -562,7 +593,7 @@ ul.chips b{flex:none;color:var(--ink)}
 
 <section class="chapter" id="states">
 
-  <span class="kicker">10 · States</span>
+  <span class="kicker">11 · States</span>
   <h2>Eleven names. No improvised treatments.</h2>
   <p class="lede">Components never paint their own states. A step sets a state on a part, and the runtime paints it the same way on every element, in both themes. An element takes only the states chapter 06 lists for it; any other is refused by the check before a board is drawn.</p>
   <h3>The states playbook: two folds</h3>
@@ -592,7 +623,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="hints">
-  <span class="kicker">11 · States</span>
+  <span class="kicker">12 · States</span>
   <h2>Interaction hints</h2>
   <p class="lede">When a learner needs to see how to act, a ghost hand plays the whole act once and rests on its end frame. It never shows the answer.</p>
   <div class="hints"><figure class="hint"><img loading="lazy" src="../review/img/hints/choose-light.gif" alt="tap to choose hint"><figcaption>tap to choose</figcaption></figure>
@@ -613,7 +644,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="anatomy">
-  <span class="kicker">12 · Components</span>
+  <span class="kicker">13 · Components</span>
   <h2>From token to lesson</h2>
   <p class="lede">The system is built in layers. Each layer is made only from the one below it, so a choice made once (a colour, a size, a motion) holds everywhere.</p>
   <ol class="hier">
@@ -633,21 +664,21 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="components">
-  <span class="kicker">13 · Components</span>
+  <span class="kicker">14 · Components</span>
   <h2>Maths models by strand</h2>
   <p class="lede">All 48 maths models now live on the <a href="components.html#models" style="color:var(--accent);font-weight:700">Components page</a>, grouped by strand, each with what it is for, its kinds and the boards that use it, live to play.</p>
   <div class="strandtoc"><a href="components.html#s-number">Number and operations <small>9</small></a><a href="components.html#s-fractions">Fractions, decimals and per cent <small>8</small></a><a href="components.html#s-line">Number line and comparison <small>5</small></a><a href="components.html#s-algebra">Patterns and algebra <small>5</small></a><a href="components.html#s-measure">Measurement <small>1</small></a><a href="components.html#s-geometry">Geometry <small>11</small></a><a href="components.html#s-data">Data and chance <small>6</small></a><a href="components.html#s-logic">Sets and logic <small>2</small></a><a href="components.html#s-other">Other maths models <small>1</small></a></div>
 </section>
 
 <section class="chapter" id="blocks">
-  <span class="kicker">14 · Components</span>
+  <span class="kicker">15 · Components</span>
   <h2>Building blocks</h2>
   <p class="lede">All 21 building blocks are on the <a href="components.html#blocks" style="color:var(--accent);font-weight:700">Components page</a> too: surfaces and groups, text and tap pills, answering by choosing, dragging and tapping, cards, buttons, fields, pads, sliders, counters and switches. Each one plays: drag, tap, key or slide right on the board.</p>
   <div class="strandtoc"><a href="components.html#b-surfaces">Surfaces and groups</a><a href="components.html#b-text">Text pills and text forms</a><a href="components.html#b-tap">Tap pills</a><a href="components.html#b-answer">Answering: choose, drag and drop, tap</a><a href="components.html#b-cards">Cards</a><a href="components.html#b-buttons">Buttons</a><a href="components.html#b-fields">Fields and blanks</a><a href="components.html#b-pads">Pads</a><a href="components.html#b-sliders">Sliders</a><a href="components.html#b-counters">Counters</a><a href="components.html#b-switches">Switches</a><a href="components.html#b-lists">Lists and tables</a><a href="components.html#b-pictures">Pictures</a></div>
 </section>
 
 <section class="chapter" id="widgets">
-  <span class="kicker">15 · Components</span>
+  <span class="kicker">16 · Components</span>
   <h2>Widgets by intent</h2>
   <p class="lede">Start from what the board must do for learning. Each intent below lists the widgets that do that job: 8 general widgets any chapter can use, and 28 chapter kit widgets made for one chapter. A widget's steps are already worked out and tested; only the numbers and words are filled in. A preset is a finished board on a widget, ready to copy.</p>
   <p>Use a general widget first. A chapter kit widget marked <b>Old look</b> still draws in the old Content Canvas style. Intents with no widget yet are gaps: compose those boards from components. The list is kept in <code>widgets/intents.json</code>.</p>
@@ -707,7 +738,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="compose">
-  <span class="kicker">17 · Components</span>
+  <span class="kicker">18 · Components</span>
   <h2>Compose your own</h2>
   <p class="lede">When the library has no model for an idea, compose one: shapes in a box, with parts that have names. The learner can tap, pick, shade and place those parts, and they can move, all with the system's paint, type and motion.</p>
   <div class="flow">
@@ -727,7 +758,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="boards">
-  <span class="kicker">18 · Components</span>
+  <span class="kicker">19 · Components</span>
   <h2>Example boards</h2>
   <p class="lede">Applets from a real journey, Grade 7 <b>Finding the whole</b>, in the ccr look: a recall, a trap, and three word problem patterns. Each keeps its applet's layout, its words and its teaching steps as they are; only the look is ccr's: colours, answer options, the clue as a fact, the claim, the verdict marks and the highlight. Press Play and answer the questions on the board.</p>
   <div class="boards applets"><article class="playcard" data-applet="../vendor/journeys/G07P1C08ST5J1/1-3/index.html" data-steps="10" id="board-1-3"><div class="stagebox ccr-page"><div class="ccr-panel"></div><p class="ccr-line" aria-live="polite"></p></div><div class="playbar ccr-page"></div><figcaption><b>Recall</b><span>A fraction of a number, told as known: 12 sweets shared into fourths, then sixths, each ending in a times sentence.</span></figcaption></article>
@@ -738,7 +769,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="motion">
-  <span class="kicker">19 · Motion</span>
+  <span class="kicker">20 · Motion</span>
   <h2>The model moves. Nothing else does.</h2>
   <p class="lede">A step never jumps: every change on the board is a move with a meaning. Timing, easing and sound come with the move, and reduced motion is handled. Each demo below is the runtime playing that move, live; it replays while in view.</p>
   <h3>Primitive moves</h3>
@@ -754,7 +785,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="rules">
-  <span class="kicker">20 · Reference</span>
+  <span class="kicker">21 · Reference</span>
   <h2>Rules &amp; acceptance</h2>
   <p class="lede">If a board breaks a rule, the check names it, shows where, and says how to fix it.</p>
   <div class="grid2">
@@ -804,7 +835,18 @@ ul.chips b{flex:none;color:var(--ink)}
   document.querySelectorAll('.mv iframe').forEach((f) => { seen.observe(f); f.closest('.mv').querySelector('.replay').onclick = () => play(f); });
   setTheme('light'); // light is the default; the Light/Dark switch changes it
   const links = [...document.querySelectorAll('.side nav a')];
-  const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  // one group open at a time: opening a group folds the others; reading into a chapter opens its group
+  const groups = [...document.querySelectorAll('.side nav details')];
+  const only = (d) => groups.forEach((g) => { if (g !== d) g.open = false; });
+  groups.forEach((d) => d.addEventListener('toggle', () => { if (d.open) only(d); }));
+  const io = new IntersectionObserver((es) => es.forEach((en) => {
+    if (!en.isIntersecting) return;
+    links.forEach((a) => {
+      const on = a.getAttribute('href') === '#' + en.target.id;
+      a.classList.toggle('on', on);
+      if (on) { const d = a.closest('details'); if (d && !d.open) d.open = true; }
+    });
+  }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach((s) => io.observe(s));
 </script>
 <script type="module" src="applets.js"></script>
