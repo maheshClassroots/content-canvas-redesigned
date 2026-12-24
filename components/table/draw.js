@@ -1,5 +1,5 @@
 // table - a small grid of values (at most 5 x 5), or key-value pairs as a two-column table.
-// White face, radius 16, a 2 outline ring, horizontal rules only. Head label 16/700 on surface 2 (T2); body 24 centred, tabular.
+// White face, radius 16, a 2 outline ring, hairline rules between rows and between columns. Head label 16/700 on surface 2 (T2); body 24 centred, tabular.
 // A "?" cell is a missing value (drawn as a blank); a sorted column's head takes emphasis.
 // Parts: table (the face), head (kind text), cell (kind text; index = row * columns + column; data { row, column, value }).
 
@@ -15,6 +15,7 @@ export const css = `
 .ccr-table tbody :is(td,th){font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:1.3;text-align:center;
   color:var(--p-text, var(--ccr-ink))}
 .ccr-table tbody tr+tr>*,.ccr-table thead+tbody tr:first-child>*{box-shadow:inset 0 var(--ccr-stroke-hairline) 0 0 var(--ccr-line)}
+.ccr-table tr>*+*{border-left:var(--ccr-stroke-hairline) solid var(--ccr-line)}
 .ccr-table td[data-num]{text-align:right}
 .ccr-table[data-kind="key-value"] tbody th{text-align:left;font-weight:var(--ccr-w-control);color:var(--p-text, var(--ccr-body))}
 .ccr-table .ccr-mt-blank{font-size:1em}

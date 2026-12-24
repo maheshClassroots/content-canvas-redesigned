@@ -110,6 +110,11 @@ function drawPage(ctx) {
     const d = frame.contentDocument;
     const st = d.createElement('style'); st.textContent = PAGE_HIDE; d.head.append(st);
     d.documentElement.classList.add('ccr-host');
+    // set: the page's own switches, pressed once before its first step ({ segScene: "train" } presses #segScene's train button)
+    for (const [id, val] of Object.entries(v.set || {})) {
+      const btn = val != null && d.querySelector(`#${CSS.escape(id)} button[data-v="${CSS.escape(String(val))}"]`);
+      if (btn) btn.click();
+    }
     theme(); requestAnimationFrame(() => { fit(); ready(); });
   });
   const board = ctx.el.closest('[data-theme]');

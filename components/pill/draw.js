@@ -11,7 +11,7 @@ export const css = `
   font-size:var(--ccr-type-c-chip);font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);margin-bottom:var(--p-edge-h)}
 .ccr-pill[data-eyebrow]{padding:var(--ccr-pad-eyebrow-y) var(--ccr-pad-eyebrow-x);font-size:var(--ccr-type-c-eyebrow);
   font-weight:var(--ccr-weight-c-eyebrow);letter-spacing:var(--ccr-track-c-eyebrow);text-transform:uppercase}
-.ccr-pill[data-tap]{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-size:var(--ccr-type-c-chip);
+.ccr-pill[data-tap]{appearance:none;-webkit-appearance:none;border:0;font:inherit;--p-radius:var(--ccr-radius-option);font-size:var(--ccr-type-c-chip);
   font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
   min-width:var(--ccr-hit);min-height:var(--ccr-hit)}
 .ccr-pill-label{color:inherit;overflow-wrap:break-word;min-width:0}

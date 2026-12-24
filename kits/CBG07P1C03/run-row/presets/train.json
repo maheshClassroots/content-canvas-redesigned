@@ -1,0 +1,58 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/run-row",
+ "key": "run-row-train",
+ "band": "middle",
+ "holes": {
+  "claim": "Keep a run going on the train: add or take away the same amount.",
+  "title": "Run on a train",
+  "page": "G07P1C03/run-row",
+  "scene": "train",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The train comes in with the run on its carriages."
+   },
+   {
+    "id": "step-2",
+    "line": "What are the next two numbers?"
+   },
+   {
+    "id": "step-3",
+    "line": "The steps: compare, find the change, find the pattern, repeat it."
+   },
+   {
+    "id": "step-4",
+    "line": "Compare 4.4 and 4.8: 4.8 is more, so the change is add."
+   },
+   {
+    "id": "step-5",
+    "line": "4.8 − 4.4 = 0.4: the change is add 0.4."
+   },
+   {
+    "id": "step-6",
+    "line": "The same change each time: add 0.4."
+   },
+   {
+    "id": "step-7",
+    "line": "Next: 5.6, then add 0.4."
+   },
+   {
+    "id": "step-8",
+    "line": "5.6 + 0.4 = 6."
+   },
+   {
+    "id": "step-9",
+    "line": "Next: 6, then add 0.4."
+   },
+   {
+    "id": "step-10",
+    "line": "6 + 0.4 = 6.4."
+   },
+   {
+    "id": "step-11",
+    "line": "So the run goes on: 6 and 6.4."
+   }
+  ]
+ }
+}

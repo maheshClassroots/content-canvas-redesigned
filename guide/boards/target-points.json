@@ -1,0 +1,83 @@
+{
+ "ccr": 1,
+ "key": "target-points",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Each point on a drawing can be its own target.",
+ "header": {
+  "title": "Tap a point"
+ },
+ "components": [
+  {
+   "id": "spots",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "point",
+    "targets": [
+     {
+      "x": 80,
+      "y": 40
+     },
+     {
+      "x": 220,
+      "y": 140
+     },
+     {
+      "x": 360,
+      "y": 250
+     }
+    ],
+    "labels": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Places to tap on a drawing.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "spots"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap point B.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "spots"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Look at the labels.",
+    "hints": [
+     "Each place is its own button."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. That is B."
+   }
+  }
+ ]
+}

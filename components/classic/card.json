@@ -38,6 +38,11 @@
    "type": "string",
    "default": "",
    "means": "a content-kit teacher page under vendor/content-kit (G07P1C03/column ...)"
+  },
+  "set": {
+   "type": "object",
+   "default": {},
+   "means": "page only: the teacher page's own switches to set before its first step, by switch and value ({ segScene: train })"
   }
  },
  "variants": {
@@ -70,7 +75,8 @@
   "page": {
    "purpose": "a content-kit teacher page's board, its own steps played by ccr steps",
    "params": [
-    "page"
+    "page",
+    "set"
    ],
    "parts": [
     "piece"

@@ -1,0 +1,91 @@
+{
+ "ccr": 1,
+ "key": "arrange-order",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "With the same bottom number, more parts make a bigger fraction.",
+ "header": {
+  "title": "Put them in order"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "Three fractions of the same whole: quarters.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "row",
+   "slot": "footer",
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "order",
+    "options": [
+     "3/4",
+     "1/4",
+     "2/4"
+    ]
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Three fractions with the same bottom number.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    },
+    {
+     "state": "attention",
+     "target": {
+      "id": "row"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Put them in order, smallest first.",
+   "expect": {
+    "verb": "order",
+    "on": {
+     "id": "row"
+    },
+    "answer": {
+     "order": [
+      1,
+      2,
+      0
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Same bottom number: compare the tops.",
+    "hints": [
+     "One quarter has the fewest parts."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. One quarter, two quarters, three quarters."
+   }
+  }
+ ]
+}

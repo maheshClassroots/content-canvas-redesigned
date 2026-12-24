@@ -373,7 +373,8 @@ async function libraryTests() {
   // the creator's guide lists the whole library, grouped (guide/catalogue.json); rebuild with `ccr guide`
   {
     const gcat = JSON.parse(fs.readFileSync(path.join(REPO, 'guide/catalogue.json'), 'utf8'));
-    const page = fs.existsSync(path.join(REPO, 'guide/index.html')) ? fs.readFileSync(path.join(REPO, 'guide/index.html'), 'utf8') : '';
+    // components live on guide/components.html, widgets on guide/index.html: the guide lists each on one of them
+    const page = ['guide/index.html', 'guide/components.html'].map((f) => (fs.existsSync(path.join(REPO, f)) ? fs.readFileSync(path.join(REPO, f), 'utf8') : '')).join('\n');
     const tags = new Set(gcat.strands.flatMap((s) => s.tags));
     const grouped = new Set(gcat.basicGroups.flatMap((g) => g.components));
     const cardsAll = Object.values(lib.cards).filter((c) => !c.kit); // chapter kit pictures have their own checks (kits group)
@@ -383,7 +384,7 @@ async function libraryTests() {
     const missing = ids.filter((id) => !page.includes(`<span class="nametag" data-id="${id}">`));
     out.push(t('guide: every maths model has a strand', !noStrand.length, `no strand tag (guide/catalogue.json): ${noStrand.join(', ')}`));
     out.push(t('guide: every basic component has a group', !noGroup.length, `no group (guide/catalogue.json): ${noGroup.join(', ')}`));
-    out.push(t('guide: lists every component and widget', !missing.length, `not on guide/index.html, run node bin/ccr.mjs guide: ${missing.join(', ')}`));
+    out.push(t('guide: lists every component and widget', !missing.length, `not on guide/index.html or guide/components.html, run node bin/ccr.mjs guide: ${missing.join(', ')}`));
     // the chapter kits page lists every kit widget (guide/kits.html, made from kits/registry.json)
     const kitIds = Object.values(lib.widgets).filter((w) => w.tier === 'kit').map((w) => bare(w.widget));
     let kitsPage = '';

@@ -1,0 +1,82 @@
+{
+ "ccr": 1,
+ "key": "surface-tap",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "A tappable surface opens as one piece.",
+ "header": {
+  "title": "Tap to see the rule"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "Equal parts of one whole have the same size.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "card",
+   "slot": "c1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "tappable",
+    "label": "Tap to see",
+    "size": "body"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "A tappable surface: a border and an edge.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    },
+    {
+     "state": "attention",
+     "target": {
+      "id": "card"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap it.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "card"
+    },
+    "answer": true
+   },
+   "ladder": {
+    "reply": "Tap anywhere on the surface.",
+    "hints": [
+     "The whole surface is one button."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. A tappable surface opens as one piece."
+   }
+  }
+ ]
+}

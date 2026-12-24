@@ -43,6 +43,16 @@
    "means": "the page's own steps, in order, each played with its Next: { id, line } each",
    "kind": "list",
    "max": 60
+  },
+  "scene": {
+   "means": "the page's scene: plain cards, a train (the run on its carriages) or a river (stepping stones, a monkey crosses at the end)",
+   "kind": "enum",
+   "values": [
+    "plain",
+    "train",
+    "river"
+   ],
+   "optional": true
   }
  },
  "template": {
@@ -70,6 +80,11 @@
     "values": {
      "page": {
       "$hole": "page"
+     },
+     "set": {
+      "segScene": {
+       "$hole": "scene"
+      }
      }
     }
    }
@@ -98,7 +113,7 @@
  "events": [],
  "rules": [],
  "fixed": [
-  "the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"
+  "the teacher page's board draws and animates itself in the model slot, with the page's default settings and the scene chosen; each step presses its Next"
  ],
  "libs": [
   "column-kit",

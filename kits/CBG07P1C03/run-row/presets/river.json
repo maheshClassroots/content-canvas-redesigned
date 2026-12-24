@@ -1,0 +1,50 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C03/run-row",
+ "key": "run-row-river",
+ "band": "middle",
+ "holes": {
+  "claim": "Keep a run going across the river: add or take away the same amount.",
+  "title": "Run across a river",
+  "page": "G07P1C03/run-row",
+  "scene": "river",
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The board is set out: 4.4, 4.8, 5.2, 5.6, ... What comes next?"
+   },
+   {
+    "id": "step-2",
+    "line": "Compare 4.4 and 4.8: 4.8 is more, so the change is add."
+   },
+   {
+    "id": "step-3",
+    "line": "4.8 − 4.4 = 0.4: the change is add 0.4."
+   },
+   {
+    "id": "step-4",
+    "line": "The same change each time: add 0.4."
+   },
+   {
+    "id": "step-5",
+    "line": "Next: 5.6, then add 0.4."
+   },
+   {
+    "id": "step-6",
+    "line": "5.6 + 0.4 = 6."
+   },
+   {
+    "id": "step-7",
+    "line": "Next: 6, then add 0.4."
+   },
+   {
+    "id": "step-8",
+    "line": "6 + 0.4 = 6.4."
+   },
+   {
+    "id": "step-9",
+    "line": "So the run goes on: 6 and 6.4."
+   }
+  ]
+ }
+}

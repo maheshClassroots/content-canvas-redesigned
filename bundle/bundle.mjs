@@ -437,7 +437,10 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   const slim = (e) => Object.fromEntries(['answer', 'bare'].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
   const verbs = base.verbs ? { verbs: Object.fromEntries(Object.entries(base.verbs.verbs || {}).filter(([k]) => asked.has(k))
     .map(([k, e]) => [k, { ...slim(e), ...(e.by ? { by: Object.fromEntries(Object.entries(e.by).map(([t, o]) => [t, slim(o)])) } : {}) }])) } : undefined;
-  const baseOut = { tokens: tokensOut, type, bands, states, layout, moves, sounds, verbs };
+  // icons (base/icons.json): every applet keeps the set, paths only (the stylesheet draws badges and keys from it)
+  const ic = base.icons || {};
+  const icons = { grid: ic.grid, stroke: ic.stroke, icons: Object.fromEntries(Object.entries(ic.icons || {}).map(([k, v]) => [k, { d: v.d }])) };
+  const baseOut = { tokens: tokensOut, type, bands, states, layout, moves, sounds, verbs, icons };
   for (const f of BASE_FILES) if (base[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
   const cardBytes = {};
   for (const t of types) {

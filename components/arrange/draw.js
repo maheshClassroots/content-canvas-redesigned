@@ -30,9 +30,10 @@ export const css = `
 .ccr-arrange-tray{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:var(--ccr-space-inner);--p-radius:var(--ccr-radius-shape);
   border-radius:var(--p-radius);min-height:calc(var(--ccr-hit) + var(--ccr-edge-pill));min-width:calc(var(--ccr-hit) * 2)}
 .ccr-arrange-item{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;
-  --p-radius:var(--ccr-radius-chip);border-radius:var(--p-radius);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
+  --p-radius:var(--ccr-radius-option);border-radius:var(--p-radius);padding:var(--ccr-pad-tap-pill-y) var(--ccr-pad-tap-pill-x);
   min-width:var(--ccr-hit);min-height:var(--ccr-hit);margin-bottom:var(--p-edge-h);touch-action:none;user-select:none;-webkit-user-select:none;
   font-size:var(--ccr-type-c-chip);font-weight:var(--ccr-weight-c-chip);line-height:var(--ccr-line-c-chip);white-space:nowrap;position:relative}
+.ccr-arrange-ghost{display:inline-block;flex:none;visibility:hidden;pointer-events:none}
 .ccr-arrange-item[data-held]{z-index:3;rotate:2.5deg;filter:drop-shadow(var(--ccr-shadow-held));cursor:grabbing}
 .ccr-arrange-item[data-held="picked"]{translate:0 calc(var(--ccr-space-tight) * -1)}
 ` + mathsCss;
@@ -89,6 +90,24 @@ export function draw(ctx) {
   const widest = Math.max(...items.map((b) => b.offsetWidth), 0);
   if (kind !== 'sort') slots.forEach((s) => { s.style.minWidth = `${widest + 16}px`; });
   else slots.forEach((s) => { s.style.minWidth = `${Math.max(widest + 28, 160)}px`; });
+  // Nothing moves but the thing dragged: an empty place already has the size it has when filled (measured with
+  // each item in it), and an item that leaves the tray leaves a hidden ghost of its size, so the tray, the other
+  // items and the board stay where they are.
+  const unit = (ctx.el.offsetWidth && ctx.el.getBoundingClientRect().width / ctx.el.offsetWidth) || 1; // screen px per board px
+  if (kind !== 'sort' && slots.length && items.length) {
+    let h = 0, w = 0;
+    const k = unit;
+    for (const b of items) { holds[0].append(b); const r = slots[0].getBoundingClientRect(); h = Math.max(h, r.height / k); w = Math.max(w, r.width / k); tray.append(b); }
+    if (h) slots.forEach((s) => { s.style.minHeight = `${Math.ceil(h)}px`; s.style.minWidth = `${Math.ceil(Math.max(w, widest + 16))}px`; });
+  }
+  const ghosts = items.map((b) => {
+    const mb = parseFloat((ctx.el.ownerDocument.defaultView || window).getComputedStyle(b).marginBottom) || 0;
+    const g = ctx.h('span', { class: 'ccr-arrange-ghost', 'aria-hidden': 'true' });
+    const r = b.getBoundingClientRect();
+    g.style.width = `${r.width / unit}px`;
+    g.style.height = `${r.height / unit + mb}px`;
+    return g;
+  });
 
   let done = false, picked = null;
   const where = (i) => { const h = items[i].parentElement; const k = holds.indexOf(h); return k; };
@@ -103,9 +122,10 @@ export function draw(ctx) {
     const a = el.getBoundingClientRect();
     el.style.translate = '';
     delete el.dataset.held;
-    // home keeps the tray's own order
-    const next = parent === tray ? [...tray.children].find((c) => Number(c.dataset.i) > i) : null;
-    if (next) tray.insertBefore(el, next); else parent.append(el);
+    // home is the item's own ghost in the tray (the tray keeps its order and its size)
+    const ghost = ghosts[i];
+    if (parent === tray) { if (ghost.parentElement === tray) ghost.replaceWith(el); else if (el.parentElement !== tray) tray.append(el); }
+    else { if (el.parentElement === tray) el.replaceWith(ghost); parent.append(el); }
     const b = el.getBoundingClientRect();
     const dx = (a.left - b.left) / sc, dy = (a.top - b.top) / sc;
     if (calm() || !el.animate || (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && !shake)) return;

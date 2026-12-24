@@ -1,0 +1,81 @@
+{
+ "ccr": 1,
+ "key": "callout-fact-tap",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "A kilometre is a thousand metres.",
+ "header": {
+  "title": "A fact to tap"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "The road to the school is 3 km long.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "fact",
+   "slot": "c1",
+   "type": "callout",
+   "variant": "fact",
+   "values": {
+    "text": "1 km = 1000 m",
+    "tappable": true
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "A fact beside the working: teal, with a dotted border.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    },
+    {
+     "state": "attention",
+     "target": {
+      "id": "fact"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the fact to use it.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "fact"
+    },
+    "answer": true
+   },
+   "ladder": {
+    "reply": "Tap the teal card.",
+    "hints": [
+     "A tappable fact has a solid edge."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. The fact is now in the working."
+   }
+  }
+ ]
+}

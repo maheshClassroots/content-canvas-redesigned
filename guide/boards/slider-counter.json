@@ -1,0 +1,84 @@
+{
+ "ccr": 1,
+ "key": "slider-counter",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Two sixths is two of six equal steps.",
+ "header": {
+  "title": "Slider with a counter"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "A strip cut into six equal parts.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "amount",
+   "slot": "footer",
+   "type": "slider",
+   "variant": "counter",
+   "values": {
+    "min": 0,
+    "max": 6,
+    "step": 1,
+    "value": 0,
+    "label": "Sixths"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "A slider from 0 to 6 sixths.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    },
+    {
+     "state": "attention",
+     "target": {
+      "id": "amount"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Slide to two sixths.",
+   "expect": {
+    "verb": "slide",
+    "on": {
+     "id": "amount"
+    },
+    "answer": 2
+   },
+   "ladder": {
+    "reply": "Count the steps from 0.",
+    "hints": [
+     "Each step is one sixth."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. That is 2 sixths."
+   }
+  }
+ ]
+}

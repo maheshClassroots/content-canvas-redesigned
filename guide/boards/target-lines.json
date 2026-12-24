@@ -1,0 +1,82 @@
+{
+ "ccr": 1,
+ "key": "target-lines",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Each line on a drawing can be its own target.",
+ "header": {
+  "title": "Tap a line"
+ },
+ "components": [
+  {
+   "id": "spots",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "line",
+    "targets": [
+     {
+      "x1": 40,
+      "y1": 30,
+      "x2": 400,
+      "y2": 30
+     },
+     {
+      "x1": 40,
+      "y1": 250,
+      "x2": 400,
+      "y2": 250
+     }
+    ],
+    "labels": [
+     "top line",
+     "bottom line"
+    ]
+   },
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Places to tap on a drawing.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "spots"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the bottom line.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "spots"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Look at the labels.",
+    "hints": [
+     "Each place is its own button."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. The bottom line."
+   }
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "ccr": 1,
+ "key": "pad-decimal",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Four tenths and three tenths make seven tenths.",
+ "header": {
+  "title": "Decimal pad"
+ },
+ "components": [
+  {
+   "id": "answer",
+   "slot": "v1",
+   "type": "blank",
+   "variant": "slot",
+   "values": {
+    "lead": "0.4 + 0.3 =",
+    "size": "figure",
+    "form": "whole"
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "keys",
+   "slot": "c1",
+   "type": "pad",
+   "variant": "keys",
+   "values": {
+    "mode": "decimal",
+    "digits": 3,
+    "answer": "0.7",
+    "blank": "answer",
+    "point": "up"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Four tenths of a litre, then three tenths more.",
+   "do": []
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Key in the answer.",
+   "expect": {
+    "verb": "key",
+    "on": "keys",
+    "answer": "0.7"
+   },
+   "ladder": {
+    "reply": "Add the tenths.",
+    "hints": [
+     "4 tenths and 3 tenths"
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Seven tenths, 0.7."
+   }
+  }
+ ]
+}

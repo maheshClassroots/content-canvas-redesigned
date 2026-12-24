@@ -486,10 +486,10 @@ export class Board {
         return (((ty.ladder || {})[ty.numeralText || 'numeral']) || {}).size || 22;
       },
       // another component on this board by id, read when used (not at draw time)
-      // -> { id, type, values, api, set(values) } or null. A verdict can land on it: verbs return target { id, part, index }.
+      // -> { id, type, values, api, set(values), state(ref, state, opts) } or null. A verdict can land on it: verbs return target { id, part, index }.
       peer: (id) => {
         const o = board.comps.get(id);
-        return o ? { id, type: bare(o.card.type), values: o.values, api: o.api || {}, set: (values) => board.setValues(id, values) } : null;
+        return o ? { id, type: bare(o.card.type), values: o.values, api: o.api || {}, set: (values) => board.setValues(id, values), state: (ref, st, opts) => board.setState({ id, ...ref }, st, opts) } : null;
       },
     };
   }

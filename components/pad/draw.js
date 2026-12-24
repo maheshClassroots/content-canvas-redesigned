@@ -121,6 +121,16 @@ export function draw(ctx) {
   const rest = (on) => { for (const p of keyParts.filter((k) => k !== 'remove' && k !== 'put')) ctx.state({ part: p }, on ? 'default' : 'disabled'); if (on) sync(); else live(false); };
   live(false);
   if (!armedNow()) rest(false);
+  const mark = (on, ring = on) => {
+    const p = linked();
+    if (!p || !p.state) return;
+    const f = p.api.field ? p.api.field() : { part: 'blank', index: 0 };
+    const ref = { part: f.part, index: f.index };
+    const node = ctx.el.ownerDocument && ctx.el.closest('.ccr-board')?.querySelector(`[data-comp="${blank}"][data-part="${f.part}"]${f.index !== undefined ? `[data-index="${f.index}"]` : ''}`);
+    if (node && node.dataset.state && node.dataset.state !== 'default') return; // judged: leave its verdict
+    p.state(ref, 'emphasis', { off: !on });
+    p.state(ref, 'attention', { off: !ring });
+  };
 
   function press(k) {
     if (st.done || !armedNow()) return;
@@ -130,6 +140,7 @@ export function draw(ctx) {
       if (k === '.') { if (c.includes('.')) return; c = (c || '0') + '.'; }
       else { if (c.replace('.', '').length >= digits) { ctx.emit('refused', { key: k }); return; } c += k; }
       st.boxes[st.at] = c;
+      if (gated) mark(true, false);
       show(); sync();
       const want = String(answer);
       if (ctx.checkMode) hold();
@@ -166,7 +177,9 @@ export function draw(ctx) {
       },
     },
     // asked: keys wake; the asking ended: keys rest (a solved pad stays closed)
-    armed: (on) => { if (gated && !st.done) rest(on); },
+    // while the pad is open, the place it fills is the input place: solid stroke (emphasis) and the attention
+    // ring; the ring goes at the first key, the solid stroke stays until the verdict
+    armed: (on) => { if (gated && !st.done) { rest(on); mark(on); } },
     judged: ({ right, target }) => {
       st.fresh = true;
       // the linked blank hears its verdict; an expression with more blanks keeps the pad open for the next one

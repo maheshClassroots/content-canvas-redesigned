@@ -134,21 +134,21 @@ def move_rows():
     sysm = [m for m in moves if m["kind"] != "primitive"]
 
     def li(m):
-        return '<li><code>%s</code><span>%s</span></li>' % (e(m["id"].split(":")[1]), e(m["says"]))
+        return '<li><b>%s</b><span>%s</span></li>' % (e(m["id"].split(":")[1].replace("-", " ")), e(plain(m["says"])))
 
     def clip(m):
         k = m["id"].split(":")[1]
         demo = os.path.exists(os.path.join(ROOT, "guide/motion", k + ".json"))
         frame = ('<div class="stage"><iframe loading="lazy" title="%s, played by the runtime" data-src="motion/demo.html?board=motion-%s&amp;play&amp;bare"></iframe></div>'
                  '<button type="button" class="replay">Play again</button>' % (e(k), e(k))) if demo else ""
-        return '<figure class="mv">%s<div><code>%s</code><span>%s</span></div></figure>' % (frame, e(k), e(m["says"]))
+        return '<figure class="mv">%s<div><b>%s</b><span>%s</span></div></figure>' % (frame, e(k.replace("-", " ")), e(plain(m["says"])))
 
     return "".join(clip(m) for m in prim), "".join(li(m) for m in sysm)
 
 
 def verb_rows():
     return "".join(
-        '<li><code>%s</code><span>%s</span></li>' % (e(k), e(v.get("means", ""))) for k, v in verbs.items()
+        '<li><b>%s</b><span>%s</span></li>' % (e(k), e(v.get("means", ""))) for k, v in verbs.items()
     )
 
 
@@ -215,8 +215,28 @@ def nice(t):
     return NAMES.get(t) or t.replace("-", " ").capitalize()
 
 
+import re as _re
+
+
+def plain(x):
+    """Words only: drop data shapes ({ id, line }), file names and dotted ids from text read out of the system's files."""
+    x = str(x or "")
+    x = _re.sub(r"\s*\((?:guide/)?[\w/-]*\.json(?: \w+)?\)", "", x)
+    x = _re.sub(r"\s*\b(?:cell|dot|facelet) data \{[^{}]*\}", "", x)
+    for _ in range(3):
+        x = _re.sub(r",?\s*each \{[^{}]*\}", "", x)
+        x = _re.sub(r":?\s*\{[^{}]*\}", "", x)
+    x = _re.sub(r"\[\]", "nothing", x)
+    x = x.replace("`", "").replace("each expect.on", "each part a step asks for").replace("the expect.on of", "the part asked for by")
+    x = _re.sub(r"\b([a-z][a-z-]{2,})\.([a-z][a-z-]{2,})\b", lambda m: (m.group(1) + " " + m.group(2)).replace("-", " "), x)
+    x = _re.sub(r"\b([vec])([1-4])\b", lambda m: {"v": "visual ", "e": "explanation ", "c": "control "}[m.group(1)] + m.group(2), x)
+    x = _re.sub(r"\s+([,;.)])", r"\1", x)
+    x = _re.sub(r"\(\s*\)", "", x)
+    return _re.sub(r"\s{2,}", " ", x).strip()
+
+
 def sentence(x):
-    x = str(x or "").strip()
+    x = plain(x).strip()
     return x[:1].upper() + x[1:] if x else x
 
 
@@ -247,10 +267,10 @@ def card_html(c, group_name):
             tap = "the learner acts on its parts"
         rows.append('<li>%s<div><b>%s</b><span>%s</span>%s<span class="aff">%s</span></div></li>' % (
             thumb, e(sentence(vid.replace("-", " "))), e(sentence(v.get("purpose", ""))),
-            ('<span class="when"><i>Use it when</i> %s</span>' % e(u["useWhen"])) if u.get("useWhen") else "", e(tap)))
+            ('<span class="when"><i>Use it when</i> %s</span>' % e(plain(u["useWhen"]))) if u.get("useWhen") else "", e(tap)))
     uses = [x.get("title") for x in c.get("examples", []) if x.get("title")]
     does = [sentence(verbs[v]["means"]) for v in vs if v in verbs and verbs[v].get("means")]
-    anims = ["<b>%s</b>: %s" % (e(k), e(m.get("means", ""))) for k, m in (mv.items() if isinstance(mv, dict) else [])]
+    anims = ["<b>%s</b>: %s" % (e(k.replace("-", " ")), e(plain(m.get("means", "")))) for k, m in (mv.items() if isinstance(mv, dict) else [])]
     olds = sorted({bare(a) for v in variants.values() for a in v.get("aliases", []) if not bare(a).startswith(t + ".")}
                   | {bare(a) for a in c.get("aliases", []) if a.startswith("variant:")})
     nf = c.get("notFor") or []
@@ -264,18 +284,17 @@ def card_html(c, group_name):
            ('<h5>The learner can</h5><ul class="uses">%s</ul>' % li(e(d) for d in does)) if does else "",
            ('<h5>Moves it can play</h5><ul class="uses">%s</ul>' % li(anims)) if anims else "",
            ('<h5>Not the right choice for</h5><ul class="uses">%s</ul>' % li(e(sentence(x)) for x in nf)) if nf else "",
-           ('<p class="old">In the old catalogue: %s</p>' % e(", ".join(olds))) if olds else "")
+           "")
     )
     search = " ".join([t, nice(t), c.get("purpose", ""), group_name, " ".join(variants), " ".join(uses), " ".join(does), " ".join(olds)]).lower()
     status = c.get("status")
     return (
         '<article class="comp" data-tier="%s" data-name="%s"><div class="pic">%s</div><div class="body">'
-        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><code class="cid">%s</code><span class="tier t-%s">%s</span>%s</div>'
-        '<p class="teaches">%s</p><p>%s</p>'
-        '<p class="ask"><span>Ask for it</span>&ldquo;a %s %s&rdquo;</p>%s</div></article>'
-        % (e(c["tier"]), e(search), pic("c-" + t, nice(t)), e(t), e(nice(t)), e(t), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
+        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><span class="tier t-%s">%s</span>%s</div>'
+        '<p class="teaches">%s</p><p>%s</p>%s</div></article>'
+        % (e(c["tier"]), e(search), pic("c-" + t, nice(t)), e(t), e(nice(t)), e(c["tier"]), e(TIER_NAME.get(c["tier"], c["tier"])),
            ('<span class="chip">%s</span>' % e(status)) if status and status != "core" else "",
-           e(group_name), e(c.get("purpose", "")), e(nice(t).lower()), e("showing " + ask if uses else ""), detail)
+           e(group_name), e(sentence(c.get("purpose", ""))), detail)
     )
 
 
@@ -295,7 +314,7 @@ def models_by_strand():
     for sid in order:
         if sid not in by:
             continue
-        s = names.get(sid, {"name": "Other maths models", "about": "Models whose tags no strand lists yet (guide/catalogue.json)."})
+        s = names.get(sid, {"name": "Other maths models", "about": "Models no strand lists yet."})
         items = [card_html(c, s["name"]) for c in sorted(by[sid], key=lambda c: c["type"])]
         out.append(section_html("s-" + sid, s["name"], s["about"], items))
         toc.append('<a href="#g-s-%s">%s <small>%d</small></a>' % (e(sid), e(s["name"]), len(items)))
@@ -311,7 +330,7 @@ def blocks_by_group():
         elif c["tier"] != "domain":
             by.setdefault("open", []).append(c)
     groups = cat["basicGroups"] + [{"id": "open", "name": "Open slot", "about": "Compose your own model from shapes, checked like the rest."},
-                                   {"id": "other", "name": "Other building blocks", "about": "Basic components no group lists yet (guide/catalogue.json)."}]
+                                   {"id": "other", "name": "Other building blocks", "about": "Building blocks no group lists yet."}]
     for g in groups:
         if g["id"] in by:
             items = [card_html(c, g["name"]) for c in sorted(by[g["id"]], key=lambda c: c["type"])]
@@ -348,51 +367,146 @@ def widget_html(w, ctx):
     nf = w.get("notFor") or []
     return (
         '<article class="comp wid" data-tier="widget" data-name="%s"><div class="pic">%s</div><div class="body">'
-        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><code class="cid">%s</code><span class="tier t-widget">Ready-made lesson</span></div><p>%s</p>'
+        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span><span class="tier t-widget">General</span></div><p>%s</p>'
         '<p class="meta">Built from %s</p><details><summary>What you provide</summary>'
         '<ul class="uses">%s</ul>%s%s</details></div></article>'
-        % (e(search), pic("w-" + w["_id"], nice(w["_id"])), e(w["_id"]), e(nice(w["_id"])), e(w["_id"]), e(w.get("purpose", "")),
+        % (e(search), pic("w-" + w["_id"], nice(w["_id"])), e(w["_id"]), e(nice(w["_id"])), e(sentence(w.get("purpose", ""))),
            e(", ".join(nice(x).lower() for x in types)), li(need),
            ('<h5>If you like</h5><ul class="uses">%s</ul>' % li(opt)) if opt else "",
            ('<h5>Not the right choice for</h5><ul class="uses">%s</ul>' % "".join("<li>%s</li>" % e(sentence(x)) for x in nf)) if nf else "")
     )
 
 
-def widgets_by_chapter():
+INTENTS = load("widgets/intents.json")
+KITREG = load("kits/registry.json")["chapters"]
+
+
+def kit_widgets():
     out = []
-    placed = set()
-    for ch in sorted(cat["chapters"], key=lambda c: (c["grade"], c["code"])):
-        items = []
-        for w in widgets:
-            pack = str(w.get("pack") or "")
-            strands = {TYPE_STRAND.get(t) for t in widget_types(w)} - {None}
-            if (pack and ch["code"] in pack) or (not pack and strands & set(ch["strands"])):
-                items.append(widget_html(w, ch["title"]))
-                placed.add(w["_id"])
-        if items:
-            name = "Grade %d: %s" % (ch["grade"], ch["title"])
-            out.append(section_html("c-" + ch["code"], name, ch["code"] + " · " + ", ".join(ch["strands"]), items))
-    rest = [widget_html(w, "any chapter") for w in widgets if w["_id"] not in placed]
-    if rest:
-        out.append(section_html("c-any", "Any chapter", "Widgets that fit any lesson: they hold no maths model of their own.", rest))
+    for code, ch in KITREG.items():
+        for name, info in ch["widgets"].items():
+            w = load("kits/%s/%s/widget.json" % (code, name))
+            w["_id"] = "kit:%s/%s" % (code, name)
+            w["_code"], w["_name"], w["_chapter"] = code, name, ch.get("title", code)
+            w["_from"] = info.get("from", "")
+            w["_presets"] = info.get("presets") or []
+            out.append(w)
+    return out
+
+
+def words(x):
+    return str(x or "").replace("-", " ")
+
+
+def board_intent(w, preset):
+    t = INTENTS["widgets"][w["_id"]]
+    return (t.get("boards") or {}).get(preset, t["intent"])
+
+
+def intent_name(i):
+    return INTENT_NAMES.get(i, i)
+
+
+def kit_widget_html(w, intent):
+    code, name = w["_code"], w["_name"]
+    mine = [p for p in w["_presets"] if board_intent(w, p) == intent]
+    order = mine + [p for p in w["_presets"] if p not in mine]
+    img = next((("k-%s-%s-%s" % (code, name, p)) for p in order
+                if os.path.exists(os.path.join(ROOT, "guide", "img", "k-%s-%s-%s-light.png" % (code, name, p)))), None)
+    holes = w.get("holes") or {}
+    t = INTENTS["widgets"][w["_id"]]
+    old = w["_from"].startswith("Content Canvas") or w["_from"].startswith("content-kit")
+    same = t.get("sameAs")
+    search = " ".join([w["_id"], nice(name), w.get("purpose", ""), " ".join(holes), w["_chapter"], " ".join(mine)]).lower()
+    tags = '<span class="tier t-kit">Chapter: %s</span>' % e(code)
+    if old:
+        tags += '<span class="tier t-open">Old look</span>'
+    link = lambda p: '<a href="kits.html#%s">%s</a>' % (e("kits-%s-%s-presets-%s" % (code, name, p)), e(words(p)))
+    meta = ""
+    if t.get("boards"):
+        meta = '<p class="meta">Boards for this: %s</p>' % ", ".join(link(p) for p in mine)
+        others = {}
+        for p in w["_presets"]:
+            bi = board_intent(w, p)
+            if bi != intent:
+                others.setdefault(bi, []).append(p)
+        if others:
+            meta += '<p class="meta">Its other boards: %s</p>' % "; ".join(
+                "%s %s" % (e(intent_name(i)), ", ".join(link(p) for p in ps)) for i, ps in others.items())
+    return (
+        '<article class="comp wid" data-tier="kit" data-name="%s"><div class="pic">%s</div><div class="body">'
+        '<div class="tagrow"><span class="nametag" data-id="%s">%s</span>%s</div><p>%s</p>%s%s'
+        '<p class="meta">%d board%s · <a href="kits.html#%s">Play them on Chapter kits</a></p></div></article>'
+        % (e(search), pic(img, nice(name)) if img else '<div class="nopic">Picture coming soon</div>',
+           e(w["_id"]), e(nice(name)), tags, e(sentence(w.get("purpose", ""))),
+           ('<p class="meta">Same lesson shape as <b>%s</b>: use that one first.</p>' % e(nice(same))) if same else "",
+           meta, len(w["_presets"]), "" if len(w["_presets"]) == 1 else "s", e(code))
+    )
+
+
+ALL_WIDGETS = widgets + kit_widgets()
+INTENT_NAMES = {i["id"]: i["name"] for i in INTENTS["intents"]}
+INTENT_NAMES["part"] = INTENTS["part"]["name"]
+
+
+def widgets_by_intent():
+    known = {w["_id"] for w in ALL_WIDGETS}
+    tagged = set(INTENTS["widgets"])
+    bad = []
+    if known - tagged or tagged - known:
+        bad.append("no entry for %s; no widget for %s" % (sorted(known - tagged), sorted(tagged - known)))
+    for w in ALL_WIDGETS:
+        t = INTENTS["widgets"].get(w["_id"]) or {}
+        for i in [t.get("intent")] + (t.get("also") or []) + list((t.get("boards") or {}).values()):
+            if i not in INTENT_NAMES:
+                bad.append("%s: unknown intent %s" % (w["_id"], i))
+        for p in (t.get("boards") or {}):
+            if p not in (w.get("_presets") or []):
+                bad.append("%s: no preset named %s" % (w["_id"], p))
+    if bad:
+        raise SystemExit("widgets/intents.json is out of step: " + "; ".join(bad))
+    out = []
+    for it in INTENTS["intents"]:
+        iid = it["id"]
+        main = [w for w in ALL_WIDGETS if INTENTS["widgets"][w["_id"]]["intent"] == iid]
+        main.sort(key=lambda w: (w["_id"].startswith("kit:"), bool(INTENTS["widgets"][w["_id"]].get("sameAs")), w["_id"]))
+        via = [w for w in ALL_WIDGETS if w not in main and w["_id"].startswith("kit:")
+               and any(board_intent(w, p) == iid for p in w["_presets"])]
+        also = [w for w in ALL_WIDGETS if iid in (INTENTS["widgets"][w["_id"]].get("also") or [])]
+        listed = main + via
+        items = [kit_widget_html(w, iid) if w["_id"].startswith("kit:") else widget_html(w, it["name"]) for w in listed]
+        about = it["line"]
+        if also:
+            about += " Also fits here: " + ", ".join(nice(w.get("_name") or w["_id"]) for w in also) + "."
+        if not items:
+            out.append('<div class="group" id="g-i-%s"><h3>%s <small>0</small></h3><p class="gabout">%s</p>'
+                       '<div class="nowidget">%s</div></div>'
+                       % (e(iid), e(it["name"]), e(about),
+                          "No widget of its own yet: a gap to build. Until then, use one that also fits." if also else
+                          "No widget yet: a gap to build. Until then, compose the board from components."))
+            continue
+        out.append(section_html("i-" + iid, it["name"], about, items))
     return "\n".join(out)
 
 
 def boards():
+    # five beats of a real journey, G07P1C08ST5J1 Finding the whole, each played whole in a ccr card (guide/applets.js)
+    J = "../vendor/journeys/G07P1C08ST5J1/"
     items = [
-        ("ask-pick", "Question with options", "A statement, a button and an answer set in the footer."),
-        ("fraction-compare", "Two fractions compared", "One scale for things compared: a rule the check enforces."),
-        ("number-line-hops", "Hops on a number line", "Moves carry the meaning; nothing jumps between steps."),
-        ("tape-missing-part", "Bar model with an unknown", "The picture never shows the answer it asks for."),
-        ("story-tank", "Story scene", "A word problem's own object, drawn to carry the maths."),
-        ("compose-balance-tip", "Composed: a tipping balance", "Built in the open slot from shapes and named parts."),
+        ("1-3", "", "Recall", 10, "A fraction of a number, told as known: 12 sweets shared into fourths, then sixths, each ending in a times sentence."),
+        ("1-5", "", "Spark's trap", 7, "Spark's claim sits under the sweet box. The learner judges it, then the trap is shown on the claim itself."),
+        ("2-1", "Word problem pattern", "A part is known, find the whole", 20, "One-third of a distance is 120 km. The clue is tapped, the road splits into thirds, and the working flips the fraction to reach 360 km."),
+        ("3-2", "Word problem pattern", "The whole is a time", 23, "A tap fills seven-tenths of a tank in an hour. Tenths of the tank become tenths of the time, and 1 3/7 hours lands in the model."),
+        ("4-1", "Word problem pattern", "Find the whole, then what is left", 30, "One-fifth, then 40 more pages, makes seven-tenths of a book. Fraction bars find the whole from the 40 pages, then the pages still left: 24."),
     ]
     out = []
-    for k, t, d in items:
+    for k, tag, t, n, d in items:
         out.append(
-            '<figure class="board"><div class="pair"><img loading="lazy" src="img/b-%s-light.png" alt="%s, light">'
-            '<img loading="lazy" src="img/b-%s-dark.png" alt="%s, dark"></div><figcaption><b>%s</b> %s</figcaption></figure>'
-            % (k, e(t), k, e(t), e(t), e(d))
+            '<article class="playcard" data-applet="%s%s/index.html" data-steps="%d" id="board-%s">'
+            '<div class="stagebox ccr-page"><div class="ccr-panel"></div><p class="ccr-line" aria-live="polite"></p></div>'
+            '<div class="playbar ccr-page"></div>'
+            '<figcaption>%s<b>%s</b><span>%s</span></figcaption></article>'
+            % (J, k, n, k, ('<span class="tag">%s</span>' % e(tag)) if tag else "", e(t), e(d))
         )
     return "\n".join(out)
 
@@ -403,19 +517,19 @@ def design_html():
         items = []
         for d in [x for x in design["decisions"] if x["stage"] == st["id"]]:
             chk = d["check"]
-            items.append('<div class="box dec"><h4>%s</h4><p>%s</p><p class="why">%s</p><p class="src">%s &middot; %s</p></div>'
-                         % (e(d["ask"]), e(d["rule"]), e(d["why"]), e("Checked by " + chk if chk.startswith("check:") else ("Look for it on the drawn board" if "by-eye" in chk else chk)), e(d["source"])))
+            items.append('<div class="box dec"><h4>%s</h4><p>%s</p><p class="why">%s</p><p class="src">%s</p></div>'
+                         % (e(plain(d["ask"])), e(plain(d["rule"])), e(plain(d["why"])), e("Checked on every board" if chk.startswith("check:") else "Look for it on the drawn board")))
         extra = ""
         if st["id"] == "layout":
-            rows = "".join('<tr><td><b>%s</b></td><td>%s</td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>' % (
-                e(k), e(u["useWhen"]), e(u["readingOrder"]), e(k), "") for k, u in use["presets"].items())
-            prow = "".join('<tr><td><b>%s</b> %s</td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>' % (
-                e(p["id"]), e(p["name"]), e(p["readingOrder"]), e(p["preset"]), e((p["fit"] + ": " + p["note"]) if p.get("note") else p["fit"])) for p in patterns["patterns"])
-            extra = ('<h4 class="sub">Presets: when to use each</h4><table class="dt"><tr><th>Preset</th><th>Use it when</th><th>Reading order</th><th>id</th><th></th></tr>%s</table>'
-                     '<details><summary>All %d Content Canvas layout patterns and the preset that builds each (voice-led first: %s)</summary>'
-                     '<table class="dt"><tr><th>Pattern</th><th>Reading order</th><th>Preset</th><th>Fit</th></tr>%s</table></details>'
-                     % (rows, len(patterns["patterns"]), e(", ".join(patterns["voiceLedFirst"])), prow))
-        out.append('<div class="stage" id="d-%s"><h3>%s</h3><p>%s</p>%s<div class="grid2">%s</div></div>' % (e(st["id"]), e(st["name"]), e(st["about"]), extra, "".join(items)))
+            rows = "".join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                e(k.replace("-", " ").capitalize()), e(sentence(u["useWhen"])), e(sentence(u["readingOrder"]))) for k, u in use["presets"].items())
+            prow = "".join('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                e(p["name"]), e(sentence(p["readingOrder"])), e(p["preset"].replace("-", " ")), e(sentence((p["fit"] + ": " + p["note"]) if p.get("note") else p["fit"]))) for p in patterns["patterns"])
+            extra = ('<h3>Presets: when to use each</h3><table><tr><th>Preset</th><th>Use it when</th><th>Reading order</th></tr>%s</table>'
+                     '<details><summary>All %d Content Canvas layout patterns and the preset that builds each</summary>'
+                     '<table><tr><th>Pattern</th><th>Reading order</th><th>Preset</th><th>Fit</th></tr>%s</table></details>'
+                     % (rows, len(patterns["patterns"]), prow))
+        out.append('<div class="stage-d" id="d-%s"><h3>%s</h3><p>%s</p>%s<div class="grid2">%s</div></div>' % (e(st["id"]), e(st["name"]), e(st["about"]), extra, "".join(items)))
     return "\n".join(out)
 
 
@@ -424,9 +538,9 @@ def rules_status_html():
     rows = []
     for r in vrules:
         k = r["status"].split(":")[0]
-        rows.append('<tr class="st-%s"><td>%s</td><td><b>%s</b> %s</td><td>%s</td><td>%s</td></tr>' % (
-            e(k), e(r["id"].split(":")[1]), e(r["title"]), e(r["rule"]), e(label[k]), e(", ".join(r["checks"]) + ((" (" + r["note"] + ")") if r["note"] else ""))))
-    return '<table class="dt"><tr><th>#</th><th>Rule</th><th>Status</th><th>Checks</th></tr>%s</table>' % "".join(rows)
+        rows.append('<tr class="st-%s"><td>%s</td><td><b>%s</b> %s</td><td>%s</td></tr>' % (
+            e(k), e(r["id"].split(":")[1]), e(r["title"]), e(r["rule"]), e(label[k])))
+    return '<table><tr><th>#</th><th>Rule</th><th>Status</th></tr>%s</table>' % "".join(rows)
 
 
 
@@ -460,7 +574,7 @@ def layout_svg(L, title):
                 ww = w * (.7 if i == 0 else .45)
                 out.append('<rect class="lp" x="%d" y="%d" width="%d" height="11" rx="5"/>' % (x + (w - ww) / 2, y + h / 2 - 14 + i * 20 + (7 if h <= 60 else 0), ww))
         if w >= 120:
-            out.append('<text class="ls" x="%d" y="%d">%s</text>' % (x + 50, y + 34, e(b["slot"])))
+            out.append('<text class="ls" x="%d" y="%d">%s</text>' % (x + 50, y + 34, e(slot_word(b["slot"]) if w >= 260 else plain(b["slot"]).split(" ")[0])))
         out.append('<circle class="ln" cx="%d" cy="%d" r="20"/><text class="lnn" x="%d" y="%d">%d</text>' % (x + 24, y + 24, x + 24, y + 32, b["n"]))
     out.append("</svg>")
     return "".join(out)
@@ -476,37 +590,37 @@ def layout_page():
              "vis": "The main region: at least %d%% of the usable height on a content board" % round(LJ["visMin"] * 100),
              "footer": "One line, two at most; never the spoken line"}
     holds = {"header": "A title, a statement, the step, or an anchor that stays (anchor: true).",
-             "vis": "Visual slots v1 to v4 (the model, the focus), their explanations e1 to e4, a control under each (c1 to c4), and the relation between two compared visuals.",
+             "vis": "Up to four visuals (the model, the focus), an explanation for each, a control under each, and the relation between two compared visuals.",
              "footer": "What supports the explanation now: a cue, a printed question as a phrase, choices, a pad, recall cards, Check."}
     z_rows = "".join('<tr><td><b>%s</b><br><small>%s</small></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-        e(k), e(v["info"]), e(v["means"]), e(holds.get(k, "")), e(share.get(k, ""))) for k, v in zones.items())
+        e(k.capitalize()), e(plain(v["info"])), e(sentence(v["means"])), e(holds.get(k, "")), e(share.get(k, ""))) for k, v in zones.items())
     sk = LAY["skeletons"]
     fig = lambda L, cap: '<figure class="lay">%s<figcaption><b>%s</b><span>Reading order: %s.</span></figcaption></figure>' % (layout_svg(L, cap), e(cap), e(reading(L)))
     skel = "".join(fig(L, L["caption"]) for L in sk if L["flow"] == "one" and L["frame"] == "stack" and not L["frameSettings"])
     beside = "".join(fig(L, L["caption"]) for L in sk if L["frame"] == "beside" or L["frameSettings"].get("header") or L["frameSettings"].get("mirror"))
     flows = "".join(fig(L, L["caption"]) for L in sk if L["flow"] != "one")
     pres = "".join(
-        '<figure class="lay">%s<figcaption><b>%s</b> <code>preset: "%s"</code><span>%s</span><span>%s, %s. Reading order: %s.%s</span></figcaption></figure>' % (
-            layout_svg(L, L["id"]), e(L["id"]), e(L["id"]), e(L["intent"]), e(L["frame"]), e(L["flow"]), e(reading(L)),
+        '<figure class="lay">%s<figcaption><b>%s</b><span>%s</span><span>%s, %s. Reading order: %s.%s</span></figcaption></figure>' % (
+            layout_svg(L, L["id"]), e(L["id"].replace("-", " ").capitalize()), e(sentence(L["intent"])), e(L["frame"].capitalize()), e(L["flow"]), e(reading(L)),
             (" Covers %d older layout ids." % L["aliases"]) if L.get("aliases") else "") for L in LAY["presets"])
     kinds = LJ["kinds"]
     fill_rows = "".join('<tr><td><b>%s</b></td><td>%s to %s%%</td><td>%s</td></tr>' % (
         e(k), round(v["fill"][0] * 100), round(v["fill"][1] * 100),
-        e(", ".join("%s %d%%" % (m, round(f * 100)) for m, f in (v.get("flat") or {}).items()) or "-")) for k, v in kinds.items())
+        e(", ".join("%s %d%%" % (plain(m).replace("-", " "), round(f * 100)) for m, f in (v.get("flat") or {}).items()) or "-")) for k, v in kinds.items())
     legend = '<div class="lleg"><span class="lk lk-h"></span>Header context<span class="lk lk-v"></span>Visualisation and explanation<span class="lk lk-f"></span>Footer and controls<span class="lnum">1</span>Reading order</div>'
     return """
-  <span class="eyebrow">Layout &amp; fit</span>
+  <span class="kicker">07 · Layout &amp; fit</span>
   <h2>A fixed board. A measured fit.</h2>
-  <p class="lede">Every board is drawn in one coordinate space, %d x %s board units, and scaled whole to its frame. You never place a box: you name a frame, a flow and a slot for each component, and <code>runtime/layout.js</code> solves every box. Every diagram below is that solver's own answer.</p>
+  <p class="lede">Every board is drawn in one coordinate space, %d x %s board units, and scaled whole to its frame. Nobody places a box: a board names a frame, a flow and a slot for each component, and the runtime solves every box. Every diagram below is the solver's own answer.</p>
   <h3>Three zones: header context, visualisation and explanation, footer</h3>
   <p>A board is built top to bottom in three zones, read in this order. The zones are roles, not panels: they are drawn by position and spacing, with no frames between them. A zone exists only when something belongs in it, and a dropped zone gives its room to the visualisation.</p>
   <table class="dt"><tr><th>Zone</th><th>Job</th><th>Holds</th><th>Share of the height</th></tr>%s</table>
   %s
   <h3>Two skeletons</h3>
-  <p>The frame is the board's skeleton. <b>stack</b> puts the header on top, the visualisation in the middle band and the footer at the bottom. <b>beside</b> gives the model a full-height column (<code>split: "major"</code> 60%%, or <code>"half"</code>), its explanation the other. <code>mirror: true</code> swaps the sides; <code>header: "column"</code> turns the header into a persistent anchor column on the left.</p>
+  <p>The frame is the board's skeleton. <b>stack</b> puts the header on top, the visualisation in the middle band and the footer at the bottom. <b>beside</b> gives the model a full-height column (60%% of the width, or half), its explanation the other. A mirrored board swaps the sides; a column header turns the header into a persistent anchor column on the left.</p>
   <div class="lays">%s%s</div>
   <h3>Flows: how the visualisation holds its items</h3>
-  <p><b>one</b> model with its explanation (under, or beside with <code>flowSettings.explain: "beside"</code>); <b>across</b> 2 to 4 items in a row at one unit size, a relation between two, a control under each; <b>down</b> 2 to 4 cases read from one start line, each explanation beside its visual.</p>
+  <p><b>one</b> model with its explanation (under it, or beside it); <b>across</b> 2 to 4 items in a row at one unit size, a relation between two, a control under each; <b>down</b> 2 to 4 cases read from one start line, each explanation beside its visual.</p>
   <div class="lays">%s</div>
   <h3>Slots, from board to part</h3>
   <ol class="hier">
@@ -514,14 +628,14 @@ def layout_page():
     <li><b>Frame</b><span>The skeleton: stack or beside.</span></li>
     <li><b>Zone</b><span>Header, visualisation, footer: one job each.</span></li>
     <li><b>Flow</b><span>one, across or down: how the visualisation holds its items.</span></li>
-    <li><b>Slot</b><span><code>header</code>, <code>v1</code>-<code>v4</code> (visuals), <code>e1</code>-<code>e4</code> (their explanations), <code>c1</code>-<code>c4</code> (controls), <code>relation</code>, <code>footer</code>. Each vK, eK, cK and relation holds one component; header and footer hold several.</span></li>
-    <li><b>Component</b><span>The piece itself. Mark the one the board is about <code>focus: true</code>.</span></li>
+    <li><b>Slot</b><span>The header, up to four visuals, an explanation and a control for each, a relation between two, and the footer. Each visual, explanation, control and relation holds one component; header and footer hold several.</span></li>
+    <li><b>Component</b><span>The piece itself. The one the board is about is its focus.</span></li>
     <li><b>Part</b><span>A named piece inside a component. Steps, states and moves point at parts.</span></li>
   </ol>
   <h3>Zones over the narration</h3>
-  <p>The zones arrive in reading order as Max speaks, on one board with no cuts: the header first, so the learner knows what the visual is about; then the visualisation, built step by step; the footer only when its cue is spoken. A later state arrives by a move, never by a new board. An anchor (<code>anchor: true</code>) keeps its place, size and colour until its beat ends, and nothing glides after a step comes to rest.</p>
+  <p>The zones arrive in reading order as Max speaks, on one board with no cuts: the header first, so the learner knows what the visual is about; then the visualisation, built step by step; the footer only when its cue is spoken. A later state arrives by a move, never by a new board. An anchor keeps its place, size and colour until its beat ends, and nothing glides after a step comes to rest.</p>
   <h3>Layout catalogue</h3>
-  <p>A preset names a whole layout in one word: frame, flow, settings and which slot each role takes. Write <code>"preset": "pair"</code> and the slots follow. Each preset also maps the older layout ids (S01, D03, M04 and the rest), so an older board loads unchanged.</p>
+  <p>A preset names a whole layout in one word: frame, flow, settings and which slot each role takes. Name the preset, such as pair, and the slots follow. Each preset also maps the older layout ids (S01, D03, M04 and the rest), so an older board loads unchanged.</p>
   <div class="lays">%s</div>
   <h3>Fill and reading load</h3>
   <p>The focus model fills its room: a content board's fullest step uses at least the share of the usable height below, so a model never floats small in an empty board. A one-line model (a number line, a strip, an expression) has a lower floor: it cannot fill a tall room honestly. Words per board, items and steps in view are set by the band.</p>
@@ -537,16 +651,16 @@ def layout_page():
 
 ST_SAYS = {
     "default": ("Functional", "You can use this", "Its tint, border and edge", "nothing (the rest state)"),
-    "emphasis": ("Functional", "Enabled, and the one to use now", "Brighter: the face steps up one stop, its border takes the colour stop", '<code>state: "emphasis"</code>'),
-    "muted": ("Functional", "Enabled, not the one now", "Grey face and edge, dark label, still readable and pressable", '<code>state: "muted"</code>'),
-    "selected": ("Functional", "You chose this", "The selection blue border; the edge is spent", "the learner, or <code>state</code>"),
-    "disabled": ("Functional", "Not available now", "Pale neutral face, faint label; no hover or press", '<code>state: "disabled"</code>'),
-    "attention": ("Learning", "Look here, do this next", "The element as it rests, a gold ring a uniform gap out, pulsing twice; one per step", '<code>state: "attention"</code>, a hint'),
-    "complete": ("Learning", "Done, seen, counted", "Its light tint, a border and a tick in its own colour stop; inert", '<code>state: "complete"</code>'),
+    "emphasis": ("Functional", "Enabled, and the one to use now", "Brighter: the face steps up one stop, its border takes the colour stop", 'a step'),
+    "muted": ("Functional", "Enabled, not the one now", "Grey face and edge, dark label, still readable and pressable", 'a step'),
+    "selected": ("Functional", "You chose this", "The selection blue border; the edge is spent", "the learner, or a step"),
+    "disabled": ("Functional", "Not available now", "Pale neutral face, faint label; no hover or press", 'a step'),
+    "attention": ("Learning", "Look here, do this next", "The element as it rests, a gold ring a uniform gap out, pulsing twice; one per step", 'a step, or a hint'),
+    "complete": ("Learning", "Done, seen, counted", "Its light tint, a border and a tick in its own colour stop; inert", 'a step'),
     "correct": ("Learning", "Right", "Light green tint, green border, a tick; no edge", "the verdict (judge)"),
     "wrong": ("Learning", "Not yet", "Light red tint, red border, a cross; kept until solved", "the verdict (judge)"),
     "revealed": ("Learning", "This was the answer", "Correct with a dashed edge, on the answer the learner did not pick", "show-it, at the end of the ladder"),
-    "highlight": ("Learning", "This one is the idea, now", "The gold tint as its own fill (a face keeps its border and edge); bare words get the tint behind them. Released when Max moves on", '<code>move: "highlight"</code> (a move, not a state)'),
+    "highlight": ("Learning", "This one is the idea, now", "The gold tint as its own fill (a face keeps its border and edge); bare words get the tint behind them. Released when Max moves on", 'the highlight move (a move, not a state)'),
 }
 EL_NAME = {"group": "Container · group", "surface": "Surface", "card": "Card", "figure": "Image · figure", "tap-pill": "Tap pill", "option": "Answer option",
            "field": "Field · blank", "pad": "Pad", "button": "Button", "slider": "Slider", "counter": "Counter", "text": "Text"}
@@ -572,48 +686,48 @@ def states_page():
         learn = [cell(s, ds[s]) for s in m["learning"] if s in ds] + ([cell("highlight (move)", ds["highlight"])] if "highlight" in ds else [])
         conds = [c for c in m["conditions"] if not c.startswith("tappable")]
         judged = {"self": "judged on itself (tick or cross on its corner)", "slot": "judged in its outcome slot, never painted green or red itself", "none": "never judged"}[m["judged"]]
-        els.append('<div class="elrow"><div class="elhead"><h4>%s</h4><p>%s</p><small>Drawn with <code>%s</code>. It is %s.%s</small></div>'
+        els.append('<div class="elrow"><div class="elhead"><h4>%s</h4><p>%s</p><small>It is %s.%s</small></div>'
                    '<div class="fold"><span class="foldname">Functional</span><div class="strip">%s</div></div>'
                    '<div class="fold"><span class="foldname">Learning</span><div class="strip">%s</div></div></div>' % (
-                       e(EL_NAME.get(el, el)), e(m["about"]), e(m["comp"]), e(judged),
+                       e(EL_NAME.get(el, el)), e(sentence(m["about"])), e(judged),
                        (" Conditions: %s." % e("; ".join(conds))) if conds else "", "".join(func), "".join(learn)))
     return """
-  <span class="eyebrow">States</span>
+  <span class="kicker">09 · States</span>
   <h2>Eleven names. No improvised treatments.</h2>
   <p class="lede">Components never paint their own states. A step sets a state on a part, and the runtime paints it the same way on every element, in both themes. An element takes only the states chapter 06 lists for it; any other is refused by the check before a board is drawn.</p>
   <h3>The states playbook: two folds</h3>
   <p>Functional states say what the learner can do with an element. Learning states pair an element with a mark to carry a teaching moment: a ring, a tick or cross on its corner, a border in a judged hue, a gold tint. A functional state never carries a learning meaning, and a learning state never changes what the learner can do, except that a judged answer is settled. Interaction conditions (hover, pressed, dragged) are drawn by the runtime as the learner acts, only on the component a learner step is asking for.</p>
   <table class="dt"><tr><th>Fold</th><th>State</th><th>Says</th><th>Drawn as</th><th>Set by</th></tr>%s</table>
   <h3>States by element</h3>
-  <p>Every picture below is the runtime drawing one component with one state set on it (<code>board.setState</code>), cropped. The attention ring is held still here; on a board it pulses twice.</p>
+  <p>Every picture below is the runtime drawing one component with one state set on it, cropped. The attention ring is held still here; on a board it pulses twice.</p>
   <div class="els">%s</div>
 """ % (rows, "".join(els))
 
 
 BLOCK_SETS = [
-    ("b-surfaces", "Surfaces", "A tint layered under visual elements: the foundation layer for highlight, structure and grouping. Read-only on its own; a surface that can be tapped (<code>kind: \"tappable\"</code>) gains a border and an edge. A group (<code>kind: \"group\"</code>) takes a lighter tint, close to the background, so it reads as a grouping and not an object. A group that <b>holds</b> components (<code>holds: [ids]</code>) is drawn behind them and takes no room of its own. The focus frame is a surface too: violet behind the work, gold among groups, a ring when it asks for an action now."),
-    ("b-pills", "Text pills and tap pills", "A text pill names a word, term or value on a tint: read-only. A tap pill adds a border and an edge: tap it to choose, move or open it. An expression's terms become tap pills with <code>tappable: true</code>. Tap pill states keep one language everywhere: selected is a blue border with the edge spent; correct and wrong tint it green or red with a tick or cross, and the edge goes."),
+    ("b-surfaces", "Surfaces", "A tint layered under visual elements: the foundation layer for highlight, structure and grouping. Read-only on its own; a surface that can be tapped gains a border and an edge. A group takes a lighter tint, close to the background, so it reads as a grouping and not an object. A group that <b>holds</b> components is drawn behind them and takes no room of its own. The focus frame is a surface too: violet behind the work, gold among groups, a ring when it asks for an action now."),
+    ("b-pills", "Text pills and tap pills", "A text pill names a word, term or value on a tint: read-only. A tap pill adds a border and an edge: tap it to choose, move or open it. An expression's terms can become tap pills. Tap pill states keep one language everywhere: selected is a blue border with the edge spent; correct and wrong tint it green or red with a tick or cross, and the edge goes."),
     ("b-options", "Multiple choice", "An answer option is a tap pill with a white face: the same border, the same deep bottom edge and the same states, so it reads as pressable without competing with the question. Selecting gives it the blue selection border and spends its edge; feedback tints it green with a tick or red with a cross; a wrong choice stays marked until the question is solved, and the answer is revealed with a dashed edge when the learner runs out of tries. Max asks the question: the stem is not printed on the board."),
     ("b-cards", "Cards and callouts", "A card is a self-contained surface on one subject that the learner acts on as a whole: a tint with a clear border and a deeper edge. Selected takes the selection blue; emphasis brightens it; disabled turns neutral and fades its contents. Callouts put a fact, a pointer or someone's claim on the board; a card-turn hides an answer behind a flip."),
-    ("b-buttons", "Buttons", "The most visually focused block, for learning actions: check, fold, flip, reveal, replay, retry, a maths operation. A solid face and always a darker bottom edge; a square for a single symbol. Primary is the solid colour; secondary its light tint. Violet by default; another hue only where the board anchors it (<code>hue</code>), as when a + belongs to a coloured quantity. Muted and disabled are the same grey in every hue. A button is judged in its outcome slot, never painted green or red."),
-    ("b-textforms", "Text forms", "A piece of text can rise through these forms as the teaching needs it, without changing its words. Each step adds one building block: weight in the hue (<code>{{anchor}}</code>), the gold highlight (<code>[[highlight]]</code>), a tint (text pill), a border and edge (tap pill), a definition. The attention ring can sit around any of them."),
+    ("b-buttons", "Buttons", "The most visually focused block, for learning actions: check, fold, flip, reveal, replay, retry, a maths operation. A solid face and always a darker bottom edge; a square for a single symbol. Primary is the solid colour; secondary its light tint. Violet by default; another hue only where the board anchors it, as when a + belongs to a coloured quantity. Muted and disabled are the same grey in every hue. A button is judged in its outcome slot, never painted green or red."),
+    ("b-textforms", "Text forms", "A piece of text can rise through these forms as the teaching needs it, without changing its words. Each step adds one building block: weight in the hue (an anchor), the gold highlight, a tint (text pill), a border and edge (tap pill), a definition. The attention ring can sit around any of them."),
     ("b-blanks", "Blanks and fields", "An expression with its answer as a blank sets the context, written large at the figure step. A blank waits in a line with a lead, takes a whole number, a fraction or a mixed number, and is judged on itself. Two blanks in one line fill in order from one pad: the first not yet right takes emphasis."),
     ("b-pads", "Pads", "The keys that fill a blank, a field or their own box. Modes for whole numbers, decimals, fractions and mixed numbers. A pad takes keys only while its question is open: before and after, its keys rest disabled."),
     ("b-sliders", "Sliders, counters and switches", "Controls that set a value. A slider drags along a track, with markers, labels or a counter readout; a counter steps up and down, and at a limit only that key rests; a switch turns one thing on or off. Each is judged in its outcome slot."),
     ("b-lists", "Lists and tables", "Words in rows: bullets, steps, a checklist with done items ticked, a grid with a missing value, key and value pairs."),
 ]
 BLOCK_TABLE = [
-    ("Surface", "surface.block", "Structure, grouping, a highlight behind elements", "A tint: read-only. Border and edge: the whole surface can be tapped"),
-    ("Group", "surface.block kind group", "Holding a set of controls or content as one block", "A lighter tint, close to the background; holds: [ids] draws it behind them"),
-    ("Text pill", "pill.text", "A word, term or value named on the board", "A tint behind the text: read-only"),
-    ("Tap pill", "pill.tap", "Choices, draggable options, expanding terms, scaffolds", "Tint, border and edge: tap it"),
-    ("Answer option", "option.set", "One choice in a multiple-choice set", "A tap pill with a white face: border and edge"),
-    ("Card", "surface.block kind card", "A self-contained subject acted on as a whole", "Tint, clear border, deeper edge"),
-    ("Button", "button.action", "Learning actions; a maths operation", "A solid face and a deeper edge: do this now"),
-    ("Field", "blank.slot, input.box", "A box the learner fills", "A white box with a dashed edge while it waits"),
-    ("Pad", "pad.keys", "The keys that fill a box", "Raised keys; a put key and a remove key"),
-    ("Slider, counter, switch", "slider, counter.step, toggle.switch", "Setting a value", "A track and a thumb; two keys and a value; a switch"),
-    ("Text", "text.line, maths-text, list, table", "Words and notation on the board", "Its role on the type ladder; never a panel"),
+    ("Surface", "Structure, grouping, a highlight behind elements", "A tint: read-only. Border and edge: the whole surface can be tapped"),
+    ("Group", "Holding a set of controls or content as one block", "A lighter tint, close to the background, drawn behind what it holds"),
+    ("Text pill", "A word, term or value named on the board", "A tint behind the text: read-only"),
+    ("Tap pill", "Choices, draggable options, expanding terms, scaffolds", "Tint, border and edge: tap it"),
+    ("Answer option", "One choice in a multiple-choice set", "A tap pill with a white face: border and edge"),
+    ("Card", "A self-contained subject acted on as a whole", "Tint, clear border, deeper edge"),
+    ("Button", "Learning actions; a maths operation", "A solid face and a deeper edge: do this now"),
+    ("Field", "A box the learner fills", "A white box with a dashed edge while it waits"),
+    ("Pad", "The keys that fill a box", "Raised keys; a put key and a remove key"),
+    ("Slider, counter, switch", "Setting a value", "A track and a thumb; two keys and a value; a switch"),
+    ("Text", "Words and notation on the board", "Its role on the type ladder; never a panel"),
 ]
 
 
@@ -622,10 +736,10 @@ def icons_html():
     g, sw = ic.get("grid", 20), ic.get("stroke", 2.6)
     cards = "".join(
         '<figure class="ico"><svg viewBox="0 0 %d %d" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-        '<figcaption><b>%s</b><code>data-icon="%s"</code><span>%s</span></figcaption></figure>' % (g, g, e(v["d"]), sw, e(k), e(k), e(v.get("use", ""))) for k, v in ic["icons"].items())
+        '<figcaption><b>%s</b>%s</figcaption></figure>' % (g, g, e(v["d"]), sw, e(k), e(sentence(v.get("use", "")))) for k, v in ic["icons"].items())
     return """<h3 id="b-icons">Icons</h3>
-  <p>Every icon ccr draws lives in one file, <code>base/icons.json</code>: a single round-capped stroke of one thickness (%s on a %d grid), drawn in the colour of the text around it. Components never draw their own. The tick on the pad's put-in key is the same tick as the verdict badge, the outcome slot, a checklist and a completed line: there is only one tick. In a component, name it: <code>&lt;span class="ccr-icon" data-icon="tick"&gt;</code>.</p>
-  <div class="icos">%s</div>""" % (sw, g, cards)
+  <p>Every icon is one round-capped stroke of a single thickness, drawn in the colour of the text around it, and all of them live in one icon set. Components never draw their own. The tick on the pad's put-in key is the same tick as the verdict badge, the outcome slot, a checklist and a completed line: there is only one tick.</p>
+  <div class="icos">%s</div>""" % cards
 
 
 def blocks_page():
@@ -636,12 +750,6 @@ def blocks_page():
     for sid, name, about in BLOCK_SETS:
         figs = []
         for d in by.get(sid, []):
-            spec = {k: v for k, v in (d["spec"] if isinstance(d["spec"], dict) else {"components": d["spec"]}).items() if k not in ("id", "slot")}
-            extra = []
-            if d.get("states"):
-                extra.append("states: " + ", ".join("%s%s %s" % (r.get("part", "whole"), ("[%s]" % r["index"]) if "index" in r else "", st) for r, st in d["states"]))
-            if d.get("moves"):
-                extra.append("move: " + ", ".join(m.get("move", "") for m in d["moves"]))
             wide = ""
             try:
                 with open(os.path.join(ROOT, "guide/img/d-%s-light.png" % d["id"]), "rb") as fh:
@@ -650,28 +758,22 @@ def blocks_page():
                 wide = " w3" if pw / ph > 4.2 else (" w2" if pw / ph > 2.4 else "")
             except OSError:
                 pass
-            figs.append('<figure class="dm%s">%s<figcaption><b>%s</b><details><summary>spec</summary><pre class="snip">%s%s</pre></details></figcaption></figure>' % (
-                wide, dimg(d), e(d["caption"]), e(json.dumps(spec, ensure_ascii=False)), ("\n" + e("; ".join(extra))) if extra else ""))
+            figs.append('<figure class="dm%s">%s<figcaption>%s</figcaption></figure>' % (wide, dimg(d), e(sentence(d["caption"]))))
         secs.append('<h3 id="%s">%s</h3><p>%s</p><div class="dms">%s</div>' % (e(sid), e(name), about, "".join(figs)))
-    table = "".join("<tr><td><b>%s</b></td><td><code>%s</code></td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)
+    table = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)
     toc = "".join('<a href="#%s">%s</a>' % (e(sid), e(n)) for sid, n, _ in BLOCK_SETS)
     return """
-  <span class="eyebrow">Components</span>
+  <span class="kicker">13 · Components</span>
   <h2>The vocabulary, already built.</h2>
-  <p class="lede">The everyday pieces every board is made from. Each demonstration below is the runtime drawing a one-line spec: open <b>spec</b> under any picture to copy it. They are a workbench, not one teaching board; the one-focus and density rules apply within a board.</p>
+  <p class="lede">The everyday pieces every board is made from. Every picture below is the runtime drawing the block, in the theme you are reading in. They are a workbench, not one teaching board; the one-focus and density rules apply within a board.</p>
   <h3>Building blocks: surfaces, pills, options, cards, buttons</h3>
-  <p>Each block is a tint, a border, an edge and a ring, used for one job each. Every block is violet by default; another hue only where the board anchors one (<code>hue</code>), and gold only to highlight one element now.</p>
-  <table class="dt"><tr><th>Block</th><th>In a spec</th><th>Use it for</th><th>Reads as</th></tr>%s</table>
-  <div class="grid3" style="margin-top:18px">
-    <div class="box"><h4>1 · Name the block</h4><p>A component is <code>type</code> and <code>variant</code>, in a <code>slot</code>: <code>{"type": "option", "variant": "set", "slot": "footer"}</code>. The look comes with it.</p></div>
-    <div class="box"><h4>2 · Fill its values</h4><p>Only the values on its menu, each with bounds the check enforces: the options, the label, the mode. No CSS, colours or sizes.</p></div>
-    <div class="box"><h4>3 · Let steps drive it</h4><p>A learner step names the verb and the part (<code>choose</code> on <code>choice</code>); states and verdicts are painted by the runtime. Run <code>ccr check --render</code> to see it drawn.</p></div>
-  </div>
+  <p>Each block is a tint, a border, an edge and a ring, used for one job each. Every block is violet by default; another hue only where the board anchors one, and gold only to highlight one element now.</p>
+  <table><tr><th>Block</th><th>Use it for</th><th>Reads as</th></tr>%s</table>
   <div class="strandtoc" style="margin-top:22px">%s</div>
   %s
   %s
   <h3>All building blocks</h3>
-  <p>Every building block in the library, with its kinds, what the learner can do with it and a spec to paste.</p>
+  <p>Every building block in the library, with its kinds and what the learner can do with it.</p>
 """ % (table, toc + '<a href="#b-icons">Icons</a>', "".join(secs), icons_html())
 
 prim, sysm = move_rows()
@@ -680,13 +782,69 @@ n_basic = sum(1 for c in cards if c["tier"] == "basic")
 n_domain = sum(1 for c in cards if c["tier"] == "domain")
 v = tokens["hues"]["violet"]["light"]
 
+# Building blocks, regrouped for browsing (the old Content Canvas catalogue's "Asking and answering" and
+# "Text and surfaces", folded into ccr's own pieces). Each group: id, name, about, components, the
+# state pictures it shows (guide/demos.json sets), and what each old catalogue item is now.
+BB_GROUPS = [
+    ("surfaces", "Surfaces and groups", "A surface is a tint layered under words or things: read-only on its own, tappable with a border and an edge. A group is a lighter tint that holds a set of controls or content as one block, drawn behind what it holds. The focus frame is a surface too: violet behind the work, gold among groups, a ring when it asks for an action now.",
+     ["surface", "focus-frame"], ["b-surfaces"],
+     [("ui-shape · surface", "surface, kind plain or tappable"), ("surface states (default to wrong)", "surface: states set by the board"),
+      ("group of controls, group of content", "surface, kind group (holds)"), ("focus frame", "focus-frame: tint, gold or ring")]),
+    ("text", "Text pills and text forms", "Every kind of words on the board is built from the same blocks: the type ladder, a tint, the gold highlight and the attention ring. A text pill names a word, term or value on a tint and is read-only. A piece of text can rise through the forms as the teaching needs it, without changing its words.",
+     ["text", "maths-text", "callout"], ["b-textforms"],
+     [("content · prose, lead, quote, caption, footnote, heading, cue, numeral", "text, its role"),
+      ("content · definition, note, key-idea, warning", "text, an aside"), ("content · highlighted", "text with the gold highlight"),
+      ("content · expression, formula, fraction, digits", "maths-text: expression, fraction, digits"),
+      ("content · fact", "callout: fact (teal, dotted)"), ("content · claim", "callout: claim"),
+      ("content · eyebrow", "pill, text with eyebrow"), ("content · status, popup", "not in ccr yet")]),
+    ("tap", "Tap pills", "A tap pill is a text pill with a border and an edge: tap it to choose, move or open it. An expression's terms can be tap pills. Its states keep one language everywhere: selected is a blue border with the edge spent; right and wrong tint it green or red with a tick or a cross, and the edge goes.",
+     ["pill"], ["b-pills"],
+     [("text pill, tap pill (.cc-chip)", "pill: text or tap"), ("tap pills in an expression", "maths-text: expression, a term tapped")]),
+    ("answer", "Answering: choose, drag and drop, tap", "How the learner answers on the board. Choose one of up to four options; drag things into places, bins, an order or onto partners; tap a point, line, zone or thing on a drawing. Each is judged in place, with the same hints and the same right and wrong marks.",
+     ["option", "arrange", "target"], ["b-options"],
+     [("control · option", "option: set"), ("option · stacked fractions", "option with fraction answers (drawn stacked)"),
+      ("option · badge", "option, badge: letter"), ("control · media-option", "option with pictures"),
+      ("control · drag-drop", "arrange, kind place"), ("drag-drop · stacked fraction tile", "arrange with fraction things"),
+      ("control · bins", "arrange, kind sort"), ("control · reorder", "arrange, kind order"), ("control · match", "arrange, kind match"),
+      ("control · hotspot", "target"), ("target · zone, point, line, thing", "target, its kind"), ("control · tool-dial", "not in ccr yet")]),
+    ("cards", "Cards", "A card is a self-contained surface on one subject that the learner acts on as a whole: a tint with a clear border and a deeper edge. A card the learner turns shows two faces of one idea, or keeps an answer under a cover until it is lifted.",
+     ["card-turn"], ["b-cards"],
+     [("card · flip", "card-turn: flip"), ("card · reveal", "card-turn: reveal"), ("surface with data-card", "surface, kind card")]),
+    ("buttons", "Buttons", "The most visually focused block, for learning actions: check, fold, flip, reveal, replay, retry, a maths operation. A solid face and always a darker bottom edge; a square for a single symbol. A button is judged in its outcome slot, never painted green or red.",
+     ["button"], ["b-buttons"],
+     [("control · button, ui-shape · button", "button: primary, secondary, a symbol")]),
+    ("fields", "Fields and blanks", "A box the learner fills. A blank is the ? in a line, filled by a pad, a key or a dropped pill; a field is a typed box with an optional unit. Each waits muted until its turn, takes emphasis when it is the one to fill now, and is judged on itself.",
+     ["blank", "input"], ["b-blanks"],
+     [("content · blank, blanks", "blank"), ("fill in the blank", "blank with a pad"), ("control · input", "input: box")]),
+    ("pads", "Pads", "The keys that fill a blank, a field or their own box, in modes for whole numbers, decimals, fractions and mixed numbers. A pad takes keys only while its question is open.",
+     ["pad"], ["b-pads"],
+     [("control · numpad NP-a to NP-l", "pad: mode and where its box sits"), ("control · fraction-pad", "pad, mode fraction")]),
+    ("sliders", "Sliders", "A value the learner drags along a track. It snaps to steps, arrow keys step it, and its readout can be a bubble, labels, a counter or an object.",
+     ["slider"], ["b-sliders"],
+     [("slider · plain, markers, labels, counter, markers-counter", "slider: the same kinds, plus track")]),
+    ("counters", "Counters", "A whole-number value the learner steps up and down with minus and plus. At a limit only the key that still works rests.",
+     ["counter"], [],
+     [("counter · bare, held", "counter (held: true)")]),
+    ("switches", "Switches", "A switch the learner turns on or off; the on or off it rests at is judged.",
+     ["toggle"], [],
+     [("control · toggle", "toggle: switch")]),
+    ("lists", "Lists and tables", "Words in rows: bullets, steps, a checklist with done items ticked; a small grid of values or key and value pairs.",
+     ["list", "table"], ["b-lists"],
+     [("content · bulleted, numbered, checklist, stepped", "list, its kind"), ("content · table, key-value", "table: grid or key-value"),
+      ("table · fill, sort, find, missing", "not in ccr yet: a table is read-only")]),
+    ("pictures", "Pictures", "A picture in a fixed box that keeps its information, with a one-sentence description.",
+     ["media"], [],
+     [("content · media", "media: picture")]),
+]
+
+
 PAGE = open(os.path.join(ROOT, "guide", "template.html")).read()
 for k, val in {
     "HUES": hue_rows(), "DESIGN": design_html(), "RULES_STATUS": rules_status_html(), "N_BYEYE": str(sum(1 for r in vrules if r["status"] not in ("construction", "checked"))), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
     "MOVES_PRIM": prim, "MOVES_SYS": sysm, "VERBS": verb_rows(), "HINTS": hint_rows(),
-    "MODELS": MODELS, "STRAND_TOC": STRAND_TOC, "BLOCKS": blocks_by_group(), "WIDGETS": widgets_by_chapter(), "BOARDS": boards(),
+    "MODELS": MODELS, "STRAND_TOC": STRAND_TOC, "STRAND_LINKS": STRAND_TOC.replace('href="#g-s-', 'href="components.html#s-'), "BLOCK_LINKS": "".join('<a href="components.html#b-%s">%s</a>' % (e(g[0]), e(g[1])) for g in BB_GROUPS), "BLOCKS": blocks_by_group(), "WIDGETS": widgets_by_intent(), "BOARDS": boards(),
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
-    "N_WIDGETS": str(len(widgets)), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
+    "N_WIDGETS": str(len(ALL_WIDGETS)), "N_GEN_WIDGETS": str(len(widgets)), "N_KIT_WIDGETS": str(len(ALL_WIDGETS) - len(widgets)), "N_INTENTS": str(len(INTENTS["intents"])), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),
     "LAYOUT_PAGE": layout_page(), "STATES_PAGE": states_page(), "BLOCKS_PAGE": blocks_page(),
     "FRAMES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["frames"].items()),
@@ -705,121 +863,115 @@ def kits_page():
     reg_path = os.path.join(ROOT, "kits", "registry.json")
     reg = load("kits/registry.json") if os.path.exists(reg_path) else {"chapters": {}}
     style = PAGE_TEMPLATE.split("<style>", 1)[1].split("</style>", 1)[0]
-    chs = sorted(reg["chapters"].items(), key=lambda kv: (str(kv[1].get("curriculum")), str(kv[1].get("grade")), kv[0]))
+    chs = sorted(reg["chapters"].items(), key=lambda kv: (str(kv[1].get("grade")) == "mixed", str(kv[1].get("grade")), kv[0]))
 
-    def kpic(name, alt):
-        img = "img/%s-light.png" % name
-        if os.path.exists(os.path.join(ROOT, "guide", img)):
-            return ('<img loading="lazy" data-pic="%s" src="%s" alt="%s">' % (e(name), img, e(alt)))
-        return '<div class="nopic">Picture coming soon</div>'
+    def words(x):
+        return str(x or "").replace("-", " ")
 
-    def play(path):
-        return '<a class="play" href="../player.html?spec=%s">Play</a>' % e(path)
+    def ch_title(ch):
+        return str(ch.get("title", "")).split(" (")[0]
 
-    def holes_html(w):
-        holes = w.get("holes") or {}
-        rows = []
-        for h, d in holes.items():
-            d = d if isinstance(d, dict) else {}
-            rows.append("<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>" % (
-                e(h), e(sentence(d.get("means", ""))), "if you like" if d.get("optional") else "needed"))
-        return '<table class="holes"><thead><tr><th>Hole</th><th>What it is</th><th></th></tr></thead><tbody>%s</tbody></table>' % "".join(rows)
+    def grade(ch):
+        g = str(ch.get("grade", ""))
+        return "Grade " + g[1:] if g[:1] == "G" and g[1:].isdigit() else ("Mixed grades" if g == "mixed" else g)
+
+    def caption(path):
+        try:
+            h = load(path).get("holes") or {}
+        except (OSError, ValueError):
+            h = {}
+        for k in ("title", "claim", "line"):
+            if isinstance(h.get(k), str) and h[k].strip():
+                return sentence(h[k].strip())
+        return ""
+
+    def card(path, n, name, sub, intent=None):
+        cap = caption(path)
+        itag = ('<span class="itag%s">%s</span>' % (" part" if intent == "part" else "", e(intent_name(intent)))) if intent else ""
+        return ('<article class="playcard" data-spec="../%s" id="%s"><div class="stagebox ccr-page"><div class="ccr-panel"></div>'
+                '<p class="ccr-line" aria-live="polite"></p></div><div class="playbar ccr-page"></div><div class="playerr"></div>'
+                '<figcaption><span class="num">%s</span>%s<b>%s</b><span>%s</span></figcaption></article>'
+                % (e(path), e(path.replace("/", "-").replace(".json", "")), e(n), itag, e(name), e(" · ".join(x for x in [sub, cap] if x))))
 
     nav, body = [], []
+    total = 0
     for code, ch in chs:
-        k = load("kits/%s/kit.json" % code)
-        nav.append('<a href="#%s"><code>%s</code> %s<small>%s · %s</small></a>' % (
-            e(code), e(code), e(ch.get("title", "")), e(str(ch.get("grade", ""))), e(", ".join(x for x in [ch.get("thread"), ch.get("strand")] if x))))
-        cards = []
-        for name, info in ch["widgets"].items():
+        title = ch_title(ch)
+        n_here = sum(len(i["presets"]) for i in ch["widgets"].values()) + len(ch.get("boards") or {})
+        total += n_here
+        nav.append('<a href="#%s"><span>%02d</span><div><b>%s</b><small>%s · %d boards</small></div></a>' % (e(code), len(nav) + 1, e(title), e(grade(ch)), n_here))
+        parts = []
+        for wi, (name, info) in enumerate(ch["widgets"].items(), 1):
             w = load("kits/%s/%s/widget.json" % (code, name))
-            presets = []
-            for p in info["presets"]:
-                path = "kits/%s/%s/presets/%s.json" % (code, name, p)
-                presets.append('<figure class="kp">%s<figcaption><b>%s</b> %s</figcaption></figure>' % (
-                    kpic("k-%s-%s-%s" % (code, name, p), "%s, %s" % (name, p)), e(p), play(path)))
-            cards.append(
-                '<article class="kit" id="%s"><div class="tagrow"><span class="nametag" data-id="%s">%s</span>'
-                '<code class="cid">%s</code><span class="tier t-%s">%s · version %s</span>%s</div>'
-                '<p>%s</p>%s<div class="kps">%s</div>'
-                '<details><summary>What you provide</summary>%s</details></article>'
-                % (e(code + "-" + name), e(code + "/" + name), e(nice(name)), e(info["id"]), e(info["status"]),
-                   e("Ready" if info["status"] == "core" else "In the lab"), e(info["version"]),
-                   '<span class="own">draws its own picture</span>' if info.get("picture") else "",
-                   e(w.get("purpose", "")),
-                   ('<p class="meta">From %s</p>' % e(info["from"])) if info.get("from") else "",
-                   "".join(presets), holes_html(w)))
-        boards = []
-        for b, bi in (ch.get("boards") or {}).items():
-            path = "kits/%s/presets/%s.json" % (code, b)
-            boards.append('<figure class="kp">%s<figcaption><b>%s</b> on <code>%s</code> %s</figcaption></figure>' % (
-                kpic("k-%s-%s" % (code, b), b), e(nice(b)), e(bi["widget"]), play(path)))
+            items = [card("kits/%s/%s/presets/%s.json" % (code, name, p), "%d.%d" % (wi, pi), sentence(words(p)), nice(name),
+                          board_intent({"_id": "kit:%s/%s" % (code, name)}, p))
+                     for pi, p in enumerate(info["presets"], 1)]
+            parts.append('<div class="kitw"><h3><span class="num">%d</span> <span class="nametag" data-id="%s">%s</span> %s</h3><p>%s</p><div class="playlist">%s</div></div>' % (
+                wi, e(code + "/" + name), e(nice(name)), '<span class="tier t-open">In the lab</span>' if info.get("status") == "lab" else "",
+                e(sentence(w.get("purpose", "") or info.get("line", ""))), "".join(items)))
+        bs = list((ch.get("boards") or {}).items())
+        if bs:
+            items = [card("kits/%s/presets/%s.json" % (code, b), "%d" % (i + 1), sentence(words(b)), nice(bare(bi["widget"])),
+                          (INTENTS["widgets"].get(bare(bi["widget"])) or {}).get("intent"))
+                     for i, (b, bi) in enumerate(bs)]
+            parts.append('<div class="kitw"><h3>Boards on shared widgets</h3><p>Boards for this chapter made on widgets every chapter can use.</p><div class="playlist">%s</div></div>' % "".join(items))
         body.append(
-            '<section class="chapter" id="%s"><span class="eyebrow">%s · %s · %s</span><h2>%s</h2>'
-            '<p class="lede">%s</p><h3>Kit widgets</h3>%s%s</section>'
-            % (e(code), e(str(ch.get("curriculum", "")).upper()), e(str(ch.get("grade", ""))), e(code), e(ch.get("title", "")),
-               e(k.get("about", "")), "".join(cards),
-               ('<h3>Boards on shared widgets</h3><div class="kps">%s</div>' % "".join(boards)) if boards else ""))
+            '<section class="chapter" id="%s"><span class="kicker">%s · %s%s</span><h2>%s</h2>'
+            '<p class="lede">%d kit widget%s, %d board%s to play. Each board below plays on its own: step through it, start it over or play it to the end.</p>%s</section>'
+            % (e(code), e(str(ch.get("curriculum", "")).upper()), e(grade(ch)),
+               e("".join(" · " + words(x).capitalize() for x in [ch.get("thread"), ch.get("strand")] if x)), e(title),
+               len(ch["widgets"]), "" if len(ch["widgets"]) == 1 else "s", n_here, "" if n_here == 1 else "s", "".join(parts)))
 
     extra = """
-.chapter{padding:28px 0 36px;border-bottom:1px solid var(--line)}
-.eyebrow{display:block;color:var(--v-base);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
-.lede{max-width:820px}
-.kit{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 24px;margin:18px 0}
-.kit .tagrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.nametag{font-weight:800;color:var(--ink);font-size:20px}
-.cid{font-size:13px}
-.tier{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--v-tint);color:var(--v-edge)}
-.tier.t-lab{background:var(--gold-tint);color:var(--ink)}
-.own{font-size:12px;font-weight:700;color:var(--muted)}
-.meta{color:var(--muted);font-size:14px}
-.kps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:12px 0}
-.kp{margin:0}
-.kp img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
-.kp figcaption{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
-.play{margin-left:auto;font-weight:800;text-decoration:none;background:var(--v-base);color:var(--surface);padding:4px 14px;border-radius:999px}
-table.holes{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
-table.holes td,table.holes th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-nav.side a small{display:block;color:var(--muted);font-size:12px}
-.nopic{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:12px}
+.side nav a div{display:flex;flex-direction:column;line-height:1.35}
+.side nav a b{font-weight:700;color:inherit}
+.side nav a small{font-size:10px;color:var(--faint);font-weight:600}
+.kitw{margin:30px 0 10px}
+.kitw h3{display:flex;gap:10px;align-items:center;margin:0 0 4px}
+.kitw h3 .num{font-size:12px}
+.kitw>p{margin:4px 0 16px!important}
 """
-    n_w = sum(len(ch["widgets"]) for _, ch in chs)
     return ("""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Content Canvas - chapter kits</title>
+<title>Content Canvas redesigned - chapter kits</title>
 <style>%s%s</style>
 </head>
 <body>
-<div class="layout">
-<nav class="side" aria-label="Chapters">
-  <div class="brand"><span>Content Canvas</span>Chapter kits</div>
-  <button class="tool" id="theme" type="button">Dark theme</button>
-  <a href="index.html">&larr; Guide for creators</a>
+<aside class="side">
+  <a href="index.html" class="wordmark"><span class="brand-mark">c<span>c</span></span><span>Content<br>Canvas</span></a>
+  <div class="version">Chapter kits <b>%d boards</b></div>
+  <div class="segment" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
+  <nav aria-label="Chapters">
+  <a href="index.html"><span>&larr;</span>Design system</a>
   <div class="grp">Chapters</div>
   %s
-</nav>
+  </nav>
+  <div class="side-foot">Every board plays here<br>Light &amp; dark<br>Drawn by the ccr runtime</div>
+</aside>
 <main>
-<section class="chapter" id="about"><span class="eyebrow">Chapter kits</span><h2>Widgets named for a chapter</h2>
-<p class="lede">%d chapter%s, %d kit widget%s. A chapter kit is a set of ready-made boards for one chapter. Name one by its id in a board spec,
-<code>"widget": "kit:CHAPTER/name"</code>, and fill its holes; or start from a preset. Kits are never picked automatically.
-Each shipped applet records the kit versions it used. Made from <code>kits/registry.json</code> by <code>node bin/ccr.mjs guide</code>.</p></section>
+<section class="chapter hero" id="about"><span class="kicker">Chapter kits</span>
+<h1>Boards made for a chapter.<br><span>Play every one.</span></h1>
+<p class="hero-copy">%d chapter%s, %d kit widget%s and %d boards. A chapter kit is a set of ready-made boards for one chapter, named for it and never picked automatically. Every board below is live: scroll the list and play any one of them on its own.</p>
+</section>
 %s
 </main>
-</div>
 <script>
-const b = document.getElementById('theme');
-const set = (t) => { document.documentElement.dataset.theme = t; b.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
-  document.querySelectorAll('img[data-pic]').forEach((i) => { i.src = 'img/' + i.dataset.pic + '-' + t + '.png'; });
-  document.querySelectorAll('a.play').forEach((a) => { a.href = a.href.replace(/&theme=dark$/, '') + (t === 'dark' ? '&theme=dark' : ''); }); };
-b.onclick = () => set(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-if (matchMedia('(prefers-color-scheme: dark)').matches) set('dark');
+const root = document.documentElement;
+const setTheme = (t) => { root.dataset.theme = t; document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t))); if (window.guideSetTheme) window.guideSetTheme(t); };
+document.querySelectorAll('[data-theme-set]').forEach((b) => { b.onclick = () => setTheme(b.dataset.themeSet); });
+setTheme('light'); // light is the default; the Light/Dark switch changes it
+const links = [...document.querySelectorAll('.side nav a')];
+const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-30%% 0px -65%% 0px' });
+document.querySelectorAll('main section').forEach((s) => io.observe(s));
 </script>
+<script type="module" src="play.js"></script>
 </body>
 </html>
-""" % (style, extra, "\n  ".join(nav), len(chs), "" if len(chs) == 1 else "s", n_w, "" if n_w == 1 else "s", "\n".join(body)))
+""" % (style, extra, total, "\n  ".join(nav), len(chs), "" if len(chs) == 1 else "s",
+       sum(len(ch["widgets"]) for _, ch in chs), "" if sum(len(ch["widgets"]) for _, ch in chs) == 1 else "s", total, "\n".join(body)))
 
 
 PAGE_TEMPLATE = open(os.path.join(ROOT, "guide", "template.html")).read()
@@ -827,3 +979,309 @@ KITS = kits_page()
 with open(os.path.join(ROOT, "guide", "kits.html"), "w") as f:
     f.write(KITS)
 print("guide/kits.html written:", len(KITS), "bytes")
+
+
+# ---------- guide/components.html: every component, playable, grouped for browsing ----------
+
+LAYOUT_ONLY = ("variation-", "kind-", "hint-", "stage-")
+
+
+def component_boards():
+    """Every example board, assigned to the component it shows: the one its first learner step acts on,
+    else the maths model on it, else its focus. Layout, kind and hint demos stay on their own chapters."""
+    by = {}
+    tiers = {bare(c["type"]): c["tier"] for c in cards}
+    files = sorted(glob.glob(os.path.join(ROOT, "check/examples/*.json"))) + sorted(glob.glob(os.path.join(ROOT, "guide/boards/*.json")))
+    for f in files:
+        name = os.path.basename(f)[:-5]
+        if name.startswith(LAYOUT_ONLY):
+            continue
+        d = load(os.path.relpath(f, ROOT))
+        comps = {c["id"]: c for c in d.get("components", []) if "type" in c}
+        prim, learner = None, False
+        for s in d.get("steps", []):
+            ex = s.get("expect")
+            if s.get("by") == "learner" and isinstance(ex, dict):
+                on = ex.get("on")
+                on = on.get("id") if isinstance(on, dict) else on
+                if on in comps:
+                    prim, learner = bare(comps[on]["type"]), True
+                    break
+        if not prim:
+            dom = [c for c in comps.values() if tiers.get(bare(c["type"])) == "domain"]
+            pool = dom or [c for c in comps.values() if bare(c["type"]) in ("media", "list", "table", "callout", "maths-text", "focus-frame", "pill")] \
+                or [c for c in comps.values() if c.get("focus")] or list(comps.values())
+            prim = bare(pool[0]["type"]) if pool else None
+        if prim:
+            by.setdefault(prim, []).append({"path": os.path.relpath(f, ROOT), "name": name, "learner": learner,
+                                            "title": (d.get("header") or {}).get("title") or d.get("claim") or words(name)})
+    for v in by.values():
+        v.sort(key=lambda b: (not b["learner"], b["name"]))
+    return by
+
+
+BOARDS_OF = component_boards()
+
+def playcards(t, label):
+    out = []
+    for b in BOARDS_OF.get(t, []):
+        start = ' data-start="ask"' if b["learner"] else ""
+        out.append('<article class="playcard"%s data-spec="../%s" id="p-%s"><div class="stagebox ccr-page"><div class="ccr-panel"></div>'
+                   '<p class="ccr-line" aria-live="polite"></p></div><div class="playbar ccr-page"></div><div class="playerr"></div>'
+                   '<figcaption>%s<b>%s</b><span>%s</span></figcaption></article>'
+                   % (start, e(b["path"]), e(b["name"]), '<span class="itag">Try it</span>' if b["learner"] else '<span class="itag part">Watch</span>',
+                      e(sentence(b["title"])), e(b["path"])))
+    return out
+
+
+def comp_item(c, group_name):
+    t = bare(c["type"])
+    pcs = playcards(t, nice(t))
+    play = ('<div class="playlist two">%s</div>' % "".join(pcs)) if pcs else '<p class="noplay">No board plays this one yet: the pictures above show it at rest.</p>'
+    return ('<div class="citem" id="m-%s" data-name="%s"><div class="citem-card">%s</div><div class="citem-play"><h4>Play it <small>%d</small></h4>%s</div></div>'
+            % (e(t), e(" ".join([t, nice(t), c.get("purpose", ""), group_name]).lower()), card_html(c, group_name), len(pcs), play))
+
+
+def components_page():
+    style = PAGE_TEMPLATE.split("<style>", 1)[1].split("</style>", 1)[0]
+    byid = {bare(c["type"]): c for c in cards}
+    # maths models by strand
+    names = {s["id"]: s for s in STRANDS}
+    order = [s["id"] for s in STRANDS] + ["other"]
+    by = {}
+    for c in cards:
+        if c["tier"] == "domain":
+            by.setdefault(strand_of(c), []).append(c)
+    nav_m, body_m, nm = [], [], 0
+    for sid in order:
+        if sid not in by:
+            continue
+        s = names.get(sid, {"name": "Other maths models", "about": "Models no strand lists yet."})
+        cs = sorted(by[sid], key=lambda c: c["type"])
+        nm += len(cs)
+        nav_m.append('<details><summary>%s <small>%d</small></summary>%s</details>' % (
+            e(s["name"]), len(cs), "".join('<a href="#m-%s">%s</a>' % (e(bare(c["type"])), e(nice(bare(c["type"])))) for c in cs)))
+        body_m.append('<div class="cgroup" id="s-%s"><h2>%s <small>%d</small></h2><p class="gabout">%s</p>%s</div>' % (
+            e(sid), e(s["name"]), len(cs), e(s["about"]), "".join(comp_item(c, s["name"]) for c in cs)))
+    opens = [c for c in cards if c["tier"] not in ("domain", "basic")]
+    if opens:
+        nav_m.append('<details><summary>Draw your own <small>%d</small></summary>%s</details>' % (
+            len(opens), "".join('<a href="#m-%s">%s</a>' % (e(bare(c["type"])), e(nice(bare(c["type"])))) for c in opens)))
+        body_m.append('<div class="cgroup" id="s-open"><h2>Draw your own <small>%d</small></h2><p class="gabout">%s</p>%s</div>' % (
+            len(opens), e("The open slot: a model the library lacks, written as shapes in a box with named parts, checked like the rest."),
+            "".join(comp_item(c, "Draw your own") for c in opens)))
+    # building blocks
+    dem = {}
+    for d in DEM["demos"]:
+        dem.setdefault(d["set"], []).append(d)
+    nav_b = ['<a href="#b-intro">The approach</a>']
+    body_b = []
+    placed = set()
+    for gid, name, about, comps, sets, old in BB_GROUPS:
+        cs = [byid[t] for t in comps if t in byid]
+        placed.update(comps)
+        figs = "".join('<figure class="dm">%s<figcaption>%s</figcaption></figure>' % (dimg(d), e(sentence(d["caption"]))) for st in sets for d in dem.get(st, []))
+        oldrows = "".join('<tr><td>%s</td><td>%s</td></tr>' % (e(a), ('<span class="gap">%s</span>' % e(b)) if b.startswith("not in ccr") else e(b)) for a, b in old)
+        multi = len(cs) > 1
+        if multi:  # an accordion like a strand: the group's overview, then one link per component
+            nav_b.append('<details><summary>%s <small>%d</small></summary><a href="#b-%s">Overview</a>%s</details>' % (
+                e(name), len(cs), e(gid), "".join('<a href="#m-%s">%s</a>' % (e(bare(c["type"])), e(nice(bare(c["type"])))) for c in cs)))
+        else:
+            nav_b.append('<a href="#b-%s">%s</a>' % (e(gid), e(name)))
+        chips = ('<div class="home-links gcomps">%s</div>' % "".join('<a href="#m-%s">%s<small>%s</small></a>' % (e(bare(c["type"])), e(nice(bare(c["type"]))), e(c.get("purpose", ""))) for c in cs)) if multi else ""
+        body_b.append(
+            '<div class="cgroup%s" id="b-%s"><h2>%s</h2><p class="gabout">%s</p>%s%s%s%s</div>' % (
+                " multi" if multi else "", e(gid), e(name), e(about), chips, "".join(comp_item(c, name) for c in cs),
+                ('<details class="states" open><summary>States at a glance</summary><div class="dms">%s</div></details>' % figs) if figs else "",
+                '<details class="oldmap" open><summary>From the old Content Canvas catalogue</summary><table><tr><th>Old catalogue item</th><th>In ccr</th></tr>%s</table></details>' % oldrows))
+    nav_b.append('<a href="#b-icons">Icons</a>')
+    body_b.append('<div class="cgroup" id="b-icons-g">%s</div>' % icons_html())
+    rest = [c for c in cards if c["tier"] == "basic" and bare(c["type"]) not in placed]
+    if rest:
+        nav_b.append('<a href="#b-other">Other</a>')
+        body_b.append('<div class="cgroup" id="b-other"><h2>Other building blocks</h2>%s</div>' % "".join(comp_item(c, "Other") for c in rest))
+    nb = sum(1 for c in cards if c["tier"] == "basic")
+    # the approach: one block a step (surface, group, text pill, tap pill), from the design system's own words
+    ladder = [("Surface", "A tint behind words or things: read-only. Structure, grouping, a highlight behind elements."),
+              ("Group", "A lighter tint, close to the background, drawn behind a set of controls or content it holds."),
+              ("Text pill", "A word, term or value named on a tint: read-only."),
+              ("Tap pill", "The text pill with a border and an edge: tap it to choose, move or open it."),
+              ("Card", "A tint with a clear border and a deeper edge: one subject, acted on as a whole."),
+              ("Button", "A solid face and a deeper edge: do this now.")]
+    intro_figs = "".join('<figure class="dm">%s<figcaption>%s</figcaption></figure>' % (dimg(d), e(sentence(d["caption"]))) for d in dem.get("b-textforms", []))
+    intro = ('<div class="cgroup" id="b-intro"><h2>The approach</h2>'
+             '<p class="gabout">Every building block is a tint, a border, an edge and a ring, each with one job. A tint says this belongs together or this is named; a border and an edge say this can be pressed; a ring says act now. Each block adds one of these to the one before it, so a learner reads what a piece does before touching it. Violet is the default; another hue only where the board anchors one, and gold only to highlight one element now.</p>'
+             '<ol class="ladder">%s</ol>'
+             '<h3>One piece of text, rising through the forms</h3><div class="dms">%s</div>'
+             '<table><tr><th>Block</th><th>Use it for</th><th>Reads as</th></tr>%s</table></div>'
+             % ("".join('<li><b>%s</b><span>%s</span></li>' % (e(a), e(b)) for a, b in ladder), intro_figs,
+                "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)))
+    nplay = sum(len(v) for v in BOARDS_OF.values())
+    extra = """
+.side nav details{margin:2px 0}
+.side nav summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-weight:700;font-size:13px;color:var(--ink)}
+.side nav summary::-webkit-details-marker{display:none}
+.side nav summary::before{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;opacity:.6}
+.side nav details[open]>summary::before{transform:rotate(45deg)}
+.side nav summary small{margin-left:auto;font-size:10px;color:var(--faint)}
+.side nav summary:hover{background:var(--soft)}
+.side nav details details{margin-left:12px}
+.side nav details details summary{font-weight:600;font-size:12.5px}
+.side nav details a{padding:5px 10px 5px 26px;font-size:12.5px}
+.side nav .top>summary{font-size:14px;text-transform:none}
+main .cgroup{margin:0 0 56px}
+main .cgroup>h2{font-size:28px;margin:0 0 6px}
+main .cgroup>h2 small{font-size:14px;color:var(--faint);font-weight:700}
+.bigpart{padding-top:20px}
+.bigpart>h1{font-size:40px;margin:0 0 6px}
+.citem{margin:22px 0 40px;padding-top:24px;border-top:1px solid var(--rule)}
+.citem-card .comp{flex-direction:row;align-items:stretch}
+.citem-card .comp .pic{flex:0 0 300px;aspect-ratio:auto;min-height:190px;border-bottom:0;border-right:1px solid var(--rule)}
+.citem-card .comp .body{flex:1}
+.citem-play{margin-top:16px}
+.citem-play h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.citem-play h4 small{color:var(--faint)}
+.playlist.two{grid-template-columns:repeat(auto-fill,minmax(760px,1fr));margin-top:0}
+.playlist.two .playcard:not(.ready) .ccr-panel{aspect-ratio:988/620}
+.noplay{color:var(--muted);font-weight:600;font-size:14px;border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px}
+.playcard .itag{font-size:10px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:4px;padding:1px 6px;margin-right:6px}
+.playcard .itag.part{color:var(--muted)}
+details.states,details.oldmap{margin:10px 0;border:1px solid var(--rule);border-radius:12px;padding:10px 14px;background:var(--panel)}
+details.states summary,details.oldmap summary{cursor:pointer;font-weight:700}
+.oldmap .gap{color:var(--o-base);font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:0;list-style:none;counter-reset:l}
+.ladder li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;counter-increment:l}
+.ladder li b{display:block;margin-bottom:4px}
+.ladder li b::before{content:counter(l) ' · ';color:var(--accent)}
+.ladder li span{font-size:13px;color:var(--muted)}
+/* one item at a time: the sidebar picks what the page shows (a model, a block group, the approach) */
+body:not(.searching) main :is(.hero,.bigpart,.cgroup,.citem):not(.view-on):not(.view-pick .citem){display:none}
+body:not(.searching) .bigpart.view-on>:is(.kicker,h1,.lede){display:none}
+body:not(.searching) .cgroup.view-on:not(.view-pick)>:is(h2,.gabout){display:none}
+body:not(.searching) .citem.view-pick{margin-top:0;padding-top:0;border-top:0}
+body:not(.searching) .cgroup.multi.view-pick>.citem{display:none}
+body:not(.searching) .cgroup.view-on:not(.view-pick)>:is(details.states,details.oldmap,.gcomps){display:none}
+body.searching .gcomps{display:none}
+.gcomps{margin:14px 0 18px}
+body.searching main .hero{display:none}
+main [hidden]{display:none}
+body.searching #pager{display:none}
+.crumb{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px;min-height:16px}
+.crumb b{color:var(--accent)}
+#pager{display:flex;justify-content:space-between;gap:12px;margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--rule)}
+#pager a{display:flex;flex-direction:column;gap:2px;max-width:48%;padding:10px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+#pager a small{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+#pager a:hover{border-color:var(--accent)}
+#pager a.next{margin-left:auto;text-align:right}
+.home-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:22px}
+.home-links a{display:block;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home-links a small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.home-links a:hover{border-color:var(--accent)}
+.home-h{margin:26px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.csearch{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;margin-bottom:10px}
+.csearch input{width:100%;font:inherit;font-size:15px;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+@media (max-width:900px){.citem-card .comp{flex-direction:column}.citem-card .comp .pic{flex:none;border-right:0;border-bottom:1px solid var(--rule)}.playlist.two{grid-template-columns:1fr}}
+"""
+    return ("""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Canvas redesigned - components</title>
+<style>%s%s</style>
+</head>
+<body>
+<aside class="side">
+  <a href="index.html" class="wordmark"><span class="brand-mark">c<span>c</span></span><span>Content<br>Canvas</span></a>
+  <div class="version">Components <b>%d boards</b></div>
+  <div class="segment" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
+  <nav aria-label="Components">
+  <a href="index.html"><span>&larr;</span>Design system</a>
+  <div class="grp">Components</div>
+  <details class="top" open><summary>Maths models <small>%d</small></summary>%s</details>
+  <details class="top" open><summary>Building blocks <small>%d</small></summary>%s</details>
+  <a href="kits.html"><span>&rarr;</span>Chapter kits</a>
+  </nav>
+  <div class="side-foot">Every board plays here<br>Light &amp; dark<br>Drawn by the ccr runtime</div>
+</aside>
+<main>
+<section class="chapter hero" id="about"><span class="kicker">Components</span>
+<h1>Every piece, in one place.<br><span>Play each one.</span></h1>
+<p class="hero-copy">%d maths models in %d strands and %d building blocks. Each comes with what it is for, its kinds, and the boards that use it, live: where a board asks the learner to act, it opens on that question, so you can drag, tap, key or slide right away. <b>Try it</b> boards wait for you; <b>Watch</b> boards play with Next. Pick one in the sidebar: the page shows that one alone.</p>
+<h3 class="home-h">Maths models by strand</h3><div class="home-links">%s</div>
+<h3 class="home-h">Building blocks</h3><div class="home-links">%s</div>
+</section>
+<div class="csearch"><input id="cq" type="search" placeholder="Search all components: fraction, drag, slider, fact, pad..." aria-label="Search components"></div>
+<div class="crumb" id="crumb"></div>
+<section class="chapter bigpart" id="models"><span class="kicker">Components</span><h1>Maths models</h1>
+<p class="lede">The pictures that carry the maths, grouped by the strand they teach. Each is tuned from a menu of values.</p>
+%s</section>
+<section class="chapter bigpart" id="blocks"><span class="kicker">Components</span><h1>Building blocks</h1>
+<p class="lede">The everyday pieces every board is made from: surfaces, pills, answers, cards, buttons, fields, pads and controls.</p>
+%s%s</section>
+<nav id="pager" aria-label="Previous and next"></nav>
+</main>
+<script>
+const root = document.documentElement;
+const setTheme = (t) => { root.dataset.theme = t; document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t))); if (window.guideSetTheme) window.guideSetTheme(t); };
+document.querySelectorAll('[data-theme-set]').forEach((b) => { b.onclick = () => setTheme(b.dataset.themeSet); });
+setTheme('light'); // light is the default; the Light/Dark switch changes it
+const links = [...document.querySelectorAll('.side nav a[href^="#"]')];
+const body = document.body, crumb = document.getElementById('crumb'), pager = document.getElementById('pager');
+// the view a hash names: a model (citem), a block group or the approach (cgroup); a part or strand opens its first item
+const viewOf = (id) => {
+  let el = id && document.getElementById(id);
+  if (!el) return document.getElementById('about');
+  el = el.closest('.citem, .cgroup, .bigpart, .hero') || el;
+  if (el.classList.contains('bigpart')) el = el.querySelector('.cgroup') || el;
+  if (el.classList.contains('cgroup') && el.id.startsWith('s-')) el = el.querySelector('.citem') || el;
+  return el;
+};
+const linkFor = (el) => links.find((a) => { const t = document.getElementById(a.getAttribute('href').slice(1)); return t && (t === el || (t.closest('.citem, .cgroup') === el)); });
+const show = (id, jump = true) => {
+  const el = viewOf(id);
+  document.querySelectorAll('main .view-on, main .view-pick').forEach((x) => x.classList.remove('view-on', 'view-pick'));
+  el.classList.add('view-pick');
+  for (let n = el; n && n.tagName !== 'MAIN'; n = n.parentElement) n.classList.add('view-on');
+  const a = linkFor(el);
+  links.forEach((x) => x.classList.toggle('on', x === a));
+  // the sidebar opens the picked one's branch and closes the other strands (unless pinned open)
+  const mine = new Set();
+  for (let d = a && a.closest('details'); d; d = d.parentElement.closest('details')) { d.open = true; mine.add(d); }
+  document.querySelectorAll('.side nav details:not(.top)').forEach((x) => { if (!mine.has(x) && !x.dataset.pinned) x.open = false; });
+  if (a) { const sc = a.closest('.side'), r = a.getBoundingClientRect(), R = sc.getBoundingClientRect(); if (r.top < R.top + 60 || r.bottom > R.bottom - 40) sc.scrollTop += r.top - R.top - R.height / 3; }
+  // where it sits, and the one before and after it in the sidebar's order
+  const trail = [];
+  for (let d = a && a.closest('details'); d; d = d.parentElement.closest('details')) trail.unshift(d.querySelector(':scope > summary').firstChild.textContent.trim());
+  crumb.innerHTML = el.id === 'about' ? '' : trail.map((t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join(' &rsaquo; ') + (a ? ' &rsaquo; <b>' + a.textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b>' : '');
+  const k = links.indexOf(a), prev = k > 0 ? links[k - 1] : null, next = k >= 0 && k < links.length - 1 ? links[k + 1] : (k < 0 ? links[0] : null);
+  const pl = (x, cls, word) => x ? `<a class="${cls}" href="${x.getAttribute('href')}"><small>${word}</small>${x.textContent.replace(/</g, '&lt;')}</a>` : '';
+  pager.innerHTML = pl(prev, 'prev', '&larr; Previous') + pl(next, 'next', 'Next &rarr;');
+  if (jump) scrollTo(0, 0);
+};
+document.querySelectorAll('.side nav details:not(.top) > summary').forEach((sm) => sm.addEventListener('click', () => { const d = sm.parentElement; if (d.open) delete d.dataset.pinned; else d.dataset.pinned = '1'; }));
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+// search looks across everything; clearing it returns to the picked one
+const q = document.getElementById('cq');
+q.addEventListener('input', () => { const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  body.classList.toggle('searching', w.length > 0);
+  document.querySelectorAll('.citem').forEach((c) => { c.hidden = !!w.length && !w.every((x) => c.dataset.name.includes(x)); });
+  document.querySelectorAll('.cgroup').forEach((g) => { const items = g.querySelectorAll('.citem'); g.hidden = !!w.length && (!items.length || [...items].every((c) => c.hidden)); });
+  document.querySelectorAll('.bigpart').forEach((p) => { p.hidden = !!w.length && [...p.querySelectorAll('.cgroup')].every((g) => g.hidden); });
+  if (!w.length) show(location.hash.slice(1), false); });
+</script>
+<script type="module" src="play.js"></script>
+</body>
+</html>
+""" % (style, extra, nplay, nm + len(opens), "".join(nav_m), nb, "".join(nav_b),
+       nm, len([s for s in order if s in by]), nb,
+       "".join('<a href="#s-%s">%s<small>%d models</small></a>' % (e(sid), e(names.get(sid, {"name": "Other maths models"})["name"]), len(by[sid])) for sid in order if sid in by) + ('<a href="#s-open">Draw your own<small>%d open slot</small></a>' % len(opens) if opens else ''),
+       '<a href="#b-intro">The approach<small>surface, group, pill, card, button</small></a>' + "".join('<a href="#b-%s">%s<small>%d blocks</small></a>' % (e(g[0]), e(g[1]), len([t for t in g[3] if t in byid])) for g in BB_GROUPS),
+       "".join(body_m), intro, "".join(body_b)))
+
+
+COMPONENTS = components_page()
+with open(os.path.join(ROOT, "guide", "components.html"), "w") as f:
+    f.write(COMPONENTS)
+print("guide/components.html written:", len(COMPONENTS), "bytes")

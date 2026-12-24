@@ -453,10 +453,13 @@
             "claim",
             "title",
             "page",
-            "plays"
+            "plays",
+            "scene"
           ],
           "presets": [
-            "default"
+            "default",
+            "river",
+            "train"
           ],
           "picture": false,
           "serves": {

@@ -1,0 +1,81 @@
+{
+ "ccr": 1,
+ "key": "option-raised",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Two quarters and one half are the same amount.",
+ "header": {
+  "title": "Compare the two"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "Two quarters of a strip, and one half of the same strip.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "pick",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "values": {
+    "options": [
+     "They are equal",
+     "The first is bigger",
+     "The second is bigger"
+    ],
+    "surface": "raised"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Two halves of the same whole, 2/4 and 1/2.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Choose what is true.",
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "pick"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Two quarters cover the same as one half.",
+    "hints": [
+     "Fold a half in two."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. 2/4 and 1/2 are the same amount."
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "ccr": 1,
+ "key": "arrange-match",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The bottom number of a unit fraction counts the equal parts.",
+ "header": {
+  "title": "Match each fraction"
+ },
+ "components": [
+  {
+   "id": "pairs",
+   "slot": "v1",
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "match",
+    "options": [
+     "1/2",
+     "1/4"
+    ],
+    "targets": [
+     "one of four equal parts",
+     "one of two equal parts"
+    ]
+   },
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Two fractions and two descriptions.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "pairs"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Put each fraction by its partner.",
+   "expect": {
+    "verb": "match",
+    "on": {
+     "id": "pairs"
+    },
+    "answer": {
+     "assign": [
+      1,
+      0
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "The bottom number tells how many equal parts.",
+    "hints": [
+     "One half is one of two equal parts."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Each fraction sits by its own words."
+   }
+  }
+ ]
+}

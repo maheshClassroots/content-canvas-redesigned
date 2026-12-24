@@ -6,7 +6,7 @@
 //   --ccr-*   every base value (light on .ccr-board/.ccr-page, dark under [data-theme=dark])
 //   --h-*     the hue locals of the nearest [data-hue] (violet by default)
 //   --p-*     the paint locals of one part, set from the state matrix:
-//             fill, text, border, border-w, dash, edge, edge-h, width, weight
+//             fill, text, border, border-w, dash, edge, edge-draw (drawn), edge-h (room kept), width, weight
 // Components read --p-* and --h-*; they never pick a colour themselves.
 
 const kebab = (s) => String(s).replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -113,7 +113,12 @@ function hueRules(base) {
 }
 
 // One look's state entry -> --p-* declarations.
-function paint(look, theme, kind) {
+// An edge height is an edge token's name (base/tokens.json edges) or a number of px.
+const edgeH = (h) => (typeof h === 'string' ? `var(--ccr-edge-${kebab(h)})` : px(h));
+
+// isDefault: the look's rest state. Its edge is also the room the control keeps below it (--p-edge-h), so a
+// state that draws less edge (flat when disabled, selected or judged) never moves the layout.
+function paint(look, theme, kind, isDefault = false) {
   const d = {};
   if ('fill' in look) d['--p-fill'] = colourVar(look.fill, theme);
   if ('text' in look) d['--p-text'] = colourVar(look.text, theme);
@@ -126,7 +131,11 @@ function paint(look, theme, kind) {
     d['--p-border-w'] = px(bw);
     d['--p-border'] = colourVar(bc, theme);
     d['--p-dash'] = look.dash ? 'dashed' : 'solid';
-    if (look.edge) { d['--p-edge-h'] = px(look.edge[0]); d['--p-edge'] = colourVar(look.edge[1], theme); }
+    if (look.edge) {
+      d['--p-edge-draw'] = edgeH(look.edge[0]);
+      if (look.edge[1] !== undefined) d['--p-edge'] = colourVar(look.edge[1], theme);
+      if (isDefault) d['--p-edge-h'] = edgeH(look.edge[0]);
+    }
   }
   if ('weight' in look) d['--p-weight'] = look.weight;
   if (look.outline && kind === 'text') d.outline = `${px(look.outline[0])} solid ${colourVar(look.outline[1], theme)}`;
@@ -144,8 +153,8 @@ function matrixRules(base) {
   const states = base.states || {};
   const m = states.matrix || {};
   let light = '', dark = '';
-  const themed = (sel, kind, look) => {
-    const l = paint(look, 'light', kind), dk = paint(look, 'dark', kind);
+  const themed = (sel, kind, look, isDefault = false) => {
+    const l = paint(look, 'light', kind, isDefault), dk = paint(look, 'dark', kind, isDefault);
     light += `${sel}{${decl(l)}}\n`;
     const diff = Object.fromEntries(Object.entries(dk).filter(([k, val]) => l[k] !== val));
     if (Object.keys(diff).length) dark += `.ccr-board[data-theme="dark"] ${sel}{${decl(diff)}}\n`;
@@ -155,7 +164,7 @@ function matrixRules(base) {
       const at = `[data-cc-kind="${kind}"][data-look="${lookId}"]`;
       const def = table.default || {};
       const full = kind === 'figure' || kind === 'text' ? def : { fill: 'none', text: 'inherit', edge: [0, 'none'], ...def };
-      if (kind !== 'text' || Object.keys(def).length) themed(at, kind, full);
+      if (kind !== 'text' || Object.keys(def).length) themed(at, kind, full, true);
       for (const [st, look] of Object.entries(table)) {
         if (['default', 'hover', 'pressed', 'emphasis', 'revealed', 'complete'].includes(st)) continue;
         themed(`${at}[data-state="${st}"]`, kind, merged(full, look));
@@ -222,16 +231,17 @@ const FIXED = `
 .ccr-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible}
 [data-ccr-out]{visibility:hidden}
 [data-ccr-dropped]{display:none}
-/* paint: blocks */
+/* paint: blocks. The border is an inset outline; when there is one it also bleeds 1px outward over the edge, so border and
+   edge overlap instead of meeting on one anti-aliased line (a pale seam at the corners, worst on a scaled board). */
 .ccr-board :is([data-cc-kind="surface"],[data-cc-kind="control"]):not(svg *){
-  --p-edge-show:var(--p-edge-h);
+  --p-edge-show:var(--p-edge-draw, var(--p-edge-h));
   background-color:var(--p-fill);color:var(--p-text);
-  outline:var(--p-border-w) var(--p-dash) var(--p-border);outline-offset:calc(var(--p-border-w) * -1);
+  outline:calc(var(--p-border-w) + min(var(--p-border-w), 1px)) var(--p-dash) var(--p-border);outline-offset:calc(var(--p-border-w) * -1);
   box-shadow:0 var(--p-edge-show) 0 0 var(--p-edge)}
 .ccr-board [data-ccr-armed] [data-cc-kind="control"]:not(svg *){cursor:pointer}
 .ccr-board [data-cc-kind="control"]:not(svg *){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .ccr-board [data-ccr-armed] :is([data-cc-kind="control"],[data-look="card"],[data-look="tappable"]):not(svg *):not([data-state="disabled"]):active{
-  --p-edge-show:0px;transform:translateY(var(--p-edge-h))}
+  --p-edge-show:0px;transform:translateY(var(--p-edge-draw, var(--p-edge-h)))}
 .ccr-board :is([data-state="disabled"],[data-flag~="complete"],[data-flag~="revealed"],[data-ccr-judged]){pointer-events:none}
 .ccr-board [data-state="disabled"]{cursor:not-allowed}
 .ccr-board [data-cc-kind="surface"][data-state="disabled"] :is(img,svg){filter:grayscale(1);opacity:var(--ccr-opacity-rest)}

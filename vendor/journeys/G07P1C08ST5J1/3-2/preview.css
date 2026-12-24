@@ -1,0 +1,15 @@
+/* preview.css - the standalone review chrome of a journey-kit mini (the caption strip, chips and controls
+   under the board, the standalone room and the thumbnail mode). Never shown when embedded in the player.
+   It sits outside the board, so Content Canvas does not govern it (03 / Layout: standalone navigation
+   lives outside its board) and the canvas check does not read it; it still takes colour from the tokens. */
+html.is-standalone body{background:var(--cc-room)}
+html.is-standalone #stage{max-width:1000px;margin:0 auto;padding:16px 16px 0;box-sizing:border-box}
+#preview{max-width:1000px;margin:10px auto 24px;padding:0 16px;box-sizing:border-box;font-family:inherit}
+#preview .pv-line{min-height:3.2em;padding:10px 14px;border-radius:12px;background:var(--cc-surface);color:var(--cc-ink);border:1px solid var(--cc-line);font-size:16px;line-height:1.5}
+#preview .pv-cue{color:var(--cc-muted);font-size:13px;margin:6px 2px}
+#preview .pv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#preview .pv-chip{border:2px solid var(--cc-base);color:var(--cc-text);background:var(--cc-fill);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
+#preview .pv-ctl{display:flex;gap:8px;margin-top:8px}
+#preview .pv-ctl button{border:1px solid var(--cc-line2);background:var(--cc-surface);color:var(--cc-ink);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+#preview .pv-note{color:var(--cc-muted);font-size:12px;margin-top:6px}
+html.is-thumb *{transition:none!important;animation:none!important}html.is-thumb body{background:var(--cc-room)}html.is-thumb #stage{max-width:none;padding:0;margin:0}

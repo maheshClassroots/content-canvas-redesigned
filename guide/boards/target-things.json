@@ -1,0 +1,86 @@
+{
+ "ccr": 1,
+ "key": "target-things",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Each thing on a drawing can be its own target.",
+ "header": {
+  "title": "Tap a thing"
+ },
+ "components": [
+  {
+   "id": "spots",
+   "slot": "v1",
+   "type": "target",
+   "variant": "layer",
+   "values": {
+    "kind": "thing",
+    "targets": [
+     {
+      "cx": 100,
+      "cy": 75,
+      "r": 65
+     },
+     {
+      "cx": 220,
+      "cy": 205,
+      "r": 65
+     },
+     {
+      "cx": 340,
+      "cy": 75,
+      "r": 65
+     }
+    ],
+    "labels": [
+     "first",
+     "second",
+     "third"
+    ]
+   },
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Places to tap on a drawing.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "spots"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap the third one.",
+   "expect": {
+    "verb": "tap",
+    "on": {
+     "id": "spots"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "reply": "Look at the labels.",
+    "hints": [
+     "Each place is its own button."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. The third one."
+   }
+  }
+ ]
+}

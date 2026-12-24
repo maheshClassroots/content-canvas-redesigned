@@ -1,10 +1,12 @@
 // card-turn - flip: a card (surface card look: tint, 2 border-step inset, 4 card edge) with a front at figure
 // 44/800 and a back at 16/700; a tap turns it (squeeze to the edge, swap, open; a morph in all).
 // reveal: an answer card (title 36/800 + detail 16/700 muted) under a cover in base with on-base words;
-// a tap on the cover slides it away. Both acts are not judged (quiet): the ladder closes, no mark is painted.
+// a tap on the cover lifts it off as in Content Canvas 2.5 (card reveal): the cover slides up and away with a slight
+// tilt while the answer rises into place, fading in; then one sheen crosses the card. Both acts are not judged (quiet): the ladder closes, no mark is painted.
 // Parts: card (surface, look card), face[0 front, 1 back] or cover (control, button-primary), content[i] (text).
 
 import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
+import { kit } from '../../packs/motion/kit.js';
 
 export const css = `
 .ccr-cardturn{position:relative;flex:none;--p-radius:var(--ccr-radius-media);border-radius:var(--p-radius);margin:0;margin-bottom:var(--p-edge-h);
@@ -20,6 +22,8 @@ export const css = `
   border-radius:var(--p-radius);display:flex;align-items:center;justify-content:center;padding:var(--ccr-space-inner);cursor:pointer;
   font-size:var(--ccr-type-title);font-weight:var(--ccr-weight-title);line-height:var(--ccr-line-title)}
 .ccr-cardturn-cover[data-open]{visibility:hidden}
+.ccr-cardturn[data-opening]{overflow:hidden}
+.ccr-cardturn-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
 ` + mathsCss;
 
 export function draw(ctx) {
@@ -81,10 +85,23 @@ export function draw(ctx) {
     if (open) return;
     open = true;
     face.removeAttribute('aria-hidden');
-    if (!calm() && cover.animate) {
-      await cover.animate([{ translate: '0 0', opacity: 1 }, { translate: `0 ${-H / 2}px`, opacity: 0 }], { duration: pace(dur), easing: 'cubic-bezier(.65,0,.35,1)' }).finished.catch(() => {});
-    }
+    const K = kit(ctx);
+    if (K.reduced || calm()) { cover.dataset.open = ''; return; }
+    card.dataset.opening = ''; // the cover leaves through the card's own edge
+    K.sound('sound:lift');
+    await Promise.all([
+      K.done(K.anim(cover, [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -108%', rotate: '-4deg' }], { duration: K.D('morph'), easing: K.E('move'), fill: 'forwards' })),
+      K.done(K.anim(face, [{ opacity: 0, translate: `0 ${K.X('cardRise')}px` }, { opacity: 1, translate: '0 0' }], { duration: K.D('enter'), easing: K.E('out') })),
+    ]);
     cover.dataset.open = '';
+    cover.getAnimations().forEach((a) => a.cancel());
+    K.sound('sound:open');
+    const band = ctx.h('span', { class: 'ccr-cardturn-sheen', 'aria-hidden': 'true' });
+    band.style.background = 'linear-gradient(100deg,transparent 30%,var(--ccr-sheen) 50%,transparent 70%)'; // as the runtime's ring sheen
+    card.append(band);
+    await K.done(K.anim(band, [{ translate: '-100% 0' }, { translate: '100% 0' }], { duration: K.D('morph'), easing: K.E('move') }));
+    band.remove();
+    delete card.dataset.opening;
   };
   cover.addEventListener('click', async () => { if ((await ctx.act('commit', {})) === null) uncover(); });
   return {

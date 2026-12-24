@@ -1,0 +1,88 @@
+{
+ "ccr": 1,
+ "key": "option-letters",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "A fraction is more than one whole when its top number is bigger than its bottom number.",
+ "header": {
+  "title": "More than one whole"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "Four fractions, labelled A to D.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "pick",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "values": {
+    "options": [
+     "1/4",
+     "3/4",
+     "3/8",
+     "4/3"
+    ],
+    "badge": "letter"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Four fractions, each with a letter.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    },
+    {
+     "state": "attention",
+     "target": {
+      "id": "pick"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Choose the fraction that is more than one whole.",
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "pick"
+    },
+    "answer": {
+     "index": 3
+    }
+   },
+   "ladder": {
+    "reply": "Look for a top number bigger than the bottom number.",
+    "hints": [
+     "Four parts of a whole cut in three is more than the whole."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. D, four thirds, is more than one whole."
+   }
+  }
+ ]
+}

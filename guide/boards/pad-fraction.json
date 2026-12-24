@@ -1,0 +1,77 @@
+{
+ "ccr": 1,
+ "key": "pad-fraction",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "One quarter and two quarters make three quarters.",
+ "header": {
+  "title": "Fraction pad"
+ },
+ "components": [
+  {
+   "id": "answer",
+   "slot": "v1",
+   "type": "blank",
+   "variant": "slot",
+   "values": {
+    "lead": "1/4 + 2/4 =",
+    "size": "figure",
+    "form": "fraction"
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "keys",
+   "slot": "footer",
+   "type": "pad",
+   "variant": "keys",
+   "values": {
+    "mode": "fraction",
+    "digits": 2,
+    "answer": "3/4",
+    "blank": "answer",
+    "point": "up"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "One quarter of a cake, then two quarters more.",
+   "do": [
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "answer",
+      "part": "blank"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Key in the answer.",
+   "expect": {
+    "verb": "key",
+    "on": "keys",
+    "answer": "3/4"
+   },
+   "ladder": {
+    "reply": "Add the tops; the bottom stays.",
+    "hints": [
+     "1 + 2 = 3 quarters"
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Three quarters."
+   }
+  }
+ ]
+}

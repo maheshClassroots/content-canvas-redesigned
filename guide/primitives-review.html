@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ccr primitives review - tap pill, button, option</title>
+<style>
+@font-face{font-family:Roboto;src:url("../base/fonts/roboto-latin-variable.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:Roboto,'Helvetica Neue',Arial,sans-serif;background:#FBFAF7;color:#212529}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 32px 80px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5E33B2}
+h1{font-size:44px;line-height:1.05;letter-spacing:-.02em;margin:8px 0 12px;font-weight:800}
+h1 span{color:#8A80B5}
+h2{font-size:28px;letter-spacing:-.01em;margin:64px 0 6px;font-weight:800}
+h3{font-size:15px;margin:26px 0 10px;text-transform:uppercase;letter-spacing:.06em;color:#626975}
+p.lede{font-size:17px;line-height:1.55;color:#495057;max-width:820px;margin:0 0 10px}
+.note{font-size:14px;line-height:1.5;color:#495057}
+code{font:600 12.5px/1.4 ui-monospace,Menlo,monospace;background:#F1EEF8;border-radius:5px;padding:1px 5px;color:#472885}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.seg{display:inline-flex;background:#EEE9F8;border-radius:10px;padding:3px;position:sticky;top:12px;z-index:9}
+.seg button{border:0;background:none;font:700 13px Roboto,sans-serif;padding:8px 14px;border-radius:8px;cursor:pointer;color:#495057}
+.seg button[aria-pressed=true]{background:#fff;color:#472885;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+
+/* scorecard */
+.score{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:22px}
+.score div{background:#fff;border:1px solid #E9E4F2;border-radius:14px;padding:14px 16px}
+.score b{display:block;font-size:15px;margin-bottom:4px}
+.score span{font-size:13.5px;line-height:1.45;color:#495057}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin-bottom:8px}
+.ok{background:#D3F7D3;color:#044B11}.fix{background:#FFE4E1;color:#831A1D}.tune{background:#FFF1C9;color:#5C4300}
+
+/* before / after stage */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.col{border-radius:18px;padding:18px 20px 22px;position:relative}
+.col>.lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.col>.lab i{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:#8A8496}
+.room{background:var(--room);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:6px 0 4px}
+.st{display:flex;flex-direction:column;align-items:center;gap:8px}
+.st small{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.why{font-size:13px;line-height:1.5;color:var(--body);margin-top:14px;border-top:1px dashed var(--line2);padding-top:10px}
+.why b{color:var(--ink)}
+
+/* ---- the theme tokens (copied from base/tokens.json) ---- */
+.light{--room:#F8F5FE;--surface:#FFFFFF;--surface2:#F1F3F5;--line:#E9ECEF;--line2:#CED4DA;--ink:#212529;--body:#495057;--muted:#626975;--faint:#ADB5BD;--onBase:#FFFFFF;
+  --nFace:#F2EFFF;--nEdge:#B9B2D5;--tint1:#F4F2FE;--fill:#E7CFFF;--fill2:#D09EFD;--base:#5E33B2;--edge:#472885;--text:#472885;--selFace:#F4E9FF;--hover:#6E47C6;--pressed:#7F5ADA;--cardEdge:#B685E2;--select:#1374C3;
+  --cTint:#D3F7D3;--cMark:#00721B;--cInk:#044B11;
+  /* proposed new stops */
+  --ctlLine:#C9C2E3;--ctlEdge:#8F86B8;--pillEdge:#9A72D6;--secEdge:#8F86B8}
+.dark{--room:#1A1526;--surface:#262038;--surface2:#2E2745;--line:#3D3459;--line2:#4D4666;--ink:#CDC7DE;--body:#B8B1CA;--muted:#AAA2BD;--faint:#6B6485;--onBase:#1A1526;
+  --nFace:#413265;--nEdge:#1D1431;--tint1:#F4F2FE;--fill:#3B2567;--fill2:#573A93;--base:#B296FD;--edge:#8D72D2;--text:#F4F2FE;--selFace:#47405D;--hover:#C3AFFF;--pressed:#D4C8FF;--cardEdge:#42227A;--select:#5AA3EC;
+  --cTint:#193C1B;--cMark:#409D48;--cInk:#CDF0CD;
+  --ctlLine:#4D4666;--ctlEdge:#6A608F;--pillEdge:#7A5BC4;--secEdge:#6A608F}
+
+/* ---- the construction ccr uses today (runtime/style.js, "paint: blocks") ----
+   face = background-color; border = inset outline; edge = hard box-shadow below; room for the edge = margin-bottom;
+   press = drop the face by its edge and spend the edge. Both columns use this same construction: only token values change. */
+.p{appearance:none;border:0;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--f);color:var(--t);outline:var(--bw,0px) solid var(--bc,transparent);outline-offset:calc(var(--bw,0px) * -1);
+  border-radius:var(--r);box-shadow:0 var(--eh) 0 0 var(--ec);margin-bottom:var(--eh);position:relative}
+.p:hover,.p.is-hover{background:var(--fh,var(--f))}
+.p:active,.p.is-press{transform:translateY(var(--eh));box-shadow:0 0 0 0 var(--ec);background:var(--fp,var(--fh,var(--f)))}
+.p[disabled]{cursor:not-allowed}
+.p .mk{position:absolute;top:-11px;right:-11px;width:24px;height:24px;border-radius:50%;background:var(--cMark);color:#fff;font-size:14px;display:grid;place-items:center;font-weight:800}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-variant-numeric:tabular-nums}
+.fr i{font-style:normal;padding:0 .12em}.fr i:first-child{border-bottom:.08em solid currentColor;padding-bottom:.06em}.fr i:last-child{padding-top:.06em}
+
+/* BEFORE: values as the state matrix paints them now */
+.B .btn1{--f:var(--base);--t:var(--onBase);--eh:5px;--ec:var(--edge);--fh:var(--hover);--fp:var(--pressed);--r:16px;padding:20px 34px;min-height:64px;font-size:24px;font-weight:800}
+.B .btn2{--f:var(--surface);--t:var(--text);--bw:2px;--bc:var(--nEdge);--eh:5px;--ec:var(--nEdge);--fh:var(--tint1);--r:16px;padding:20px 34px;min-height:64px;font-size:24px;font-weight:800}
+.dark .B .btn2{--fh:var(--fill)}
+.B .opt{--f:var(--surface);--t:var(--ink);--bw:2px;--bc:var(--line2);--eh:5px;--ec:var(--line2);--fh:var(--fill);--r:8px;padding:14px;min-height:52px;min-width:120px;font-size:24px;font-weight:800}
+.B .optR{--f:var(--surface);--t:var(--body);--bw:2px;--bc:var(--line2);--eh:5px;--ec:var(--line2);--fh:var(--fill);--r:8px;padding:14px 26px;min-height:64px;width:300px;justify-content:flex-start;font-size:24px;font-weight:800}
+.B .pill{--f:var(--selFace);--t:var(--text);--bw:2px;--bc:var(--fill2);--eh:5px;--ec:var(--fill2);--fh:var(--fill);--r:8px;padding:8px 18px;min-height:52px;min-width:52px;font-size:16px;font-weight:700}
+.B .tpill{display:inline-flex;align-items:center;background:var(--fill);color:var(--text);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:700}
+.B .sel{--bw:3px;--bc:var(--select);--eh:0px}
+.B .btn1.sel,.B .btn2.sel{--f:var(--fill);--t:var(--text);--bc:var(--fill2)}
+.B .dis{--f:var(--surface2);--t:var(--faint);--bw:2px;--bc:var(--line);--eh:5px;--ec:var(--line2);--fh:var(--surface2)}
+.B .btn1.dis,.B .btn2.dis{--bw:0px}
+.B .ok{--f:var(--cTint);--t:var(--cInk);--bw:2px;--bc:var(--cMark);--eh:0px}
+
+/* AFTER: the proposal */
+.A .btn1{--f:var(--base);--t:var(--onBase);--eh:4px;--ec:var(--edge);--fh:var(--hover);--fp:var(--pressed);--r:16px;padding:18px 32px;min-height:64px;font-size:24px;font-weight:700;letter-spacing:.005em}
+.A .btn2{--f:var(--surface);--t:var(--text);--bw:2px;--bc:var(--ctlLine);--eh:4px;--ec:var(--secEdge);--fh:var(--tint1);--fp:var(--fill);--r:16px;padding:18px 32px;min-height:64px;font-size:24px;font-weight:700}
+.dark .A .btn2{--fh:var(--surface2);--fp:var(--fill)}
+.A .opt{--f:var(--surface);--t:var(--ink);--bw:2px;--bc:var(--ctlLine);--eh:3px;--ec:var(--ctlEdge);--fh:var(--fill);--fp:var(--fill);--r:12px;padding:14px;min-height:52px;min-width:120px;font-size:24px;font-weight:600}
+.A .opt .fr{font-weight:700}
+.A .optR{--f:var(--surface);--t:var(--ink);--bw:2px;--bc:var(--ctlLine);--eh:3px;--ec:var(--ctlEdge);--fh:var(--fill);--fp:var(--fill);--r:12px;padding:14px 24px;min-height:64px;width:300px;justify-content:flex-start;font-size:22px;font-weight:600;line-height:1.3;text-align:left}
+.A .pill{--f:var(--selFace);--t:var(--text);--bw:2px;--bc:var(--fill2);--eh:3px;--ec:var(--pillEdge);--fh:var(--fill);--fp:var(--fill);--r:12px;padding:10px 18px;min-height:52px;min-width:52px;font-size:20px;font-weight:700}
+.A .tpill{display:inline-flex;align-items:center;background:var(--fill);color:var(--text);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:700}
+.A .sel{--bw:3px;--bc:var(--select);--eh:0px}
+.A .btn1.sel,.A .btn2.sel{--f:var(--surface);--t:var(--text);--bc:var(--select)}
+.A .dis{--f:var(--surface2);--t:var(--faint);--bw:2px;--bc:var(--line);--eh:0px;--fh:var(--surface2);cursor:not-allowed}
+.A .btn1.dis{--bw:0px}
+.A .ok{--f:var(--cTint);--t:var(--cInk);--bw:2px;--bc:var(--cMark);--eh:0px}
+
+/* anatomy */
+.anat{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:center;background:#fff;border:1px solid #E9E4F2;border-radius:18px;padding:26px;margin-top:14px}
+.anat svg{width:100%;height:auto}
+.anat ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.6;color:#495057}
+.anat ol b{color:#212529}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin-top:10px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #E9E4F2;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;vertical-align:top}
+th{background:#F4F1FA;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#626975}
+tr+tr td{border-top:1px solid #F0ECF6}
+td+td,th+th{border-left:1px solid #F0ECF6}
+td.bad{color:#B00A1D;font-weight:700}td.good{color:#00721B;font-weight:700}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
+
+/* type */
+.type{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tl{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;align-items:baseline}
+.tl small{font-size:11.5px;font-weight:700;color:#8A8496;font-variant-numeric:tabular-nums}
+.board{background:var(--room);border-radius:16px;padding:24px;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.board .q{font-size:36px;font-weight:800;letter-spacing:-.015em;margin:0 0 18px;color:var(--ink)}
+.board .opts{display:flex;gap:16px;justify-content:center}
+pre{background:#1E1830;color:#E8E2F8;border-radius:14px;padding:18px 20px;font:12.5px/1.55 ui-monospace,Menlo,monospace;overflow:auto}
+pre .c{color:#9C93C2}pre .r{color:#FFB5AE}pre .g{color:#85E589}
+footer{margin-top:60px;font-size:12.5px;color:#8A8496}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div>
+    <div class="kick">ccr design system &middot; primitives review &middot; 24 Dec 2026</div>
+    <h1>Tap pill, button, option.<br><span>How the tokens build them, and what to tune.</span></h1>
+    <p class="lede">A UI review of the three pressable primitives: their faces, borders, bottom edges, states and type, read from <code>base/tokens.json</code>, <code>base/states.json</code>, <code>base/type.json</code> and the paint rule in <code>runtime/style.js</code>. Every sample below is live: hover and press them. <b>Before</b> uses today's token values; <b>After</b> uses the same construction with the proposed values.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Theme"><button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
+</div>
+
+<h2>The verdict</h2>
+<p class="lede">The construction is right: one paint rule, colours by role, a real pressed travel. What drifts is the values: edge heights are written as literals instead of tokens, edges share the border's colour, the dark theme loses an edge, and labels on answers and buttons are as heavy as the question.</p>
+<div class="score">
+  <div><span class="tag ok">sound</span><b>One paint rule for every control</b><span>Face, inset border, hard edge and press travel come from one rule fed by <code>--p-*</code>. Components never pick colours. Keep this.</span></div>
+  <div><span class="tag ok">sound</span><b>Press is physical</b><span>The face drops by exactly its edge and the edge is spent, and the margin reserves the edge so nothing shifts. Correct and judged states flatten (edge 0), which reads as settled.</span></div>
+  <div><span class="tag ok">sound</span><b>Focus ring is separate</b><span>Keyboard focus draws its own ring (<code>::after</code>) around face and edge, so the outline-as-border trick costs nothing.</span></div>
+  <div><span class="tag fix">fix</span><b>Edge tokens are not used</b><span><code>tokens.edges</code> says option 1, pill 1, tappable 1, but the matrix hard-codes <code>[5, …]</code>. Code that reads the token (the arrange slot's height) gets 1 while the pill draws 5. That was the 5 px jump on drop you saw.</span></div>
+  <div><span class="tag fix">fix</span><b>Dark secondary edge is invisible</b><span><code>neutralEdge</code> dark is <code>#1D1431</code> on room <code>#1A1526</code>: 1.01 : 1. The secondary button has no bottom in dark mode.</span></div>
+  <div><span class="tag fix">fix</span><b>Disabled still looks raised</b><span>Disabled keeps a 5 px edge on every control, so a control you cannot press still looks pressable. A flat face says "not now".</span></div>
+  <div><span class="tag tune">tune</span><b>Edges are the border's colour</b><span>Option: border and edge both <code>line2</code>; pill: both <code>fill2</code>; secondary: both <code>neutralEdge</code>. The bottom reads as a thick border, not depth, and the cool grey sits oddly on the violet room. One step darker gives depth and lifts the shape to 3 : 1.</span></div>
+  <div><span class="tag tune">tune</span><b>5 px is heavy for small controls</b><span>On a 52 px pill, 5 px is 10% of its height. A scale by size reads better: 4 for buttons, 3 for options, pills and cards, 0 when disabled or judged.</span></div>
+  <div><span class="tag tune">tune</span><b>Radii are off the token</b><span>Options and tap pills use <code>radius.chip</code> 8; <code>radius.option</code> 10 is defined and unused. Small radii on 64 px controls look boxy next to 16 px buttons.</span></div>
+  <div><span class="tag tune">tune</span><b>Answers shout as loud as the question</b><span>Option and button labels use the <code>action</code> role, 24 / 800, the same weight as the title (36 / 800). The <code>option: 600</code> weight exists but only applies to "near" sets.</span></div>
+  <div><span class="tag tune">tune</span><b>Tap pill type is small for its target</b><span>A 16 px label in a 52 px hit box: the pill looks empty and under-sized beside 24 px options. There is no type step between 16 and 24.</span></div>
+  <div><span class="tag tune">tune</span><b>Two "selected" languages</b><span>Options and pills select in blue (<code>select</code>); buttons select in lavender <code>fill2</code>. One selection colour across controls is easier to learn.</span></div>
+</div>
+
+<h2>How a primitive is built today</h2>
+<p class="lede">Every control is the same four layers. Only the token values differ between a button, an option and a tap pill.</p>
+<div class="anat">
+  <svg viewBox="0 0 360 200" aria-label="Anatomy of a control">
+    <rect x="40" y="62" width="280" height="76" rx="16" fill="#472885"/>
+    <rect x="40" y="52" width="280" height="76" rx="16" fill="#5E33B2"/>
+    <text x="180" y="98" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Roboto">Check</text>
+    <rect x="40" y="52" width="280" height="76" rx="16" fill="none" stroke="#D09EFD" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="330" y1="128" x2="330" y2="138" stroke="#B00A1D" stroke-width="2"/>
+    <text x="336" y="137" font-size="11" fill="#B00A1D" font-family="Roboto" font-weight="700">edge</text>
+    <text x="40" y="40" font-size="11" fill="#626975" font-family="Roboto" font-weight="700">1 face  ·  2 border (inset outline, dashed here)</text>
+    <text x="40" y="162" font-size="11" fill="#626975" font-family="Roboto" font-weight="700">3 edge: box-shadow 0 Npx 0 0  ·  4 margin-bottom: N</text>
+    <text x="40" y="180" font-size="11" fill="#626975" font-family="Roboto" font-weight="700">press: translateY(N) and the edge goes to 0</text>
+  </svg>
+  <ol>
+    <li><b>Face</b>: <code>background: --p-fill</code> from the state matrix (base, surface, or the pill face).</li>
+    <li><b>Border</b>: <code>outline</code> with a negative offset, so it sits inside the face and never changes the size.</li>
+    <li><b>Edge</b>: a hard <code>box-shadow: 0 N 0 0 --p-edge</code> under the face, following the radius. No blur: it reads as thickness, not elevation.</li>
+    <li><b>Reserve</b>: <code>margin-bottom: N</code>, so the edge has room and pressing never moves neighbours.</li>
+    <li><b>Press</b>: the face moves down N and the edge becomes 0. The finger "pushes the key in".</li>
+  </ol>
+</div>
+
+<h2>The primitives, before and after</h2>
+<p class="lede">States left to right: default, hover, pressed, selected, disabled, correct. The first sample in each row is live.</p>
+
+<h3>Primary button</h3>
+<div class="ba stage">
+  <div class="col room B"><div class="lab">Before <i>edge 5 · 24 / 800</i></div>
+    <div class="row"><div class="st"><button class="p btn1">Check</button><small>default</small></div><div class="st"><button class="p btn1 is-hover">Check</button><small>hover</small></div><div class="st"><button class="p btn1 is-press">Check</button><small>pressed</small></div><div class="st"><button class="p btn1 dis" disabled>Check</button><small>disabled</small></div></div>
+    <div class="why">Sound. The edge is a darker step of the base, as it should be. Disabled keeps a 5 px grey edge, so it still looks raised.</div></div>
+  <div class="col room A"><div class="lab">After <i>edge 4 · 24 / 700</i></div>
+    <div class="row"><div class="st"><button class="p btn1">Check</button><small>default</small></div><div class="st"><button class="p btn1 is-hover">Check</button><small>hover</small></div><div class="st"><button class="p btn1 is-press">Check</button><small>pressed</small></div><div class="st"><button class="p btn1 dis" disabled>Check</button><small>disabled</small></div></div>
+    <div class="why"><b>Edge 4</b> (<code>edges.button</code>) keeps the weight without the slab. <b>Label 700</b> leaves 800 to the title. <b>Disabled is flat</b>: no edge, no lift.</div></div>
+</div>
+
+<h3>Secondary button</h3>
+<div class="ba stage">
+  <div class="col room B"><div class="lab">Before <i>border = edge = neutralEdge</i></div>
+    <div class="row"><div class="st"><button class="p btn2">Show me again</button><small>default</small></div><div class="st"><button class="p btn2 is-press">Show me again</button><small>pressed</small></div><div class="st"><button class="p btn2 sel">Show me again</button><small>selected</small></div><div class="st"><button class="p btn2 dis" disabled>Show me again</button><small>disabled</small></div></div>
+    <div class="why">Switch to dark: the bottom disappears (edge 1.01 : 1 on the room). In light, border and edge are one colour, so it reads as a thick outline. Selected is lavender, unlike options.</div></div>
+  <div class="col room A"><div class="lab">After <i>soft border, darker edge</i></div>
+    <div class="row"><div class="st"><button class="p btn2">Show me again</button><small>default</small></div><div class="st"><button class="p btn2 is-press">Show me again</button><small>pressed</small></div><div class="st"><button class="p btn2 sel">Show me again</button><small>selected</small></div><div class="st"><button class="p btn2 dis" disabled>Show me again</button><small>disabled</small></div></div>
+    <div class="why"><b>Border <code>controlLine</code></b> (soft violet grey), <b>edge <code>controlEdge</code></b> one step darker: 3.1 : 1 on the room in both themes. <b>Selected in the one select blue.</b></div></div>
+</div>
+
+<h3>Option (box)</h3>
+<div class="ba stage">
+  <div class="col room B"><div class="lab">Before <i>radius 8 · line2 + line2 · 24 / 800</i></div>
+    <div class="row">
+      <div class="st"><button class="p opt"><span class="fr"><i>1</i><i>3</i></span></button><small>default</small></div>
+      <div class="st"><button class="p opt is-hover"><span class="fr"><i>1</i><i>3</i></span></button><small>hover</small></div>
+      <div class="st"><button class="p opt sel"><span class="fr"><i>1</i><i>3</i></span></button><small>selected</small></div>
+      <div class="st"><button class="p opt dis" disabled><span class="fr"><i>1</i><i>3</i></span></button><small>disabled</small></div>
+      <div class="st"><button class="p opt ok"><span class="fr"><i>1</i><i>3</i></span><span class="mk">✓</span></button><small>correct</small></div>
+    </div>
+    <div class="why">The cool grey <code>line2</code> border (1.49 : 1) and an equal grey edge make a heavy grey slab on a violet room. Radius 8 is tight for a 120 px tile.</div></div>
+  <div class="col room A"><div class="lab">After <i>radius 12 · controlLine + controlEdge · 600 / 700</i></div>
+    <div class="row">
+      <div class="st"><button class="p opt"><span class="fr"><i>1</i><i>3</i></span></button><small>default</small></div>
+      <div class="st"><button class="p opt is-hover"><span class="fr"><i>1</i><i>3</i></span></button><small>hover</small></div>
+      <div class="st"><button class="p opt sel"><span class="fr"><i>1</i><i>3</i></span></button><small>selected</small></div>
+      <div class="st"><button class="p opt dis" disabled><span class="fr"><i>1</i><i>3</i></span></button><small>disabled</small></div>
+      <div class="st"><button class="p opt ok"><span class="fr"><i>1</i><i>3</i></span><span class="mk">✓</span></button><small>correct</small></div>
+    </div>
+    <div class="why"><b>Edge 3 in <code>controlEdge</code></b>: depth, in the violet family, and the outline of the tile passes 3 : 1. <b>Radius 12</b> (<code>radius.option</code>, now used). <b>Numerals 700, words 600</b>: the near rule becomes the default.</div></div>
+</div>
+
+<h3>Option (raised, words)</h3>
+<div class="ba stage">
+  <div class="col room B"><div class="lab">Before <i>body ink · 24 / 800</i></div>
+    <div class="row"><button class="p optR">Three of four equal parts</button></div>
+    <div class="row"><button class="p optR is-hover">One of four equal parts</button></div>
+    <div class="why">Sentences at 800 are hard to scan and wrap early. Body ink (<code>#495057</code>) on a white tile makes the answer look secondary to its own border.</div></div>
+  <div class="col room A"><div class="lab">After <i>ink · 22 / 600 · line 1.3</i></div>
+    <div class="row"><button class="p optR">Three of four equal parts</button></div>
+    <div class="row"><button class="p optR is-hover">One of four equal parts</button></div>
+    <div class="why">Word answers at <b>22 / 600 in ink</b> read as text, not as a shout, and fit two lines comfortably.</div></div>
+</div>
+
+<h3>Tap pill (and the read-only text pill beside it)</h3>
+<div class="ba stage">
+  <div class="col room B"><div class="lab">Before <i>16 / 700 · radius 8 · fill2 + fill2 · edge 5</i></div>
+    <div class="row">
+      <div class="st"><button class="p pill"><span class="fr"><i>3</i><i>4</i></span></button><small>default</small></div>
+      <div class="st"><button class="p pill">numerator</button><small>word</small></div>
+      <div class="st"><button class="p pill is-press">numerator</button><small>pressed</small></div>
+      <div class="st"><button class="p pill sel">numerator</button><small>selected</small></div>
+      <div class="st"><button class="p pill dis" disabled>numerator</button><small>disabled</small></div>
+      <div class="st"><span class="tpill">numerator</span><small>text pill</small></div>
+    </div>
+    <div class="why">Small type floating in a 52 px target; a 5 px edge the same lilac as the border reads as an underline. The tap pill and the read-only text pill are only told apart by the edge.</div></div>
+  <div class="col room A"><div class="lab">After <i>20 / 700 · radius 12 · fill2 + pillEdge · edge 3</i></div>
+    <div class="row">
+      <div class="st"><button class="p pill"><span class="fr"><i>3</i><i>4</i></span></button><small>default</small></div>
+      <div class="st"><button class="p pill">numerator</button><small>word</small></div>
+      <div class="st"><button class="p pill is-press">numerator</button><small>pressed</small></div>
+      <div class="st"><button class="p pill sel">numerator</button><small>selected</small></div>
+      <div class="st"><button class="p pill dis" disabled>numerator</button><small>disabled</small></div>
+      <div class="st"><span class="tpill">numerator</span><small>text pill</small></div>
+    </div>
+    <div class="why">A new <b>control 20 / 700</b> type step fills the target. <b>Edge 3 in a darker violet</b> (<code>pillEdge</code>, 3.4 : 1) gives it a clear bottom, so "I can be tapped" no longer depends on squinting at a 5 px lilac line next to the flat text pill.</div></div>
+</div>
+
+<h2>Edge system</h2>
+<p class="lede">The token file and the state matrix disagree. The proposal: the matrix names an edge token instead of a number, so one change reaches every primitive and every layout calculation.</p>
+<table>
+  <tr><th>Primitive</th><th>tokens.edges says</th><th>states.json draws</th><th>Edge colour today</th><th>Proposed</th></tr>
+  <tr><td>Primary button</td><td>button 5</td><td>5</td><td><span class="sw" style="background:#472885"></span>edge (darker base) ✓</td><td class="good">button 4 · edge</td></tr>
+  <tr><td>Secondary button</td><td>-</td><td>5</td><td><span class="sw" style="background:#B9B2D5"></span>neutralEdge = border</td><td class="good">button 4 · controlEdge</td></tr>
+  <tr><td>Option / raised</td><td class="bad">option 1</td><td class="bad">5</td><td><span class="sw" style="background:#CED4DA"></span>line2 = border</td><td class="good">control 3 · controlEdge</td></tr>
+  <tr><td>Tap pill</td><td class="bad">pill 1</td><td class="bad">5</td><td><span class="sw" style="background:#D09EFD"></span>fill2 = border</td><td class="good">control 3 · pillEdge</td></tr>
+  <tr><td>Card</td><td>card 4</td><td>4</td><td><span class="sw" style="background:#B685E2"></span>cardEdge ✓</td><td class="good">control 3 · cardEdge</td></tr>
+  <tr><td>Pad key</td><td>padKey 3</td><td>3</td><td>edge</td><td class="good">control 3</td></tr>
+  <tr><td>Disabled (all)</td><td class="bad">disabled 3</td><td class="bad">5 (or 4)</td><td><span class="sw" style="background:#CED4DA"></span>line2</td><td class="good">0: flat</td></tr>
+  <tr><td>Selected / judged</td><td>-</td><td>0</td><td>-</td><td class="good">0 (unchanged)</td></tr>
+</table>
+
+<h2>Colour roles and contrast</h2>
+<p class="lede">Non-text UI needs 3 : 1 where it identifies a control (WCAG 1.4.11). The border can stay soft as long as the edge carries the shape.</p>
+<table>
+  <tr><th>Pair</th><th>Light</th><th>Dark</th><th>Proposed</th></tr>
+  <tr><td>Option border on its face</td><td class="bad">line2 1.49</td><td class="bad">line2 1.77</td><td>controlLine (soft, by design); the edge carries the shape</td></tr>
+  <tr><td>Option edge on the room</td><td class="bad">line2 1.39</td><td class="bad">2.02</td><td class="good">controlEdge 3.11 / 3.12</td></tr>
+  <tr><td>Secondary edge on the room</td><td class="bad">neutralEdge 2.25</td><td class="bad">1.01 (invisible)</td><td class="good">controlEdge 3.11 / 3.12</td></tr>
+  <tr><td>Tap pill edge on the room</td><td class="bad">fill2 1.95</td><td class="bad">2.06</td><td class="good">pillEdge 3.39 / 3.49</td></tr>
+  <tr><td>Primary label on base</td><td class="good">8.1</td><td class="good">7.4</td><td>unchanged</td></tr>
+  <tr><td>Label on hover tint (fill)</td><td class="good">10.9</td><td class="good">ok</td><td>unchanged</td></tr>
+  <tr><td>Select blue on surface</td><td class="good">4.87</td><td class="good">ok</td><td>one select colour for every control</td></tr>
+</table>
+<p class="note">New stops: light <span class="sw" style="background:#C9C2E3"></span><code>controlLine #C9C2E3</code> <span class="sw" style="background:#8F86B8"></span><code>controlEdge #8F86B8</code> <span class="sw" style="background:#9A72D6"></span><code>pillEdge #9A72D6</code> · dark <span class="sw" style="background:#4D4666"></span><code>controlLine #4D4666</code> <span class="sw" style="background:#6A608F"></span><code>controlEdge #6A608F</code> <span class="sw" style="background:#7A5BC4"></span><code>pillEdge #7A5BC4</code>. pillEdge sits between fill2 and base, so it can live on the hue ladder (all six hues) rather than as a one-off.</p>
+
+<h2>Radii</h2>
+<table>
+  <tr><th>Primitive</th><th>Height</th><th>Today</th><th>Proposed</th><th>Why</th></tr>
+  <tr><td>Text pill / chip</td><td>~32</td><td>chip 8</td><td>chip 8</td><td>Small label tag: tight corners read as a tag.</td></tr>
+  <tr><td>Tap pill</td><td>52</td><td class="bad">chip 8</td><td class="good">option 12</td><td>A control, not a tag: the corner grows with the size, about a quarter of the height.</td></tr>
+  <tr><td>Option / raised</td><td>52 to 64</td><td class="bad">chip 8 (radius.option 10 unused)</td><td class="good">option 12</td><td>Use the token that exists; one radius for all answer tiles.</td></tr>
+  <tr><td>Button</td><td>64</td><td>control 16</td><td>control 16</td><td>Unchanged.</td></tr>
+  <tr><td>Card</td><td>~220</td><td>media 16</td><td>media 16</td><td>Unchanged.</td></tr>
+</table>
+
+<h2>Typography</h2>
+<p class="lede">The ladder is good at the top and bottom. The middle needs one more step, and the control roles should drop a weight so the question stays the loudest thing on the board.</p>
+<div class="type">
+  <div class="col" style="background:#fff;box-shadow:0 0 0 1px #E9E4F2"><div class="lab">Before</div>
+    <div class="tl">
+      <small>hero 48 / 800</small><div style="font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1.05">Equal parts</div>
+      <small>figure 44 / 800</small><div style="font-size:44px;font-weight:800;line-height:1.1">3/4</div>
+      <small>title 36 / 800</small><div style="font-size:36px;font-weight:800;letter-spacing:-.015em">Name the part</div>
+      <small>statement 30 / 600</small><div style="font-size:30px;font-weight:600">One part is shaded.</div>
+      <small>body 24 / 500</small><div style="font-size:24px;font-weight:500;color:#495057">Count all the equal parts.</div>
+      <small>action 24 / 800</small><div style="font-size:24px;font-weight:800">Check · 1/3</div>
+      <small>label 16 / 700</small><div style="font-size:16px;font-weight:700;color:#626975">numerator</div>
+      <small>micro 12 / 700</small><div style="font-size:12px;font-weight:700;color:#626975">0 · 1/4 · 1/2</div>
+    </div>
+    <p class="note" style="margin-top:14px">Five roles at 800. Hero and figure are 4 px apart. Nothing between 16 and 24, so the tap pill borrows the caption size.</p></div>
+  <div class="col" style="background:#fff;box-shadow:0 0 0 1px #E9E4F2"><div class="lab">After</div>
+    <div class="tl">
+      <small>hero 52 / 800</small><div style="font-size:52px;font-weight:800;letter-spacing:-.025em;line-height:1.05">Equal parts</div>
+      <small>figure 44 / 800</small><div style="font-size:44px;font-weight:800;line-height:1.1">3/4</div>
+      <small>title 36 / 800</small><div style="font-size:36px;font-weight:800;letter-spacing:-.015em">Name the part</div>
+      <small>statement 30 / 600</small><div style="font-size:30px;font-weight:600">One part is shaded.</div>
+      <small>body 24 / 500</small><div style="font-size:24px;font-weight:500;color:#495057">Count all the equal parts.</div>
+      <small>action 24 / 700</small><div style="font-size:24px;font-weight:700">Check · 1/3</div>
+      <small style="color:#5E33B2">control 20 / 700 new</small><div style="font-size:20px;font-weight:700;color:#472885">numerator</div>
+      <small>label 16 / 700</small><div style="font-size:16px;font-weight:700;color:#626975">numerator</div>
+      <small>micro 12 / 700</small><div style="font-size:12px;font-weight:700;color:#626975">0 · 1/4 · 1/2</div>
+    </div>
+    <p class="note" style="margin-top:14px">800 is kept for what the learner reads first (title, figure, hero). Hero moves to 52 so it is clearly a step above figure. A <b>control</b> step at 20 serves tap pills and pad keys; option words take 600 by default and numerals 700.</p></div>
+</div>
+
+<h3>On a board: the question and its answers</h3>
+<div class="ba stage">
+  <div class="board B"><p class="q">Which fraction is shaded?</p><div class="opts"><button class="p opt"><span class="fr"><i>1</i><i>2</i></span></button><button class="p opt"><span class="fr"><i>1</i><i>3</i></span></button><button class="p opt"><span class="fr"><i>1</i><i>4</i></span></button></div><div class="row" style="justify-content:center;margin-top:18px"><button class="p pill">one third</button><button class="p pill">one half</button></div></div>
+  <div class="board A"><p class="q">Which fraction is shaded?</p><div class="opts"><button class="p opt"><span class="fr"><i>1</i><i>2</i></span></button><button class="p opt"><span class="fr"><i>1</i><i>3</i></span></button><button class="p opt"><span class="fr"><i>1</i><i>4</i></span></button></div><div class="row" style="justify-content:center;margin-top:18px"><button class="p pill">one third</button><button class="p pill">one half</button></div></div>
+</div>
+
+<h2>What would change in the files</h2>
+<p class="lede">Proposed only: nothing is applied yet. The construction in <code>runtime/style.js</code> stays as it is.</p>
+<pre><span class="c">// base/tokens.json</span>
+"edges":  { "button": 4, "control": 3, "small": 2, "flat": 0 },        <span class="r">// was button 5, card 4, smallControl 4, padKey 3, disabled 3, option 1, pill 1, tappable 1, group 1</span>
+"radii":  { ..., "option": 12 },                                      <span class="r">// was 10, and unused</span>
+"neutrals.light": { ..., "controlLine": "#C9C2E3", "controlEdge": "#8F86B8" },
+"neutrals.dark":  { ..., "controlLine": "#4D4666", "controlEdge": "#6A608F" },
+"hues.*.light/dark": { ..., "pillEdge": "…" }                         <span class="c">// violet #9A72D6 / #7A5BC4; one per hue</span>
+
+<span class="c">// base/states.json: name the edge token, never a number</span>
+"button-primary":   { "default": { ..., "edge": ["button", "edge"] },        "disabled": { ..., "edge": ["flat"] } }
+"button-secondary": { "default": { ..., "border": [2, "controlLine"], "edge": ["button", "controlEdge"] },
+                      "selected": { ..., "border": [3, "select"] } }           <span class="r">// was fill2: one selection colour</span>
+"option":           { "default": { ..., "border": [2, "controlLine"], "edge": ["control", "controlEdge"] }, "disabled": { ..., "edge": ["flat"] } }
+"pill":             { "default": { ..., "border": [2, "fill2"], "edge": ["control", "pillEdge"] },        "disabled": { ..., "edge": ["flat"] } }
+
+<span class="c">// base/type.json</span>
+"ladder": { "hero": { "size": 52, ... }, "action": { "weight": 700, ... },
+            <span class="g">"control": { "size": 20, "weight": 700, "line": 1.25, "for": "a tap pill or pad key label" }</span> }
+"components": { "option": { "of": "action", "weight": 600 }, "optionRaised": { "of": "body", "size": 22, "weight": 600, "ink": "ink" },
+                "chip": "label", <span class="g">"tapPill": "control"</span>, "key": { "of": "control", "tabular": true } }
+
+<span class="c">// components: pill and option use --ccr-radius-option; the tap pill reads --ccr-type-c-tap-pill</span></pre>
+
+<h2>Order I would apply it in</h2>
+<table>
+  <tr><th>#</th><th>Change</th><th>Risk</th><th>Payoff</th></tr>
+  <tr><td>1</td><td>Matrix names edge tokens; fix the token values; arrange and others read the same token</td><td>Low: layout code already reads <code>--ccr-edge-*</code></td><td>One source of truth; no more 5 vs 1 mismatches</td></tr>
+  <tr><td>2</td><td>Dark secondary edge, and darker edges for option and pill</td><td>Low: colour only</td><td>The secondary button gets its bottom back in dark mode; tiles pass 3 : 1</td></tr>
+  <tr><td>3</td><td>Disabled goes flat</td><td>Low</td><td>"Not now" reads at a glance</td></tr>
+  <tr><td>4</td><td>Radius option 12 for options and tap pills</td><td>Low</td><td>Softer, consistent answer tiles</td></tr>
+  <tr><td>5</td><td>Type: action 700, option words 600, new control 20, hero 52</td><td>Medium: text widths change, so re-run the drawn checks (fill, overflow) on every board</td><td>The question leads, answers follow</td></tr>
+  <tr><td>6</td><td>One select colour for buttons too</td><td>Low</td><td>One selection language</td></tr>
+</table>
+
+<footer>Source values read from base/tokens.json, base/states.json, base/type.json and runtime/style.js on 24 Dec 2026. Contrast ratios are WCAG 2 relative luminance. Samples use the ccr construction (inset outline border, hard box-shadow edge, margin reserve, press travel) with the values named in each column.</footer>
+</div>
+<script>
+document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.stage, .board').forEach((s) => { s.classList.remove('light', 'dark'); s.classList.add(b.dataset.t); });
+});
+document.querySelectorAll('.stage, .board').forEach((s) => s.classList.add('light'));
+</script>
+</body>
+</html>

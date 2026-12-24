@@ -1,0 +1,28 @@
+/* mini.css - shared layout for journey-kit mini-applets. Colours and type come only from Content Canvas
+   tokens (shared/canvas.css, fetched from the relay at build time); nothing here restates a token value,
+   styles a state or moves anything: states are the components' own and motion is canvas.js's stage moves
+   (applet-canvas-04, -05, -10). test_canvas_check holds this file to the same check as an applet's code. */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+html,body,#stage{margin:0;background:transparent}
+body{min-height:100vh}
+#stage{width:100%}
+/* canvas-check: allow the board-sized drawing layer: the diagram's own coordinate space over the fit root (Content Canvas 03 / Layout) */
+.cc-board svg.mini{position:absolute;inset:0;width:924px;height:519.75px;overflow:visible}
+
+/* figure parts */
+.part{fill:var(--cc-surface);stroke:var(--cc-ink);stroke-width:2}
+.part.on{fill:var(--cc-base)}
+.part.tap{cursor:pointer}
+.crease{stroke:var(--cc-ink);stroke-width:2;stroke-dasharray:0}
+.guide{stroke:var(--cc-base);stroke-width:3;stroke-dasharray:8 6;fill:none}
+.lbl{fill:var(--cc-ink);font-weight:var(--cc-w-content)}
+.lbl.big{font-size:var(--cc-title)}
+.lbl.mid{font-size:var(--cc-body-size)}
+.lbl.small{font-size:var(--cc-label)}
+.lbl.word{font-style:italic}
+.lbl.strong{font-weight:var(--cc-w-control)}
+/* canvas-check: allow the muted ink role for a secondary SVG label (Content Canvas 05 / Colour), not the muted state */
+.lbl.muted{fill:var(--cc-muted)}
+.lbl.accent{fill:var(--cc-text)}
+.is-paused *{animation-play-state:paused!important;transition:none!important}

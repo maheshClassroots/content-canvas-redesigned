@@ -1,6 +1,6 @@
 // number-bond - a whole and its parts in circles joined by lines (the whole on top, the parts under it).
 // Parts: whole (the top circle), part[i] (a part's circle), line[i] (whole to part i): all figure.
-// One circle may be missing: it shows ? (dashed) and takes the keyed value, so a pad links to it as to a blank
+// One circle may be missing: it shows ? (dashed; solid in the hue while a pad keys into it) and takes the keyed value, so a pad links to it as to a blank
 // (pad param blank: this component's id); field() names the missing circle, which carries the verdict.
 // Drawn 1:1 in its slot. The whole is tinted, parts on the surface, outlines and numerals in the ones hue (blue).
 // Verb: key - a value straight into the missing circle (judged { value }).
@@ -14,6 +14,10 @@ export const css = `
 .ccr-bond [data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-bond-c{fill:var(--ccr-surface);stroke:var(--h-base);stroke-width:4}
 .ccr-bond [data-part="whole"][data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-bond-c{fill:var(--h-fill2)}
 .ccr-bond [data-missing][data-state="default"]:not([data-overlay]):not([data-flag]) > .ccr-bond-c{fill:var(--ccr-surface);stroke:var(--ccr-muted);stroke-width:3;stroke-dasharray:8 7}
+/* the input place: while a pad keys into it, the missing circle takes a solid stroke in the hue (emphasis) */
+.ccr-bond [data-missing][data-state="default"][data-overlay~="emphasis"]:not([data-flag]) > .ccr-bond-c{fill:var(--ccr-surface);stroke:var(--h-base);stroke-width:4;stroke-dasharray:none}
+.ccr-bond [data-missing][data-state="default"][data-overlay~="emphasis"] > .ccr-bond-n{fill:var(--h-base)}
+.ccr-bond [data-missing][data-filled][data-state="default"][data-overlay~="emphasis"] > .ccr-bond-n{fill:var(--ccr-ink)}
 .ccr-bond .ccr-bond-n{fill:var(--ccr-ink);stroke:none;font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);font-family:var(--ccr-font);font-variant-numeric:tabular-nums;pointer-events:none}
 .ccr-bond [data-missing] > .ccr-bond-n{fill:var(--ccr-muted)}
 .ccr-bond [data-missing][data-filled] > .ccr-bond-n{fill:var(--ccr-ink)}

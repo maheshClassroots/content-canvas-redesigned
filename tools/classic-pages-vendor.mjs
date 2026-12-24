@@ -24,6 +24,9 @@ function copy(rel) {
   const dir = path.dirname(rel), text = /\.(css|js|html)$/.test(rel) ? fs.readFileSync(from, 'utf8') : '';
   if (rel.endsWith('.css')) for (const m of text.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) if (!/^(data:|https?:|#)/.test(m[1])) copy(path.join(dir, m[1]));
   if (rel.endsWith('.js') && /\bmedia\//.test(text) && fs.existsSync(path.join(SRC, dir, 'media'))) copy(path.join(dir, 'media'));
+  // a file loaded from inside a media/ folder (rive/rive.js) brings the whole folder: the art and the wasm it loads by name
+  const inMedia = rel.match(/^(.*?\bmedia)\//);
+  if (inMedia && fs.existsSync(path.join(SRC, inMedia[1]))) copy(inMedia[1]);
 }
 for (const p of PAGES) {
   const page = path.join(p, 'index.html'), html = fs.readFileSync(path.join(SRC, page), 'utf8');

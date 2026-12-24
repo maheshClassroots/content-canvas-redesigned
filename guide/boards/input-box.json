@@ -1,0 +1,76 @@
+{
+ "ccr": 1,
+ "key": "input-box",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Sixteen take away four leaves twelve.",
+ "header": {
+  "title": "How long is the ribbon?"
+ },
+ "components": [
+  {
+   "id": "idea",
+   "slot": "v1",
+   "type": "surface",
+   "variant": "block",
+   "values": {
+    "kind": "plain",
+    "label": "A ribbon 4 cm long is cut from a ribbon 16 cm long.",
+    "fill": true
+   },
+   "role": "explanation",
+   "focus": true
+  },
+  {
+   "id": "answer",
+   "slot": "footer",
+   "type": "input",
+   "variant": "box",
+   "values": {
+    "unit": "cm",
+    "chars": 3,
+    "label": "length left"
+   },
+   "role": "instruction"
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "A ribbon 16 cm long. 4 cm is cut off.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "idea"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Type how much is left.",
+   "expect": {
+    "verb": "key",
+    "on": {
+     "id": "answer"
+    },
+    "answer": "12"
+   },
+   "ladder": {
+    "reply": "Take 4 away from 16.",
+    "hints": [
+     "16 − 4"
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. 12 cm is left."
+   }
+  }
+ ]
+}
