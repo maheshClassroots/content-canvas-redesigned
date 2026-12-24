@@ -31,26 +31,32 @@ function send(res, code, body, type = 'text/plain; charset=utf-8') {
   res.end(body);
 }
 
+// The JSON behind /api/components, /api/boards and /api/widgets (null for any other path). tools/static-api.mjs
+// writes the same bodies to files for a static host (Vercel), so the dev server and the deployed site agree.
+export function apiBody(p) {
+  if (p === '/api/components') return JSON.stringify({ components: listing('components', 'card.json') });
+  if (p === '/api/widgets') return JSON.stringify({ widgets: listing('widgets', 'widget.json') });
+  if (p !== '/api/boards') return null;
+  const groups = [['Bench rebuilds', 'bench/rebuild'], ['Examples', 'check/examples']].map(([name, dir]) => {
+    let files = [];
+    try { files = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }
+    return { name, boards: files.map((f) => `${dir}/${f}`) };
+  });
+  const wb = listing('widgets', 'widget.json').flatMap((w) => widgetBoards(w, ROOT)); // own boards + chapter-kit presets
+  groups.splice(1, 0, { name: 'Widget boards', boards: wb });
+  // every chapter kit's boards (kit widgets' presets and the chapter's boards on shared widgets)
+  groups.splice(2, 0, { name: 'Chapter kits', boards: kitPresets(ROOT).map((k) => k.path) });
+  return JSON.stringify({ groups });
+}
+
 export function createServer() {
   return http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     let p = decodeURIComponent(url.pathname);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'GET only');
-    if (p === '/api/components') return send(res, 200, JSON.stringify({ components: listing('components', 'card.json') }), MIME['.json']);
+    const api = apiBody(p);
+    if (api !== null) return send(res, 200, api, MIME['.json']);
     if (p === '/') { res.writeHead(302, { location: '/player.html?spec=bench/rebuild/claim-and-judge-fraction-chart.json' }); return res.end(); }
-    if (p === '/api/boards') {
-      const groups = [['Bench rebuilds', 'bench/rebuild'], ['Examples', 'check/examples']].map(([name, dir]) => {
-        let files = [];
-        try { files = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort(); } catch { /* none */ }
-        return { name, boards: files.map((f) => `${dir}/${f}`) };
-      });
-      const wb = listing('widgets', 'widget.json').flatMap((w) => widgetBoards(w, ROOT)); // own boards + chapter-kit presets
-      groups.splice(1, 0, { name: 'Widget boards', boards: wb });
-      // every chapter kit's boards (kit widgets' presets and the chapter's boards on shared widgets)
-      groups.splice(2, 0, { name: 'Chapter kits', boards: kitPresets(ROOT).map((k) => k.path) });
-      return send(res, 200, JSON.stringify({ groups }), MIME['.json']);
-    }
-    if (p === '/api/widgets') return send(res, 200, JSON.stringify({ widgets: listing('widgets', 'widget.json') }), MIME['.json']);
     const file = path.normalize(path.join(ROOT, p));
     if (!file.startsWith(ROOT)) return send(res, 403, 'forbidden');
     let target = file;
