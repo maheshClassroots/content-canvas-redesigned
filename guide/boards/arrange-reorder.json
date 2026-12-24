@@ -1,0 +1,75 @@
+{
+ "ccr": 1,
+ "key": "arrange-reorder",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The area of a trapezium is half the sum of the parallel sides times the height.",
+ "header": {
+  "title": "Put the steps in order"
+ },
+ "components": [
+  {
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "reorder",
+    "options": [
+     "Measure the parallel sides a and b",
+     "Multiply by the height h",
+     "Add them: a + b",
+     "Halve the result"
+    ]
+   },
+   "id": "work",
+   "slot": "v1",
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Four steps for the area of a trapezium.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Drag the steps into order, then press Check.",
+   "expect": {
+    "verb": "order",
+    "on": {
+     "id": "work"
+    },
+    "answer": {
+     "order": [
+      0,
+      2,
+      1,
+      3
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Add the parallel sides before you multiply.",
+    "hints": [
+     "First measure, then add a and b."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Measure, add, multiply by the height, halve."
+   }
+  }
+ ]
+}

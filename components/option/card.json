@@ -23,7 +23,7 @@
       "counts": { "choice": "len(options)", "picture": "len(pictures)", "label": "len(options)", "letter": "len(options)" },
       "verbs": ["choose"],
       "element": "option", "states": ["default", "selected", "correct", "wrong", "disabled", "attention", "revealed", "complete"],
-      "aliases": ["variant:option.box", "variant:option.raised", "variant:control.option", "variant:control.media-option", "variant:control.tool-dial"]
+      "aliases": ["variant:option.box", "variant:option.raised", "variant:control.option", "variant:control.media-option"]
     }
   },
   "rules": [

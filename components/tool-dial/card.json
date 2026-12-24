@@ -1,0 +1,31 @@
+{
+  "type": "tool-dial", "tier": "basic", "status": "core",
+  "purpose": "The geometry tools, called up when needed: press Tools and a dial of tools opens out from its hub; the learner picks the instrument for the next step.",
+  "notFor": ["a choice among answers (use option)", "a tool that draws on a figure (use geo-tool)", "a learning action (use button)"],
+  "info": ["instruction"],
+  "aliases": ["type:tool-dial"],
+  "params": {
+    "tools": { "type": "list", "of": { "type": "enum", "values": ["ruler", "protractor", "compass", "setsquare", "pencil", "eraser"] }, "minItems": 2, "maxItems": 6,
+      "default": ["ruler", "protractor", "compass", "setsquare", "pencil", "eraser"], "means": "the tools on the dial, clockwise from the top" },
+    "label": { "type": "string", "maxLength": 16, "default": "Tools", "means": "the words on the button and the hub" }
+  },
+  "variants": {
+    "dial": {
+      "purpose": "a Tools button; the dial opens over the board and closes again",
+      "params": ["tools", "label"],
+      "parts": ["tool", "button", "hub"],
+      "counts": { "tool": "len(tools)" },
+      "verbs": ["pick"],
+      "element": "option", "states": ["default", "selected", "correct", "wrong", "disabled", "attention", "revealed"],
+      "aliases": ["variant:tool-dial.dial", "variant:control.tool-dial"]
+    }
+  },
+  "rules": [
+    { "id": "rule:tool-dial-unique", "test": "len(tools) >= 2", "message": "a dial holds 2 to 6 tools", "fix": "Name 2 to 6 tools." }
+  ],
+  "serves": { "maths-model": [], "visual-model": [], "idea": [] },
+  "examples": [
+    { "title": "all six tools", "variant": "dial", "values": {} },
+    { "title": "the three for a construction", "variant": "dial", "values": { "tools": ["ruler", "compass", "pencil"] } }
+  ]
+}

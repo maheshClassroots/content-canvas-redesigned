@@ -1,0 +1,62 @@
+{
+ "ccr": 1,
+ "key": "tool-dial-pick",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "A compass draws a circle with a fixed radius.",
+ "header": {
+  "title": "Pick the tool"
+ },
+ "components": [
+  {
+   "type": "tool-dial",
+   "variant": "dial",
+   "values": {},
+   "id": "work",
+   "slot": "v1",
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "The tools are in the dial.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Open Tools and pick the one that draws a circle.",
+   "expect": {
+    "verb": "pick",
+    "on": {
+     "id": "work"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "reply": "Which tool keeps the same distance from the centre?",
+    "hints": [
+     "A compass keeps its two points apart."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. A compass draws the circle."
+   }
+  }
+ ]
+}

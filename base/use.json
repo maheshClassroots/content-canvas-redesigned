@@ -82,11 +82,18 @@
    ]
   },
   "arrange.set": {
-   "useWhen": "The learner places, sorts, orders or matches several things into places (bins, a sequence, pairs); use target for one tap on a picture, option for one choice.",
+   "useWhen": "The learner places, sorts, orders, matches or links several things (slots in a row, on a number line or in a circle; bins; a sequence or a list to check; pairs); use target for one tap on a picture, option for one choice.",
    "lookAlikes": [
     "option.set",
     "target.layer",
     "pill.tap"
+   ]
+  },
+  "tool-dial.dial": {
+   "useWhen": "A construction step where the learner chooses the instrument (ruler, compass, protractor, set square, pencil, eraser) before using it; the tools stay off the board until called.",
+   "lookAlikes": [
+    "option.set",
+    "geo-tool"
    ]
   },
   "base-ten.places": {

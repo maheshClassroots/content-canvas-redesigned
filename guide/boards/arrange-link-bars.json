@@ -1,0 +1,79 @@
+{
+ "ccr": 1,
+ "key": "arrange-link-bars",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "A fraction names the shaded part of a bar cut into equal parts.",
+ "header": {
+  "title": "Link each fraction to its bar"
+ },
+ "components": [
+  {
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "link",
+    "partners": "bars",
+    "options": [
+     "3/4",
+     "1/2",
+     "2/3"
+    ],
+    "targets": [
+     "1/2",
+     "2/3",
+     "3/4"
+    ]
+   },
+   "id": "work",
+   "slot": "v1",
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Three fractions and three bars.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Tap a fraction, then the bar it names.",
+   "expect": {
+    "verb": "match",
+    "on": {
+     "id": "work"
+    },
+    "answer": {
+     "assign": [
+      2,
+      0,
+      1
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Count the equal parts, then the shaded ones.",
+    "hints": [
+     "Three quarters: four equal parts, three shaded."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Each fraction is linked to its bar."
+   }
+  }
+ ]
+}

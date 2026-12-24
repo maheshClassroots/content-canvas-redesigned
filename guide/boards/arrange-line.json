@@ -1,0 +1,86 @@
+{
+ "ccr": 1,
+ "key": "arrange-line",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Every whole number has its own place on the number line.",
+ "header": {
+  "title": "Put each number on the line"
+ },
+ "components": [
+  {
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "place",
+    "layout": "line",
+    "options": [
+     "3",
+     "7",
+     "9"
+    ],
+    "targets": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   "id": "work",
+   "slot": "v1",
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Three numbers and a number line.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Drag each number to its place on the line.",
+   "expect": {
+    "verb": "place",
+    "on": {
+     "id": "work"
+    },
+    "answer": {
+     "assign": [
+      3,
+      7,
+      9
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Count the ticks from zero.",
+    "hints": [
+     "Three is three ticks from zero."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Each number sits over its own tick."
+   }
+  }
+ ]
+}

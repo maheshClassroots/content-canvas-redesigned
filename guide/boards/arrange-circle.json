@@ -1,0 +1,82 @@
+{
+ "ccr": 1,
+ "key": "arrange-circle",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Four quarters, counted round the circle, make one whole: 4/4 = 1.",
+ "header": {
+  "title": "Count the quarters round the circle"
+ },
+ "components": [
+  {
+   "type": "arrange",
+   "variant": "set",
+   "values": {
+    "kind": "place",
+    "layout": "circle",
+    "options": [
+     "3/4",
+     "1/4",
+     "4/4",
+     "2/4"
+    ],
+    "targets": [
+     "first",
+     "second",
+     "third",
+     "fourth"
+    ]
+   },
+   "id": "work",
+   "slot": "v1",
+   "role": "instruction",
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "A circle cut into four equal parts.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "by": "learner",
+   "line": "Going round from the top, put in how much of the circle is counted so far.",
+   "expect": {
+    "verb": "place",
+    "on": {
+     "id": "work"
+    },
+    "answer": {
+     "assign": [
+      2,
+      0,
+      3,
+      1
+     ]
+    }
+   },
+   "ladder": {
+    "reply": "Each part adds one quarter.",
+    "hints": [
+     "The first part is one quarter of the circle."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Four quarters make the whole circle."
+   }
+  }
+ ]
+}

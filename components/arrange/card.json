@@ -1,28 +1,31 @@
 {
   "type": "arrange", "tier": "basic", "status": "core",
-  "purpose": "Things the learner moves: placed in slots, sorted into bins, put in order, or matched to partners; drag, or tap to pick and tap to place.",
+  "purpose": "Things the learner moves: placed in slots (in a row, on a number line, in a circle), sorted into bins, put in order, matched or linked to partners, or a list sorted and checked; drag, or tap to pick and tap to place.",
   "notFor": ["one choice (use option)", "a tap on a picture (use target)", "a number typed in (use pad)"],
   "info": ["instruction"],
   "aliases": ["type:arrange"],
   "params": {
-    "kind": { "type": "enum", "values": ["place", "sort", "order", "match"], "default": "place", "means": "place in slots, sort into bins, put in order (numbered slots), or match to partners" },
+    "kind": { "type": "enum", "values": ["place", "sort", "order", "match", "link", "reorder"], "default": "place", "means": "place in slots, sort into bins, put in order (numbered slots), match to partners, link to partners (a line drawn), or reorder a list and Check" },
+    "layout": { "type": "enum", "values": ["row", "line", "circle"], "default": "row", "means": "place only: slots in a row, over the ticks of a number line (targets are the tick numbers), or in the sectors of a circle" },
+    "partners": { "type": "enum", "values": ["words", "bars"], "default": "words", "means": "link only: partners as words, or as fraction bars (each target an a/b)" },
     "options": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "minItems": 1, "maxItems": 6, "required": true, "means": "the things moved (tap pills), short" },
-    "targets": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "maxItems": 4, "default": [], "means": "slot labels (place), bin names (sort), partners (match); order numbers its own slots" }
+    "targets": { "type": "list", "of": { "type": "string", "maxLength": 40 }, "maxItems": 10, "default": [], "means": "slot labels (place), tick numbers (layout line), bin names (sort), partners (match, link); order and reorder need none" }
   },
   "variants": {
     "set": {
       "purpose": "one tray of things and one row of places for them",
-      "params": ["kind", "options", "targets"],
-      "parts": ["tray", "item", "slot", "label"],
+      "params": ["kind", "layout", "partners", "options", "targets"],
+      "parts": ["tray", "item", "slot", "label", "check"],
       "counts": { "item": "len(options)" },
       "verbs": ["place", "sort", "order", "match"],
       "element": "tap-pill", "states": ["default", "selected", "correct", "wrong", "disabled", "emphasis", "attention", "complete"],
-      "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match", "variant:control.bins", "variant:control.drag-drop", "variant:control.match", "variant:control.reorder"]
+      "aliases": ["variant:arrange.place", "variant:arrange.sort", "variant:arrange.order", "variant:arrange.match", "variant:arrange.link", "variant:arrange.reorder", "variant:control.bins", "variant:control.drag-drop", "variant:control.match", "variant:control.reorder"]
     }
   },
   "rules": [
-    { "id": "rule:arrange-targets", "test": "kind == \"order\" || len(targets) >= 1", "message": "place, sort and match need targets", "fix": "Give 1 to 4 targets, or use kind order." },
-    { "id": "rule:arrange-match", "test": "kind != \"match\" || (len(options) <= 4 && len(targets) <= 4)", "message": "match takes 1 to 4 items each side", "fix": "Keep 4 or fewer on each side." }
+    { "id": "rule:arrange-targets", "test": "kind == \"order\" || kind == \"reorder\" || len(targets) >= 1", "message": "place, sort, match and link need targets", "fix": "Give 1 to 4 targets, or use kind order or reorder." },
+    { "id": "rule:arrange-many", "test": "len(targets) <= 4 || (layout == \"line\" && len(targets) <= 10) || (layout == \"circle\" && len(targets) <= 6)", "message": "4 targets at most, 6 in a circle, 10 on a line", "fix": "Cut the targets, or lay them on a line." },
+    { "id": "rule:arrange-match", "test": "(kind != \"match\" && kind != \"link\") || (len(options) <= 4 && len(targets) <= 4)", "message": "match and link take 1 to 4 items each side", "fix": "Keep 4 or fewer on each side." }
   ],
   "serves": { "maths-model": [], "visual-model": ["drag"], "idea": [] },
   "presets": {
@@ -32,6 +35,10 @@
     { "title": "place in labelled slots", "variant": "set", "values": { "kind": "place", "options": ["1/4", "1/2", "3/4"], "targets": ["smallest", "middle", "largest"] } },
     { "title": "sort into two bins", "preset": "halves-or-not" },
     { "title": "put in order", "variant": "set", "values": { "kind": "order", "options": ["3/4", "1/4", "2/4"] } },
-    { "title": "match partners", "variant": "set", "values": { "kind": "match", "options": ["1/2", "1/4"], "targets": ["one of two equal parts", "one of four equal parts"] } }
+    { "title": "match partners", "variant": "set", "values": { "kind": "match", "options": ["1/2", "1/4"], "targets": ["one of two equal parts", "one of four equal parts"] } },
+    { "title": "place on a number line", "variant": "set", "values": { "kind": "place", "layout": "line", "options": ["3", "7", "9"], "targets": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] } },
+    { "title": "place in a circle", "variant": "set", "values": { "kind": "place", "layout": "circle", "options": ["1/4", "1/4", "1/4", "1/4"], "targets": ["A", "B", "C", "D"] } },
+    { "title": "link to bars", "variant": "set", "values": { "kind": "link", "partners": "bars", "options": ["3/4", "1/2", "2/3"], "targets": ["1/2", "2/3", "3/4"] } },
+    { "title": "reorder and check", "variant": "set", "values": { "kind": "reorder", "options": ["Measure a and b", "Multiply by h", "Add them: a + b", "Halve the result"] } }
   ]
 }
