@@ -231,6 +231,9 @@ html[data-theme=dark] .lz-f{stroke:#F48FB1}
 .hint{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .hint img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#fff;display:block;border-bottom:1px solid var(--rule)}
 .hint figcaption{font-size:12px;font-weight:700;padding:8px 12px;color:var(--ink)}
+.wf{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:18px 0}
+.wf svg{width:100%;height:auto;display:block}
+.stage-t td:first-child{white-space:nowrap;font-weight:700;color:var(--ink)}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
 .flow img{width:100%;border-radius:12px;border:1px solid var(--rule)}
 .flow figcaption{font-size:12px;font-weight:700;margin-top:6px;color:var(--text)}
@@ -285,24 +288,25 @@ ul.chips b{flex:none;color:var(--ink)}
   <div class="segment" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
   <nav aria-label="Sections">
     <a href="#welcome"><span>01</span>Welcome</a>
-    <a href="#how"><span>02</span>How a board is made</a>
+    <a href="#how"><span>02</span>What ccr is</a>
     <a href="#ladder"><span>03</span>Choosing what to use</a>
     <a href="#design"><span>04</span>Designing a board</a>
-    <a href="#colour"><span>05</span>Colour &amp; meaning</a>
-    <a href="#type"><span>06</span>Typography</a>
-    <a href="#layout"><span>07</span>Layout &amp; fit</a>
-    <a href="#bands"><span>08</span>Bands &amp; space</a>
-    <a href="#states"><span>09</span>States</a>
-    <a href="#hints"><span>10</span>Interaction hints</a>
-    <a href="#anatomy"><span>11</span>From token to lesson</a>
-    <a href="components.html#models"><span>12</span>Maths models &rarr;</a>
-    <a href="components.html#blocks"><span>13</span>Building blocks &rarr;</a>
-    <a href="#widgets"><span>14</span>Widgets by intent</a>
-    <a href="kits.html"><span>15</span>Chapter kits &rarr;</a>
-    <a href="#compose"><span>16</span>Compose your own</a>
-    <a href="#boards"><span>17</span>Example boards</a>
-    <a href="#motion"><span>18</span>Motion</a>
-    <a href="#rules"><span>19</span>Rules &amp; acceptance</a>
+    <a href="#workflows"><span>05</span>Workflows</a>
+    <a href="#colour"><span>06</span>Colour &amp; meaning</a>
+    <a href="#type"><span>07</span>Typography</a>
+    <a href="#layout"><span>08</span>Layout &amp; fit</a>
+    <a href="#bands"><span>09</span>Bands &amp; space</a>
+    <a href="#states"><span>10</span>States</a>
+    <a href="#hints"><span>11</span>Interaction hints</a>
+    <a href="#anatomy"><span>12</span>From token to lesson</a>
+    <a href="components.html#models"><span>13</span>Maths models &rarr;</a>
+    <a href="components.html#blocks"><span>14</span>Building blocks &rarr;</a>
+    <a href="#widgets"><span>15</span>Widgets by intent</a>
+    <a href="kits.html"><span>16</span>Chapter kits &rarr;</a>
+    <a href="#compose"><span>17</span>Compose your own</a>
+    <a href="#boards"><span>18</span>Example boards</a>
+    <a href="#motion"><span>19</span>Motion</a>
+    <a href="#rules"><span>20</span>Rules &amp; acceptance</a>
   </nav>
   <div class="side-foot">Drawn by the ccr runtime<br>Light &amp; dark, checked<br>Every picture is a live render</div>
 </aside>
@@ -311,8 +315,7 @@ ul.chips b{flex:none;color:var(--ink)}
 <section class="chapter hero" id="welcome">
   <span class="kicker">The maths board design system</span>
   <h1>Say what the learner should see.<br><span>The system draws it right.</span></h1>
-  <p class="hero-copy">Content Canvas is the design system for maths learning boards. A board names its pieces, its values and what happens step by step. Colour, type, spacing, states, motion and sound all come from the system, so a board looks and behaves the same everywhere, in light and dark, on a laptop or a phone.</p>
-  <div class="hero-meta"><span>Light &amp; dark</span><span>Laptop &amp; phone</span><span>Checked before it ships</span></div>
+  <p class="hero-copy">Content Canvas redesigned (ccr) draws maths learning boards. You write what is on a board and what happens; ccr supplies colour, type, space, states, motion and sound, and checks the result in light and dark, on laptop and phone.</p>
   <div class="stats">
     <div><b>{{N_COMP}}</b>components</div>
     <div><b>{{N_WIDGETS}}</b>widgets</div>
@@ -324,42 +327,113 @@ ul.chips b{flex:none;color:var(--ink)}
 
 <section class="chapter" id="how">
   <span class="kicker">02 · Start</span>
-  <h2>How a board is made</h2>
-  <p class="lede">Nobody draws a board by hand. A board says what is on it and what happens, and four tools do the rest.</p>
+  <h2>What ccr is</h2>
+  <p class="lede">Four layers. Each is defined in one place, and a board only ever writes the top one.</p>
+  <table class="defs">
+    <tr><th>Layer</th><th>What it defines</th><th>Where</th></tr>
+    <tr><td><b>Primitives</b></td><td>Colours (8 hues), type ladder, bands, states, moves, learner verbs, layout, sounds. Locked.</td><td><code>base/*.json</code></td></tr>
+    <tr><td><b>Components</b></td><td>Things drawn on a board: {{N_BASIC}} building blocks and {{N_DOMAIN}} maths models. A <code>card.json</code> (menu, bounds, variants, parts, verbs) plus <code>draw.js</code>.</td><td><code>components/&lt;type&gt;/</code></td></tr>
+    <tr><td><b>Widgets</b></td><td>A whole teaching pattern with fixed steps and holes to fill.</td><td><code>widgets/&lt;id&gt;/</code></td></tr>
+    <tr><td><b>Chapter kits</b></td><td>Widgets and presets made for one chapter, used when a chapter code is named.</td><td><code>kits/&lt;CHAPTER&gt;/</code></td></tr>
+  </table>
   <div class="principles">
-    <article><span>01</span><h4>Route</h4><p>Describe the need: the maths model, the moment, what the learner does. Route answers with a widget to fill, or a board outline.</p></article>
-    <article><span>02</span><h4>Fill</h4><p>Fill the widget's holes or the component values. Every value has a menu and bounds.</p></article>
-    <article><span>03</span><h4>Check</h4><p>Every problem comes back with where it is and how to fix it, plus pictures in both themes and every frame.</p></article>
-    <article><span>04</span><h4>Bundle</h4><p>One self-contained page with only what the boards use, font included.</p></article>
+    <article><span>01</span><h4>Route</h4><p>A need in, one choice and a skeleton out.</p></article>
+    <article><span>02</span><h4>Fill</h4><p>Holes or values, each with a menu and bounds.</p></article>
+    <article><span>03</span><h4>Check</h4><p>Every error has a path and a fix; drawn in every frame and theme.</p></article>
+    <article><span>04</span><h4>Bundle</h4><p>One offline page with only what the boards use.</p></article>
   </div>
-  <div class="grid2">
-    <div class="hero-demo" style="margin:0"><img src="img/b-name-the-part-light.png" alt="The name-the-part board drawn"></div>
-    <div class="box"><h4>What a board never says</h4><p>A colour, a font size, a pixel or a duration. A step names a move, such as enter, and a learner step says what to expect: what the learner does, on which part, and the right answer. Wrong answers, hints and show-it come from the feedback ladder.</p></div>
-  </div>
+  <p class="note">A board never says a colour, font size, pixel or duration. It names components, values, words and steps.</p>
 </section>
 
 <section class="chapter" id="ladder">
   <span class="kicker">03 · Start</span>
   <h2>Choosing what to use</h2>
-  <p class="lede">Always take the highest rung that fits. The lower you go, the more you decide yourself and the more the checks look at.</p>
+  <p class="lede">Take the highest rung that fits.</p>
   <div class="ladder">
-    <div class="rung"><div class="n" style="background:var(--v-base)">1</div><div><h4>Widget</h4><p>A whole teaching pattern with its steps fixed: question and answer, claim and judge, story scene, kit sequences. Only its holes are filled.</p></div><div class="who">Fill holes</div></div>
-    <div class="rung"><div class="n" style="background:var(--b-base)">2</div><div><h4>Components on a board</h4><p>{{N_BASIC}} building blocks (text, option, pad, slider) and {{N_DOMAIN}} maths models (fraction, number line, tape). Values come from each one's menu.</p></div><div class="who">Pick values</div></div>
-    <div class="rung"><div class="n" style="background:var(--t-base)">3</div><div><h4>Compose</h4><p>When no model fits, draw one from shapes with named parts. Paint, type and motion still come from the system.</p></div><div class="who">Shapes</div></div>
-    <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Hand-drawn pictures inside a composed model, for what the menus cannot say. Allowed only after a signed review.</p></div><div class="who">Needs review</div></div>
+    <div class="rung"><div class="n" style="background:var(--v-base)">1</div><div><h4>Widget or kit</h4><p>A teaching pattern with its steps fixed. Fill the holes.</p></div><div class="who">Fill holes</div></div>
+    <div class="rung"><div class="n" style="background:var(--b-base)">2</div><div><h4>Components on a board</h4><p>Building blocks and maths models. Pick values from each menu.</p></div><div class="who">Pick values</div></div>
+    <div class="rung"><div class="n" style="background:var(--t-base)">3</div><div><h4>Compose</h4><p>No model fits: draw one from shapes with named parts.</p></div><div class="who">Shapes</div></div>
+    <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Hand-drawn pictures inside a composed model. Needs a signed review.</p></div><div class="who">Needs review</div></div>
   </div>
-  <p class="note">The router walks this ladder. When it refuses, it says why and points to the next rung.</p>
 </section>
 
 <section class="chapter" id="design">
   <span class="kicker">04 · Start</span>
   <h2>Designing a board</h2>
-  <p class="lede">The tools stop most visual mistakes. These are the reasons behind each choice: what to ask, what to pick, and why, in the order a designer works.</p>
+  <p class="lede">Five stages, in the order a designer works. Each has a few decisions ccr either checks or asks you to look for.</p>
   {{DESIGN}}
 </section>
 
+<section class="chapter" id="workflows">
+  <span class="kicker">05 · Start</span>
+  <h2>Workflows</h2>
+  <p class="lede">How a person with Claude or another agent builds with ccr: boards from a teaching intent, and new components or kits when the library falls short. The same steps are in <code>docs/workflows.md</code>.</p>
+
+  <h3>A. Build a board from a teaching intent</h3>
+  <div class="wf">
+  <svg viewBox="0 0 1000 300" role="img" aria-label="Board workflow: intent, find, route, fill, check, look, bundle, with check looping back to fill">
+    <defs><marker id="wfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+    <g font-family="inherit" font-size="13" text-anchor="middle">
+      <g><rect x="10" y="40" width="150" height="96" rx="12" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/><text x="85" y="66" font-weight="800" fill="var(--ink)">1 Teaching intent</text><text x="85" y="88" fill="var(--text)">claim, intent,</text><text x="85" y="106" fill="var(--text)">moment, verb,</text><text x="85" y="124" fill="var(--text)">numbers, band</text></g>
+      <g><rect x="200" y="40" width="150" height="96" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="275" y="66" font-weight="800" fill="var(--ink)">2 find</text><text x="275" y="88" fill="var(--text)">widgets, components,</text><text x="275" y="106" fill="var(--text)">a chapter's kit</text><text x="275" y="124" fill="var(--muted)" font-size="11">ccr find / pointer</text></g>
+      <g><rect x="390" y="40" width="150" height="96" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="465" y="66" font-weight="800" fill="var(--ink)">3 route</text><text x="465" y="88" fill="var(--text)">one choice and a</text><text x="465" y="106" fill="var(--text)">skeleton, or why not</text><text x="465" y="124" fill="var(--muted)" font-size="11">ccr route need.json</text></g>
+      <g><rect x="580" y="40" width="150" height="96" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="655" y="66" font-weight="800" fill="var(--ink)">4 fill</text><text x="655" y="88" fill="var(--text)">holes or values,</text><text x="655" y="106" fill="var(--text)">words and steps</text><text x="655" y="124" fill="var(--muted)" font-size="11">ccr schema &lt;id&gt;</text></g>
+      <g><rect x="770" y="40" width="220" height="96" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="880" y="66" font-weight="800" fill="var(--ink)">5 check</text><text x="880" y="88" fill="var(--text)">errors with path and fix;</text><text x="880" y="106" fill="var(--text)">drawn at 988, 776, phone,</text><text x="880" y="124" fill="var(--muted)" font-size="11">light and dark: check --render</text></g>
+      <path d="M160 88H196M350 88H386M540 88H576M730 88H766" stroke="var(--muted)" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M820 136V172H655V140" fill="none" stroke="var(--no)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#wfa)"/>
+      <text x="700" y="190" fill="var(--no)" font-size="12">errors: apply each fix, check again</text>
+      <g><rect x="770" y="214" width="220" height="70" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="880" y="240" font-weight="800" fill="var(--ink)">6 look</text><text x="880" y="262" fill="var(--text)">the by-eye rules, both themes</text></g>
+      <g><rect x="390" y="214" width="310" height="70" rx="12" fill="var(--ok-tint)" stroke="var(--ok)" stroke-width="2"/><text x="545" y="240" font-weight="800" fill="var(--ink)">7 bundle</text><text x="545" y="262" fill="var(--text)">one offline page, into the journey</text></g>
+      <path d="M950 136V210" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#wfa)"/>
+      <text x="942" y="190" fill="var(--ok)" font-size="12" text-anchor="end">0 errors</text>
+      <path d="M770 249H704" stroke="var(--muted)" stroke-width="2" marker-end="url(#wfa)"/>
+    </g>
+  </svg>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>Ask the agent like this</h4><p>"Grade 5, middle band. Intent: <b>catch-mistake</b>. Claim: 3/4 is more than 2/3. Moment: <b>try</b>. The learner <b>picks</b> the larger fraction on a <b>fraction bar</b>. Use ccr: find, route, fill, check --render, then show me both themes."</p></div>
+    <div class="box"><h4>The agent's rules</h4><ul><li>Write the board spec only: no CSS, colour, size or timing.</li><li>Take the highest rung: widget or kit, then components, then compose.</li><li>A kit is used only when you name its chapter code.</li><li>Done means 0 errors from check --render, and the by-eye rules answered.</li></ul></div>
+  </div>
+
+  <h3>Terms that carry teaching intent</h3>
+  <p>Use these words in a request; ccr's router and tools read them.</p>
+  <table>
+    <tr><th>Term</th><th>Means</th><th>Values</th></tr>
+    <tr><td><b>claim</b></td><td>The one thing the board teaches, as a sentence</td><td>"Four equal parts of one roti are quarters."</td></tr>
+    <tr><td><b>intent</b></td><td>The teaching pattern; picks the widgets</td><td>{{INTENT_WORDS}}</td></tr>
+    <tr><td><b>moment</b></td><td>Who acts: the app shows, or the learner tries</td><td>model, try</td></tr>
+    <tr><td><b>asks</b> (verb)</td><td>What the learner does</td><td>{{VERB_WORDS}}</td></tr>
+    <tr><td><b>model / visual</b></td><td>The maths model and its picture</td><td>part-whole, equal-groups, number-line; fraction.bar, fraction.grid</td></tr>
+    <tr><td><b>numbers</b></td><td>The values, read into the model</td><td>"3/4", [12, 3]</td></tr>
+    <tr><td><b>band / grade</b></td><td>Age band: sizes, spacing, word load</td><td>early (K-2), middle (3-5), upper (6-8), senior (9-10)</td></tr>
+    <tr><td><b>focus</b></td><td>The one component that carries the claim</td><td>a component id on the board</td></tr>
+    <tr><td><b>chapter</b></td><td>Names a chapter kit to use</td><td>CBG06P1C01, CBG07P1C03 ...</td></tr>
+  </table>
+
+  <h3>B. Build a component or a kit</h3>
+  <div class="wf">
+  <svg viewBox="0 0 1000 380" role="img" aria-label="Component and kit workflow: sort the need, then fresh or extend, then the same checks and review">
+    <g font-family="inherit" font-size="13" text-anchor="middle">
+      <g><rect x="10" y="20" width="200" height="84" rx="12" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/><text x="110" y="48" font-weight="800" fill="var(--ink)">The library falls short</text><text x="110" y="70" fill="var(--text)">route refuses, or the</text><text x="110" y="88" fill="var(--text)">old catalogue has more</text></g>
+      <g><rect x="260" y="20" width="230" height="84" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="375" y="48" font-weight="800" fill="var(--ink)">Would another chapter use it?</text><text x="375" y="70" fill="var(--text)">yes: components/ or widgets/</text><text x="375" y="88" fill="var(--text)">no: kits/&lt;CHAPTER&gt;/</text></g>
+      <g><rect x="540" y="20" width="450" height="84" rx="12" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/><text x="765" y="48" font-weight="800" fill="var(--ink)">Prefer, in order</text><text x="765" y="70" fill="var(--text)">a preset, a variant or kind of an existing component,</text><text x="765" y="88" fill="var(--text)">a kit widget from shared parts, a kit picture, a new component</text></g>
+      <path d="M210 62H256M490 62H536" stroke="var(--muted)" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M765 104V130H235V150M765 130V150" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#wfa)"/>
+      <g><rect x="40" y="154" width="390" height="120" rx="12" fill="var(--panel)" stroke="var(--b-base)" stroke-width="2"/><text x="235" y="180" font-weight="800" fill="var(--ink)">Build on a component</text><text x="235" y="202" fill="var(--text)">read its card.json and draw.js</text><text x="235" y="220" fill="var(--text)">add a param value, kind or variant (with bounds)</text><text x="235" y="238" fill="var(--text)">branch in draw(); old examples still pass</text><text x="235" y="256" fill="var(--text)">old ids as aliases; useWhen for the variant</text></g>
+      <g><rect x="570" y="154" width="390" height="120" rx="12" fill="var(--panel)" stroke="var(--t-base)" stroke-width="2"/><text x="765" y="180" font-weight="800" fill="var(--ink)">Fresh creation</text><text x="765" y="202" fill="var(--text)">capture the reference: every step, both themes</text><text x="765" y="220" fill="var(--text)">card.json under 5 KB + draw.js (tokens only)</text><text x="765" y="238" fill="var(--text)">parts via ctx.part, input via ctx.act</text><text x="765" y="256" fill="var(--text)">kit: kit.json, widget.json, presets</text></g>
+      <path d="M235 274V300H500V318M765 274V300H500" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#wfa)"/>
+      <g><rect x="150" y="322" width="700" height="50" rx="12" fill="var(--ok-tint)" stroke="var(--ok)" stroke-width="2"/><text x="500" y="352" font-weight="700" fill="var(--ink)">ccr test · a guide board · check --render 0 errors · play it · compare with the reference · review, then commit</text></g>
+    </g>
+  </svg>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>Ask the agent like this</h4><p>"In ccr, add a <b>circle layout</b> to <b>arrange</b> (kind place): drop slots in the sectors. Build on the component, add a guide board, run test and check --render, and show me it played in the browser."</p></div>
+    <div class="box"><h4>Done when</h4><ul><li><code>node bin/ccr.mjs test</code> passes.</li><li>Every example and guide board: check --render, 0 errors.</li><li>Played with real clicks and drags, light and dark.</li><li>Kits: <code>ccr kits</code> and <code>ccr kits --check</code> pass.</li><li>Local first; push on the human's OK.</li></ul></div>
+  </div>
+</section>
+
 <section class="chapter" id="colour">
-  <span class="kicker">05 · Foundations</span>
+  <span class="kicker">06 · Foundations</span>
   <h2>Colour &amp; meaning</h2>
   <p class="lede">Eight hues, each a ramp made for light and dark. A hue is chosen by name, never by value. Every text and meaningful line is measured for contrast in both themes.</p>
   <div class="grid3">
@@ -376,7 +450,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="type">
-  <span class="kicker">06 · Foundations</span>
+  <span class="kicker">07 · Foundations</span>
   <h2>Typography</h2>
   <p class="lede">One font, Roboto, ships with the system. One ladder of roles: text names its role, never a size. Weights are 500, 600, 700 and 800 only.</p>
   <table><tr><th>Sample</th><th>Role · size / weight · use</th></tr>
@@ -417,7 +491,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="bands">
-  <span class="kicker">08 · Layout</span>
+  <span class="kicker">09 · Layout</span>
   <h2>Bands &amp; space</h2>
   <p class="lede">The band is set once on the board. It sets the tap size, the sentence size and how much a board may hold.</p>
   <table><tr><th>Band</th><th>Grades</th><th>Tap target</th><th>Sentence</th><th>Words</th><th>Items</th><th>Steps in view</th></tr>
@@ -452,14 +526,14 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="hints">
-  <span class="kicker">10 · States</span>
+  <span class="kicker">11 · States</span>
   <h2>Interaction hints</h2>
   <p class="lede">When a learner needs to see how to act, a ghost hand plays the whole act once and rests on its end frame. It never shows the answer.</p>
   <div class="hints">{{HINTS}}</div>
 </section>
 
 <section class="chapter" id="anatomy">
-  <span class="kicker">11 · Components</span>
+  <span class="kicker">12 · Components</span>
   <h2>From token to lesson</h2>
   <p class="lede">The system is built in layers. Each layer is made only from the one below it, so a choice made once (a colour, a size, a motion) holds everywhere.</p>
   <ol class="hier">
@@ -479,21 +553,21 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="components">
-  <span class="kicker">12 · Components</span>
+  <span class="kicker">13 · Components</span>
   <h2>Maths models by strand</h2>
   <p class="lede">All {{N_DOMAIN}} maths models now live on the <a href="components.html#models" style="color:var(--accent);font-weight:700">Components page</a>, grouped by strand, each with what it is for, its kinds and the boards that use it, live to play.</p>
   <div class="strandtoc">{{STRAND_LINKS}}</div>
 </section>
 
 <section class="chapter" id="blocks">
-  <span class="kicker">13 · Components</span>
+  <span class="kicker">14 · Components</span>
   <h2>Building blocks</h2>
   <p class="lede">All {{N_BASIC}} building blocks are on the <a href="components.html#blocks" style="color:var(--accent);font-weight:700">Components page</a> too: surfaces and groups, text and tap pills, answering by choosing, dragging and tapping, cards, buttons, fields, pads, sliders, counters and switches. Each one plays: drag, tap, key or slide right on the board.</p>
   <div class="strandtoc">{{BLOCK_LINKS}}</div>
 </section>
 
 <section class="chapter" id="widgets">
-  <span class="kicker">14 · Components</span>
+  <span class="kicker">15 · Components</span>
   <h2>Widgets by intent</h2>
   <p class="lede">Start from what the board must do for learning. Each intent below lists the widgets that do that job: {{N_GEN_WIDGETS}} general widgets any chapter can use, and {{N_KIT_WIDGETS}} chapter kit widgets made for one chapter. A widget's steps are already worked out and tested; only the numbers and words are filled in. A preset is a finished board on a widget, ready to copy.</p>
   <p>Use a general widget first. A chapter kit widget marked <b>Old look</b> still draws in the old Content Canvas style. Intents with no widget yet are gaps: compose those boards from components. The list is kept in <code>widgets/intents.json</code>.</p>
@@ -504,7 +578,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="compose">
-  <span class="kicker">16 · Components</span>
+  <span class="kicker">17 · Components</span>
   <h2>Compose your own</h2>
   <p class="lede">When the library has no model for an idea, compose one: shapes in a box, with parts that have names. The learner can tap, pick, shade and place those parts, and they can move, all with the system's paint, type and motion.</p>
   <div class="flow">
@@ -524,14 +598,14 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="boards">
-  <span class="kicker">17 · Components</span>
+  <span class="kicker">18 · Components</span>
   <h2>Example boards</h2>
   <p class="lede">Applets from a real journey, Grade 7 <b>Finding the whole</b>, in the ccr look: a recall, a trap, and three word problem patterns. Each keeps its applet's layout, its words and its teaching steps as they are; only the look is ccr's: colours, answer options, the clue as a fact, the claim, the verdict marks and the highlight. Press Play and answer the questions on the board.</p>
   <div class="boards applets">{{BOARDS}}</div>
 </section>
 
 <section class="chapter" id="motion">
-  <span class="kicker">18 · Motion</span>
+  <span class="kicker">19 · Motion</span>
   <h2>The model moves. Nothing else does.</h2>
   <p class="lede">A step never jumps: every change on the board is a move with a meaning. Timing, easing and sound come with the move, and reduced motion is handled. Each demo below is the runtime playing that move, live; it replays while in view.</p>
   <h3>Primitive moves</h3>
@@ -547,7 +621,7 @@ ul.chips b{flex:none;color:var(--ink)}
 </section>
 
 <section class="chapter" id="rules">
-  <span class="kicker">19 · Reference</span>
+  <span class="kicker">20 · Reference</span>
   <h2>Rules &amp; acceptance</h2>
   <p class="lede">If a board breaks a rule, the check names it, shows where, and says how to fix it.</p>
   <div class="grid2">

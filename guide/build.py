@@ -512,25 +512,23 @@ def boards():
 
 
 def design_html():
-    out = []
+    # concise: one row per stage; the decisions sit behind a fold
+    rows, folds = [], []
     for st in design["stages"]:
-        items = []
-        for d in [x for x in design["decisions"] if x["stage"] == st["id"]]:
-            chk = d["check"]
-            items.append('<div class="box dec"><h4>%s</h4><p>%s</p><p class="why">%s</p><p class="src">%s</p></div>'
-                         % (e(plain(d["ask"])), e(plain(d["rule"])), e(plain(d["why"])), e("Checked on every board" if chk.startswith("check:") else "Look for it on the drawn board")))
+        ds = [x for x in design["decisions"] if x["stage"] == st["id"]]
+        nchk = sum(1 for d in ds if d["check"].startswith("check:"))
+        rows.append('<tr><td><a href="#d-%s">%s</a></td><td>%s</td><td>%d decisions, %d checked</td></tr>' % (
+            e(st["id"]), e(st["name"]), e(st["about"].split(". CC chapter")[0].rstrip(".") + "."), len(ds), nchk))
+        items = "".join('<div class="box dec"><h4>%s</h4><p>%s</p><p class="why">%s</p></div>'
+                        % (e(plain(d["ask"])), e(plain(d["rule"])), e(plain(d["why"]))) for d in ds)
         extra = ""
         if st["id"] == "layout":
-            rows = "".join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-                e(k.replace("-", " ").capitalize()), e(sentence(u["useWhen"])), e(sentence(u["readingOrder"]))) for k, u in use["presets"].items())
-            prow = "".join('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-                e(p["name"]), e(sentence(p["readingOrder"])), e(p["preset"].replace("-", " ")), e(sentence((p["fit"] + ": " + p["note"]) if p.get("note") else p["fit"]))) for p in patterns["patterns"])
-            extra = ('<h3>Presets: when to use each</h3><table><tr><th>Preset</th><th>Use it when</th><th>Reading order</th></tr>%s</table>'
-                     '<details><summary>All %d Content Canvas layout patterns and the preset that builds each</summary>'
-                     '<table><tr><th>Pattern</th><th>Reading order</th><th>Preset</th><th>Fit</th></tr>%s</table></details>'
-                     % (rows, len(patterns["patterns"]), prow))
-        out.append('<div class="stage-d" id="d-%s"><h3>%s</h3><p>%s</p>%s<div class="grid2">%s</div></div>' % (e(st["id"]), e(st["name"]), e(st["about"]), extra, "".join(items)))
-    return "\n".join(out)
+            extra = ('<h4>Presets: when to use each</h4><table><tr><th>Preset</th><th>Use it when</th></tr>%s</table>'
+                     % "".join('<tr><td>%s</td><td>%s</td></tr>' % (e(k.replace("-", " ").capitalize()), e(sentence(u["useWhen"]))) for k, u in use["presets"].items()))
+        folds.append('<details class="stage-d" id="d-%s"><summary>%s: the %d decisions</summary>%s<div class="grid2">%s</div></details>' % (e(st["id"]), e(st["name"]), len(ds), extra, items))
+    return ('<table class="stage-t"><tr><th>Stage</th><th>What ccr decides</th><th>How</th></tr>%s</table>'
+            '<p class="note">An agent reads the same decisions with <code>ccr design &lt;stage&gt;</code>; the checked ones fail <code>ccr check</code> with a fix.</p>%s'
+            % ("".join(rows), "".join(folds)))
 
 
 def rules_status_html():
@@ -609,7 +607,7 @@ def layout_page():
         e(", ".join("%s %d%%" % (plain(m).replace("-", " "), round(f * 100)) for m, f in (v.get("flat") or {}).items()) or "-")) for k, v in kinds.items())
     legend = '<div class="lleg"><span class="lk lk-h"></span>Header context<span class="lk lk-v"></span>Visualisation and explanation<span class="lk lk-f"></span>Footer and controls<span class="lnum">1</span>Reading order</div>'
     return """
-  <span class="kicker">07 · Layout &amp; fit</span>
+  <span class="kicker">08 · Layout &amp; fit</span>
   <h2>A fixed board. A measured fit.</h2>
   <p class="lede">Every board is drawn in one coordinate space, %d x %s board units, and scaled whole to its frame. Nobody places a box: a board names a frame, a flow and a slot for each component, and the runtime solves every box. Every diagram below is the solver's own answer.</p>
   <h3>Three zones: header context, visualisation and explanation, footer</h3>
@@ -692,7 +690,7 @@ def states_page():
                        e(EL_NAME.get(el, el)), e(sentence(m["about"])), e(judged),
                        (" Conditions: %s." % e("; ".join(conds))) if conds else "", "".join(func), "".join(learn)))
     return """
-  <span class="kicker">09 · States</span>
+  <span class="kicker">10 · States</span>
   <h2>Eleven names. No improvised treatments.</h2>
   <p class="lede">Components never paint their own states. A step sets a state on a part, and the runtime paints it the same way on every element, in both themes. An element takes only the states chapter 06 lists for it; any other is refused by the check before a board is drawn.</p>
   <h3>The states playbook: two folds</h3>
@@ -763,7 +761,7 @@ def blocks_page():
     table = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % tuple(map(e, r)) for r in BLOCK_TABLE)
     toc = "".join('<a href="#%s">%s</a>' % (e(sid), e(n)) for sid, n, _ in BLOCK_SETS)
     return """
-  <span class="kicker">13 · Components</span>
+  <span class="kicker">14 · Components</span>
   <h2>The vocabulary, already built.</h2>
   <p class="lede">The everyday pieces every board is made from. Every picture below is the runtime drawing the block, in the theme you are reading in. They are a workbench, not one teaching board; the one-focus and density rules apply within a board.</p>
   <h3>Building blocks: surfaces, pills, options, cards, buttons</h3>
@@ -848,6 +846,7 @@ for k, val in {
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
     "N_WIDGETS": str(len(ALL_WIDGETS)), "N_GEN_WIDGETS": str(len(widgets)), "N_KIT_WIDGETS": str(len(ALL_WIDGETS) - len(widgets)), "N_INTENTS": str(len(INTENTS["intents"])), "N_MOVES": str(len(moves)), "N_VERBS": str(len(verbs)),
     "VERSION": e(tokens.get("version", "")),
+    "INTENT_WORDS": ", ".join(e(i["id"]) for i in INTENTS["intents"]), "VERB_WORDS": ", ".join(e(v) for v in verbs),
     "LAYOUT_PAGE": layout_page(), "STATES_PAGE": states_page(), "BLOCKS_PAGE": blocks_page(),
     "FRAMES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["frames"].items()),
     "ZONES": " ".join("<b>%s</b>: %s." % (e(k), e(v["means"])) for k, v in load("base/layout.json")["zones"].items()),
