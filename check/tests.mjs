@@ -170,6 +170,19 @@ async function fixtureTests() {
   out.push(t('L11: a question expression passes', pq(withFooter('4 - 1 = ?')).length === 0));
   out.push(t('L11: a long printed question warns', pq(withFooter('Can you shade three of the four equal parts of this roti?')).some((e) => e.severity === 'warn')));
   out.push(t('L11: printing Max\'s question is an error', pq({ ...withFooter('x'), header: { title: 'Shade three quarters?' }, steps: base.steps.map((st) => st.id === 'shade' ? { ...st, line: 'Shade three quarters?' } : st) }).some((e) => e.severity === 'error')));
+  // rulings N2 to N4, 26 Dec 2026
+  const only = (id, sp) => validate(sp, lib).filter((e) => e.check === `check:${id}`);
+  const say = (line) => ({ ...base, steps: base.steps.map((st) => st.id === 'look' ? { ...st, line } : st) });
+  for (const bad of ['5 \u00f7 1/2', 'It is 0.5 of it.', 'Mix them 3:1.', 'So 4 \u2212 1 = 3.']) out.push(t(`N2: notation in a spoken line warns (${bad})`, only('spoken-words', say(bad)).some((e) => e.severity === 'warn')));
+  for (const good of ['5 divided by one half', 'Two-thirds of 12 is 8. Yes: 8 parts.']) out.push(t(`N2: a line written as heard passes (${good})`, only('spoken-words', say(good)).length === 0));
+  out.push(t('N3: a long dash warns, spoken or printed', only('hyphens-only', say('Look \u2013 four parts.')).length === 1 && only('hyphens-only', { ...base, header: { title: 'Four \u2014 equal' } }).length === 1));
+  out.push(t('N3: a hyphen passes', only('hyphens-only', say('Look - four parts.')).length === 0));
+  const ask = base.steps.find((st) => st.by === 'learner');
+  const twice = (verb, rightDo) => ({ ...base, steps: [{ ...ask, id: 'a', do: undefined, expect: { ...ask.expect, verb }, right: { line: 'Yes.', do: rightDo } }, { ...ask, id: 'b', do: undefined }].map((x) => JSON.parse(JSON.stringify(x))) });
+  out.push(t('N4: two choices in a row warn', only('ask-settled', twice('tap')).some((e) => e.severity === 'warn')));
+  out.push(t('N4: an answer written in between passes', only('ask-settled', twice('tap', [{ state: 'correct', target: { id: 'roti' } }])).length === 0));
+  out.push(t('N4: a sound alone does not settle the board', only('ask-settled', twice('tap', [{ sound: 'right' }])).length === 1));
+  out.push(t('N4: an act that stays on the board passes', only('ask-settled', twice('shade')).length === 0));
   const ring = (target) => ({ ...base, footer: { cue: 'Shade.' }, steps: base.steps.map((st) => st.id === 'shade' ? { ...st, do: [{ move: 'ring', target }] } : st) });
   const go = (sp) => validate(sp, lib).filter((e) => e.check === 'check:gold-one');
   out.push(t('S3: the ring may sit on the whole asked component at the ask', go(ring({ id: 'roti' })).length === 0, go(ring({ id: 'roti' })).map((e) => e.message).join('; ')));
@@ -832,7 +845,10 @@ async function designTests() {
   const ids = design.decisions.map((d) => d.id);
   out.push(t('design: decision ids are unique', new Set(ids).size === ids.length));
   out.push(t('design: every decision sits in a defined stage', design.decisions.every((d) => stages.has(d.stage))));
-  out.push(t('design: every decision has ask, rule, why and a CC source', design.decisions.every((d) => d.ask && d.rule && d.why && /^CC 2\.5\.0 /.test(d.source))));
+  out.push(t('design: every decision has ask, rule, why and a source (a CC chapter or a relay rule)', design.decisions.every((d) => d.ask && d.rule && d.why && /^(CC 2\.5\.0 |Relay [a-z]+-[a-z]+-\d\d$)/.test(d.source))));
+  const relay = new Set(design.decisions.map((d) => (/^Relay (.+)$/.exec(d.source) || [])[1]).filter(Boolean));
+  out.push(t('design: the 25 relay rules of ruling N1 are all here', relay.size === 25, `${relay.size}`));
+  out.push(t('design: the MCP server lists every stage', [...stages].every((s) => fs.readFileSync(path.join(REPO, 'mcp', 'server.mjs'), 'utf8').split(`'${s}'`).length > 2)));
   const badIds = design.decisions.flatMap((d) => d.ids.filter((i) => !resolves(i)).map((i) => `${d.id}: ${i}`));
   out.push(t('design: every ccr id it points to exists', badIds.length === 0, badIds.join('; ')));
   const ruleIds = new Set(rules.rules.map((r) => r.id));

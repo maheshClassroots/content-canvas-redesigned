@@ -719,6 +719,35 @@ export function validate(spec, lib = {}, opts = {}) {
   const same = (a, b) => typeof a === 'string' && typeof b === 'string' && !!a.trim() && norm(a).replace(/[^\p{L}\p{N} ]/gu, '').trim() === norm(b).replace(/[^\p{L}\p{N} ]/gu, '').trim();
   const cueOf = (v) => (typeof v === 'string' ? v : isObj(v) ? v.cue : undefined);
   const lines = steps.filter(isObj).map((s) => s.line);
+
+  // --- check:spoken-words, check:hyphens-only, check:ask-settled (rulings N2 to N4, warn)
+  const DASH = /[\u2013\u2014]/;
+  const SIGN = /[=+\u2212\u00d7\u00f7<>\u2264\u2265\u2260\u00b0\u221a\u00b2\u00b3%/]|\d:\d|\d\.\d|\d - \d/;
+  const dash = (v, path) => {
+    if (typeof v === 'string') { if (!/^data:/.test(v) && DASH.test(v)) add('hyphens-only', path, `a long dash in "${v}"`, 'Use a hyphen, or split the sentence.', 'warn'); }
+    else if (Array.isArray(v)) v.forEach((x, j) => dash(x, `${path}[${j}]`));
+    else if (isObj(v)) for (const [k, x] of Object.entries(v)) dash(x, `${path}.${k}`);
+  };
+  for (const k of ['claim', 'header', 'footer', 'steps']) dash(spec[k], `$.${k}`);
+  (Array.isArray(spec.components) ? spec.components : []).forEach((c, i) => { if (isObj(c)) dash(c.values, `$.components[${i}].values`); });
+  const spoken = (v, path) => {
+    const m = typeof v === 'string' && SIGN.exec(v);
+    if (m) add('spoken-words', path, `"${v}" is spoken, but "${m[0]}" is notation`, 'Write it as Max should say it: "one half", "divided by", "equals", "3 to 1", "zero point five".', 'warn');
+  };
+  // these verbs leave nothing written by themselves; a keyed, filled, placed or shaded answer stays on the board
+  const LEAVES_NOTHING = ['choose', 'tap', 'pick', 'count'];
+  steps.forEach((s, i) => {
+    if (!isObj(s)) return;
+    const p = `$.steps[${i}]`, l = isObj(s.ladder) ? s.ladder : {}, r = isObj(s.right) ? s.right : {};
+    spoken(s.line, `${p}.line`); spoken(l.reply, `${p}.ladder.reply`); spoken(r.line, `${p}.right.line`);
+    (Array.isArray(l.hints) ? l.hints : []).forEach((h, j) => spoken(h, `${p}.ladder.hints[${j}]`));
+    const b = steps[i - 1];
+    if (s.by !== 'learner' || !isObj(b) || b.by !== 'learner' || !isObj(b.expect)) return;
+    const acted = (x) => Array.isArray(x) && x.some((a) => isObj(a) && !a.sound); // a sound alone writes nothing
+    if (LEAVES_NOTHING.includes(bare(b.expect.verb || '')) && !acted(isObj(b.right) ? b.right.do : null) && !acted(s.do)) {
+      add('ask-settled', p, `step "${s.id}" asks again before the answer of "${b.id}" is on the board`, 'Write the answer in with right.do, or put an app step between the two asks.', 'warn');
+    }
+  });
   if (lines.some((l) => same(cueOf(spec.footer), l))) add('footer-echo', '$.footer.cue', 'the footer cue repeats Max\'s line word for word', 'Make the cue the action (what to tap or look at), not the line.');
   steps.forEach((s, i) => {
     if (!isObj(s)) return;

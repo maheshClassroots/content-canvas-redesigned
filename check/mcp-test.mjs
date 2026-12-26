@@ -77,7 +77,7 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     const missing = await call('resources/read', { uri: 'canvas://card/nope' });
     expect('missing resource is an error', missing.error);
     const ds = await tool('design', {});
-    expect('design lists the five stages in order', ds.order && ds.order.join(',') === 'plan,layout,elements,states,colour', JSON.stringify(ds).slice(0, 200));
+    expect('design lists the eight stages in order', ds.order && ds.order.join(',') === 'plan,teach,words,layout,elements,states,colour,tutor', JSON.stringify(ds).slice(0, 200));
     const de = await call('resources/read', { uri: 'canvas://design/elements' });
     const dej = JSON.parse(de.result.contents[0].text);
     const dv = Object.values(dej.variants || {});

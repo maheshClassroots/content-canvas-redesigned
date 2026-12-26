@@ -93,6 +93,16 @@ Everything else keeps its current look. Only the tap pill, chips and the seconda
 | G1 | **One hue per learning group, kept in a ledger per phase** (chapter 05 "One hue per learning group, across the journey"). Until the relay's journey hue ledger is wired in, a phase keeps `ledger.json` beside its specs: each group's hue, what it means, and the board it first appears on. *(Done: `check:ledger` reads the phase ledger.json beside the specs (`ccr check` finds it; the MCP `check` takes `ledger`); components name their group with `group`.)* |
 | D1 | **Design guidance is data** (`base/design.json`, `base/rules.json`). The reasons behind layout, element, state and colour choices live in base data, so the guide, the MCP server and the checks read one source. Each record cites its Content Canvas chapter and section. |
 
+## Rules brought in from the relay (26 Dec 2026, the human)
+
+| # | Ruling |
+|---|---|
+| N1 | **25 relay rules the system lacked are now design guidance** (`base/design.json`: stages teach, words and tutor, and two in states; each names its relay rule as its source). Colour rules were left out: ccr's own stand. Where the two systems disagree, the ccr ruling stands. |
+| N2 | **Spoken lines are written as they are heard.** `check:spoken-words` warns on notation in a line, reply, hint or right line. |
+| N3 | **Hyphens only in learner copy.** `check:hyphens-only` warns on a long dash. |
+| N4 | **Ask on a settled board.** `check:ask-settled` warns when a choice, tap, pick or count is followed straight away by another ask. |
+| N5 | **The tutor stage is a plan, not a feature.** Its 13 rules, and the reply to each wrong answer, are marked pending until the runtime does them. An applet never claims them. Idle prompts still belong to the host (M4). |
+
 ## Chapter kits (22 Dec 2026, the human)
 
 | # | Ruling |

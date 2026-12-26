@@ -52,6 +52,7 @@ The drawn checks need Playwright, found through `NODE_PATH`; see `check/render.m
 
 | Path | Holds |
 |---|---|
+| [docs/rules-and-guide.md](docs/rules-and-guide.md) | how to turn a storyboard into an applet, and the rules every board follows. Start here to build |
 | `kits/` | chapter kits: ready-made boards named for one chapter, and `registry.json` (generated); how to use and grow them: [HANDOFF.md](HANDOFF.md#chapter-kits) |
 | `spec/` | architecture (binding), acceptance, rulings, visual, component and motion references |
 | `study/` | the intent studies the rebuild came from |

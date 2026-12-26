@@ -17,7 +17,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | design [plan|layout|elements|states|colour] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr pointer | design [plan|teach|words|layout|elements|states|colour|tutor] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {

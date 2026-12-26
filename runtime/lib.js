@@ -168,7 +168,7 @@ export function pointer(lib) {
     version: lib.version,
     how: 'Plan first: canvas://design/plan. Widget first: route { widget, object }. Else route a need. Then schema, fill, check, check --render, and look at every picture.',
     grammar: 'tint = read-only; border + edge = tappable; solid face + deep edge = do this now; gold ring = look now (one); verdict border + badge = judged; grey = not available',
-    design: 'canvas://design/{plan|layout|elements|states|colour}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
+    design: 'canvas://design/{plan|teach|words|layout|elements|states|colour|tutor}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
     widgets, components,
     ...(Object.keys(kits).length ? { kits: { how: 'Chapter kits: name one (widget kit:<CHAPTER>/<name>) and it is the choice; route { ..., chapter } puts that chapter\'s serving kit first, and lists fitting kits from other chapters in kits; find { q } searches kits by idea. A classic kit says so (old look, larger applet). schema kit:<CHAPTER>/<name>; read kits/registry.json.', chapters: kits } } : {}),
     layout: lib.layout ? { frames: Object.keys(lib.layout.frames || {}), flows: Object.keys(lib.layout.flows || {}), slots: 'header, footer, v1-v4, e1-e4, c1-c4, relation', kinds: Object.keys(lib.layout.kinds || {}), presets: Object.keys(lib.presets || {}), read: 'canvas://base/layout' } : undefined,

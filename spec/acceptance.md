@@ -17,6 +17,9 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:fit | The zones fit the board without shrinking type: a static estimate past half a unit, or a drawn overflow, errors with "cut repetition or split the board" | error | I-LAY (L10) |
 | check:footer-echo | The footer cue never repeats Max's line word for word | error | I-LAY |
 | check:printed-question | A printed question is a short phrase (8 words at most) or a question expression, never Max's line (ruling L11) | warn | I-LAY |
+| check:spoken-words | A spoken line (line, reply, hints, right line) is written as it is heard: no signs, slashes, ratios or decimals in figures (ruling N2) | warn | relay voice-speak-01, 03 |
+| check:hyphens-only | No em or en dash in the claim, printed text or spoken lines (ruling N3) | warn | relay all-copy-01 |
+| check:ask-settled | A choice, tap, pick or count is followed by its answer on the board (right.do) or an app step before the next ask (ruling N4) | warn | relay applet-play-28 |
 | check:dead-affordance | A basic component drawn to be pressed (with verbs, and in a pressable look) is asked for by a learner step | warn | I-INT |
 | check:holds | A group or card that holds components names ones on this board, each held once, one level deep | error | L-GRP |
 | check:hue-budget | At most four hues on a board; two told apart come from different families and sit 25 degrees apart or more | warn | I-FND |

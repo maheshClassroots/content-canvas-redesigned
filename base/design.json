@@ -1,11 +1,21 @@
 {
- "about": "Learning-design decisions (tier 0, ruling D1). Why and when behind layout, element, state and colour choices, in the order a designer works. Each record: the question to ask, the rule, the reason, the ccr ids it points to, the check that enforces it (or by-eye, or pending:<check>), and its Content Canvas source. Read by the guide, the MCP server (canvas://design) and `ccr design`.",
+ "about": "Learning-design decisions (tier 0, ruling D1). Why and when behind layout, element, state and colour choices, in the order a designer works. Each record: the question to ask, the rule, the reason, the ccr ids it points to, the check that enforces it (or by-eye, or pending), and its source: a Content Canvas chapter or a relay rule. Read by the guide, the MCP server (canvas://design) and `ccr design`.",
  "version": "0.1.0",
  "stages": [
   {
    "id": "plan",
    "name": "Plan the board",
    "about": "Before any spec: the claim, the one focus, who speaks the question, what the learner does, model or picture, one board."
+  },
+  {
+   "id": "teach",
+   "name": "Teaching order",
+   "about": "What comes before what: idea before procedure, experience before the term, the reason with the rule, one change at a time, and where a model stops."
+  },
+  {
+   "id": "words",
+   "name": "Spoken and printed words",
+   "about": "How Max's lines are written so they are heard right, how praise is kept short, and clean copy on the board."
   },
   {
    "id": "layout",
@@ -26,6 +36,11 @@
    "id": "colour",
    "name": "Colour and meaning",
    "about": "Violet default, roles, reserved colours, learning groups and the ledger, hues apart, resolve order. CC chapter 5."
+  },
+  {
+   "id": "tutor",
+   "name": "Beside the tutor",
+   "about": "What an applet needs when it runs with Max: voice, idle help, who acted, scene and score. The runtime does not do these yet; plan for them and never claim them."
   }
  ],
  "decisions": [
@@ -90,6 +105,116 @@
    "ids": [],
    "check": "check:answer-hidden (lines and texts before the ask; not the ladder)",
    "source": "CC 2.5.0 ch 12"
+  },
+  {
+   "id": "design:teach.concept-first",
+   "stage": "teach",
+   "ask": "Does the board show the idea before the procedure?",
+   "rule": "Teach the concept before the procedure. A board that corrects a misconception brings the idea in after the reveal, and its claim says so.",
+   "why": "A procedure learned first is copied, not understood.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-05"
+  },
+  {
+   "id": "design:teach.one-change",
+   "stage": "teach",
+   "ask": "What changes from the last board or step?",
+   "rule": "Change one thing at a time and hold the rest of the structure.",
+   "why": "When two things change, the learner cannot tell which one made the difference.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-11"
+  },
+  {
+   "id": "design:teach.two-representations",
+   "stage": "teach",
+   "ask": "Is the idea shown in more than one way?",
+   "rule": "Use at least two representations where the idea supports it. When a new one takes over (cake to strip, object to bar), keep the earlier one beside it on the first board, with matching labels.",
+   "why": "Side by side with the same labels, the learner sees that both show the same amount.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-11"
+  },
+  {
+   "id": "design:teach.model-limit",
+   "stage": "teach",
+   "ask": "Could this model teach something wrong beyond these cases?",
+   "rule": "If it could, say once where the model stops, in the learner's words, at the point it matters. Never say what later learning takes over. A model with no such risk needs no line.",
+   "why": "A model pushed past its limits leaves a wrong idea behind.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-25"
+  },
+  {
+   "id": "design:teach.name-after-experience",
+   "stage": "teach",
+   "ask": "Has the learner met what this term names?",
+   "rule": "No technical term before the experience it names, in lines, labels, questions or options. Name the idea afterwards, in its own step.",
+   "why": "The learner finds that one half and two quarters cover the same length; only then does equivalent fractions mean something.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay voice-cpa-01"
+  },
+  {
+   "id": "design:teach.rule-with-reason",
+   "stage": "teach",
+   "ask": "Is a rule or shortcut given with its reason?",
+   "rule": "Never give a rule, formula or shortcut without why it works and when it applies. Show the reason on the model first. If the full reason is beyond the grade, give the part the grade can see and do not call it the whole proof.",
+   "why": "A rule without its reason is applied where it does not hold.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay voice-cpa-11"
+  },
+  {
+   "id": "design:words.as-heard",
+   "stage": "words",
+   "ask": "How will this line sound?",
+   "rule": "Write every spoken line (line, reply, hints, right line) exactly as it should be heard and read it aloud. No slash, colon, equals sign or superscript. Choose one reading and keep it: 1/2 is one half as a quantity, one divided by two as a division.",
+   "why": "The line reaches speech unchanged; nothing turns notation into words on the way.",
+   "ids": [],
+   "check": "check:spoken-words (signs, slashes, ratios and decimals); the rest by-eye",
+   "source": "Relay voice-speak-01"
+  },
+  {
+   "id": "design:words.signs-as-words",
+   "stage": "words",
+   "ask": "How are fractions, signs and units spoken?",
+   "rule": "Fractions are words when they are quantities; = is is or equals; a squared sign is squared; a square root sign is the square root of; an angle is angle A B C, letters spoken singly; units are spelled out. Whole numbers may stay as digits.",
+   "why": "Symbols and structure break in speech; whole numbers do not.",
+   "ids": [],
+   "check": "check:spoken-words",
+   "source": "Relay voice-speak-03"
+  },
+  {
+   "id": "design:words.brief-praise",
+   "stage": "words",
+   "ask": "How much should Max say after a move?",
+   "rule": "Praise is a word or two. Never name the learning before the learner has shown it. A routine right move gets a brief acknowledgement at most, and a learner act sits between any two interventions.",
+   "why": "Long praise stops the work, and naming the learning early takes it from the learner.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay voice-applet-03"
+  },
+  {
+   "id": "design:words.hyphens-only",
+   "stage": "words",
+   "ask": "Is there a long dash in the copy?",
+   "rule": "Hyphens only, never em or en dashes, in spoken and printed copy.",
+   "why": "One mark everywhere keeps copy consistent and is read out the same way.",
+   "ids": [],
+   "check": "check:hyphens-only",
+   "source": "Relay all-copy-01"
+  },
+  {
+   "id": "design:words.no-stray-words",
+   "stage": "words",
+   "ask": "Does any printed text leave a word alone?",
+   "rule": "No single word alone on the last line, and no line left alone away from its text.",
+   "why": "A stray word reads as a separate thing.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay all-copy-02"
   },
   {
    "id": "design:layout.zones",
@@ -486,6 +611,26 @@
    "source": "CC 2.5.0 ch 6 States by element (closing)"
   },
   {
+   "id": "design:states.ask-settled",
+   "stage": "states",
+   "ask": "Is the board settled before the next question?",
+   "rule": "Ask only on a settled board, one question at a time. Each answer becomes its value on the board before the next question opens. Empty boxes appear with their terms, not only at the learner's turn. Put an app step or a right.do between two asks.",
+   "why": "A half-finished board makes it unclear what is being asked.",
+   "ids": [],
+   "check": "check:ask-settled (choices in a row); the rest by-eye",
+   "source": "Relay applet-play-28"
+  },
+  {
+   "id": "design:states.reply-to-that-answer",
+   "stage": "states",
+   "ask": "Does the reply fit the answer the learner gave?",
+   "rule": "A wrong answer gets a reply about that answer, never one fixed line that names a different mistake. The ladder holds one reply today, so write one that is true for every wrong answer and names no single mistake.",
+   "why": "A reply about another mistake tells the learner nothing about their own.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-09"
+  },
+  {
    "id": "design:colour.default",
    "stage": "colour",
    "ask": "Does this element need a colour?",
@@ -554,6 +699,136 @@
    "ids": [],
    "check": "by-eye",
    "source": "CC 2.5.0 ch 5 Resolve meaning in this order"
+  },
+  {
+   "id": "design:tutor.voice-leads",
+   "stage": "tutor",
+   "ask": "What moves the board on?",
+   "rule": "The board follows Max's voice: a spoken step starts when its line is heard and releases when it stops. Never time anything by word count, reading speed or a guessed length.",
+   "why": "A guess races the voice and leaves the next line unheard.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-02"
+  },
+  {
+   "id": "design:tutor.late-arrival",
+   "stage": "tutor",
+   "ask": "Does a learner who arrives late hear the opening?",
+   "rule": "Every line has a way to reach the learner on entry, the opening line included, even when the host connects after the board is up.",
+   "why": "A missed opening leaves the first question without its set-up.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay voice-host-03"
+  },
+  {
+   "id": "design:tutor.spoken-events",
+   "stage": "tutor",
+   "ask": "How do spoken lines reach the host?",
+   "rule": "Spoken lines travel on the spoken events the simulation contract defines.",
+   "why": "A line sent any other way is never voiced.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay voice-host-05"
+  },
+  {
+   "id": "design:tutor.idle-nudges",
+   "stage": "tutor",
+   "ask": "What happens when the learner stops?",
+   "rule": "Idle nudges are silent while Max speaks, name only what is on screen, and have one speaker per step. The host owns them (ruling M4).",
+   "why": "Two voices, or a nudge about something out of sight, confuse more than they help.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-04"
+  },
+  {
+   "id": "design:tutor.one-idle-policy",
+   "stage": "tutor",
+   "ask": "Can this applet have its own pacing?",
+   "rule": "No. Declare the latest contract version and use one idle policy, the same in every applet. A pacing need is a ruling for all applets.",
+   "why": "Applets that wait differently feel broken beside each other.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-pace-01"
+  },
+  {
+   "id": "design:tutor.idle-fields",
+   "stage": "tutor",
+   "ask": "Which idle settings must be written?",
+   "rule": "Write every idle setting the contract says the host does not fill in; the rest take the contract's value. Record which ones the applet reads.",
+   "why": "An unset value the host does not fill leaves the learner waiting.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-pace-02"
+  },
+  {
+   "id": "design:tutor.advance",
+   "stage": "tutor",
+   "ask": "How soon does the board move on?",
+   "rule": "At once on a tap step, and 1 second after any other step, unless the journey sets otherwise. A button is enabled as Max names it.",
+   "why": "A short, steady gap keeps the pace without cutting a line off.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-pace-03"
+  },
+  {
+   "id": "design:tutor.one-handler",
+   "stage": "tutor",
+   "ask": "Who made this act, learner or tutor?",
+   "rule": "The learner's act and the tutor's act go through one handler, and each is recorded truthfully as student or ai.",
+   "why": "Separate paths drift apart, and an untagged act credits the wrong one.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-05"
+  },
+  {
+   "id": "design:tutor.holds",
+   "stage": "tutor",
+   "ask": "What does a hold stop?",
+   "rule": "During a hold no act is expected, the controls are disabled, and the bridge refuses tutor acts.",
+   "why": "A hold kept in only one place is broken by the others.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-06"
+  },
+  {
+   "id": "design:tutor.scene",
+   "stage": "tutor",
+   "ask": "Does the tutor know what is on screen?",
+   "rule": "Describe the scene to the tutor in the form the contract defines, using only the attributes it calls safe.",
+   "why": "A tutor that cannot see the board talks about the wrong thing.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-07"
+  },
+  {
+   "id": "design:tutor.tutor-pointer",
+   "stage": "tutor",
+   "ask": "How does the tutor show an act?",
+   "rule": "When the tutor acts and the learner will copy it, a pointer shows on the target and the rest of the board recedes: the first time for each act, and always on the tutor's own move. The pointer leaves once the tutor has acted and never shows with the learner's hint.",
+   "why": "The learner must see whose hand it is and what it touched.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-13"
+  },
+  {
+   "id": "design:tutor.score-once",
+   "stage": "tutor",
+   "ask": "How is the end reported?",
+   "rule": "Send activity.completed with score, solved and total exactly once, from what the learner really did. A tutor act never raises solved. Never send sim:complete.",
+   "why": "A second signal or a borrowed score makes the record false.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-18"
+  },
+  {
+   "id": "design:tutor.host-settings",
+   "stage": "tutor",
+   "ask": "Do later settings from the host land?",
+   "rule": "Apply sim:config settings as they arrive and refresh the board.",
+   "why": "Without it an edit after publishing never shows.",
+   "ids": [],
+   "check": "pending: the runtime cannot do this yet",
+   "source": "Relay applet-play-19"
   }
  ]
 }
