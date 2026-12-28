@@ -27,8 +27,11 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, variant: { type: 'string', description: 'optional: only this variant of a component type' } }, required: ['id'] } },
   { name: 'check', description: 'Check a board spec or a widget instance. Returns errors { check, path, message, fix } and warnings; render: true also runs the drawn checks (Playwright, every frame and theme): a drawn error fails the check, and a missing browser is an error.',
     inputSchema: { type: 'object', properties: { spec: { type: 'object' }, render: { type: 'boolean' }, ledger: { type: 'object', description: "The phase colour ledger (ledger.json): { groups: { id: { hue, means, first } } }. Give it on every board of the phase; components name their learning group with group: id." } }, required: ['spec'] } },
-  { name: 'design', description: 'The why and when behind each choice, by stage in design order: plan, teach (what comes before what), words (spoken lines and copy), layout (presets, the 96 layout patterns), elements (every variant: jobs, read-only or tappable, use it when, look-alikes), states, colour, tutor (what the runtime cannot do yet). No stage: the stages. Read each stage before choosing.',
-    inputSchema: { type: 'object', properties: { stage: { enum: ['plan', 'teach', 'words', 'layout', 'elements', 'states', 'colour', 'tutor'] } }, additionalProperties: false } },
+  { name: 'design', description: 'The why and when behind each choice, by stage in design order: plan, teach (what comes before what), words (spoken lines and copy), layout (the 12 presets, the voice-led patterns, the other layout patterns by name), elements (give the need: the few variants that could fit, with jobs, read-only or tappable, use it when, look-alikes), states, colour, tutor (what the runtime cannot do yet). No stage: the stages. Read each stage before choosing.',
+    inputSchema: { type: 'object', properties: { stage: { enum: ['plan', 'teach', 'words', 'layout', 'elements', 'states', 'colour', 'tutor'] },
+      need: { type: 'object', description: 'elements: the need, as for route ({ model, visual, idea, asks, grade ... } or { text: "a sentence" }): the variants that could fit, in full' },
+      ids: { type: 'array', items: { type: 'string' }, description: 'open only these. elements: a variant or component (["fraction.bar", "tape"]); layout: a pattern or a preset (["D18", "pair"])' },
+      all: { type: 'boolean', description: 'layout or elements: everything (26 and 90 KB). Rarely needed.' } }, additionalProperties: false } },
   { name: 'rules', description: 'The 38 visual rules, each marked construction, checked, partly, by-eye or pending. byEye: true keeps the ones no check fully covers: answer them by looking at the drawn board before calling it done.',
     inputSchema: { type: 'object', properties: { byEye: { type: 'boolean' } }, additionalProperties: false } },
   { name: 'bundle', description: 'Build the minimal runtime and data for a set of specs, with byte counts.',
@@ -41,7 +44,7 @@ async function callTool(name, args = {}) {
     case 'route': return T.route(args.need);
     case 'schema': return T.schema(args.id, { variant: args.variant });
     case 'check': return T.check(args.spec, { render: !!args.render, ledger: args.ledger });
-    case 'design': return T.design(args.stage);
+    case 'design': return T.design(args.stage, { need: args.need, ids: args.ids, all: !!args.all });
     case 'rules': return T.rules({ byEye: !!args.byEye });
     case 'bundle': return T.bundle(args.specs, { out: args.out });
     default: return null;
@@ -84,7 +87,7 @@ async function readResource(uri) {
   else if (kind === 'card') body = L.cards[(id || '').replace(/^type:/, '')];
   else if (kind === 'widget') body = L.widgets[decodeURIComponent(id || '').replace(/^(widget|kit):/, '')];
   else if (kind === 'base') { const f = (id || '').replace(/\.json$/, ''); body = L.base[f] !== undefined ? L.base[f] : (L.design || {})[f]; }
-  else if (kind === 'design') body = await T.design(id);
+  else if (kind === 'design') { const [stage, all] = (id || '').split('/'); body = all && all !== 'all' ? undefined : await T.design(stage || undefined, { all: all === 'all' }); }
   else if (kind === 'rules') body = await T.rules({ byEye: id === 'by-eye' });
   else if (kind === 'check') body = T.checks()[id && id.startsWith('check:') ? id : `check:${id}`];
   if (body === undefined) return null;
@@ -101,7 +104,7 @@ const PROMPTS = [
 ];
 
 const STEPS = [
-  '0. Plan before any JSON: read design (canvas://design/plan) and write a brief: the claim, the one focus, what Max says and what the learner does at each ask, model or picture. Read design teach for the order of ideas and design words before writing any line. Then at each stage read its design guidance before choosing: layout (pattern and preset), elements (which variant; read-only or tappable), states (the state per step, one look-now signal, the ladder), colour (roles, learning groups in the phase ledger.json, hues apart).',
+  '0. Plan before any JSON: read design (canvas://design/plan) and write a brief: the claim, the one focus, what Max says and what the learner does at each ask, model or picture. Read design teach for the order of ideas and design words before writing any line. Then at each stage read its design guidance before choosing: layout (pattern and preset), elements (pass the need: which variant; read-only or tappable; open a look-alike with ids), states (the state per step, one look-now signal, the ladder), colour (roles, learning groups in the phase ledger.json, hues apart).',
   '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
   '2. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
   '2b. Compose only when route refuses with "compose" (no model in the library draws the idea: a balance, a clock face, an area model of a product). Use compose.model: shapes in a box, parts named once ({ name, kind }), a hue and look per shape, no colour or size. Steps name the parts (tap, pick, shade, place with drag); a hint plays a system gesture on them (args.gesture). Motion: values.timelines (move, turn, scale, fade, hue at a pace) played by the move play { timeline }. Paint beyond kind, hue and look: weight, tone, pattern. Only if none of that can draw it: raw { svg, css }, which check refuses until a reviewer signs review { by, on } after looking at the PNGs. A composed board needs a look review: render it (check --render) and look at every PNG in both themes before it ships.',

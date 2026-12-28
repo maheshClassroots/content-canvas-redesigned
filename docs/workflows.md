@@ -26,7 +26,7 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 | `find` | search components and widgets by model, visual, idea, band; `{ chapter }` lists a kit |
 | `route need.json` | a need in; one choice and a board skeleton out, or a refusal with the reason |
 | `schema <id>` | the holes of a widget, or the values of a component variant (`fraction.bar`) |
-| `design [stage]` | the decisions behind a board: plan, teach, words, layout, elements, states, colour, tutor |
+| `design [stage]` | the decisions behind a board: plan, teach, words, layout, elements, states, colour, tutor. `design elements '<need>'` gives the few variants that could fit; `design elements tape` or `design layout D18` opens one; `--all` gives everything |
 | `check spec.json --render` | errors `{ check, path, message, fix }`; drawn at 988, 776 and phone, light and dark |
 | `rules --by-eye` | the rules no check covers: answer them by looking |
 | `bundle spec.json --out a.html` | one offline applet page |

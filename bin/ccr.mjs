@@ -17,7 +17,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | design [plan|teach|words|layout|elements|states|colour|tutor] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr pointer | design [plan|teach|words|layout|elements|states|colour|tutor] [need json | ids...] [--all] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
@@ -31,7 +31,10 @@ async function main() {
       return process.exit(a.status || m.status || b.status || 0);
     }
     case 'pointer': return print(await T.pointer());
-    case 'design': return print(await T.design(pos[0]));
+    case 'design': { // design elements '<need json>' | design elements fraction.bar tape | design layout D18 pair | --all
+      const isNeed = pos[1] !== undefined && pos[1].trim().startsWith('{');
+      return print(await T.design(pos[0], { need: isNeed ? arg(pos[1]) : undefined, ids: isNeed ? undefined : pos.slice(1), all: flags.includes('--all') }));
+    }
     case 'rules': return print(await T.rules({ byEye: flags.includes('--by-eye') }));
     case 'find': return print(await T.find(arg(pos[0])));
     case 'route': return print(await T.route(arg(pos[0])));

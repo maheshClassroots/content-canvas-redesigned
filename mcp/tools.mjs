@@ -10,6 +10,7 @@ import { validate, paramDefs } from '../runtime/validate.js';
 import { tryExpand } from '../runtime/expand.js';
 import { isKit, home } from '../runtime/resolve.js';
 import { route as routeNeed } from '../router/route.js';
+import { shortlist } from './shortlist.mjs';
 
 // REPO holds package.json and spec/. ROOT is the library read (CCR_ROOT may point elsewhere, e.g. test fixtures).
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -393,8 +394,12 @@ export function affordance(card, variantId) {
   return card.tier === 'basic' ? 'tappable' : 'model-verb: its parts take the act when a learner step asks';
 }
 
-/** design(stage?) -> the stages, or one stage's decisions with what it needs to choose (presets and patterns for layout, variant use for elements). */
-export async function design(stage, { root = ROOT } = {}) {
+/**
+ * design(stage?) -> the stages, or one stage's decisions with what it needs to choose.
+ * layout: the presets, the voice-led patterns in full and the rest by name. elements: with a need, the few variants that
+ * could draw it; without one, the names. ids opens the ones named (variants or types; pattern ids or presets); all gives everything.
+ */
+export async function design(stage, { root = ROOT, need, ids, all = false } = {}) {
   const L = await load(root);
   const D = L.design || {};
   const d = D.design;
@@ -403,21 +408,64 @@ export async function design(stage, { root = ROOT } = {}) {
   if (!stage) return { version: L.version, about: d.about, order: stages.map((s) => s.id), stages, byEye: 'canvas://rules/by-eye' };
   const st = stages.find((s) => s.id === stage);
   if (!st) return { version: L.version, error: `no stage "${stage}"`, stages: stages.map((s) => s.id) };
-  const out = { version: L.version, stage: st, decisions: d.decisions.filter((x) => x.stage === stage) };
-  const use = D.use || {};
-  if (stage === 'layout') {
-    out.presets = Object.fromEntries(Object.entries(L.presets || {}).map(([k, p]) => [k, { intent: p.intent, frame: p.frame, flow: p.flow, ...((use.presets || {})[k] || {}) }]));
-    if (D.patterns) out.patterns = { voiceLedFirst: D.patterns.voiceLedFirst, list: D.patterns.patterns.map((p) => ({ id: p.id, name: p.name, readingOrder: p.readingOrder, preset: p.preset, fit: p.fit, ...(p.note ? { note: p.note } : {}) })) };
-  }
-  if (stage === 'elements') {
-    out.variants = {};
-    for (const c of Object.values(L.cards)) for (const vid of Object.keys(c.variants || {})) {
-      const id = `${bare(c.type)}.${vid}`;
-      const u = (use.variants || {})[id] || {};
-      out.variants[id] = { tier: c.tier, jobs: c.info, affordance: affordance(c, vid), purpose: c.variants[vid].purpose, ...(u.useWhen ? { useWhen: u.useWhen } : {}), ...(u.lookAlikes && u.lookAlikes.length ? { lookAlikes: u.lookAlikes } : {}), notFor: c.notFor };
-    }
-  }
+  const open = Array.isArray(ids) && ids.length ? ids.map(bare) : null;
+  // ids is a second look: the decisions were read with the first
+  const out = { version: L.version, stage: st, ...(open ? {} : { decisions: d.decisions.filter((x) => x.stage === stage).map(decision) }) };
+  if (stage === 'layout') return { ...out, ...layoutChoices(L, { open, all }) };
+  if (stage === 'elements') return { ...out, ...elementChoices(L, { need, open, all }) };
   return out;
+}
+
+// What a seat needs of a decision: the stage is the answer's own, and the source stays in canvas://base/design.
+const decision = ({ stage, source, ids, ...x }) => ({ ...x, ...(ids && ids.length ? { ids } : {}) });
+
+function layoutChoices(L, { open, all }) {
+  const D = L.design || {};
+  const use = D.use || {};
+  const full = (p) => ({ id: p.id, name: p.name, readingOrder: p.readingOrder, preset: p.preset, fit: p.fit, ...(p.note ? { note: p.note } : {}) });
+  const list = (D.patterns || {}).patterns || [];
+  const first = (D.patterns || {}).voiceLedFirst || [];
+  if (open) {
+    const unknown = open.filter((x) => !list.some((p) => p.id === x || p.preset === x));
+    return { patterns: { list: list.filter((p) => open.includes(p.id) || open.includes(p.preset)).map(full) }, ...(unknown.length ? { unknown } : {}) };
+  }
+  const presets = Object.fromEntries(Object.entries(L.presets || {}).map(([k, p]) => [k, { intent: p.intent, frame: p.frame, flow: p.flow, ...((use.presets || {})[k] || {}) }]));
+  if (!list.length) return { presets };
+  if (all) return { presets, patterns: { voiceLedFirst: first, list: list.map(full) } };
+  const others = {};
+  for (const p of list) if (!first.includes(p.id)) (others[p.preset] = others[p.preset] || []).push(`${p.id} ${p.name}`);
+  return { presets, patterns: { voiceLedFirst: first, list: list.filter((p) => first.includes(p.id)).map(full), others,
+    how: `The ${first.length} voice-led patterns in full, the other ${list.length - first.length} by name under their preset. Open one with ids: ["D18"], or a preset's with ids: ["pair"].` } };
+}
+
+function elementChoices(L, { need, open, all }) {
+  const use = ((L.design || {}).use || {}).variants || {};
+  const entry = (id) => {
+    const at = id.lastIndexOf('.');
+    const c = L.cards[id.slice(0, at)], vid = id.slice(at + 1);
+    const u = use[id] || {};
+    return { tier: c.tier, jobs: c.info, affordance: affordance(c, vid), purpose: c.variants[vid].purpose, ...(u.useWhen ? { useWhen: u.useWhen } : {}), ...(u.lookAlikes && u.lookAlikes.length ? { lookAlikes: u.lookAlikes } : {}), notFor: c.notFor };
+  };
+  const every = Object.values(L.cards).flatMap((c) => Object.keys(c.variants || {}).map((vid) => `${bare(c.type)}.${vid}`));
+  const give = (list) => Object.fromEntries(list.map((id) => [id, entry(id)]));
+  if (open) {
+    const unknown = open.filter((x) => !every.some((id) => id === x || id.slice(0, id.lastIndexOf('.')) === x));
+    return { variants: give(every.filter((id) => open.includes(id) || open.includes(id.slice(0, id.lastIndexOf('.'))))), ...(unknown.length ? { unknown } : {}) };
+  }
+  if (all) return { variants: give(every) };
+  if (need && typeof need === 'object' && Object.keys(need).length) {
+    const s = shortlist(need, L);
+    const models = [...new Set(Object.values(L.cards).flatMap((c) => ((c.serves || {})['maths-model'] || []).map(bare)))].sort();
+    return { variants: give([...s.fits, ...s.basics]), also: Object.fromEntries(s.also.map((id) => [id, entry(id).purpose])),
+      others: Object.values(L.cards).filter((c) => !c.kit).map((c) => bare(c.type)).filter((x) => ![...s.fits, ...s.basics, ...s.also].some((id) => id.slice(0, id.lastIndexOf('.')) === x)),
+      ...(Object.keys(s.read).length ? { read: s.read } : {}),
+      ...(!s.fits.length ? { none: 'No model in the library matches this need. Say it in other words (text), use one of these maths models, or let route offer compose.', models }
+        : s.nearest ? { nearest: 'Nothing serves exactly what the need names: these are the nearest by their words. Read useWhen and notFor before taking one; route may refuse.' } : {}),
+      how: 'Variants that could fit, in full, with the basic parts the act needs; also: the next nearest; others: every other component by name. Open any of them, or a look-alike, with ids: ["tape"] or ["fraction.bar"].' };
+  }
+  const names = {};
+  for (const id of every) { const at = id.lastIndexOf('.'); (names[id.slice(0, at)] = names[id.slice(0, at)] || []).push(id.slice(at + 1)); }
+  return { names, how: 'Names only. Give the need (the same object route takes, or { text: "a sentence" }) for the variants that could fit, or ids: ["fraction.bar"] to open some. all: true gives every variant.' };
 }
 
 /** rules({ byEye }) -> the 38 visual rules; byEye keeps those no check fully covers (partly, by-eye, pending). */

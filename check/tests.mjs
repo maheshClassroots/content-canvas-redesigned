@@ -896,10 +896,58 @@ async function designTests() {
   const T = await import('../mcp/tools.mjs');
   const lf = T.ledgerFor(path.join(LP, 'roti-eaten.json'));
   out.push(t('ledgerFor finds the phase ledger beside a spec', lf && lf.ledger.groups.eaten.hue === 'orange'));
-  const el = (await T.design('elements', { root: REPO })).variants;
+  const el = (await T.design('elements', { root: REPO, all: true })).variants;
   out.push(t('design elements: tap pill tappable, text pill read-only, surface by look, a model by its parts', el['pill.tap'].affordance === 'tappable' && el['pill.text'].affordance === 'read-only' && /^by-look/.test(el['surface.block'].affordance) && /^model-verb/.test(el['fraction.bar'].affordance) && !!el['option.set'].useWhen));
+  out.push(...await shortlistTests(T, RL));
   const badNotFor = Object.values(cards).flatMap((c) => (c.notFor || []).flatMap((n) => [...n.matchAll(/\(use ([a-z][a-z-]*(?:\.[a-z-]+)?)\)/g)].map((m) => m[1]).filter((x) => !resolves(x)).map((x) => `${bare(c.type)}: use ${x}`)));
   out.push(t('cards: every "use x" in notFor names a real component', badNotFor.length === 0, badNotFor.join('; ')));
+  return out;
+}
+
+// The element short list (mcp/shortlist.mjs): small whatever the library's size, and the element each board uses is on it.
+const DESIGN_LIMIT = 15 * 1024;
+async function shortlistTests(T, L) {
+  const out = [];
+  const size = (x) => Buffer.byteLength(JSON.stringify(x));
+  const D = (stage, o) => T.design(stage, { root: REPO, ...o });
+  const plain = await D('elements'), lay = await D('layout');
+  const every = Object.keys((await D('elements', { all: true })).variants);
+  out.push(t('design size: every stage stays under 15 KB', (await Promise.all(['plan', 'teach', 'words', 'layout', 'elements', 'states', 'colour', 'tutor'].map((s) => D(s)))).every((x) => size(x) < DESIGN_LIMIT), `layout ${size(lay)}, elements ${size(plain)}`));
+  out.push(t('design elements: with no need, names only, and every variant is named', !plain.variants && Object.entries(plain.names).flatMap(([k, v]) => v.map((x) => `${k}.${x}`)).sort().join() === [...every].sort().join()));
+  const pw = await D('elements', { need: { model: 'part-whole', asks: 'shade', grade: 4 } });
+  out.push(t('short list: the bar leads for part of a whole', Object.keys(pw.variants)[0] === 'fraction.bar' && !pw.nearest && !pw.none));
+  const again = await D('elements', { need: { grade: 4, asks: 'shade', model: 'part-whole' } });
+  out.push(t('short list: the same need gives the same list in any key order', JSON.stringify(pw) === JSON.stringify(again)));
+  const near = await D('elements', { need: { idea: 'fraction-division' } });
+  out.push(t('short list: an unknown idea gives the nearest and says so', !!near.nearest && Object.keys(near.variants).some((x) => x.startsWith('fraction'))));
+  const none = await D('elements', { need: { idea: 'zzz' } });
+  out.push(t('short list: no match says so and lists the maths models', !!none.none && none.models.includes('part-whole')));
+  const key = await D('elements', { need: { model: 'part-whole', asks: 'key' } });
+  out.push(t('short list: the act brings its basic parts', !!key.variants['pad.keys'] && !!key.variants['blank.slot']));
+  const ids = await D('elements', { ids: ['tape', 'fraction.bar', 'nope'] });
+  out.push(t('design ids: a component opens all its variants, an unknown one is named', !!ids.variants['tape.part-whole'] && !!ids.variants['fraction.bar'] && !ids.variants['fraction.circle'] && ids.unknown.join() === 'nope' && !ids.decisions));
+  // the need is read from what a real board says (claim, lines, act), never from the component it chose
+  let models = 0, full = 0, listed = 0, largest = 0;
+  const lost = [], hidden = [];
+  for (const f of fs.readdirSync(path.join(REPO, 'check', 'examples')).filter((x) => x.endsWith('.json'))) {
+    const s = readJSON(path.join(REPO, 'check', 'examples', f));
+    if (!s.components || !s.steps || s.claim === 'A layout check.') continue;
+    const asks = ((s.steps.find((x) => x.expect) || {}).expect || {}).verb;
+    const r = await D('elements', { need: { text: [s.claim, ...s.steps.map((x) => x.line)].filter(Boolean).join(' '), band: s.band, ...(asks ? { asks } : {}) } });
+    largest = Math.max(largest, size(r));
+    for (const c of s.components) {
+      const card = L.cards[bare(c.type)];
+      if (!card || card.tier !== 'domain' || card.kit || c.type === 'classic') continue;
+      const id = `${bare(c.type)}.${bare(c.variant || Object.keys(card.variants)[0])}`;
+      models++;
+      if (r.variants[id]) full++;
+      if (r.variants[id] || (r.also || {})[id]) listed++; else lost.push(`${f}: ${id}`);
+      if (![...Object.keys(r.variants), ...Object.keys(r.also || {})].some((x) => x.startsWith(`${bare(c.type)}.`)) && !r.others.includes(bare(c.type))) hidden.push(id);
+    }
+  }
+  out.push(t('short list: at least 9 in 10 of the models the example boards use are on it, 8 in 10 in full', listed / models >= 0.9 && full / models >= 0.8, `${full} full, ${listed} listed of ${models}; ${lost.join('; ')}`));
+  out.push(t('short list: a component left off is still named', !hidden.length, hidden.join('; ')));
+  out.push(t('design size: elements stays under 15 KB for every example board', largest < DESIGN_LIMIT, `${largest}`));
   return out;
 }
 
