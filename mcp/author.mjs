@@ -62,7 +62,7 @@ function param(n, d) {
   return `  ${n}${d.required ? ' (needed)' : ''}: ${t}${lim}${def}. ${line(d.means)}`;
 }
 
-function openVariant(L, card, vid) {
+function openVariant(L, card, vid, root) {
   const v = card.variants[vid] || {}, id = `${bare(card.type)}.${vid}`, u = ((L.design.use || {}).variants || {})[id] || {};
   const out = [`## ${id}`, `${line(v.purpose)}. ${u.useWhen ? `Use it for: ${line(u.useWhen)}` : ''} Not for: ${(card.notFor || []).join('; ')}.`];
   if ((u.lookAlikes || []).length) out.push(`Look-alikes: ${u.lookAlikes.map((x) => (typeof x === 'string' ? x : x.id || J(x))).join(', ')}`);
@@ -74,6 +74,9 @@ function openVariant(L, card, vid) {
   }
   for (const m of v.moves || []) { const d = (card.moves || {})[bare(m)] || {}; const a = argText(d.args); out.push(`move ${bare(m)}: ${line(d.means)}${a ? ` { ${a} }` : ''}`); }
   for (const r of (card.rules || []).filter((x) => !x.variants || x.variants.includes(vid))) out.push(`rule: ${line(r.message)}`);
+  const more = (L.design.author.more || {})[id] || {};
+  out.push(...(more.lines || []));
+  if (more.example) { out.push(`example (a whole board): ${J(JSON.parse(fs.readFileSync(path.join(root, more.example), 'utf8')))}`); return out; }
   const ex = (card.examples || []).map((x) => { const p = x.preset ? (card.presets || {})[x.preset] || {} : {}; return { variant: x.variant || p.variant, values: { ...(p.values || {}), ...(x.values || {}) } }; }).find((x) => x.variant === vid && Object.keys(x.values).length);
   if (ex) out.push(`example: ${J({ type: bare(card.type), variant: vid, values: ex.values })}`);
   return out;
@@ -101,7 +104,7 @@ export function open(L, root, ids = []) {
     const [t, vid] = raw.includes('/') ? [raw] : raw.split('.');
     const card = L.cards[t];
     if (L.widgets[raw] && (!card || isKit(raw))) out.push(...openWidget(L, L.widgets[raw], root), '');
-    else if (card && vid && card.variants[vid]) out.push(...openVariant(L, card, vid), '');
+    else if (card && vid && card.variants[vid]) out.push(...openVariant(L, card, vid, root), '');
     else if (card && !vid) {
       const vs = Object.keys(card.variants || {});
       if (vs.length <= 2) for (const v of vs) out.push(...openVariant(L, card, v), '');

@@ -100,7 +100,8 @@ export class Verbs {
   async point(live, list) {
     if (!list || !list.length) return;
     const b = this.board;
-    const undo = (live.undo ||= []);
+    await this.unlight(live); // the last reply's highlight makes way for this one's
+    const undo = live.undo;
     const note = (a) => {
       if (!isObj(a)) return;
       if (a.together) { a.together.forEach(note); return; }
@@ -111,20 +112,31 @@ export class Verbs {
       if (a.state) {
         const ref = typeof a.target === 'string' ? { id: a.target } : a.target;
         for (const p of (ref.part !== undefined ? b.parts.find(ref) : b.parts.all(ref.id).filter((x) => x.name === b.rootPart(b.recOf(ref.id))))) {
-          if (!undo.some((u) => u.node === p.node)) undo.push({ node: p.node, part: p, state: p.node.dataset.state || 'default', lit: bare(a.state) === 'attention' });
+          if (!undo.some((u) => u.node === p.node)) undo.push({ node: p.node, part: p, at: { id: ref.id, part: p.name, index: p.index }, state: p.node.dataset.state || 'default', lit: bare(a.state) === 'attention' });
         }
       }
       if (a.move && bare(a.move) === 'annotate') undo.push({ clear: a.target });
+      if (a.move && bare(a.move) === 'highlight' && !(a.args || {}).release) undo.push({ light: a });
     };
     list.forEach(note);
     await b.runActs(list);
   }
 
+  /** Lets go of every highlight a reply, hint or reminder gave. */
+  async unlight(live) {
+    const on = (live.undo || []).filter((u) => u.light);
+    live.undo = (live.undo || []).filter((u) => !u.light);
+    for (const { light } of on) await this.board.runAct({ ...light, args: { ...(light.args || {}), release: true } });
+  }
+
   /** The question closed: what replies, hints and reminders pointed with goes back to how it was. */
   async solved(live) {
+    await this.unlight(live);
     const b = this.board, undo = live.undo || [];
     live.undo = [];
     for (const u of undo) {
+      // a redraw (the answer written in) makes the part anew, with its overlay: find it again
+      if (u.node && !u.node.isConnected) { const p = b.parts.find(u.at)[0]; if (!p) continue; u.part = p; u.node = p.node; }
       if (u.text) await b.renderText(u.text.slot, u.held ? { hold: true } : Object.keys(u.text).length > 1 ? (({ slot, ...x }) => x)(u.text) : null);
       else if (u.clear) await b.runAct({ move: 'annotate', target: u.clear, args: { form: 'clear' } });
       else if (u.node.isConnected && u.lit) b.parts.paint(u.part, 'attention', { off: true });
@@ -296,6 +308,8 @@ export class Verbs {
       }
       else await b.runActs([el === 'figure' ? { move: 'frame', form: 'answer', quiet: true, target: tref } : { move: 'highlight', target: tref }]);
     }
+    // the board ends as it does after a right answer: the answer is written where it belongs, the options leave
+    if (step.right && step.right.do) await b.runActs(step.right.do);
     b.emit('shown', { id: step.id, answer });
   }
 

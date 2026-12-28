@@ -46,6 +46,7 @@ export const css = `
 .ccr-wk-named>.ccr-wk-tok{margin:auto 0}
 .ccr-wk-word{display:block;height:0;overflow:visible;font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:1.2;color:var(--ccr-body)}
 .ccr-wk-word>span{display:block;padding:0.35em 0.25em 0}
+.ccr-wk-mixed{display:inline-flex;align-items:center;gap:0.12em}
 .ccr-wk-cut{position:relative;color:var(--ccr-body)}
 .ccr-wk-cut::after{content:"";position:absolute;left:-0.08em;right:-0.08em;top:50%;height:0.07em;border-radius:0.07em;background:var(--h-base);transform:rotate(-32deg)}
 .ccr-wk-left{font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:1;vertical-align:top;margin-left:0.3em;color:var(--h-text)}
@@ -204,7 +205,21 @@ export function draw(ctx) {
       return m[2] ? [cut, h('span', { class: 'ccr-wk-left' }, m[2])] : [cut];
     });
     const plain = (s) => s.split('?').flatMap((t, i) => [...(i ? [blank()] : []), ...words(t)]);
-    const inline = (s) => stacks(s).flatMap((x) => (typeof x === 'string' ? plain(x) : [fraction(ctx, x.top, x.bottom, { kids: plain })]));
+    // 1 1/2 is one number: the whole stands close to its fraction
+    const inline = (s) => {
+      const out = [], xs = stacks(s);
+      xs.forEach((x, i) => {
+        if (typeof x === 'string') {
+          const m = typeof xs[i + 1] === 'object' && /^(.*?)(\d+) $/.exec(x);
+          out.push(...plain(m && !/[\d.~]$/.test(m[1]) ? m[1] : x));
+          if (m && !/[\d.~]$/.test(m[1])) out.push(m[2]);
+          return;
+        }
+        const f = fraction(ctx, x.top, x.bottom, { kids: plain });
+        out.push(typeof out[out.length - 1] === 'string' ? h('span', { class: 'ccr-wk-mixed' }, out.pop(), f) : f);
+      });
+      return out;
+    };
     L.forEach((str, i) => {
       at = i;
       const ln = h('div', { class: 'ccr-wk-line', 'data-old': i < shownN - 1 ? '' : null, 'data-later': i >= shownN ? '' : null });

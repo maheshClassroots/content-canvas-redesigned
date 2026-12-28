@@ -31,6 +31,7 @@
     "steps": [
       { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": { "$hole": "look" } },
       { "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "do": [ { "move": "enter", "target": { "id": "answers" } }, { "state": "emphasis", "target": { "id": "work", "part": "blank" } } ],
         "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
         "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
         "right": { "line": { "$hole": "lines.right" }, "do": [
@@ -42,5 +43,5 @@
   },
   "events": ["event:act", "event:judged", "event:rung"],
   "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
-  "fixed": ["the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the option's own drawing travels into the ?, and the cards leave"]
+  "fixed": ["the options come in with the question", "the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the option's own drawing travels into the ?, and the cards leave"]
 }

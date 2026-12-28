@@ -749,7 +749,11 @@ export class Board {
       // a value carried into a blank is that component's value from now on: a later redraw keeps it
       if (id === 'carry' && isObj(a.args && a.args.to) && bare(a.args.to.part || '') === 'blank') {
         const to = this.comps.get(a.args.to.id), val = args.value ?? this.textOf(ref);
-        if (to && to.api.put && val) to.api.put(val, a.args.to.index);
+        if (to && to.api.put && val) {
+          to.api.put(val, a.args.to.index);
+          // the blank is filled: it is no longer the thing to do now
+          for (const p of this.parts.find(a.args.to)) if (/emphasis/.test(p.node.dataset.overlay || '')) this.parts.paint(p, 'default');
+        }
       }
       if (id === 'exit') for (const n of nodes) n.dataset.ccrOut = '';
       return;

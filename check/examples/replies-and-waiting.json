@@ -47,6 +47,21 @@
    "id": "ask",
    "by": "learner",
    "line": "What is the second step?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    }
+   ],
    "expect": {
     "verb": "choose",
     "on": {

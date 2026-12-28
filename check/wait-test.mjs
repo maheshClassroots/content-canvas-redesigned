@@ -60,6 +60,9 @@ expect('Max takes over and the answer is shown', /Let me show you/.test(await li
 expect('the reminders cost no try', (await b.evaluate(() => ev.filter((e) => e[0] === 'judged').length)) === 0, await b.evaluate(() => ev));
 await b.screenshot({ path: path.join(out, 'takeover.png') });
 
+expect('the take-over writes the answer where it belongs, and the options leave', await b.evaluate(() => document.querySelectorAll('[data-comp=work] .ccr-mt-blank .ccr-frac').length === 2 && [...document.querySelectorAll('[data-comp=answers][data-part=choice]')].every((n) => n.closest('[data-ccr-out]') || !n.offsetWidth || getComputedStyle(n).visibility === 'hidden')), 'not written');
+expect('the filled blank is no longer the thing to do', await b.evaluate(() => !/emphasis/.test(document.querySelector('[data-comp=work] .ccr-mt-blank').dataset.overlay || '')), 'emphasis');
+expect('the hand could point: no message on the page', !(await b.textContent('#err')).trim(), await b.textContent('#err'));
 const c = await open('?wait=host');
 await tick(c, 90000);
 expect('?wait=host leaves the clock to the host', (await c.evaluate(() => ev.length)) === 1 || (await c.evaluate(() => ev.every((e) => e[0] === 'ask'))), await c.evaluate(() => ev));

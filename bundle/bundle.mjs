@@ -442,8 +442,8 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   // icons (base/icons.json): every applet keeps the set, paths only (the stylesheet draws badges and keys from it)
   const ic = base.icons || {};
   const icons = { grid: ic.grid, stroke: ic.stroke, icons: Object.fromEntries(Object.entries(ic.icons || {}).map(([k, v]) => [k, { d: v.d }])) };
-  const baseOut = { tokens: tokensOut, type, bands, states, layout, moves, sounds, verbs, icons };
-  for (const f of BASE_FILES) if (base[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
+  const baseOut = { tokens: tokensOut, type, bands, states, layout, moves, sounds, verbs, icons, hints: specMoves.has(alias.point) ? base.hints : undefined }; // the hand's gestures, only when something points
+  for (const f of BASE_FILES) if (base[f] !== undefined && baseOut[f] !== undefined) files[`base/${f}.json`] = baseOut[f];
   const cardBytes = {};
   for (const t of types) {
     const card = trimCard(readJSON(root, `${home('component', t)}/card.json`), presetsUsed.get(t) || new Set());

@@ -6,7 +6,7 @@
   "Pick from the menu below: a widget when one fits the act, else one model for the idea plus an answer control. compose.model draws a new picture from shapes, only when nothing in the menu can carry the claim. Open what you picked in one call: open { ids: [...] }. It gives the values, parts, answers, moves and an example of each.",
   "Write the board (or the widget instance). Copy the storyboard's words for lines, options, replies and reminders exactly; only write numbers and signs as they are said.",
   "check { spec, render: true }. Fix each error with its fix. Then look at the pictures: every question as it opens (…-asked) and every step, in both themes: is the one idea clear at a glance, does anything touch or stand apart from what it belongs to, does anything give the answer away?",
-  "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it."
+  "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it. The page brings its own captions, Next buttons and waiting clock; it has no arrow on the board and does not hear Max stop speaking."
  ],
  "rules": [
   {
@@ -102,6 +102,12 @@
    "h": "Asking"
   },
   {
+   "say": "moment introduce or model asks nothing; try or check has at least one ask. Options and pad come in with the question (their enter in its do), not before it.",
+   "from": [
+    "states.ask-settled"
+   ]
+  },
+  {
    "say": "Ask one thing at a time, on a settled board; the answer is written on the board before the next question.",
    "from": [
     "states.ask-settled"
@@ -153,7 +159,7 @@
    ]
   },
   {
-   "say": "One look-now signal at a time: emphasis on the thing in use, attention on the asked component (never one option), highlight on what Max names.",
+   "say": "One look-now signal at a time: emphasis on the thing in use, attention on the asked component (never one option; once a step), highlight on what Max names. Release a highlight ({ release: true }) before the next one; one from a reply lets go by itself.",
    "from": [
     "state.signals",
     "state.muted-disabled"
@@ -206,6 +212,14 @@
    ]
   },
   {
+   "say": "A pad goes in the footer, its blank in e1. Never an empty board: the title or the thing itself is there from Max's first line.",
+   "from": [
+    "layout.zones",
+    "layout.zones-not-panels",
+    "layout.arrival"
+   ]
+  },
+  {
    "say": "Models fill at least 55% of the height. Too empty: a bigger or richer model (working.lines: size figure). Too full: fewer words, then split the board. Never shrink type.",
    "from": [
     "layout.fill",
@@ -238,7 +252,8 @@
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
   "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
   "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
-  "An option's answer into a ?: right.do: [{ \"move\": \"carry\", \"target\": { \"id\": \"answers\", \"part\": \"label\", \"index\": 0 }, \"args\": { \"to\": { \"id\": \"work\", \"part\": \"blank\" } } }, { \"move\": \"exit\", \"target\": { \"id\": \"answers\" } }]. It stays there.",
+  "text \"\" clears a slot. enter with form offer leaves a thing faint until form full: never for options.",
+  "An option's answer into a ?: right.do: [{ \"move\": \"carry\", \"target\": { \"id\": \"answers\", \"part\": \"label\", \"index\": 0 }, \"args\": { \"to\": { \"id\": \"work\", \"part\": \"blank\" } } }, { \"move\": \"exit\", \"target\": { \"id\": \"answers\" } }]. It stays there. ladder show: \"auto\" shows the answer and then plays right.do, so a take-over ends the board the same way.",
   "A widget instance is { ccr: 1, widget, key, band, holes: {...} }."
  ],
  "moves": [
@@ -262,5 +277,17 @@
  "widgetExamples": {
   "growing-picture": "kits/CBG06P1C01/presets/growing-picture-squares-as-dots.json",
   "sequence-strip": "kits/CBG06P1C01/presets/sequence-strip-rule-on-the-steps.json"
+ },
+ "more": {
+  "compose.model": {
+   "lines": [
+    "Shapes, in units of the box: rect { x, y, w, h }; circle { cx, cy, r }; polygon { points: [[x, y], ...] }; path { d } (M L H V Q C Z); line { x1, y1, x2, y2 }; arc { cx, cy, r, from, to } (degrees clockwise from the top); point { x, y }; text { x, y, text, size: label | numeral | figure, anchor: start | middle | end } (words only at size label); group { x, y, turn, children }.",
+    "repeat { of: shape, count, step: [dx, dy] } is a row; { of, cols, rows, step } a grid; { of, count, ring: [cx, cy, r], turn: true } a ring; texts gives each copy its own words.",
+    "On any shape: part, hue, look: shaded | unshaded | dashed, weight: thin | normal | bold, tone: light | mid | deep, pattern: hatched | dotted.",
+    "timelines: { slide: [beat, ...] }. beat: { part, index?, do: move, to: [dx, dy] | do: turn, to: degrees, about: [x, y] | do: scale, to: 0.25..3 | do: fade, to: in | out | do: hue, to: a hue; pace: quick | steady | slow; with: true plays it with the beat before }. A move is counted from where the part was drawn.",
+    "The learner acts on a named part: tap or pick { on: { id, part } }, or drag it (values.drag) onto another part (verb place). Compute points from the real lengths, so the picture is true to size."
+   ],
+   "example": "check/examples/compose-cut-and-slide.json"
+  }
  }
 }

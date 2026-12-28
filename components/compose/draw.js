@@ -203,7 +203,8 @@ export function draw(ctx) {
   const POSE0 = { dx: 0, dy: 0, turn: 0, scale: 1, ax: 0, ay: 0, op: 1 };
   const poses = POSES.get(v) || {}; // name -> [pose] kept with the values, so a redraw rests the same
   POSES.set(v, poses);
-  const poseOf = (name, i) => { const l = (poses[name] = poses[name] || []); return (l[i] = l[i] || { ...POSE0 }); };
+  const away = new Set((v.parts || []).filter((x) => x && x.hidden).map((x) => x.name)); // hidden: waits for a timeline to fade it in
+  const poseOf = (name, i) => { const l = (poses[name] = poses[name] || []); return (l[i] = l[i] || { ...POSE0, op: away.has(name) ? 0 : 1 }); };
   const tfOf = (p) => `translate(${fm(p.dx + p.ax)}px, ${fm(p.dy + p.ay)}px) rotate(${fm(p.turn)}deg) scale(${fm(p.scale)}) translate(${fm(-p.ax)}px, ${fm(-p.ay)}px)`;
   const settle = (name, i) => {
     const c = copies[name][i], p = poseOf(name, i);
@@ -299,6 +300,7 @@ export function draw(ctx) {
     b.addEventListener('click', (e) => { if (moved) { e.stopImmediatePropagation(); moved = false; } }, true);
   }
 
+  for (const name of away) (copies[name] || []).forEach((_, i) => poseOf(name, i));
   for (const name of Object.keys(poses)) (poses[name] || []).forEach((_, i) => copies[name] && copies[name][i] && settle(name, i));
 
   // ---- verbs

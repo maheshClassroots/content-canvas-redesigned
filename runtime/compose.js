@@ -118,7 +118,8 @@ export function composeProblems(values = {}, { hues = [], path = '$.values' } = 
     if (names.has(pt.name)) add('compose-parts', `${path}.parts[${i}].name`, `part "${pt.name}" is named twice`, 'Give each part its own name.');
     names.add(pt.name);
     if (!KINDS.includes(pt.kind)) add('compose-parts', `${path}.parts[${i}].kind`, `"${pt.kind}" is not a part kind`, `Use one of: ${KINDS.join(', ')}.`);
-    for (const k of Object.keys(pt)) if (!['name', 'kind'].includes(k)) add('compose-parts', `${path}.parts[${i}].${k}`, `"${k}" is not a part field`, 'A part is { name, kind }; hue and look go on its shapes.');
+    for (const k of Object.keys(pt)) if (!['name', 'kind', 'hidden'].includes(k)) add('compose-parts', `${path}.parts[${i}].${k}`, `"${k}" is not a part field`, 'A part is { name, kind, hidden? }; hue and look go on its shapes.');
+    if (pt.hidden !== undefined && typeof pt.hidden !== 'boolean') add('compose-parts', `${path}.parts[${i}].hidden`, 'hidden is true or false', 'true keeps the part away until a timeline fades it in.');
   });
   const box = Array.isArray(values.box) ? values.box : [0, 0, 440, 280];
   const [bx, by, bw, bh] = box;
