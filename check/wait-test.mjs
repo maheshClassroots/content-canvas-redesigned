@@ -75,6 +75,12 @@ await d.goto(`${pathToFileURL(roti).href}?wait=host`); await d.waitForFunction((
 await d.click('#next'); await d.waitForFunction(() => !document.querySelector('#next').disabled); await d.click('#next'); await d.waitForFunction(() => board.verbs.live);
 await d.evaluate(() => board.takeOver()); await d.waitForTimeout(300);
 expect('the frame of a shown answer stands behind the parts', await d.evaluate(() => { const f = document.querySelector('[data-ccr-motion=frame][data-form=answer]'), p = document.querySelector('[data-comp=roti][data-part=piece]'); return !!f && !!p && !!(f.compareDocumentPosition(p) & 4); }), 'over them');
+// an answer that names a part nobody can tap is reported at once, never waited for
+const { render } = await import('./render.mjs');
+const pick = JSON.parse(fs.readFileSync(path.join(ROOT, 'check/examples/construction-mark-isosceles.json'), 'utf8'));
+for (const s of pick.steps) if (s.expect) s.expect.answer = { index: 9 };
+const lost = await Promise.race([render(pick, { key: 'lost', out: path.join(out, 'lost'), frames: ['988'], themes: ['light'], wrong: true, motion: true }), new Promise((r) => setTimeout(() => r(null), 20000))]);
+expect('an answer no part can give is an error, not a hang', !!lost && lost.errors.some((e) => e.check === 'check:answer-shape'), lost ? lost.errors.map((e) => e.check).join(', ') : 'it hung');
 await browser.close();
 console.log(bad ? `FAILED: ${bad}` : 'ok: replies and waiting');
 process.exit(bad ? 1 : 0);

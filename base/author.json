@@ -250,7 +250,7 @@
   "slots: flow one has v1 e1 c1; across and down add v2 to v4 with their e and c (across also relation); all have header and footer. flowSettings { \"explain\": \"beside\" } puts e1 next to v1 instead of under it: use it when the model needs the height.",
   "step: { id, by: \"app\", line, do: [acts] }",
   "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply?, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
-  "Wrong tries: every one counts, and the 4th shows the answer. A named answer gets its own reply; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
+  "Wrong tries: every new one counts, and the 4th shows the answer (the same one tapped again does not count; the wait still ends the board). A named answer gets its own reply; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
   "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
   "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
@@ -312,6 +312,12 @@
   "pad.keys": {
    "lines": [
     "Leave values.answer out on an ask: it holds the answer's length and check refuses it as a leak. blank names the slot it fills; a pad sits in the footer."
+   ]
+  },
+  "construction-mark.angle-arcs": {
+   "lines": [
+    "An angle is numbered by its corner's place in points, not by its place in arcs: an angle at points[4] is { part: angle, index: 4 }, in expect.answer and in targets. arcs is [[corner, how many arcs], ...]; tap: angle makes the corners tappable (only near the corner: have Max say so). Points far apart draw two separate angles, so arm lengths can differ.",
+    "attention boxes every arm here: use emphasis or highlight on one angle instead. set redraws and centres the figure again."
    ]
   }
  }

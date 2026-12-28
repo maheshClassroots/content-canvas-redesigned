@@ -17,6 +17,7 @@ import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const LOST = Symbol('an answer no part can give');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function args(argv) {
@@ -122,6 +123,10 @@ export async function render(spec, opts = {}) {
   // A tap that never reaches the runtime is an error; the step is then answered through code so the run goes on.
   async function giveRight(p, frame, theme, st) {
     const pt = await p.evaluate(() => window.ccr.pointFor());
+    if (pt && pt.missing !== undefined) {
+      record({ check: 'check:answer-shape', severity: 'error', path: 'steps.expect.answer', message: `the answer is ${pt.path} ${pt.missing}, but the parts a child can tap are ${pt.has.slice(0, 12).join(', ')}`, fix: 'Give the index of a drawn part; open(type.variant) says how its parts are numbered.' }, `${frame}/${theme}`);
+      throw LOST; // the step can never end: the rest of the run would wait for it
+    }
     if (pt && pt.none) record({ check: 'check:hit-reachable', severity: 'error', path: pt.path, message: `${pt.path} draws no hit area, so a child cannot tap the answer`, fix: 'Give the target a look that takes a press (surface kind "tappable" or "card"), or ask on a control.' }, `${frame}/${theme}`);
     else if (pt) {
       await p.mouse.click(pt.x, pt.y);
@@ -155,8 +160,9 @@ export async function render(spec, opts = {}) {
   }
 
   const restStates = {};
+  let lost = false;
   const fills = {}, kinds = {};
-  for (const theme of o.themes) {
+  try { for (const theme of o.themes) {
     for (const frame of o.frames) {
       const { p, ctx, bytes } = await page(frame, theme);
       const mnt = await p.evaluate(([s, f, t]) => window.ccr.mount(s, { frame: f, theme: t, reducedMotion: true }), [spec, frame, theme]);
@@ -193,11 +199,11 @@ export async function render(spec, opts = {}) {
       }
       await ctx.close();
     }
-  }
+  } } catch (e) { if (e !== LOST) throw e; lost = true; }
 
   // check:fill (L8): the tight box of the teaching content over the usable height, at the board's fullest step
   const layoutJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'base/layout.json'), 'utf8'));
-  for (const [at, list] of Object.entries(fills)) {
+  for (const [at, list] of Object.entries(lost ? {} : fills)) {
     const kind = kinds[at] || 'content';
     let [lo, hi] = ((layoutJson.kinds || {})[kind] || {}).fill || [0, 1];
     // a flat model (one line) cannot fill a tall room honestly: its own floor (base/layout.json kinds.<kind>.flat)
@@ -212,7 +218,7 @@ export async function render(spec, opts = {}) {
   }
 
   // check:reduced-motion: the same rest states with full motion
-  if (o.motion) {
+  if (o.motion && !lost) {
     const frame = o.frames[0], theme = o.themes[0];
     const { p, ctx } = await page(frame, theme);
     const mnt = await p.evaluate(([s, f, t]) => window.ccr.mount(s, { frame: f, theme: t, reducedMotion: false, pacing: 1 }), [spec, frame, theme]);

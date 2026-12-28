@@ -60,6 +60,9 @@ window.ccr = {
       .filter((e) => (!on.part || e.dataset.part === on.part) && (idx === null || Number(e.dataset.index) === idx));
     // a tap step on a component that draws no hit area at all: a child cannot give the answer (the surface tap trap)
     if (!board.el.querySelector(`[data-comp="${on.id}"] [data-ccr-hit], [data-comp="${on.id}"][data-ccr-hit]`)) return { none: true, path: on.id };
+    // the answer names a part by a number no drawn part has: nobody could ever give it
+    const has = [...new Set([...board.el.querySelectorAll(`[data-comp="${on.id}"] [data-ccr-hit][data-index]`)].filter((e) => !on.part || e.dataset.part === on.part).map((e) => Number(e.dataset.index)))];
+    if (idx !== null && has.length && !has.includes(idx)) return { missing: idx, has, path: `${on.id}.${on.part || 'part'}` };
     if (hits.length !== 1) return null;
     const el = hits[0], r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return null;
