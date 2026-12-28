@@ -11,7 +11,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'guide/img'); fs.mkdirSync(OUT, { recursive: true });
 const ALL = !!process.env.ALL;
 const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-const stale = (name, sources) => ALL || mtime(path.join(OUT, `${name}.png`)) < Math.max(...sources.map(mtime));
+// what every picture is painted with: a change here makes them all stale
+const PAINT = ['base/tokens.json', 'base/type.json', 'base/states.json', 'runtime/style.js'].map((f) => mtime(path.join(ROOT, f)));
+const stale = (name, sources) => ALL || mtime(path.join(OUT, `${name}.png`)) < Math.max(...PAINT, ...sources.map(mtime));
 
 const jobs = [];
 const add = (name, spec, themes, sources, end = false) => { for (const th of themes) if (stale(`${name}-${th}`, sources)) jobs.push({ name, spec, th, end }); };
