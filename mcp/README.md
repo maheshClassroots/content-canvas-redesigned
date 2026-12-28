@@ -10,7 +10,7 @@ CCR_ROOT=check/fixtures/lib node mcp/server.mjs   # serve another library (tests
 | Tool | In | Out |
 |---|---|---|
 | `find` | facets: model, visual, idea, info, tier, status, kind, band, q | ranked results: id, kind, tier, status, line, uri |
-| `route` | `{ need }` | `{ choice, why, skeleton, fill }` or `{ refused: { reason, ask } }` |
+| `route` | `{ need }` | `{ choice, why, skeleton, fill }` or `{ offer: { reason, ask, nearest: [{ id, purpose, useWhen, notFor, need }] } }` when nothing fits exactly, or `{ refused: { reason, ask } }` |
 | `schema` | `{ id, variant? }`: `fraction`, `fraction.bar` (or `fraction` + `bar`), `widget:question-and-answer` or `board` | JSON Schema, draft 2020-12 |
 | `check` | `{ spec, render }` | `{ ok, errors, warnings, board?, render? }`; with `render` the drawn checks run for real (every frame and theme, PNGs under `check/out/render/<key>-<hash>/`): a drawn error sets `ok: false`, and no Playwright is the error `check:render`, never a silent pass |
 | `bundle` | `{ specs, out }` | from `bundle/bundle.mjs`, or `{ error }` until it exists |

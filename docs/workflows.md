@@ -24,7 +24,7 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 |---|---|
 | `pointer` | the short list: widgets, components, layout grammar. Read first. |
 | `find` | search components and widgets by model, visual, idea, band; `{ chapter }` lists a kit |
-| `route need.json` | a need in; one choice and a board skeleton out, or a refusal with the reason |
+| `route need.json` | a need in; one choice and a board skeleton out; the nearest components when nothing fits exactly; or a refusal with the reason |
 | `schema <id>` | the holes of a widget, or the values of a component variant (`fraction.bar`) |
 | `design [stage]` | the decisions behind a board: plan, teach, words, layout, elements, states, colour, tutor. `design elements '<need>'` gives the few variants that could fit; `design elements tape` or `design layout D18` opens one; `--all` gives everything |
 | `check spec.json --render` | errors `{ check, path, message, fix }`; drawn at 988, 776 and phone, light and dark |
@@ -44,7 +44,8 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 1. **Say the intent** in the terms below: claim, intent, moment, what the learner does, model,
    numbers, band. Name a chapter code only if a kit should be used.
 2. **find** what exists; read `pointer` once per session.
-3. **route** the need. A refusal says why and what to ask; fix the need, do not work around it.
+3. **route** the need. An offer names the nearest components: route again with
+   the need of the one that can carry the claim. A refusal says why and what to ask; fix the need, do not work around it.
 4. **fill** the skeleton: holes or values from `schema`, the words, the steps.
 5. **check --render** until 0 errors. Every error carries its fix.
 6. **look** at the pictures in both themes and answer `rules --by-eye`.

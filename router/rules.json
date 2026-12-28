@@ -64,7 +64,11 @@
     {
       "id": "rule:numbers-bind",
       "builtin": "numbers-bind",
-      "why": "A candidate none of whose values come from the need's numbers is struck."
+      "writes": {
+        "working.lines": "lines",
+        "story.working": "lines"
+      },
+      "why": "A candidate none of whose values come from the need's numbers is struck. One under writes holds its numbers inside written lines, so when the need names it outright it stays, and route asks for the lines."
     },
     {
       "id": "rule:values-valid",
@@ -220,6 +224,44 @@
   "text": {
     "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. Phrases match whole words, case and hyphens ignored.",
     "facets": [
+      {
+        "id": "rule:text-lines-of-working",
+        "phrases": [
+          "keep change flip",
+          "lines of working",
+          "line of working",
+          "written working",
+          "step of the working",
+          "step on each row",
+          "step on each line",
+          "step per row",
+          "step per line",
+          "one change per line",
+          "step of the division",
+          "step of this division",
+          "step of a division",
+          "step of a fraction division",
+          "reciprocal",
+          "reciprocals",
+          "flip the divisor",
+          "flip the second fraction",
+          "flip the fraction",
+          "flip and multiply",
+          "invert and multiply",
+          "keep the dividend",
+          "show the steps",
+          "show each step",
+          "show the working",
+          "step by step working",
+          "cancel first",
+          "cancel before",
+          "by cancelling",
+          "cancel common factors"
+        ],
+        "need": {
+          "visual": "working.lines"
+        }
+      },
       {
         "id": "rule:text-hundred-grid",
         "phrases": [

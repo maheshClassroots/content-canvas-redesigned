@@ -48,7 +48,7 @@ Do this before any JSON. If a line is hard to fill, fix the storyboard first.
 | Look | Open every picture, light and dark, then `node bin/ccr.mjs rules --by-eye` | Every rule marked "You" is answered |
 | Package | `node bin/ccr.mjs bundle board.json --out applet.html` | It plays from start to end |
 
-Take the first of these that fits: a widget or chapter kit, then components, then `compose`. If `route` refuses, read its reason and change the need. Never force a poor fit.
+Take the first of these that fits: a widget or chapter kit, then components, then `compose`. If `route` offers the nearest components, take one only if it can carry the claim. If it refuses, read its reason and change the need. Never force a poor fit.
 
 ## 3. Teaching
 

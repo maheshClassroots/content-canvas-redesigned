@@ -70,7 +70,7 @@ export function textNeed(need, T = {}) {
       let used = false;
       for (const [k, v] of Object.entries(r.need || {})) if (need[k] === undefined && out[k] === undefined) { out[k] = v; used = true; }
       if (used) why.push(r.id);
-      if (out.model) break;
+      if (out.model || /\./.test(String(out.visual || ''))) break; // a model, or one variant by name: the rest would only narrow it wrongly
     }
   }
   if (need.asks === undefined) {
@@ -132,6 +132,14 @@ const passesWhen = (expr, scope) => (!expr ? true : refs(expr).some((n) => scope
 const passes = (expr, scope) => (refs(expr).some((n) => scope[n.split('.')[0]] === undefined) ? true : !!compile(expr)(scope));
 
 const matches = (cand, ids) => ids.some((x) => { const s = bare(x); return s === cand.type || s === `${cand.type}.${cand.variant}`; });
+
+/** The first named gate (a circle in sevenths, a number line for a fraction below grade 5) that rules a variant out for a need, or null. */
+export function ruledOut(type, variant, need, values, rules = {}) {
+  const scope = scopeOf(need, bandOf(need, rules));
+  const local = { ...scope, ...values };
+  return (rules.gates || []).find((g) => !g.builtin && matches({ type, variant }, g.on || []) && holds(g.when, scope)
+    && ((g.test && !passes(g.test, local)) || Object.entries(g.oneOf || {}).some(([k, ok]) => local[k] !== undefined && !ok.includes(local[k])))) || null;
+}
 
 function serves(card, variant, facet, value) {
   const inList = (s) => s && Array.isArray(s[facet]) && s[facet].map(bare).includes(value);
@@ -435,6 +443,9 @@ function routeComponents(need, lib, rules, band, scope, facets) {
         bad = !!(band && Array.isArray(bands) && !bands.includes(band));
       } else if (g.builtin === 'numbers-bind') {
         bad = ((isObj(need.numbers) && Object.keys(need.numbers).length > 0) || (Array.isArray(need.numbers) && need.numbers.length > 0)) && Object.keys(values).length === 0;
+        // numbers written inside its own lines have no value to bind to: named outright, it stays and the lines are the seat's to write
+        const id = `${c.type}.${c.variant}`, hole = (g.writes || {})[id];
+        if (bad && hole && bare(need.visual || '') === id) bad = false;
       } else if (g.builtin === 'values') {
         bad = !!valueProblems(c.card, c.variant, defs, values, lib);
       } else {
@@ -471,6 +482,9 @@ function routeComponents(need, lib, rules, band, scope, facets) {
   for (const s of struck) if (!why.includes(s.rule)) why.push(s.rule);
   if (layoutRule) why.push(layoutRule);
   const { spec, fill, answer } = boardSkeleton(need, band, choice, top.card, lib);
+  // left empty, never the card's sample lines: check refuses the board until they are written
+  const hole = ((rules.gates || []).find((g) => g.writes) || { writes: {} }).writes[`${top.type}.${top.variant}`];
+  if (hole && top.values[hole] === undefined) { spec.components[0].values[hole] = []; fill.unshift(`$.components[0].values.${hole}`); }
   const others = alive.slice(1, 4).map((c) => `${c.type}.${c.variant}`);
   return { choice, why, skeleton: spec, fill, ...(answer ? { answer } : {}), others, struck };
 }

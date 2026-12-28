@@ -777,7 +777,7 @@ async function composeTests() {
   const { handle } = await import('../mcp/server.mjs');
   const pr = await handle({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build-board', arguments: {} } });
   const txt = JSON.stringify(pr);
-  out.push(t('build-board prompt: compose only when route refuses, and a look review of the PNGs', /Compose only when route refuses/.test(txt) && /look review/.test(txt) && /both themes/.test(txt)));
+  out.push(t('build-board prompt: compose only when nothing route offers can carry the claim, and a look review of the PNGs', /Compose only when route answers with .{0,4}compose.{0,4} and none of the nearest it offers can carry the claim/.test(txt) && /look review/.test(txt) && /both themes/.test(txt)));
   // check:compose-apart's judgement
   const { apartProblem } = await import('./measure.js');
   const W = [255, 255, 255, 1], faint = [240, 240, 245, 1], ink = [40, 30, 90, 1], mid = [150, 150, 200, 1];
@@ -898,9 +898,59 @@ async function designTests() {
   out.push(t('ledgerFor finds the phase ledger beside a spec', lf && lf.ledger.groups.eaten.hue === 'orange'));
   const el = (await T.design('elements', { root: REPO, all: true })).variants;
   out.push(t('design elements: tap pill tappable, text pill read-only, surface by look, a model by its parts', el['pill.tap'].affordance === 'tappable' && el['pill.text'].affordance === 'read-only' && /^by-look/.test(el['surface.block'].affordance) && /^model-verb/.test(el['fraction.bar'].affordance) && !!el['option.set'].useWhen));
-  out.push(...await shortlistTests(T, RL));
+  out.push(...await shortlistTests(T, RL), ...await offerTests(T, RL));
   const badNotFor = Object.values(cards).flatMap((c) => (c.notFor || []).flatMap((n) => [...n.matchAll(/\(use ([a-z][a-z-]*(?:\.[a-z-]+)?)\)/g)].map((m) => m[1]).filter((x) => !resolves(x)).map((x) => `${bare(c.type)}: use ${x}`)));
   out.push(t('cards: every "use x" in notFor names a real component', badNotFor.length === 0, badNotFor.join('; ')));
+  return out;
+}
+
+// The offer: when nothing fits exactly, the route tool names the nearest components, each with a need that works.
+async function offerTests(T, L) {
+  const out = [];
+  const R = (need) => T.route(need, { root: REPO });
+  const ids = (r) => (r.offer ? r.offer.nearest.map((x) => x.id) : []);
+  const fd = await R({ idea: 'fraction-division' });
+  out.push(t('offer: fraction-division names a division and a fraction, and is not a choice', !fd.choice && !fd.refused && ids(fd).includes('working.division') && ids(fd).some((x) => /^fraction/.test(x)) && !!fd.offer.compose && fd.offer.ask === 'ask:component-for-fraction-division', JSON.stringify(ids(fd))));
+  out.push(t('offer: words nothing in the library uses are named', ((await R({ idea: 'percentage-discount' })).offer || {}).unknownWords.join() === 'discount'));
+  const seven = await R({ model: 'part-whole', visual: 'fraction.circle', numbers: ['3/7'], grade: 4 });
+  out.push(t('offer: a circle in sevenths offers the bar, never the circle, and says why', ids(seven).includes('fraction.bar') && !ids(seven).includes('fraction.circle') && seven.offer.struck.some((s) => s.rule === 'rule:circle-friendly-parts'), JSON.stringify(ids(seven))));
+  const g3 = await R({ model: 'part-whole', visual: 'number-line', grade: 3 });
+  out.push(t('offer: no number line for a fraction below grade 5', !!g3.offer && !ids(g3).some((x) => /^number-line\./.test(x)), JSON.stringify(ids(g3))));
+  const act = await R({ idea: 'fraction-division', asks: 'shade' });
+  out.push(t('offer: an act the component does not take is said and left out of its need', act.offer.nearest.every((x) => ('act' in x) !== ('asks' in x.need))));
+  for (const need of [{ foo: 1 }, {}, { model: 'nothing-here' }, { text: 'hello there' }, { model: 'shape-cuts', given: 'picture' }, { widget: 'question-and-answer', object: 'venn.overlap' }]) {
+    const r = await R(need);
+    out.push(t(`offer: still a refusal for ${JSON.stringify(need)}`, !!r.refused && !r.offer, JSON.stringify(r).slice(0, 160)));
+  }
+  // written working: the numbers sit inside its lines, so they never strike it when it is named
+  const L1 = '$.components[0].values.lines';
+  for (const need of [{ visual: 'working.lines', numbers: ['1/3', 2], grade: 7 }, { visual: 'working.lines', grade: 7 },
+    { text: 'divide a fraction by a whole number, keep change flip, one step on each row', numbers: ['1/3', 2], grade: 7, moment: 'model' },
+    { text: 'pick the second step of a fraction division from three options', numbers: ['1/4', 3], grade: 7, moment: 'check' }]) {
+    const r = await R(need);
+    out.push(t(`route: lines of working, its lines left to write, for ${JSON.stringify(need)}`, !!r.choice && r.choice.type === 'working' && r.choice.variant === 'lines' && r.fill[0] === L1 && r.skeleton.components[0].values.lines.length === 0, JSON.stringify(r).slice(0, 200)));
+  }
+  const empty = (await R({ visual: 'working.lines', numbers: ['1/3', 2] })).skeleton;
+  out.push(t('route: unwritten lines are refused by check, never drawn as the sample', validate(empty, L).some((e) => e.path === L1 && e.severity === 'error')));
+  const pic = await R({ text: 'shade a fraction of a bar', numbers: ['3/4'], grade: 4 });
+  out.push(t('route: a fraction to picture is still a picture', JSON.stringify(pic.choice || {}).includes('fraction') , JSON.stringify(pic.choice)));
+  out.push(t('offer: an idea written as a phrase leads with what the phrase names', ids(await R({ idea: 'keep change flip', numbers: ['1/3', 2] }))[0] === 'working.lines' && ids(await R({ idea: 'reciprocal' }))[0] === 'working.lines'));
+  const col = await R({ visual: 'working.column', numbers: ['347', '185'] });
+  out.push(t('offer: a named variant struck only for its numbers is offered back, with others', ids(col)[0] === 'working.column' && !!col.offer.nearest[0].numbers && ids(col).length > 1, JSON.stringify(ids(col))));
+  // ideas no card names, in the words of real boards: an offer's needs always route to the component it names
+  let boards = 0, there = 0;
+  const bad = [];
+  for (const f of fs.readdirSync(path.join(REPO, 'check', 'examples')).filter((x) => x.endsWith('.json'))) {
+    const s = readJSON(path.join(REPO, 'check', 'examples', f));
+    const main = (s.components || []).find((c) => (L.cards[bare(c.type)] || {}).tier === 'domain' && c.type !== 'classic');
+    if (!main || !s.claim || s.claim === 'A layout check.') continue;
+    const r = await R({ idea: s.claim.toLowerCase().replace(/[^a-z]+/g, '-'), band: s.band });
+    boards++;
+    if (ids(r).includes(`${bare(main.type)}.${bare(main.variant || Object.keys(L.cards[bare(main.type)].variants)[0])}`)) there++;
+    for (const x of (r.offer || { nearest: [] }).nearest) { const q = await R(x.need); if (!q.choice || `${q.choice.type}.${q.choice.variant}` !== x.id) bad.push(`${f}: ${x.id}`); }
+  }
+  out.push(t('offer: every need it gives chooses the component it names', !bad.length, bad.join('; ')));
+  out.push(t('offer: the model a board uses is among the four for at least 7 in 10', there / boards >= 0.7, `${there} of ${boards}`));
   return out;
 }
 

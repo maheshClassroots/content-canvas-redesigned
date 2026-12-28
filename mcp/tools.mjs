@@ -10,7 +10,7 @@ import { validate, paramDefs } from '../runtime/validate.js';
 import { tryExpand } from '../runtime/expand.js';
 import { isKit, home } from '../runtime/resolve.js';
 import { route as routeNeed } from '../router/route.js';
-import { shortlist } from './shortlist.mjs';
+import { shortlist, nearest } from './shortlist.mjs';
 
 // REPO holds package.json and spec/. ROOT is the library read (CCR_ROOT may point elsewhere, e.g. test fixtures).
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,7 +110,19 @@ export async function find(facets = {}, { root = ROOT } = {}) {
 
 export async function route(need, { root = ROOT } = {}) {
   const L = await load(root);
-  return { version: L.version, ...routeNeed(need, L) };
+  const r = routeNeed(need, L);
+  const near = r.refused && nearest(need, r.refused, L);
+  if (!near) return { version: L.version, ...r };
+  // nothing fits exactly: offer the nearest, never choose one for the seat
+  const { reason, ask, struck, fromText, compose } = r.refused;
+  const use = ((L.design || {}).use || {}).variants || {};
+  const list = near.list.map(({ id, ...x }) => {
+    const c = L.cards[id.slice(0, id.lastIndexOf('.'))];
+    return { id, purpose: c.variants[id.slice(id.lastIndexOf('.') + 1)].purpose, ...((use[id] || {}).useWhen ? { useWhen: use[id].useWhen } : {}), notFor: c.notFor, ...x };
+  });
+  return { version: L.version, offer: { reason, ask, nearest: list, ...(near.missed.length ? { unknownWords: near.missed } : {}),
+    how: 'Nothing fits exactly; these are the nearest by what they serve and say, best first. Read useWhen and notFor. If one can carry the claim, call route with its need. If none can, compose or raise the ask; never force a poor fit.',
+    ...(struck ? { struck } : {}), ...(fromText ? { fromText } : {}), ...(compose ? { compose } : {}) } };
 }
 
 // ---------- schema

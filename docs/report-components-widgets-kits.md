@@ -103,7 +103,7 @@ need ─► route
           ├─ a component serves it                                            ─► the component, after gates and defaults;
           │                                                                     fitting kits from other chapters listed in "kits"
           ├─ only a kit serves it                                             ─► that kit        (rule:kit-other-chapter)
-          └─ nothing serves it                                                ─► refused, with the compose way on
+          └─ nothing serves it                                                ─► the nearest components offered, with the compose way on
 ```
 
 - Tags: every component and every kit widget has `serves` (maths-model, visual-model, idea).
