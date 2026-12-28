@@ -574,7 +574,11 @@ export function validate(spec, lib = {}, opts = {}) {
       if (!isObj(l)) add('ladder-ends', `${p}.ladder`, 'a learner step needs a ladder so it can end', 'Add { "reply": "...", "show": "auto" }.');
       else {
         for (const k of Object.keys(l)) if (!LADDER.includes(k)) add('spec-shape', `${p}.ladder.${k}`, `"${k}" is not a ladder field`, `Use: ${LADDER.join(', ')}.`);
-        if (typeof saidOf(l.reply) !== 'string' || !saidOf(l.reply).trim()) add('ladder-ends', `${p}.ladder.reply`, 'the ladder needs a reply for the first not-yet', 'Write one short reply.');
+        // options with a reply for every wrong one leave nothing for the general reply to answer
+        const te = isObj(x) && x.on ? byId[typeof x.on === 'string' ? x.on : x.on.id] : null, opts = te && te.values && te.values.options;
+        const covered = l.reply === undefined && Array.isArray(opts) && Array.isArray(l.replies) && new Set(l.replies.map((r) => JSON.stringify(isObj(r) ? r.answer : null))).size >= opts.length - 1;
+        if (covered) { /* nothing left to say */ }
+        else if (typeof saidOf(l.reply) !== 'string' || !saidOf(l.reply).trim()) add('ladder-ends', `${p}.ladder.reply`, 'the ladder needs a reply for the first not-yet', 'Write one short reply.');
         else says(l.reply, `${p}.ladder.reply`);
         if (l.replies !== undefined) replies(l.replies, x, `${p}.ladder.replies`);
         if (l.hints !== undefined) {

@@ -71,7 +71,7 @@
    "h": "Words"
   },
   {
-   "say": "Max says it; the board prints only what must be seen while he speaks. Never print his line, or the question he asks, again.",
+   "say": "Max says it; the board prints only what must be seen while he speaks. Never print his line, or the question he asks, again; if the storyboard prints it, put a short phrase of it in the footer cue.",
    "from": [
     "plan.voice-and-board",
     "layout.stem-only-to-read"
@@ -120,7 +120,7 @@
    ]
   },
   {
-   "say": "Every wrong answer the storyboard has words for goes in ladder.replies; reply must be true of any other wrong answer. Hints give new help and never the answer; the ladder ends by showing it.",
+   "say": "Every wrong answer the storyboard has words for goes in ladder.replies; reply must be true of any other wrong answer; leave it out when every wrong option has its own. Hints give new help and never the answer; the ladder ends by showing it.",
    "from": [
     "states.reply-to-that-answer",
     "state.ladder"
@@ -248,7 +248,7 @@
   "{ ccr: 1, key, band: early (K-2) | middle (3-5) | upper (6-8) | senior (9-10), frame, flow, moment: introduce | model | try | check, claim, header?: { title | statement | caption }, footer?: { cue }, components: [...], steps: [...] }",
   "component: { id, slot, type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }",
   "step: { id, by: \"app\", line, do: [acts] }",
-  "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
+  "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply?, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
   "Wrong tries: a named answer gets its own reply at any try; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
   "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",

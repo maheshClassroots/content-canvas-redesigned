@@ -35,7 +35,7 @@ Resources: `canvas://pointer`, `canvas://card/<type>`, `canvas://widget/<id>`, `
 - A variant's `params` is a list of names, or an object of per-variant overrides (`{ "denominator": { "max": 12 } }`).
 - A variant may give `counts: { part: "<expr>" }` so `index` can be range-checked statically; `where` is only checked for shape (matching is a render check).
 - A string param with `"maths": true` (and every `maths-text` value) is checked as maths text; other text as prose.
-- `check:ladder-ends`: a learner step needs `ladder.reply`; at most 2 hints; `show` defaults to `"auto"`, which needs `expect.answer`.
+- `check:ladder-ends`: a learner step needs `ladder.reply`, unless every wrong option has its own entry in `replies`; at most 2 hints; `show` defaults to `"auto"`, which needs `expect.answer`.
 - `check:claim`: one sentence means no `.`, `!` or `?` followed by a space before the end.
 - `check:focus-one`: a board with one component needs no `focus`; with more, exactly one.
 - `check:gold-one`: counted per phase (`do`, `right.do`, `ladder.show`). Gold acts are `state: attention` and moves flagged `gold: true` (or `attention: true`) in `moves.json`; if none is flagged, `highlight`, `ring`, `flash` (D13). Gold on the step's judged component, or a component hue of `gold`, is an error.

@@ -877,7 +877,10 @@ async function ladderTests() {
   const lib = await loadLib(REPO), spec = readJSON(path.join(REPO, 'check/examples/replies-and-waiting.json'));
   const ask = (f) => { const s = JSON.parse(JSON.stringify(spec)); f(s.steps[1]); return validate(s, lib).filter((e) => e.severity !== 'warn').map((e) => e.check); };
   out.push(t('replies: the example passes', !ask(() => {}).length, ask(() => {}).join(', ')));
+  const whole = (s) => { delete s.ladder.reply; const n = spec.components.find((c) => c.id === s.expect.on.id).values.options.length; s.ladder.replies = [...Array(n).keys()].filter((i) => i !== s.expect.answer.index).map((index) => ({ answer: { index }, line: `Look at line ${index + 1} again.` })); };
+  out.push(t('replies: no general reply is needed when every wrong option has its own', !ask(whole).length, ask(whole).join(', ')));
   for (const [name, f, want] of [
+    ['no general reply while a wrong option has no words of its own', (s) => { delete s.ladder.reply; s.ladder.replies = s.ladder.replies.slice(0, 1); }, 'check:ladder-ends'],
     ['a reply for the right answer is refused', (s) => { s.ladder.replies[0].answer = { index: 0 }; }, 'check:spec-shape'],
     ['a reply for an option that is not there is refused', (s) => { s.ladder.replies[0].answer = { index: 7 }; }, 'check:answer-shape'],
     ['a reply that changes the board is refused', (s) => { s.ladder.replies[0].do = [{ move: 'exit', target: { id: 'work' } }]; }, 'check:reply-points'],
