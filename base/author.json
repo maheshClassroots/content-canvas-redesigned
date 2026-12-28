@@ -249,6 +249,7 @@
   "component: { id, slot, type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }",
   "step: { id, by: \"app\", line, do: [acts] }",
   "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
+  "Wrong tries: a named answer gets its own reply at any try; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
   "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
   "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
@@ -288,6 +289,18 @@
     "The learner acts on a named part: tap or pick { on: { id, part } }, or drag it (values.drag) onto another part (verb place). Compute points from the real lengths, so the picture is true to size."
    ],
    "example": "check/examples/compose-cut-and-slide.json"
+  },
+  "number-line.wide": {
+   "lines": [
+    "A hop, or the learner's tap, moves the first point. To keep the start marked, write it twice: points [2, 2]. denominator 0 is whole numbers only.",
+    "Name a tick: { move: annotate, target: { id, part: tick, index }, args: { form: note, text, side: over } }."
+   ]
+  },
+  "number-line.point": {
+   "lines": [
+    "A hop, or the learner's tap, moves the first point. To keep the start marked, write it twice: points [2, 2]. denominator 0 is whole numbers only.",
+    "Name a tick: { move: annotate, target: { id, part: tick, index }, args: { form: note, text, side: over } }."
+   ]
   }
  }
 }

@@ -329,6 +329,19 @@ export class Board {
     return Promise.all(anims);
   }
 
+  /** The ink a move placed on parts (annotate): when the part moves, its note moves with it. */
+  notes() {
+    const at = (el) => { const r = el.getBoundingClientRect(), b = this.el.getBoundingClientRect(), s = this.scale || 1; return [(r.left + r.width / 2 - b.left) / s, (r.top + r.height / 2 - b.top) / s]; };
+    return [...this.el.querySelectorAll('[data-ccr-motion="annotate"]')].map((n) => ({ n, on: [].concat(n._for)[0] })).filter((x) => x.on && x.on.isConnected).map(({ n, on }) => {
+      const was = at(on);
+      return { follow: () => {
+        if (!on.isConnected) return;
+        const now = at(on), d = (n._moved = [(n._moved || [0, 0])[0] + now[0] - was[0], (n._moved || [0, 0])[1] + now[1] - was[1]]);
+        n.style.translate = `${d[0].toFixed(1)}px ${d[1].toFixed(1)}px`;
+      } };
+    });
+  }
+
   /** Re-solve; when the boxes change, glide there (and refit the models whose box changed). */
   async relayout(plus = []) {
     for (const k of plus) if (this.recOf(k) && this.recOf(k).el.hasAttribute('data-ccr-out')) this.pending.add(k);
@@ -336,8 +349,10 @@ export class Board {
     const same = this.layout && Object.keys(res.boxes).length === Object.keys(this.layout.boxes).length
       && Object.entries(res.boxes).every(([k, b]) => { const o = this.layout.boxes[k]; return o && o.every((v, i) => Math.abs(v - b[i]) < 0.5); });
     if (same) return;
+    const notes = this.notes();
     await this.applyLayout(res);
     for (const rec of this.comps.values()) this.fitComp(rec);
+    for (const n of notes) n.follow();
   }
 
   /** relayout act: { id, to } moves a component to another slot; { frame, flow, frameSettings, flowSettings } re-frames. */

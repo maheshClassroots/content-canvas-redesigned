@@ -68,6 +68,13 @@ await tick(c, 90000);
 expect('?wait=host leaves the clock to the host', (await c.evaluate(() => ev.length)) === 1 || (await c.evaluate(() => ev.every((e) => e[0] === 'ask'))), await c.evaluate(() => ev));
 await c.evaluate(() => { board.remind(); }); await tick(c, 3000);
 expect('the host can call the reminder', /becomes times/.test(await line(c)), await line(c));
+// the answer shown on a shaded figure is seen: its frame stands behind the parts, not over them
+const roti = path.join(out, 'roti.html'); fs.writeFileSync(roti, (await bundle([JSON.parse(fs.readFileSync(path.join(ROOT, 'check/examples/fraction-roti.json'), 'utf8'))], {})).html);
+const d = await browser.newPage({ viewport: { width: 988, height: 720 }, reducedMotion: 'reduce' });
+await d.goto(`${pathToFileURL(roti).href}?wait=host`); await d.waitForFunction(() => window.ccr);
+await d.click('#next'); await d.waitForFunction(() => !document.querySelector('#next').disabled); await d.click('#next'); await d.waitForFunction(() => board.verbs.live);
+await d.evaluate(() => board.takeOver()); await d.waitForTimeout(300);
+expect('the frame of a shown answer stands behind the parts', await d.evaluate(() => { const f = document.querySelector('[data-ccr-motion=frame][data-form=answer]'), p = document.querySelector('[data-comp=roti][data-part=piece]'); return !!f && !!p && !!(f.compareDocumentPosition(p) & 4); }), 'over them');
 await browser.close();
 console.log(bad ? `FAILED: ${bad}` : 'ok: replies and waiting');
 process.exit(bad ? 1 : 0);

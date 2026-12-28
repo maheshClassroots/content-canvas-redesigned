@@ -380,6 +380,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
   for (const m of code.matchAll(/J\.by\.([\w$]+)|J\.by\[['"]([\w-]+)['"]\]|\bspec\(\s*['"]([\w-]+)['"]|\bmove:\s*['"]([\w-]+)['"]/g)) kept.moves.add(m[1] || m[2] || m[3] || m[4]);
   const moves = unprose({ ...movesJson, moves: (movesJson.moves || []).filter((m) => kept.moves.has(bare(m.id))) });
   delete moves.rules;
+  for (const m of moves.moves) { delete m.rules; delete m.endState; } // the author's side of a move: nothing on the page reads it
   // layout: the grammar's numbers the solver reads (frames, flows, kinds and presets stay behind: the specs are new form)
   const { frames: _fr, flows: _fl, zones: _zo, kinds: _ki, words: _wo, context: _co, heights: _he, presets: _pr, ...layout } = unprose(base.layout || {});
   for (const b of boards) kept.frames.add(`${b.frame || 'stack'}/${b.flow || 'one'}`);

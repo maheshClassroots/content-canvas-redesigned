@@ -244,6 +244,20 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     }
   }
 
+  // --- check:no-overlap: a note placed by annotate covers no other words
+  for (const n of root.querySelectorAll('div[data-ccr-motion="annotate"]')) {
+    const s = n.textContent.trim();
+    if (!s || getComputedStyle(n).opacity === '0') continue;
+    const a = n.getBoundingClientRect(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let q = w.nextNode(); q; q = w.nextNode()) {
+      if (!q.textContent.trim() || n.contains(q) || isOut(q.parentElement) || q.parentElement.closest('.ccr-sr,[aria-hidden="true"][hidden]')) continue;
+      const g = document.createRange(); g.selectNodeContents(q); const b = g.getBoundingClientRect();
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) {
+        add('no-overlap', 'note', `the note "${s.slice(0, 24)}" covers "${q.textContent.trim().slice(0, 24)}"`, 'Give the note another side: over, beside, before or below.'); break;
+      }
+    }
+  }
+
   // --- check:contrast-graphic: sample pairs read from the screenshot
   const dec = new Set(decorative.map((c) => c.toLowerCase()));
   for (const el of root.querySelectorAll('[data-cc-kind="control"],[data-cc-kind="surface"],.ccr-mark,.ccr-ring')) {

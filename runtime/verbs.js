@@ -263,6 +263,9 @@ export class Verbs {
     if (r.text) b.emit('line', { id: step.id, text: notate(r.text, { maths: false }), kind: r.rung });
     if (r.do && r.do.length) await this.point(live, r.do);
     if (r.rung === 'show') {
+      // the answer is shown with words: the storyboard's take-over line, when it has one
+      const line = (step.wait || {}).takeover;
+      if (line && !r.text) b.emit('line', { id: step.id, text: notate(line, { maths: false }), kind: 'takeover' });
       await this.show(live, rec);
       await this.solved(live);
       this.finish(live);

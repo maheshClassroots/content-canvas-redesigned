@@ -33,7 +33,7 @@
       "ladder": { "reply": "Tap one of the four parts.", "show": "auto" },
       "right": {
         "line": "One of four equal parts: one quarter.",
-        "do": [{ "text": { "slot": "e1", "caption": "1 of 4 equal parts" } }]
+        "do": [{ "text": { "slot": "footer", "caption": "1 of 4 equal parts" } }]
       }
     }
   ]

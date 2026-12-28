@@ -262,7 +262,9 @@ M.frame = {
     else {
       if (n && kind === 'focus') n.remove();
       n = mk(svg ? 'rect' : 'div', '', { 'data-ccr-motion': 'frame', 'data-form': kind }, svg);
-      svg ? t[0].parentNode.insertBefore(n, t.find((el) => !t.some((o) => o !== el && o.compareDocumentPosition(el) & 2)) || t[0]) : lay(r).u.append(n);
+      // in a figure it goes behind everything it surrounds: a whole's outline is drawn after its parts
+      const inside = (el) => { if (t.includes(el)) return true; if (!el.getBBox) return false; const b = el.getBBox(); return b.width + b.height > 0 && b.x >= g[0] && b.y >= g[1] && b.x + b.width <= g[0] + g[2] && b.y + b.height <= g[1] + g[3]; };
+      svg ? t[0].parentNode.insertBefore(n, [...t[0].parentNode.children].find(inside)) : lay(r).u.append(n);
     }
     const F = J.T.frame, fill = pt(r, kind === 'answer' ? 'action-tint' : 'frame-tint'), ed = kind === 'answer' ? pt(r, 'action-edge') : '';
     n._for = t.slice();
@@ -330,7 +332,7 @@ const marks = (t, a, r) => memo(r, 'marks', () => {
   const line = (x1, y1, x2, y2, css) => s.appendChild(tag(mk('line', css, { x1: fm(x1), y1: fm(y1), x2: fm(x2), y2: fm(y2) }, 1)));
   if (f === 'note' || (f === 'brace' && a.text != null)) {
     const g = f === 'brace' ? 26 : 8, P = { over: [u.x + u.w / 2, u.y - g, '-50%,-100%'], beside: [u.x + u.w + g, u.y + u.h / 2, '0,-50%'], before: [u.x - g, u.y + u.h / 2, '-100%,-50%'], inside: [u.x + u.w / 2, u.y + u.h / 2, '-50%,-50%'] }[a.side] || [u.x + u.w / 2, u.y + u.h + g, '-50%,0'];
-    lay(r).o.appendChild(tag(mk('div', `position:absolute;left:${fm(P[0])}px;top:${fm(P[1])}px;transform:translate(${P[2]});white-space:nowrap;color:${pt(r, a.role === 'verdict' ? 'ink' : 'body')};font:600 18px/1.2 var(--ccr-font,system-ui,sans-serif)`))).textContent = a.text ?? '';
+    lay(r).o.appendChild(tag(mk('div', `position:absolute;left:${fm(P[0])}px;top:${fm(P[1])}px;transform:translate(${P[2]});white-space:nowrap;color:${pt(r, a.role === 'verdict' ? 'ink' : 'body')};font:var(--ccr-weight-label) var(--ccr-type-label)/var(--ccr-line-label) var(--ccr-font,system-ui,sans-serif)`))).textContent = a.text ?? '';
   }
   if (f === 'brace') { const d = a.side === 'over' ? -1 : 1, y = d < 0 ? u.y - 6 : u.y + u.h + 6, h = 5, xm = u.x + u.w / 2; s.appendChild(tag(mk('path', st(pt(r, 'body')), { d: `M${fm(u.x)} ${fm(y)}q0 ${d * h} ${h} ${d * h}H${fm(xm - h)}q${h} 0 ${h} ${d * h}q0 ${-d * h} ${h} ${-d * h}H${fm(u.x + u.w - h)}q${h} 0 ${h} ${-d * h}` }, 1))); }
   if (f === 'outline') s.appendChild(tag(mk('rect', a.kind === 'reference' ? st(m, 2, 'stroke-dasharray:6 4') : st(pt(r, 'action-edge'), 3), { x: fm(u.x - 6), y: fm(u.y - 6), width: fm(u.w + 12), height: fm(u.h + 12), rx: 10 }, 1)));
