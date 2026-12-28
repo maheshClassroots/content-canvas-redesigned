@@ -17,7 +17,9 @@
     "later": { "means": "app steps after the judging that build (more) evidence beside the judged card, each { id, line, do }; needed when evidence is []", "kind": "list", "min": 1, "max": 6, "optional": true },
     "lines": { "means": "what the tutor says", "kind": "object", "keys": ["claim", "judge", "right"] },
     "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
-    "hints": { "means": "up to two hints; then the right verdict is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+    "hints": { "means": "up to two hints; then the right verdict is shown", "kind": "list", "of": "string", "max": 2, "optional": true },
+    "replies": { "means": "own words per wrong answer: { answer (options: { index: 1 }), line, do (acts that only point) }", "kind": "list", "max": 4, "optional": true },
+    "wait": { "means": "said while nobody answers: { every (seconds), pulse (first only point), reminders, takeover }", "kind": "object", "keys": ["every", "pulse", "reminders", "takeover"], "optional": true }
   },
   "atLeastOne": [ { "holes": ["evidence", "later"], "means": "the evidence is built before the judging (evidence), after it (later), or both" } ],
   "template": {
@@ -35,7 +37,7 @@
       { "$each": "evidence", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } },
       { "id": "judge", "by": "learner", "line": { "$hole": "lines.judge" },
         "expect": { "verb": "choose", "on": { "id": "verdicts", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
-        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
         "right": { "line": { "$hole": "lines.right" }, "do": [ { "state": { "$hole": "verdict" }, "target": { "id": "claim" } } ] } },
       { "$each": "later", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": { "$item": "do" } }
     ]

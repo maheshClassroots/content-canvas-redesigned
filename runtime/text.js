@@ -32,6 +32,30 @@ function applies(rule, s, maths) {
   return !rule.when || rule.when(s, maths);
 }
 
+// Stacked fractions: "3/4", and an expression over an expression when each side longer than a number is in brackets:
+// "(1 × 1)/(4 × 3)", "(2 × 6)/3". A "?" may stand on either side ("?/12"). The brackets are not drawn.
+const SIDE = '\\d+(?:~\\d*)?|\\?|\\([^()]+\\)';
+const STACK = new RegExp(`(^|[^\\w/.)])(${SIDE})/(${SIDE})(?![\\w/(]|\\.\\d)`, 'g');
+const open = (s) => s.replace(/^\(|\)$/g, '');
+/** stacks(str) -> the string in pieces: "words" | { top, bottom } */
+export function stacks(str) {
+  const s = String(str ?? ''), out = [];
+  let at = 0, m;
+  STACK.lastIndex = 0;
+  while ((m = STACK.exec(s))) {
+    const start = m.index + m[1].length;
+    if (start > at) out.push(s.slice(at, start));
+    out.push({ top: open(m[2]), bottom: open(m[3]) });
+    at = STACK.lastIndex = m.index + m[0].length;
+  }
+  if (at < s.length) out.push(s.slice(at));
+  return out;
+}
+
+/** readMaths(node) -> what a drawn node says, a stacked fraction written back as "a/b" */
+const side = (n) => { const s = n.textContent.trim(); return /^\d+$/.test(s) ? s : `(${s})`; };
+export const readMaths = (n) => [...n.childNodes].map((k) => (k.nodeType === 3 ? k.textContent : k.classList && k.classList.contains('ccr-frac') ? `${side(k.children[0])}/${side(k.children[2])}` : readMaths(k))).join('').trim();
+
 /** notate(str, { maths }) -> the string with real notation. */
 export function notate(str, { maths = true } = {}) {
   if (typeof str !== 'string') return str;

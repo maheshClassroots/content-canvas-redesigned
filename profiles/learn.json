@@ -33,6 +33,7 @@
       "sound": "sound:hint"
     },
     "idle": "host",
+    "wait": { "every": 12, "why": "the pace a host uses when a step gives reminders but no every: a turn each 12 seconds, then the take-over" },
     "why": "M4, U2: idle prompts and their timings belong to the host"
   },
   "wrong": { "move": "shake", "form": "until-hold", "mark": "badge", "why": "a stage object's wrong mark wiggles until the hold ends" },

@@ -1,6 +1,6 @@
 # mcp - the Canvas tools for seats
 
-`server.mjs` is a dependency-free MCP server over stdio (JSON-RPC 2.0, one JSON message per line, protocol `2025-06-18`). `tools.mjs` holds the five tools; `bin/ccr.mjs` uses the same functions.
+`server.mjs` is a dependency-free MCP server over stdio (JSON-RPC 2.0, one JSON message per line, protocol `2025-06-18`). `tools.mjs` holds the tools, `author.mjs` the two plain-text reads; `bin/ccr.mjs` uses the same functions.
 
 ```
 node mcp/server.mjs            # or: node bin/ccr.mjs mcp
@@ -9,6 +9,8 @@ CCR_ROOT=check/fixtures/lib node mcp/server.mjs   # serve another library (tests
 
 | Tool | In | Out |
 |---|---|---|
+| `start` | nothing | the author's guide as plain text: steps, rules, board shape, moves, the menu (under 26 KB; generated from `base/author.json` and the cards) |
+| `open` | `{ ids: [..] }`: `fraction.bar`, `next-step` | plain text for each: purpose, values or holes, parts, verbs, an example that passes |
 | `find` | facets: model, visual, idea, info, tier, status, kind, band, q | ranked results: id, kind, tier, status, line, uri |
 | `route` | `{ need }` | `{ choice, why, skeleton, fill }` or `{ offer: { reason, ask, nearest: [{ id, purpose, useWhen, notFor, need }] } }` when nothing fits exactly, or `{ refused: { reason, ask } }` |
 | `schema` | `{ id, variant? }`: `fraction`, `fraction.bar` (or `fraction` + `bar`), `widget:question-and-answer` or `board` | JSON Schema, draft 2020-12 |

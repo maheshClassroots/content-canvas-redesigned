@@ -338,6 +338,8 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
     const id = alias[o.move] || alias[bare(o.move)];
     if (id) specMoves.add(id); else unknownMoves.add(o.move);
   });
+  // a waiting reminder points with the system's hand (verbs.remind)
+  if (boards.some((b) => (b.steps || []).some((st) => st && st.wait))) specMoves.add(alias.point);
 
   // --- the module graph
   const coreSrc = fs.readFileSync(path.join(root, 'runtime/moves.js'), 'utf8');

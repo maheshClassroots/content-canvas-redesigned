@@ -101,7 +101,9 @@ Everything else keeps its current look. Only the tap pill, chips and the seconda
 | N2 | **Spoken lines are written as they are heard.** `check:spoken-words` warns on notation in a line, reply, hint or right line. |
 | N3 | **Hyphens only in learner copy.** `check:hyphens-only` warns on a long dash. |
 | N4 | **Ask on a settled board.** `check:ask-settled` warns when a choice, tap, pick or count is followed straight away by another ask. |
-| N5 | **The tutor stage is a plan, not a feature.** Its 13 rules, and the reply to each wrong answer, are marked pending until the runtime does them. An applet never claims them. Idle prompts still belong to the host (M4). |
+| N5 | **The tutor stage is a plan, not a feature.** Its 13 rules are marked pending until the runtime does them (the reply to each wrong answer is done, ruling N6). An applet never claims them. Idle prompts still belong to the host (M4). |
+| N6 | **A question carries all its words** (28 Dec 2026, authority given by the human). `ladder.replies` holds a reply per wrong answer; `wait` holds the reminders and the take-over line. M4 stands: the host keeps the time and calls `remind()` and `takeOver()`; the bundled page is that host when nothing else is (`?wait=host` turns its clock off). What a reply or reminder points with leaves when the question is solved. Five learning rules join N1 (`applet-design-12`, `-17`, `-22`, `applet-play-25`, `shape-arc-01`). |
+| N7 | **Authors read `start` once, then `open`.** The guide and the opened entries are generated from the data the checks read; a test holds the guide under 26 KB and makes every design decision a board can obey answer to a line of it. `design`, `rules`, `schema` and `route` stay for the why and for tools. A phrase that names only a topic never chooses a model: `route` offers instead. |
 
 ## Chapter kits (22 Dec 2026, the human)
 

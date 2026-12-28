@@ -1,0 +1,46 @@
+{
+  "widget": "next-step", "tier": "widget", "status": "core",
+  "purpose": "Lines of working with one step missing: the learner picks it from option cards, it travels into the ?, and Max may work on down the lines.",
+  "notFor": ["a question about a picture (use question-and-answer)", "column arithmetic (use column-sum)", "a claim someone makes, judged (use claim-and-judge)"],
+  "aliases": ["widget:next-step"],
+  "holes": {
+    "title": { "means": "a short header over the working", "kind": "string", "maxLength": 60, "optional": true },
+    "claim": { "means": "the one sentence the board is about", "kind": "string", "maxLength": 200 },
+    "working": { "means": "one line per change, one ? where the answer goes. Fractions stack: 1/4, (1 × 1)/(4 × 3), ?/12. 8~4 cancels 8 to 4. [t|word] writes a word under a term: [1/4|Keep] [÷|Change] [3/1|Flip]. Lines under the ? wait for then", "kind": "list", "of": "string", "min": 1, "max": 6 },
+    "shown": { "means": "how many lines are there at the start (as many as reach the ?)", "kind": "integer", "min": 1, "max": 6 },
+    "size": { "means": "figure for up to 3 lines (the working is what the board is about); numeral for more", "kind": "enum", "values": ["figure", "numeral"] },
+    "look": { "means": "acts on the working while the tutor says lines.look, such as emphasis on a token; empty: it is just shown", "kind": "list", "max": 6, "optional": true },
+    "options": { "means": "2 to 4 option cards in the same form, unlettered; the right one is written into the ? as it stands", "kind": "list", "of": "string", "min": 2, "max": 4 },
+    "right": { "means": "the index of the right option, from 0", "kind": "integer", "min": 0, "max": 3 },
+    "lines": { "means": "what the tutor says", "kind": "object", "keys": ["look", "ask", "right"] },
+    "reply": { "means": "said after a wrong try that has no words of its own", "kind": "string", "maxLength": 160 },
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs", "kind": "list", "of": "string", "max": 2, "optional": true },
+    "replies": { "means": "own words per wrong answer: { answer (options: { index: 1 }), line, do (acts that only point) }", "kind": "list", "max": 4, "optional": true },
+    "wait": { "means": "said while nobody answers: { every (seconds), pulse (first only point), reminders, takeover }", "kind": "object", "keys": ["every", "pulse", "reminders", "takeover"], "optional": true },
+    "then": { "means": "the tutor works on: { id, line } per further line of the working, in order", "kind": "list", "max": 5, "optional": true }
+  },
+  "template": {
+    "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
+    "claim": { "$hole": "claim" },
+    "header": { "$if": "title", "caption": { "$hole": "title" } },
+    "components": [
+      { "id": "work", "slot": "v1", "type": "working", "variant": "lines", "role": "explanation", "focus": true,
+        "values": { "lines": { "$hole": "working" }, "done": { "$hole": "shown" }, "size": { "$hole": "size" } } },
+      { "id": "answers", "slot": "footer", "type": "option", "variant": "set", "role": "instruction", "values": { "options": { "$hole": "options" } } }
+    ],
+    "steps": [
+      { "id": "look", "by": "app", "line": { "$hole": "lines.look" }, "do": { "$hole": "look" } },
+      { "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
+        "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
+        "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
+        "right": { "line": { "$hole": "lines.right" }, "do": [
+          { "move": "carry", "target": { "id": "answers", "part": "label", "index": { "$hole": "right" } }, "args": { "to": { "id": "work", "part": "blank" }, "form": "fill" } },
+          { "move": "exit", "target": { "id": "answers" } }
+        ] } },
+      { "$each": "then", "id": { "$item": "id" }, "by": "app", "line": { "$item": "line" }, "do": [ { "move": "next", "target": { "id": "work" } } ] }
+    ]
+  },
+  "events": ["event:act", "event:judged", "event:rung"],
+  "rules": ["check:gold-one", "check:ladder-ends", "check:expect-present", "check:hole"],
+  "fixed": ["the slots and their sizes", "options unlettered, no badge, no panel, no Check", "the ? shown until the right answer", "on right the option's own drawing travels into the ?, and the cards leave"]
+}

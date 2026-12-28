@@ -10,7 +10,7 @@
 // A verb may return { pending: true, value } for an entry still being built (one tap of several):
 // nothing is judged and the ladder does not move.
 
-import { createLadder } from './ladder.js';
+import { createLadder, said } from './ladder.js';
 import { notate } from './text.js';
 import { bare, isObj, CHECK, answerEntry, matchAnswer } from './resolve.js';
 
@@ -35,8 +35,101 @@ export class Verbs {
     return new Promise((resolve) => {
       this.live = { step, ladder, resolve, busy: Promise.resolve() };
       this.arm(rec);
-      this.board.emit('ask', { id: step.id, verb: (step.expect || {}).verb, on: (step.expect || {}).on });
+      const w = step.wait;
+      this.board.emit('ask', { id: step.id, verb: (step.expect || {}).verb, on: (step.expect || {}).on,
+        // what the board has to say while nobody answers; the host owns the clock (M4) and calls remind() and takeOver()
+        ...(w ? { wait: { every: w.every || (((this.board.opts.profile || {}).cue || {}).wait || {}).every || 12, pulse: !!w.pulse, reminders: (w.reminders || []).length, takeover: !!w.takeover } } : {}) });
     });
+  }
+
+  /**
+   * The learner has not answered: the next waiting reminder of the open step ({ pulse: true }: only point, say nothing).
+   * Costs no try. Returns { index } or null when none is left. The host decides when (ruling M4).
+   */
+  async remind({ pulse = false } = {}) {
+    const live = this.live, b = this.board;
+    if (!live || live.ladder.done) return null;
+    const list = ((live.step.wait || {}).reminders) || [];
+    const at = live.reminded || 0;
+    if (!pulse && at >= list.length) return null;
+    const run = live.busy.then(async () => {
+      if (live.ladder.done) return;
+      if (!pulse) {
+        live.reminded = at + 1;
+        const r = said(list[at]);
+        b.emit('remind', { id: live.step.id, index: at });
+        b.emit('line', { id: live.step.id, text: notate(r.text, { maths: false }), kind: 'reminder' });
+        await this.point(live, r.do);
+      }
+      if (!pulse && said(list[at]).do.length) return; // the reminder pointed at something of its own
+      // the hand visits everything that takes the act once, in turn, and rests on none (never on one option, M4 and 12)
+      const id = this.askedId(live.step), part = isObj(live.step.expect.on) ? live.step.expect.on.part : undefined;
+      const hits = b.parts.all(id).filter((p) => p.hit && (part === undefined || p.name === bare(part)));
+      const name = hits[0] && hits[0].name;
+      const many = hits.filter((p) => p.name === name).map((p) => p.index);
+      await b.runAct({ move: 'point', target: many.length && many.length <= 6 ? { id, part: name, index: many } : { id }, args: { form: 'sweep' } });
+    });
+    // a pointer that cannot play never stops the reminders
+    live.busy = run.catch((e) => { b.fail('check:runtime', `a waiting reminder could not point: ${e.message}`); });
+    await live.busy;
+    return { index: pulse ? null : at };
+  }
+
+  /** The tutor takes over: says the step's takeover line and shows the answer, as the last rung does. The step ends. */
+  async takeOver() {
+    const live = this.live, b = this.board;
+    if (!live || live.ladder.done) return null;
+    live.ladder.close();
+    const run = live.busy.then(async () => {
+      if (b.checkMode && live.held) { live.held = null; b.setState(CHECK, 'disabled'); }
+      const line = (live.step.wait || {}).takeover;
+      b.emit('takeover', { id: live.step.id });
+      if (line) b.emit('line', { id: live.step.id, text: notate(line, { maths: false }), kind: 'takeover' });
+      await this.show(live, b.comps.get(this.askedId(live.step)));
+      await this.solved(live);
+      this.finish(live);
+    });
+    live.busy = run.catch(() => {});
+    await run;
+    return { result: 'shown' };
+  }
+
+  askedId(step) { const on = step.expect.on; return typeof on === 'string' ? on : on.id; }
+
+  /** Acts that point while the question is open (a reply, a hint, a reminder). They are undone when the question closes. */
+  async point(live, list) {
+    if (!list || !list.length) return;
+    const b = this.board;
+    const undo = (live.undo ||= []);
+    const note = (a) => {
+      if (!isObj(a)) return;
+      if (a.together) { a.together.forEach(note); return; }
+      if (a.text && !undo.some((u) => u.text && u.text.slot === a.text.slot)) {
+        const was = b.textSlots.get(a.text.slot);
+        undo.push({ text: { slot: a.text.slot, ...(was && !was.held ? was.values : {}) }, held: !!(was && was.held) });
+      }
+      if (a.state) {
+        const ref = typeof a.target === 'string' ? { id: a.target } : a.target;
+        for (const p of (ref.part !== undefined ? b.parts.find(ref) : b.parts.all(ref.id).filter((x) => x.name === b.rootPart(b.recOf(ref.id))))) {
+          if (!undo.some((u) => u.node === p.node)) undo.push({ node: p.node, part: p, state: p.node.dataset.state || 'default', lit: bare(a.state) === 'attention' });
+        }
+      }
+      if (a.move && bare(a.move) === 'annotate') undo.push({ clear: a.target });
+    };
+    list.forEach(note);
+    await b.runActs(list);
+  }
+
+  /** The question closed: what replies, hints and reminders pointed with goes back to how it was. */
+  async solved(live) {
+    const b = this.board, undo = live.undo || [];
+    live.undo = [];
+    for (const u of undo) {
+      if (u.text) await b.renderText(u.text.slot, u.held ? { hold: true } : Object.keys(u.text).length > 1 ? (({ slot, ...x }) => x)(u.text) : null);
+      else if (u.clear) await b.runAct({ move: 'annotate', target: u.clear, args: { form: 'clear' } });
+      else if (u.node.isConnected && u.lit) b.parts.paint(u.part, 'attention', { off: true });
+      else if (u.node.isConnected && !['correct', 'wrong', 'revealed'].includes(u.node.dataset.state)) b.parts.paint(u.part, u.state);
+    }
   }
 
   cancel() {
@@ -147,6 +240,7 @@ export class Verbs {
     b.emit('judged', { id, step: step.id, value: out.value, result: r.result, right, tries: r.tries });
     b.sound(right ? 'right' : 'wrong');
     if (right) {
+      await this.solved(live);
       const line = step.right && step.right.line;
       if (line) b.emit('line', { id: step.id, text: notate(line, { maths: false }), kind: 'right' });
       if (step.right && step.right.do) await b.runActs(step.right.do);
@@ -155,8 +249,10 @@ export class Verbs {
     }
     b.emit('rung', { id: step.id, rung: r.rung, index: r.index, text: r.text ? notate(r.text, { maths: false }) : undefined, tries: r.tries });
     if (r.text) b.emit('line', { id: step.id, text: notate(r.text, { maths: false }), kind: r.rung });
+    if (r.do && r.do.length) await this.point(live, r.do);
     if (r.rung === 'show') {
       await this.show(live, rec);
+      await this.solved(live);
       this.finish(live);
     }
     return r;

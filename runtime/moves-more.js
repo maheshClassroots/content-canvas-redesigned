@@ -3,6 +3,7 @@
 // Loaded by moves.js the first time one of them plays; it shares moves.js's helpers through install().
 let J, D, an, wait, at, snd, pt, col, memo, fm, tr, gT, gR, op, isS, show, hide, full, add, cen, isRel, org, mk, lay, ink, bx, loc, toward, tied, tiedAll, rad, place, arc, K, spec, flash, flashT, stag, hopMs, strike, dashIn, shakeOf;
 import { pointMove } from './hint.js';
+import { stacks, readMaths as read } from './text.js';
 const M = {};
 const uni = (bs) => { const x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y)); return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x, h: Math.max(...bs.map((b) => b.y + b.h)) - y }; };
 const list = (x) => [].concat(x || []).filter((n) => n instanceof Element);
@@ -408,15 +409,20 @@ M.drag = {
 };
 // Point: the interaction hint (runtime/hint.js, base/hints.json): a grey hand plays the act as a ghost
 // Carry: a copy of the value travels on an arc from its source into its target; the source stays marked
+// a stacked fraction as maths-text draws it, and the text such a drawing stands for
+const frac = ({ top, bottom }) => { const f = Object.assign(document.createElement('span'), { className: 'ccr-frac' }); for (const [c, v] of [['top', top], ['bar', ''], ['bot', bottom]]) f.append(Object.assign(document.createElement('span'), { className: `ccr-frac-${c}`, textContent: v })); return f; };
 M.carry = {
   ms: (a) => D('morph') + (a.stressed ? flashT({}).total : 0),
   s: (t, a) => (/fill|deposit/.test(a.form || 'fill') ? 'sound:pop' : 'sound:whoosh'),
-  val: (t, a) => (a.value != null ? String(a.value) : t[0].textContent.trim()),
+  val: (t, a) => (a.value != null ? String(a.value) : isS(t[0]) ? t[0].textContent.trim() : read(t[0])),
+  // what travels: the source's own drawing (a stacked fraction stays stacked), or the value given
+  kids: (t, a) => (isS(t[0]) || (a.value != null && String(a.value) !== read(t[0])) ? stacks(M.carry.val(t, a)).map((x) => (typeof x === 'string' ? document.createTextNode(x) : frac(x)))
+    : [...t[0].childNodes].map((n) => n.cloneNode(true))),
   async p(t, a, r) {
     const [src, dst] = t, cs = getComputedStyle(src), s0 = cen(bx(r, src)), s1 = cen(bx(r, dst)), d = { x: s1.x - s0.x, y: s1.y - s0.y };
     const k = isS(src) ? Math.hypot(src.getScreenCTM().a, src.getScreenCTM().b) / r.scale : 1 / loc(r, src, 1, 0).x;
     const c = lay(r).o.appendChild(mk('div', `position:absolute;left:${fm(s0.x)}px;top:${fm(s0.y)}px;transform:translate(-50%,-50%);white-space:nowrap;font:${cs.fontWeight} ${fm(parseFloat(cs.fontSize) * k)}px/1 ${cs.fontFamily};color:${isS(src) ? cs.fill : cs.color};pointer-events:none`, { 'data-ccr-motion': 'carry-copy' }));
-    c.textContent = M.carry.val(t, a); r.made.set('copy', c);
+    c.replaceChildren(...M.carry.kids(t, a)); r.made.set('copy', c);
     src.setAttribute('data-carried', 'source');
     snd(r, 'sound:whoosh', { ms: D('morph') });
     const ap = Math.max(Math.min(0, d.y) - J.X['arc-lift'] * (a.form === 'extract' ? 0.6 : 1), Math.min(0, d.y, 24 - s0.y)); // peak stays on the board
@@ -427,7 +433,7 @@ M.carry = {
   e(t, a, r) {
     const [src, dst] = t, f = a.form || 'fill', now = dst.textContent.trim();
     src.setAttribute('data-carried', 'source');
-    if (f === 'fill' || a.value != null || now === '?' || !now) dst.textContent = M.carry.val(t, a);
+    if (f === 'fill' || a.value != null || now === '?' || !now) isS(dst) ? (dst.textContent = M.carry.val(t, a)) : dst.replaceChildren(...M.carry.kids(t, a));
     full(dst); dst.setAttribute('data-role', f === 'extract' ? 'support' : 'action');
     if (f === 'fill') dst.setAttribute('data-filled', 1);
     r.made.get('copy')?.remove();

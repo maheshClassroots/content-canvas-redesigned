@@ -23,7 +23,7 @@ import { mathsInline, css as mathsCss } from '../maths-text/draw.js';
 
 export const css = `
 .ccr-pv{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--ccr-space-block);font-family:var(--ccr-font)}
-.ccr-pv-grid{display:grid;column-gap:var(--ccr-space-tight);row-gap:0;align-items:stretch}
+.ccr-pv-grid{display:grid;column-gap:var(--ccr-space-inner);row-gap:0;align-items:stretch}
 .ccr-pv-col{--p-radius:var(--ccr-radius-row);border-radius:var(--p-radius);min-width:max(var(--ccr-hit), 3.2em);margin-bottom:var(--p-edge-h)}
 .ccr-pv[data-tap="pick"] .ccr-pv-col,.ccr-pv[data-tap="place"] .ccr-pv-col{cursor:pointer;min-height:var(--ccr-hit)}
 .ccr-pv-col[data-lit][data-state="default"]:not([data-overlay]):not([data-flag]){background-color:var(--h-fill2);outline:var(--ccr-stroke-emphasis) solid var(--h-base);outline-offset:calc(var(--ccr-stroke-emphasis) * -1)}

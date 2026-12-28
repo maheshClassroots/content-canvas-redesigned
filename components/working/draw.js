@@ -3,13 +3,16 @@
 //             Carries (add, times) and borrows (subtract: the old digit struck, the new one above) are written
 //             small over the top row for the columns worked (done, from the right).
 //   lines:    one change per line; earlier lines are history (muted ink), unshown lines keep their room (no jump).
-//             [t] boxes a term, [n:t] boxes it in group n's hue, {n:t} underlines it; the first ? is the blank.
+//             [t] boxes a term, [n:t] boxes it in group n's hue, {n:t} underlines it; the first ? is the blank
+//             (it may stand on a side of a fraction: ?/12). [t|word] writes a word under the term (Keep, Flip).
+//             8~4 cancels: the 8 struck, a small 4 beside it (3~ strikes only).
 //   division: divisor ) dividend under a bar, the quotient row above (the blank), each step's product and
 //             remainder (with the digit brought down) under it.
 // Parts: blank (surface, look blank / blank-filled), row[i] or line[i] (text), carry[c] (text), token[k] (surface).
 // Verbs: key (a pad linked by blank: <this id> fills the ?). Moves: carry, next, divide (packs/motion/kit.js).
 
-import { css as mathsCss, mathsInline } from '../maths-text/draw.js';
+import { css as mathsCss, mathsInline, fraction } from '../maths-text/draw.js';
+import { stacks } from '../../runtime/text.js';
 import { kit } from '../../packs/motion/kit.js';
 
 export const css = `
@@ -38,6 +41,15 @@ export const css = `
 .ccr-wk-tok[data-state="default"]:not([data-overlay]):not([data-flag]){background:var(--h-tint);box-shadow:inset 0 0 0 0.08em var(--h-base);color:inherit}
 .ccr-wk-tok[data-u][data-state="default"]:not([data-overlay]):not([data-flag]){background:none;box-shadow:inset 0 -0.12em 0 var(--h-base);border-radius:0}
 .ccr-wk-lines .ccr-mt-blank{min-width:1.6em}
+.ccr-wk-lines[data-size="figure"]{font-size:var(--ccr-type-figure);font-weight:var(--ccr-weight-figure);line-height:var(--ccr-line-figure);gap:0.3em}
+.ccr-wk-named{display:inline-flex;flex-direction:column;align-items:center;align-self:stretch}
+.ccr-wk-named>.ccr-wk-tok{margin:auto 0}
+.ccr-wk-word{display:block;height:0;overflow:visible;font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:1.2;color:var(--ccr-body)}
+.ccr-wk-word>span{display:block;padding:0.35em 0.25em 0}
+.ccr-wk-cut{position:relative;color:var(--ccr-body)}
+.ccr-wk-cut::after{content:"";position:absolute;left:-0.08em;right:-0.08em;top:50%;height:0.07em;border-radius:0.07em;background:var(--h-base);transform:rotate(-32deg)}
+.ccr-wk-left{font-size:var(--ccr-type-label);font-weight:var(--ccr-weight-label);line-height:1;vertical-align:top;margin-left:0.3em;color:var(--h-text)}
+.ccr-wk-line[data-words]{padding-bottom:calc(var(--ccr-type-label) * 1.75)}
 .ccr-wk-quot{color:var(--h-text)}
 .ccr-wk-bar{border-top:0.06em solid var(--ccr-ink);border-left:0.06em solid var(--ccr-ink);border-top-left-radius:0.3em}
 .ccr-wk-under{box-shadow:inset 0 -0.06em 0 var(--ccr-ink)}
@@ -97,15 +109,14 @@ export function divisionPlan(dividend, divisor) {
   return { D, steps, quotient: steps.map((s) => s.q).join('').replace(/^0+(?=\d)/, '') };
 }
 
-/** Parse a line into pieces: { t: text } | { box, g, u } | { blank }. */
+/** Parse a line into pieces: { t: text } (its fractions and ? drawn by inline) | { box, g, u, word }. */
 function pieces(line) {
   const out = [];
-  const re = /\[(?:(\d):)?([^\]]+)\]|\{(?:(\d):)?([^}]+)\}|\?/g;
+  const re = /\[(?:(\d):)?([^\]|]+)(?:\|([^\]]+))?\]|\{(?:(\d):)?([^}]+)\}/g;
   let last = 0, m;
   while ((m = re.exec(line))) {
     if (m.index > last) out.push({ t: line.slice(last, m.index) });
-    if (m[0] === '?') out.push({ blank: true });
-    else out.push({ box: m[2] ?? m[4], g: Number(m[1] ?? m[3] ?? 0), u: m[4] !== undefined });
+    out.push({ box: m[2] ?? m[5], g: Number(m[1] ?? m[4] ?? 0), u: m[5] !== undefined, word: m[3] });
     last = re.lastIndex;
   }
   if (last < line.length) out.push({ t: line.slice(last) });
@@ -113,6 +124,7 @@ function pieces(line) {
 }
 
 const LAST = new WeakMap();
+const carried = new WeakSet(); // a value that travelled in is already there: it is not typed again
 
 export function draw(ctx) {
   const v = ctx.values, variant = ctx.variant || 'column';
@@ -175,28 +187,43 @@ export function draw(ctx) {
   } else if (variant === 'lines') {
     const L = v.lines || [], hues = v.hues || [];
     const shownN = v.done ? Math.min(v.done, L.length) : L.length;
-    const box = h('div', { class: 'ccr-wk-lines' });
-    let tk = 0;
+    const box = h('div', { class: 'ccr-wk-lines', 'data-size': v.size === 'figure' ? 'figure' : null });
+    let tk = 0, at = 0;
+    const blank = () => {
+      const b = h('span', { class: 'ccr-mt-blank' }, ...(value ? mathsInline(ctx, value) : ['?']));
+      if (value) b.dataset.w = '';
+      if (!blankEl) { ctx.part(b, { name: 'blank', kind: 'surface', look: value ? 'blank-filled' : 'blank', data: { value } }); blankEl = b; }
+      return b;
+    };
+    // words with their blanks, and stacked fractions whose sides may hold one
+    const words = (s) => s.split(/(\d+~\d*)/).flatMap((t) => {
+      const m = /^(\d+)~(\d*)$/.exec(t);
+      if (!m) return t.trim() ? [ctx.text(t)] : [];
+      const cut = h('span', { class: 'ccr-wk-cut' }, m[1]);
+      ctx.part(cut, { name: 'cut', kind: 'text', data: { line: at, value: Number(m[1]) } });
+      return m[2] ? [cut, h('span', { class: 'ccr-wk-left' }, m[2])] : [cut];
+    });
+    const plain = (s) => s.split('?').flatMap((t, i) => [...(i ? [blank()] : []), ...words(t)]);
+    const inline = (s) => stacks(s).flatMap((x) => (typeof x === 'string' ? plain(x) : [fraction(ctx, x.top, x.bottom, { kids: plain })]));
     L.forEach((str, i) => {
+      at = i;
       const ln = h('div', { class: 'ccr-wk-line', 'data-old': i < shownN - 1 ? '' : null, 'data-later': i >= shownN ? '' : null });
       for (const pc of pieces(str)) {
-        if (pc.t !== undefined) { if (pc.t.trim()) ln.append(...mathsInline(ctx, pc.t.trim())); continue; }
-        if (pc.blank) {
-          const b = h('span', { class: 'ccr-mt-blank' }, value ? ctx.text(value) : '?');
-          if (value) b.dataset.w = '';
-          if (!blankEl) { ctx.part(b, { name: 'blank', kind: 'surface', look: value ? 'blank-filled' : 'blank', data: { value } }); blankEl = b; }
-          ln.append(b);
-          continue;
-        }
-        const t = h('span', { class: 'ccr-wk-tok', 'data-u': pc.u ? '' : null, 'data-hue': pc.g && hues[pc.g - 1] ? hues[pc.g - 1] : null }, ...mathsInline(ctx, pc.box.trim()));
+        if (pc.t !== undefined) { if (pc.t.trim()) ln.append(...inline(pc.t.trim())); continue; }
+        const t = h('span', { class: 'ccr-wk-tok', 'data-u': pc.u ? '' : null, 'data-hue': pc.g && hues[pc.g - 1] ? hues[pc.g - 1] : null }, ...inline(pc.box.trim()));
         ctx.part(t, { name: 'token', index: tk++, kind: 'surface', look: 'plain', data: { group: pc.g, line: i } });
-        ln.append(t);
+        if (pc.word) {
+          const w = h('span', {}, ctx.text(pc.word.trim()));
+          ctx.part(w, { name: 'word', kind: 'text', data: { line: i } });
+          ln.append(h('span', { class: 'ccr-wk-named' }, t, h('span', { class: 'ccr-wk-word' }, w)));
+          ln.dataset.words = '';
+        } else ln.append(t);
       }
       ctx.part(ln, { name: 'line', index: i, kind: 'text' });
       box.append(ln);
     });
     wrap.append(box);
-    wrap.setAttribute('aria-label', `Lines of working: ${L.slice(0, shownN).join('; ').replace(/[[\]{}]|\d:/g, '')}`);
+    wrap.setAttribute('aria-label', `Lines of working: ${L.slice(0, shownN).join('; ').replace(/\|([^\]]+)\]/g, ' ($1)').replace(/(\d+)~(\d+)/g, '$1 cancelled to $2').replace(/(\d+)~/g, '$1 cancelled').replace(/[[\]{}]|\d:/g, '')}`);
   } else {
     const dv = Math.max(2, v.divisor || 2), p = divisionPlan(v.dividend, dv), n = p.D.length;
     const done = Math.min(v.done || 0, p.steps.length);
@@ -247,7 +274,7 @@ export function draw(ctx) {
   LAST.set(ctx.el, value);
   if (was !== undefined && value && value !== was && blankEl) {
     const K = kit(ctx), w = (blankEl.hasAttribute('data-w') ? [blankEl] : [...blankEl.querySelectorAll('[data-w]')]).filter((c) => c.textContent.trim());
-    if (!K.reduced) Promise.resolve().then(() => { K.sound('sound:tick'); K.typeIn(w); });
+    if (!K.reduced && !carried.has(ctx.el)) Promise.resolve().then(() => { K.sound('sound:tick'); K.typeIn(w); });
   }
 
   const take = ({ value: val } = {}) => {
@@ -259,6 +286,8 @@ export function draw(ctx) {
   return {
     verbs: { key: take },
     field: () => ({ part: 'blank', index: 0 }),
+    // a value carried into the ? stays (move carry)
+    put: (val) => { carried.add(ctx.el); ctx.set({ value: String(val) }); carried.delete(ctx.el); },
     reveal: (ans) => { take({ value: ans && typeof ans === 'object' ? ans.value ?? ans.label : ans ?? answer }); return [{ part: 'blank', index: 0 }]; },
     candidates: (verb, ans) => {
       const a = String(ans && typeof ans === 'object' ? ans.value ?? ans.label : ans ?? answer);

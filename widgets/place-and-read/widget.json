@@ -17,7 +17,9 @@
     "entry": { "means": "the value of the digit: a pad; mode whole | decimal, answer (\"300\", \"0.07\"), lead (the words before the box, \"\" for none), digits (most digits)", "kind": "object", "keys": ["mode", "answer", "lead", "digits"], "optional": true },
     "lines": { "means": "what the tutor says: look (the chart appears), ask, right", "kind": "object", "keys": ["look", "ask", "right"] },
     "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
-    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true },
+    "replies": { "means": "own words per wrong answer: { answer (options: { index: 1 }), line, do (acts that only point) }", "kind": "list", "max": 4, "optional": true },
+    "wait": { "means": "said while nobody answers: { every (seconds), pulse (first only point), reminders, takeover }", "kind": "object", "keys": ["every", "pulse", "reminders", "takeover"], "optional": true }
   },
   "atLeastOne": [ { "holes": ["options", "entry"], "means": "the question needs option cards (which place) or an entry (the value)" } ],
   "template": {
@@ -38,14 +40,14 @@
       { "$if": "options", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
         "do": [ { "state": "emphasis", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } }, { "state": "attention", "target": { "id": "chart", "part": "column", "index": { "$hole": "at" } } } ],
         "expect": { "verb": "choose", "on": { "id": "answers", "part": "choice" }, "answer": { "index": { "$hole": "right" } } },
-        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
         "right": { "line": { "$hole": "lines.right" }, "do": [
           { "state": "correct", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } },
           { "move": "exit", "target": { "id": "answers" } } ] } },
       { "$if": "entry", "id": "ask", "by": "learner", "line": { "$hole": "lines.ask" },
         "do": [ { "state": "emphasis", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } }, { "state": "attention", "target": { "id": "chart", "part": "column", "index": { "$hole": "at" } } } ],
         "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "entry.answer" } },
-        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
         "right": { "line": { "$hole": "lines.right" }, "do": [
           { "state": "correct", "target": { "id": "chart", "part": "digit", "index": { "$hole": "at" } } },
           { "move": "exit", "target": { "id": "keys" } } ] } }

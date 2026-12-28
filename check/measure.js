@@ -258,7 +258,9 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     }
     if (el.matches('.ccr-ring')) {
       const w = px(cs.outlineWidth) * scale;
-      samples.push({ what: 'ring', path: where(el.parentElement), a: ys.map((y) => [r.left - w / 2, y]), b: ys.map((y) => [r.left - w - 2, y]) });
+      // on a small screen the ring is a pixel or two wide: read across it, so one sample lands on its solid part
+      const at = [0.5, 0.25, 0.75].flatMap((k) => ys.flatMap((y) => [2, Math.max(1, 2 * scale)].map((gap) => [k, y, gap])));
+      samples.push({ what: 'ring', path: where(el.parentElement), a: at.map(([k, y]) => [r.left - w * k, y]), b: at.map(([, y, gap]) => [r.left - w - gap, y]) });
       continue;
     }
     const bw = px(cs.getPropertyValue('--p-border-w'));
@@ -268,7 +270,7 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     // a dashed (revealed) border needs many samples so at least one lands on a dash
     const bys = flag.includes('revealed') ? Array.from({ length: 13 }, (_, i) => r.top + r.height * (0.2 + i * 0.05)) : ys;
     // the neighbour is read past the border's 1px outward bleed (runtime/style.js, paint: blocks)
-    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * scale) / 2, y]), b: bys.map((y) => [r.left - 2 - scale, y]) });
+    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * scale) / 2, y]), b: bys.map((y) => [r.left - Math.max(1, 2 * scale) - scale, y]) });
     if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
   }
 

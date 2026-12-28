@@ -6,7 +6,10 @@
 //   wrong try 3      -> hint 2 if given, else show-it
 //   wrong try 4+     -> show-it (the demonstration beside the kept wrong attempt)
 //
+//   a wrong entry named in replies ([{ answer, line, do }]) gets its own words at any try before show-it
+//
 // Each entry is judged once: giving the same entry again is not a new try.
+// A reply, a hint and a waiting reminder are each said the same way: "words", or { line, do } with acts that point.
 
 import { isObj } from './resolve.js';
 
@@ -26,6 +29,9 @@ export function matches(answer, value) {
   return answer === value;
 }
 
+/** said("words" | { line, do }) -> { text, do } */
+export const said = (x) => (isObj(x) ? { text: x.line || '', do: Array.isArray(x.do) ? x.do : [] } : { text: x || '', do: [] });
+
 const key = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 
 /** createLadder(step, { match }) -> { judge(value), wrongs, done, rungs }. match(answer, value) defaults to matches;
@@ -37,10 +43,12 @@ export function createLadder(step, { match = matches } = {}) {
   const seen = new Set();
   const state = { wrongs: 0, done: false, solved: false, rungs: [] };
 
-  function rungFor(n) {
-    if (n === 1) return { rung: 'reply', text: l.reply || '', kind: l.kind || 'reply' };
-    if (n === 2 && hints[0] !== undefined) return { rung: 'hint', index: 0, text: hints[0] };
-    if (n === 3 && hints[1] !== undefined) return { rung: 'hint', index: 1, text: hints[1] };
+  function rungFor(n, value) {
+    const own = n < 4 ? (Array.isArray(l.replies) ? l.replies : []).find((r) => isObj(r) && match(r.answer, value)) : null;
+    if (own) return { rung: 'reply', ...said(own), own: true };
+    if (n === 1) return { rung: 'reply', ...said(l.reply) };
+    if (n === 2 && hints[0] !== undefined) return { rung: 'hint', index: 0, ...said(hints[0]) };
+    if (n === 3 && hints[1] !== undefined) return { rung: 'hint', index: 1, ...said(hints[1]) };
     return { rung: 'show', show: l.show === undefined ? 'auto' : l.show };
   }
 
@@ -49,6 +57,8 @@ export function createLadder(step, { match = matches } = {}) {
     get done() { return state.done; },
     get solved() { return state.solved; },
     get rungs() { return state.rungs.slice(); },
+    /** close() -> the tutor takes over: the ladder ends unsolved */
+    close() { state.done = true; },
     /** judge(value) -> { result: 'right' | 'wrong' | 'repeat' | 'closed', rung? } */
     judge(value) {
       if (state.done) return { result: 'closed' };
@@ -61,7 +71,7 @@ export function createLadder(step, { match = matches } = {}) {
         return { result: 'right', tries: state.wrongs + 1 };
       }
       state.wrongs += 1;
-      const r = rungFor(state.wrongs);
+      const r = rungFor(state.wrongs, value);
       state.rungs.push(r.rung);
       if (r.rung === 'show') state.done = true;
       return { result: 'wrong', tries: state.wrongs, ...r };

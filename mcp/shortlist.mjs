@@ -121,7 +121,8 @@ export function nearest(need, refused, L) {
   const uses = (e, w) => e.name.includes(w) || e.says.includes(w) || e.tells.includes(w);
   // the idea or model written as a phrase a text rule knows (keep change flip): the variant it names leads
   const phrase = [need.model, need.idea].filter((x) => typeof x === 'string').join(' ').replace(/[-_]+/g, ' ');
-  const known = phrase && need.visual === undefined ? String(textNeed({ text: phrase }, (L.rules || {}).text).read.visual || '') : '';
+  // topic words only (route's guess): its pick leads the offer
+  const known = refused.guess ? refused.guess : phrase && need.visual === undefined ? String(textNeed({ text: phrase }, (L.rules || {}).text).read.visual || '') : '';
   const said = scored.find((e) => e.id === known && !out(e));
   // a variant struck only for its numbers was named by the need: it is offered, and does not crowd out the others
   const named = near.filter((e) => struck.some((s) => s.candidate === e.id));

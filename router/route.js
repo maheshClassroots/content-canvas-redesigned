@@ -63,13 +63,14 @@ export function textNeed(need, T = {}) {
   const t = ` ${raw.toLowerCase().replace(/\u2212/g, '-').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/[^\p{L}\p{N}./ ]+/gu, ' ').replace(/\s+/g, ' ')} `;
   const has = (ph) => t.includes(` ${String(ph).toLowerCase()} `) || t.includes(` ${String(ph).toLowerCase()}.`);
   const out = {}, why = [];
+  let sure = null; // the words that chose a model: true once one of them names a picture, not only the topic
   const structured = ['widget', 'model', 'visual', 'idea'].some((k) => need[k] !== undefined);
   if (!structured) {
     for (const r of T.facets || []) {
       if (!(r.phrases || []).some(has)) continue;
       let used = false;
       for (const [k, v] of Object.entries(r.need || {})) if (need[k] === undefined && out[k] === undefined) { out[k] = v; used = true; }
-      if (used) why.push(r.id);
+      if (used) { why.push(r.id); sure = (sure === true) || r.phrases.filter(has).some((ph) => !(T.generic || []).includes(ph)); }
       if (out.model || /\./.test(String(out.visual || ''))) break; // a model, or one variant by name: the rest would only narrow it wrongly
     }
   }
@@ -93,7 +94,9 @@ export function textNeed(need, T = {}) {
     }
     if (nums.length) { out.numbers = nums; why.push('rule:text-numbers'); }
   }
-  return { need: { ...need, ...out }, read: out, why };
+  // only topic words, and no act that a model itself takes: a guess, not a choice
+  const guess = sure === false && [undefined, 'pick', 'choose', 'enter', 'fill', 'key'].includes(need.asks ?? out.asks);
+  return { need: { ...need, ...out }, read: out, why, guess };
 }
 
 function scopeOf(need, band) {
@@ -376,6 +379,7 @@ export function route(need, lib) {
     const tx = textNeed(need, rules.text);
     const r = route(Object.fromEntries(Object.entries(tx.need).filter(([k]) => k !== 'text')), lib);
     const fromText = { read: tx.read, rules: tx.why };
+    if (tx.guess && !r.refused) return refuse('the text names a topic, not a picture: choose one of the nearest', 'ask:need', { guess: r.choice ? `${r.choice.type || r.choice.widget}.${r.choice.variant || ''}` : undefined, fields: ['visual', 'widget'], fromText });
     if (r.refused) return { refused: { ...r.refused, fromText } };
     return { ...r, why: [...tx.why, ...(r.why || [])], fromText };
   }

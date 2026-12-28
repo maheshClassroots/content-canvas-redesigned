@@ -11,6 +11,7 @@ import { tryExpand } from '../runtime/expand.js';
 import { isKit, home } from '../runtime/resolve.js';
 import { route as routeNeed } from '../router/route.js';
 import { shortlist, nearest } from './shortlist.mjs';
+import { start as startText, open as openText } from './author.mjs';
 
 // REPO holds package.json and spec/. ROOT is the library read (CCR_ROOT may point elsewhere, e.g. test fixtures).
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,7 +30,7 @@ async function load(root) {
   const L = await loadLib(root);
   L.version = version();
   if (!L.rules) { try { L.rules = JSON.parse(fs.readFileSync(path.join(REPO, 'router', 'rules.json'), 'utf8')); } catch { L.rules = {}; } }
-  if (!L.design || !L.design.design) L.design = (await loadLib(REPO)).design || {};
+  if (!L.design || !L.design.design || !L.design.author) L.design = (await loadLib(REPO)).design || {};
   return L;
 }
 export async function lib(root = ROOT) { return load(root); }
@@ -47,6 +48,11 @@ export function checks(root = REPO) {
   }
   return out;
 }
+
+// ---------- start, open: the author's two reads, as text (mcp/author.mjs)
+
+export async function start({ root = ROOT } = {}) { return startText(await load(root), root); }
+export async function open(ids, { root = ROOT } = {}) { return openText(await load(root), root, ids || []); }
 
 // ---------- find
 
@@ -269,6 +275,7 @@ function boardSchema(L) {
   const defs = { slot: { type: 'string', pattern: '^(header|footer|relation|[vec][1-4])$' },
     fs: { type: 'object', properties: { mirror: { type: 'boolean' }, header: { enum: ['top', 'column', 'side'] }, split: { enum: ['half', 'major'] } }, additionalProperties: false },
     ws: { type: 'object', properties: { explain: { enum: ['under', 'beside'] } }, additionalProperties: false } };
+  const say = { anyOf: [str, { type: 'object', properties: { line: str, do: { $ref: '#/$defs/acts' } }, required: ['line'], additionalProperties: false }] };
   const act = { oneOf: [
     { type: 'object', properties: { move: ids(L.moves), target: ref, args: { type: 'object' }, stressed: { type: 'boolean' } }, required: ['move'], additionalProperties: false },
     { type: 'object', properties: { state: ids(L.states), target: ref, flag: { enum: ['revealed', 'complete'] } }, required: ['state', 'target'], additionalProperties: false },
@@ -292,7 +299,8 @@ function boardSchema(L) {
       steps: { type: 'array', items: { type: 'object', properties: {
         id: str, by: { enum: ['app', 'learner', 'tutor'] }, line: str, do: { $ref: '#/$defs/acts' },
         expect: { type: 'object', properties: { verb: str, on: ref, answer: {} }, required: ['verb', 'on', 'answer'] },
-        ladder: { type: 'object', properties: { reply: str, hints: { type: 'array', items: str, maxItems: 2 }, show: { anyOf: [{ const: 'auto' }, { $ref: '#/$defs/acts' }] } }, required: ['reply'], additionalProperties: false },
+        ladder: { type: 'object', properties: { reply: say, replies: { type: 'array', description: 'one per wrong answer that has its own words; reply is for any other', items: { type: 'object', properties: { answer: { description: 'as expect.answer' }, line: str, do: { $ref: '#/$defs/acts' } }, required: ['answer', 'line'] } }, hints: { type: 'array', items: say, maxItems: 2 }, show: { anyOf: [{ const: 'auto' }, { $ref: '#/$defs/acts' }] } }, required: ['reply'], additionalProperties: false },
+        wait: { type: 'object', description: 'what Max says while nobody answers; the host keeps the time', properties: { every: { type: 'number', minimum: 8, maximum: 60, description: 'seconds between turns' }, pulse: { type: 'boolean', description: 'the first turn only points' }, reminders: { type: 'array', items: say, maxItems: 3 }, takeover: { type: 'string', description: 'said as the answer is shown' } }, additionalProperties: false },
         right: { type: 'object', properties: { line: str, do: { $ref: '#/$defs/acts' } }, additionalProperties: false },
       }, required: ['id', 'by'], additionalProperties: false } },
     },

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // ccr: the Content Canvas CLI. Every command prints JSON (except test).
+//   start | open <id...>: the author's two reads, as text
 //   pointer | find <json> | route <need.json|json> | schema <id> [variant] | check <spec.json> [--render]
 //   expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | test [group] | serve [port] | mcp
 //   guide [--all]: draw the guide's missing or stale pictures (Playwright via NODE_PATH), then rebuild guide/index.html
@@ -17,7 +18,7 @@ const arg = (s) => {
   const t = s.trim();
   return JSON.parse(t.startsWith('{') || t.startsWith('[') ? t : fs.readFileSync(s, 'utf8'));
 };
-const usage = 'usage: ccr pointer | design [plan|teach|words|layout|elements|states|colour|tutor] [need json | ids...] [--all] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
+const usage = 'usage: ccr start | open <id...> | pointer | design [plan|teach|words|layout|elements|states|colour|tutor] [need json | ids...] [--all] | rules [--by-eye] | find <json> | route <need> | schema <id> [variant] | check <spec.json> [--render] | expand <instance.json> | bundle <spec.json...> --out <file.html> [--js] [--audit] | kits [--check] | test [group] | serve [port] | mcp | guide [--all]';
 
 async function main() {
   switch (cmd) {
@@ -30,6 +31,8 @@ async function main() {
       const b = spawnSync('python3', [root + 'guide/build.py'], { stdio: 'inherit' });
       return process.exit(a.status || m.status || b.status || 0);
     }
+    case 'start': process.stdout.write(await T.start()); return;
+    case 'open': process.stdout.write(await T.open(pos)); return;
     case 'pointer': return print(await T.pointer());
     case 'design': { // design elements '<need json>' | design elements fraction.bar tape | design layout D18 pair | --all
       const isNeed = pos[1] !== undefined && pos[1].trim().startsWith('{');

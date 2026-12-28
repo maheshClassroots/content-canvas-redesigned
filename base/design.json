@@ -75,6 +75,16 @@
    "source": "CC 2.5.0 ch 7 Component contracts; ch 12"
   },
   {
+   "id": "design:plan.act-to-think",
+   "stage": "plan",
+   "ask": "Is the learner thinking, or only tapping?",
+   "rule": "The learner acts to predict, choose, judge or find. Dealing, cutting, building and moving on are the app's, unless choosing them is the question. If a robot tapping on cue would finish the step, make it an app step.",
+   "why": "A tap that needs no thought teaches nothing and hides that the learner is not following.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-12"
+  },
+  {
    "id": "design:plan.model-or-picture",
    "stage": "plan",
    "ask": "Does the maths in the picture change, get named by part, or get judged?",
@@ -117,6 +127,16 @@
    "source": "Relay applet-design-05"
   },
   {
+   "id": "design:teach.thing-picture-symbol",
+   "stage": "teach",
+   "ask": "What does the learner meet first: a thing, a picture or symbols?",
+   "rule": "Open a new idea on a thing the learner knows, then its picture, then the symbols, each beside the one before. Practice of a method already taught may open on the symbols.",
+   "why": "A symbol means something only when it stands for something already seen.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay shape-arc-01"
+  },
+  {
    "id": "design:teach.one-change",
    "stage": "teach",
    "ask": "What changes from the last board or step?",
@@ -127,6 +147,16 @@
    "source": "Relay applet-design-11"
   },
   {
+   "id": "design:teach.show-the-working",
+   "stage": "teach",
+   "ask": "Can the learner see where each number came from?",
+   "rule": "Show every line of the working, one change per line, and let each value travel from where it was to where it is used.",
+   "why": "A skipped line is the step the learner needed.",
+   "ids": [],
+   "check": "by-eye",
+   "source": "Relay applet-design-22"
+  },
+  {
    "id": "design:teach.one-model",
    "stage": "teach",
    "ask": "Does the idea need a second model?",
@@ -135,6 +165,16 @@
    "ids": [],
    "check": "by-eye",
    "source": "Relay applet-design-11"
+  },
+  {
+   "id": "design:teach.true-model",
+   "stage": "teach",
+   "ask": "Does the picture work the mathematics?",
+   "rule": "Whatever has a quantity is drawn by a model with values: parts are true to size, and picture and symbols agree at every step. An image never stands for a quantity.",
+   "why": "A picture that is only roughly right teaches the wrong relation.",
+   "ids": [],
+   "check": "construction (models draw from values); by-eye for images",
+   "source": "Relay applet-design-17"
   },
   {
    "id": "design:teach.model-limit",
@@ -624,11 +664,21 @@
    "id": "design:states.reply-to-that-answer",
    "stage": "states",
    "ask": "Does the reply fit the answer the learner gave?",
-   "rule": "A wrong answer gets a reply about that answer, never one fixed line that names a different mistake. The ladder holds one reply today, so write one that is true for every wrong answer and names no single mistake.",
+   "rule": "A wrong answer gets a reply about that answer, never one fixed line that names a different mistake. Give each wrong answer you have words for its own entry in ladder.replies; ladder.reply is said for any other, so it names no single mistake.",
    "why": "A reply about another mistake tells the learner nothing about their own.",
    "ids": [],
-   "check": "pending: the runtime cannot do this yet",
+   "check": "check:answer-shape (a reply names a real wrong answer), check:reply-points; the fit of the words by-eye",
    "source": "Relay applet-play-09"
+  },
+  {
+   "id": "design:states.waiting",
+   "stage": "states",
+   "ask": "What happens while nobody answers?",
+   "rule": "Write the storyboard's waiting words in the step's wait: reminders (up to three) and a takeover line, said as the answer is shown. The host keeps the time (wait.every asks for a pace) and stays quiet while Max speaks. A reminder costs no try, points at what is asked, and rests on no single option.",
+   "why": "A learner who is stuck needs the next thought, and nobody should be left on a dead screen.",
+   "ids": [],
+   "check": "check:spec-shape, check:reply-points; the timing is the host's (ruling M4)",
+   "source": "Relay applet-play-25"
   },
   {
    "id": "design:colour.default",
@@ -737,7 +787,7 @@
    "rule": "Idle nudges are silent while Max speaks, name only what is on screen, and have one speaker per step. The host owns them (ruling M4).",
    "why": "Two voices, or a nudge about something out of sight, confuse more than they help.",
    "ids": [],
-   "check": "pending: the runtime cannot do this yet",
+   "check": "the words: wait (states.waiting); the timing and the silence: the host",
    "source": "Relay applet-play-04"
   },
   {

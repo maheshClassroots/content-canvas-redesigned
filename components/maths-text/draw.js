@@ -6,6 +6,8 @@
 //   fraction(ctx, top, bottom) -> one stacked fraction node
 // and the blank box css (.ccr-mt-blank), shared with the blank component.
 
+import { stacks } from '../../runtime/text.js';
+
 export const css = `
 .ccr-mt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.42em;max-width:100%;margin:0;
   font-size:var(--ccr-type-body);font-weight:var(--ccr-weight-body);line-height:var(--ccr-line-body);color:var(--p-text, var(--ccr-ink))}
@@ -31,21 +33,20 @@ export const css = `
 .ccr-frac>span{display:block}
 .ccr-frac>.ccr-frac-bar{height:var(--ccr-stroke-fraction-bar);background:currentColor;margin:0.12em 0}
 .ccr-mt-blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;min-height:1.55em;padding:0 0.35em;
-  --p-radius:0.32em;border-radius:var(--p-radius);font-weight:var(--ccr-w-destination);line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums}
+  --p-radius:0.32em;border-radius:var(--p-radius);font-weight:var(--ccr-w-destination);line-height:1;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:pre}
 .ccr-frac .ccr-mt-blank{margin:0.1em 0}
+.ccr-mt-blank>.ccr-frac{margin:0.12em 0}
 button.ccr-mt-term{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;min-height:var(--ccr-hit);min-width:var(--ccr-hit);justify-content:center}
 .ccr-mt button.ccr-mt-term[type]{padding:var(--ccr-pad-chip-y) var(--ccr-pad-chip-x)}
 `;
 
 const OPS = { '+': '+', '-': '−', '−': '−', 'x': '×', 'X': '×', '*': '×', '×': '×', '÷': '÷', '=': '=', '<': '<', '>': '>', '≤': '≤', '≥': '≥', ':': ':' };
-const FRAC = /^(\d+)\/(\d+)$/;
-const INLINE = /(^|[^\w/.])(\d+)\/(\d+)(?![\w/]|\.\d)/g;
 
-/** One stacked fraction node (presentational; read as "top over bottom"). */
-export function fraction(ctx, top, bottom, { parts = false } = {}) {
-  const t = ctx.h('span', { class: 'ccr-frac-top' }, ctx.text(top));
+/** One stacked fraction node (presentational; read as "top over bottom"). kids(str) draws a side (a blank in it). */
+export function fraction(ctx, top, bottom, { parts = false, kids = (x) => [ctx.text(x)] } = {}) {
+  const t = ctx.h('span', { class: 'ccr-frac-top' }, ...kids(top));
   const bar = ctx.h('span', { class: 'ccr-frac-bar', 'aria-hidden': 'true' });
-  const b = ctx.h('span', { class: 'ccr-frac-bot' }, ctx.text(bottom));
+  const b = ctx.h('span', { class: 'ccr-frac-bot' }, ...kids(bottom));
   const f = ctx.h('span', { class: 'ccr-frac', role: 'math', 'aria-label': `${top} over ${bottom}` }, t, bar, b);
   if (parts) {
     ctx.part(t, { name: 'top', kind: 'text', data: { value: top } });
@@ -55,26 +56,13 @@ export function fraction(ctx, top, bottom, { parts = false } = {}) {
   return f;
 }
 
-/** A string with each "n/d" drawn stacked; the rest through ctx.text(). */
+/** A string with each "n/d" and "(a × b)/(c × d)" drawn stacked; the rest through ctx.text(). */
 export function mathsInline(ctx, str) {
-  const s = String(str ?? '');
-  const out = [];
-  let at = 0, m;
-  INLINE.lastIndex = 0;
-  while ((m = INLINE.exec(s))) {
-    const start = m.index + m[1].length;
-    if (start > at) out.push(ctx.text(s.slice(at, start)));
-    out.push(fraction(ctx, m[2], m[3]));
-    at = start + m[2].length + 1 + m[3].length;
-  }
-  if (at < s.length) out.push(ctx.text(s.slice(at)));
-  return out;
+  return stacks(str).map((x) => (typeof x === 'string' ? ctx.text(x) : fraction(ctx, x.top, x.bottom)));
 }
 
 // A term: "?" is a blank, "n/d" a stacked fraction, "a^b" a superscript, else words.
 function termKids(ctx, item) {
-  const f = FRAC.exec(item);
-  if (f) return [fraction(ctx, f[1], f[2])];
   const sup = /^(.+)\^(.+)$/.exec(item);
   if (sup) return [ctx.text(sup[1]), ctx.h('sup', {}, ctx.text(sup[2]))];
   return mathsInline(ctx, item);
@@ -177,6 +165,8 @@ export function draw(ctx) {
   if (tappable) verbs.tap = ({ index }) => ({ value: { index, label: termItems[index] }, target: { part: 'term', index } });
   return {
     verbs,
+    // a value carried into a blank stays (move carry)
+    put: (value, index) => { put(value, index); },
     // the pad fills the active blank through these (pad.blank names this expression)
     field: () => ({ part: 'blank', index: active() }),
     fill: (value) => { put(value); },

@@ -30,6 +30,7 @@ Severity: **error** blocks; **warn** is reported but does not block.
 | check:state-not-allowed | A state is set only where the variant lists it | error | I-FND (D4) |
 | check:verb-not-accepted | A learner step's verb is one the variant accepts | error | I-INT |
 | check:expect-present | A learner step has `expect` with `verb`, `on` and `answer` | error | I-SEQ |
+| check:reply-points | A reply, hint or waiting reminder only points (text, state, highlight, point, ring); it never changes the maths or gives a verdict | error | I-SEQ, M2 |
 | check:ladder-ends | A learner step can always end: reply, up to two hints, then show (derivable or given) | error | I-SEQ, D6 |
 | check:judged-once | One entry is judged once; re-entering a judged answer is not a second try (runtime + render) | error | I-INT |
 | check:claim | A board with a moment or roles carries one claim, one sentence | error | I-DEM (applet-design-19) |

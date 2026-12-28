@@ -1,0 +1,131 @@
+{
+ "ccr": 1,
+ "key": "replies-and-waiting",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Keep, change, flip turns a division into a multiplication.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "figure",
+    "lines": [
+     "[1/4|Keep] [÷|Change] [3/1|Flip]",
+     "1/4 ÷ 3/1 = ?"
+    ]
+   }
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "1/4 × 1/3",
+     "4/1 × 3/1",
+     "(1 × 3)/(4 × 1)"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Look at this division."
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What is the second step?",
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Not quite.",
+    "replies": [
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "You flipped the first fraction. Keep it.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "Keep · Change · Flip"
+        }
+       },
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "token",
+         "index": 0
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "You did not flip the divisor."
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Divided by becomes times.",
+     "To flip a fraction, swap its top and bottom."
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes. Keep, change, flip.",
+    "do": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 0
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

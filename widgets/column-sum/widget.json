@@ -15,7 +15,9 @@
     "hue": { "means": "the carries' hue (a hue name)", "kind": "string", "maxLength": 12, "optional": true },
     "lines": { "means": "what the tutor says: look (the sum appears), ask (key the answer), right", "kind": "object", "keys": ["look", "ask", "right"] },
     "reply": { "means": "said after the first wrong try; nothing moves", "kind": "string", "maxLength": 160 },
-    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true }
+    "hints": { "means": "up to two hints, the 2nd and 3rd rungs; then the answer is shown", "kind": "list", "of": "string", "max": 2, "optional": true },
+    "replies": { "means": "own words per wrong answer: { answer (options: { index: 1 }), line, do (acts that only point) }", "kind": "list", "max": 4, "optional": true },
+    "wait": { "means": "said while nobody answers: { every (seconds), pulse (first only point), reminders, takeover }", "kind": "object", "keys": ["every", "pulse", "reminders", "takeover"], "optional": true }
   },
   "template": {
     "ccr": 1, "frame": "stack", "flow": "one", "moment": "try",
@@ -33,7 +35,7 @@
         "do": [ { "move": "carry", "target": { "id": "work" } } ] },
       { "id": "enter", "by": "learner", "line": { "$hole": "lines.ask" },
         "expect": { "verb": "key", "on": "keys", "answer": { "$hole": "answer" } },
-        "ladder": { "reply": { "$hole": "reply" }, "hints": { "$hole": "hints" }, "show": "auto" },
+        "ladder": { "reply": { "$hole": "reply" }, "replies": { "$hole": "replies" }, "hints": { "$hole": "hints" }, "show": "auto" }, "wait": { "$hole": "wait" },
         "right": { "line": { "$hole": "lines.right" }, "do": [ { "move": "exit", "target": { "id": "keys" } } ] } }
     ]
   },

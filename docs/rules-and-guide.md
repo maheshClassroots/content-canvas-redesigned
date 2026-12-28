@@ -39,14 +39,15 @@ Do this before any JSON. If a line is hard to fill, fix the storyboard first.
 
 | Do | Command | Done when |
 |---|---|---|
-| Plan the board | `node bin/ccr.mjs design plan` | The brief is complete |
-| Plan the teaching and the words | `node bin/ccr.mjs design teach`, then `design words` | Every line is written as it should be heard |
-| Choose the parts | `node bin/ccr.mjs route need.json` | You have a widget, or a board skeleton |
-| Get exact fields | `node bin/ccr.mjs schema <id>` | Every value is one the part accepts |
+| Read the guide, once | `node bin/ccr.mjs start` | You know the steps, the rules, the shape of a board and the menu |
+| Choose the parts | From the menu in `start`. Not sure: `node bin/ccr.mjs route need.json` | You can name the widget or parts |
+| Get their exact fields | `node bin/ccr.mjs open <id> <id> ...`, all in one call | Every value is one the part accepts |
 | Fill in the board | Write words, values and steps only | No colour, size or timing is written |
 | Check | `node bin/ccr.mjs check board.json --render` | 0 errors |
 | Look | Open every picture, light and dark, then `node bin/ccr.mjs rules --by-eye` | Every rule marked "You" is answered |
 | Package | `node bin/ccr.mjs bundle board.json --out applet.html` | It plays from start to end |
+
+For the reason behind a rule, open its stage: `node bin/ccr.mjs design teach`.
 
 Take the first of these that fits: a widget or chapter kit, then components, then `compose`. If `route` offers the nearest components, take one only if it can carry the claim. If it refuses, read its reason and change the need. Never force a poor fit.
 
@@ -136,14 +137,16 @@ Take the first of these that fits: a widget or chapter kit, then components, the
 | No. | Rule | Held by |
 |---|---|---|
 | 7.1 | Every question ends. The learner gets a reply, up to two hints, then the answer shown by the 4th wrong try. | `check:ladder-ends` |
-| 7.2 | **New.** A wrong answer gets a reply about that answer, never one fixed line that names a different mistake. | Not built yet |
+| 7.2 | **New.** A wrong answer gets a reply about that answer, never one fixed line that names a different mistake. Write it in `ladder.replies`. | `check:answer-shape`; the words: You |
 | 7.3 | Each hint gives new help and never tells the answer. | You |
 | 7.4 | Wrong marks stay until the question is solved. | Built in |
 | 7.5 | The shown answer appears in place, beside the learner's attempt. | Built in |
 | 7.6 | An interaction hint shows how to act, never what to answer. | You |
+| 7.7 | **New.** Write what is said while nobody answers in the step's `wait`: up to three reminders, then a take-over line said as the answer is shown. A reminder costs no try and points at no single option. | `check:reply-points`; the words: You |
 
 | Wrong try | What the learner gets |
 |---|---|
+| Any, before the 4th | That answer's own reply, if `ladder.replies` has one. Otherwise: |
 | 1st | The reply |
 | 2nd | Hint 1, or the answer if there are no hints |
 | 3rd | Hint 2, or the answer if there is one hint |
@@ -151,7 +154,7 @@ Take the first of these that fits: a widget or chapter kit, then components, the
 
 ## 8. Working with the tutor
 
-These 13 rules, and 7.2, describe what an applet needs when it runs beside Max. **The runtime does not support them yet.** Do not claim them for an applet until they are built. The tools serve them with `node bin/ccr.mjs design tutor`.
+These 13 rules describe what an applet needs when it runs beside Max. **The runtime does not support them yet.** Do not claim them for an applet until they are built. The tools serve them with `node bin/ccr.mjs design tutor`.
 
 | No. | Rule |
 |---|---|
@@ -173,9 +176,8 @@ These 13 rules, and 7.2, describe what an applet needs when it runs beside Max. 
 
 | Gap | Do this now |
 |---|---|
-| One reply for every wrong answer (7.2) | Write a reply that is true for every wrong answer, and do not name a specific mistake. Record the reply each wrong answer should get in your notes. |
 | No link to the voice (8.1 to 8.3) | Keep one idea per line and one change per step, so the steps can follow the voice later. |
-| No idle help (8.4 to 8.7) | Do not add an `idle` field; the checker refuses it. Keep planned nudges in your notes. |
+| Idle help: the words are built, the silence is not (8.4 to 8.7) | Write the words in `wait` (7.7). The bundled page plays them on its own clock; it cannot hear Max, so in a journey the host must keep the time. |
 | No tutor connection (8.8 to 8.13) | Treat the bundled page as a preview, not a tutor-ready applet. |
 
 ## 9. Type, motion and sound

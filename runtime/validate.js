@@ -14,8 +14,12 @@ export { paramDefs, resolveComponent };
 const TOP = ['ccr', 'key', 'band', 'profile', 'kind', 'frame', 'flow', 'frameSettings', 'flowSettings', 'moment', 'claim', 'header', 'footer', 'components', 'steps'];
 const REQUIRED = ['ccr', 'key', 'band', 'components', 'steps'];
 const COMP = ['id', 'slot', 'type', 'variant', 'values', 'preset', 'role', 'focus', 'hue', 'group', 'compare', 'anchor'];
-const STEP = ['id', 'by', 'line', 'do', 'expect', 'ladder', 'right'];
-const LADDER = ['reply', 'hints', 'show'];
+const STEP = ['id', 'by', 'line', 'do', 'expect', 'ladder', 'wait', 'right'];
+const LADDER = ['reply', 'replies', 'hints', 'show'];
+const WAIT = ['every', 'pulse', 'reminders', 'takeover'];
+// what a reply, a hint or a reminder may do: point at what is there. It never changes the maths on the board.
+const POINTS = ['highlight', 'point', 'flash', 'ring', 'annotate', 'shake', 'bounce'];
+const saidOf = (x) => (isObj(x) ? x.line : x);
 const FRAMES = { stack: { mirror: [true, false], header: ['top', 'column'] }, beside: { mirror: [true, false], header: ['side', 'top'], split: ['half', 'major'] } };
 const FLOWS = { one: { explain: ['under', 'beside'] }, across: { explain: ['under', 'beside'] }, down: {} };
 const KINDS = ['content', 'intro', 'section', 'divider', 'feedback'];
@@ -391,6 +395,44 @@ export function validate(spec, lib = {}, opts = {}) {
     }
   }
 
+  // words, or { line, do }: a reply, a hint or a reminder, with acts that only point
+  function says(x, path, extra = []) {
+    if (!isObj(x)) { notation(x, path); return; }
+    for (const k of Object.keys(x)) if (!['line', 'do', ...extra].includes(k)) add('spec-shape', `${path}.${k}`, `"${k}" is not a field here`, `Use: ${['line', 'do', ...extra].join(', ')}.`);
+    if (typeof x.line === 'string') notation(x.line, `${path}.line`);
+    if (x.do === undefined) return;
+    acts(x.do, `${path}.do`, { gold: [] });
+    const walk = (l, at) => (Array.isArray(l) ? l : []).forEach((a, j) => {
+      if (!isObj(a)) return;
+      if (a.together) { walk(a.together, `${at}[${j}].together`); return; }
+      if (a.set || a.relayout || (a.move && !POINTS.includes(bare(a.move)) && !isPointMove(a.move))) add('reply-points', `${at}[${j}]`, `a reply, hint or reminder points; "${a.move ? bare(a.move) : a.set ? 'set' : 'relayout'}" changes the board`, `Use text (a cue in the header or footer), state, or move ${POINTS.join(', ')}; keep changes for right.do.`);
+      if (a.state && ['correct', 'wrong', 'revealed', 'complete'].includes(bare(a.state))) add('reply-points', `${at}[${j}].state`, `"${a.state}" is a verdict; the answer gives it, not a reply`, 'Use emphasis, attention or muted.');
+    });
+    walk(x.do, `${path}.do`);
+  }
+
+  // ladder.replies: one reply per wrong answer, each a real entry of this verb that is not the right one
+  function replies(list_, x, path) {
+    if (!Array.isArray(list_)) { add('spec-shape', path, 'replies is a list of { answer, line, do }', 'Give one entry per wrong answer you have words for.'); return; }
+    const e = isObj(x) && x.on ? byId[typeof x.on === 'string' ? x.on : x.on.id] : null;
+    const entry = e && e.variant && lib.verbs && answerEntry(lib.verbs, e.card.type, e.variantId, x.verb);
+    const seen = new Set();
+    list_.forEach((r, j) => {
+      const rp = `${path}[${j}]`;
+      if (!isObj(r) || r.answer === undefined || typeof r.line !== 'string' || !r.line.trim()) { add('spec-shape', rp, 'a reply names the wrong answer and what Max says: { answer, line }', 'Give "answer" in the same shape as expect.answer, and "line".'); return; }
+      says(r, rp, ['answer']);
+      const k = JSON.stringify(r.answer);
+      if (seen.has(k)) add('spec-shape', `${rp}.answer`, `two replies for the answer ${k}`, 'Keep one.');
+      seen.add(k);
+      if (isObj(x) && k === JSON.stringify(x.answer)) add('spec-shape', `${rp}.answer`, 'this is the right answer', 'Say it in right.line; replies are for wrong answers.');
+      else if (entry) {
+        const onPart = isObj(x.on) && x.on.part ? bare(x.on.part) : undefined;
+        const shape = answerShape(entry, bare(x.verb), `${e.card.type}.${e.variantId}`);
+        for (const b of checkAnswer(entry, r.answer, { values: e.values, variantId: e.variantId, onPart, shape, compile, partCount: (part) => partCount(e, part) })) add('answer-shape', `${rp}.answer`, b.message, b.fix);
+      }
+    });
+  }
+
   function acts(list_, path, phase) {
     if (!Array.isArray(list_)) { add('spec-shape', path, 'do must be a list of acts', 'Give [ { "move": ..., "target": ... } ].'); return; }
     list_.forEach((a, j) => {
@@ -532,13 +574,14 @@ export function validate(spec, lib = {}, opts = {}) {
       if (!isObj(l)) add('ladder-ends', `${p}.ladder`, 'a learner step needs a ladder so it can end', 'Add { "reply": "...", "show": "auto" }.');
       else {
         for (const k of Object.keys(l)) if (!LADDER.includes(k)) add('spec-shape', `${p}.ladder.${k}`, `"${k}" is not a ladder field`, `Use: ${LADDER.join(', ')}.`);
-        if (typeof l.reply !== 'string' || !l.reply.trim()) add('ladder-ends', `${p}.ladder.reply`, 'the ladder needs a reply for the first not-yet', 'Write one short reply.');
-        else notation(l.reply, `${p}.ladder.reply`);
+        if (typeof saidOf(l.reply) !== 'string' || !saidOf(l.reply).trim()) add('ladder-ends', `${p}.ladder.reply`, 'the ladder needs a reply for the first not-yet', 'Write one short reply.');
+        else says(l.reply, `${p}.ladder.reply`);
+        if (l.replies !== undefined) replies(l.replies, x, `${p}.ladder.replies`);
         if (l.hints !== undefined) {
           if (!Array.isArray(l.hints)) add('ladder-ends', `${p}.ladder.hints`, 'hints must be a list', 'Give up to two hints.');
           else {
             if (l.hints.length > 2) add('ladder-ends', `${p}.ladder.hints`, `${l.hints.length} hints; the ladder takes up to two`, 'Keep two hints; the next rung shows the answer.');
-            l.hints.forEach((h, j) => (typeof h === 'string' && h.trim()) ? notation(h, `${p}.ladder.hints[${j}]`) : add('ladder-ends', `${p}.ladder.hints[${j}]`, typeof h === 'string' ? 'a hint is empty' : 'a hint is text', typeof h === 'string' ? 'Write the hint, or remove it (hints are optional).' : 'Write it as a string.'));
+            l.hints.forEach((h, j) => { const w = saidOf(h); return (typeof w === 'string' && w.trim()) ? says(h, `${p}.ladder.hints[${j}]`) : add('ladder-ends', `${p}.ladder.hints[${j}]`, typeof w === 'string' ? 'a hint is empty' : 'a hint is text', typeof w === 'string' ? 'Write the hint, or remove it (hints are optional).' : 'Write it as a string, or { line, do }.'); });
           }
         }
         const show = l.show === undefined ? 'auto' : l.show;
@@ -546,6 +589,21 @@ export function validate(spec, lib = {}, opts = {}) {
           if (!isObj(x) || x.answer === undefined || x.answer === null) add('ladder-ends', `${p}.ladder.show`, 'show "auto" needs expect.answer to derive the demonstration', 'Give expect.answer, or list the show acts.');
         } else if (Array.isArray(show)) acts(show, `${p}.ladder.show`, { gold: [] });
         else add('ladder-ends', `${p}.ladder.show`, 'show is "auto" or a list of acts', 'Use "auto".');
+      }
+      if (s.wait !== undefined) {
+        const w = s.wait, wp = `${p}.wait`;
+        if (!isObj(w)) add('spec-shape', wp, 'wait is { every, pulse, reminders, takeover }', 'Give { "reminders": ["..."], "takeover": "..." }.');
+        else {
+          for (const k of Object.keys(w)) if (!WAIT.includes(k)) add('spec-shape', `${wp}.${k}`, `"${k}" is not a field of wait`, `Use: ${WAIT.join(', ')}.`);
+          if (w.every !== undefined && !(Number.isFinite(w.every) && w.every >= 8 && w.every <= 60)) add('spec-shape', `${wp}.every`, `every is the seconds between reminders, 8 to 60, not ${JSON.stringify(w.every)}`, 'Give seconds, or leave it out for the profile\'s pace.');
+          if (w.pulse !== undefined && typeof w.pulse !== 'boolean') add('spec-shape', `${wp}.pulse`, 'pulse is true or false', 'true: the first turn only points, silently.');
+          if (w.reminders !== undefined) {
+            if (!Array.isArray(w.reminders) || w.reminders.length > 3) add('spec-shape', `${wp}.reminders`, 'reminders is a list of up to three', 'Keep three or fewer.');
+            else w.reminders.forEach((r, j) => (typeof saidOf(r) === 'string' && saidOf(r).trim() ? says(r, `${wp}.reminders[${j}]`) : add('spec-shape', `${wp}.reminders[${j}]`, 'a reminder is words, or { line, do }', 'Write what Max says.')));
+          }
+          if (w.takeover !== undefined) { if (typeof w.takeover !== 'string' || !w.takeover.trim()) add('spec-shape', `${wp}.takeover`, 'takeover is what Max says as he shows the answer', 'Write the line.'); else notation(w.takeover, `${wp}.takeover`); }
+          else if (!(w.reminders || []).length) add('spec-shape', wp, 'wait says nothing', 'Give reminders, a takeover line, or remove it.');
+        }
       }
       if (s.right !== undefined) {
         if (!isObj(s.right)) add('spec-shape', `${p}.right`, 'right is { line, do }', 'Give { "line": "..." }.');
@@ -556,7 +614,7 @@ export function validate(spec, lib = {}, opts = {}) {
         }
       }
     } else {
-      for (const k of ['expect', 'ladder', 'right']) if (s[k] !== undefined) add('spec-shape', `${p}.${k}`, `"${k}" is only for learner steps`, 'Remove it, or set by: "learner".');
+      for (const k of ['expect', 'ladder', 'wait', 'right']) if (s[k] !== undefined) add('spec-shape', `${p}.${k}`, `"${k}" is only for learner steps`, 'Remove it, or set by: "learner".');
     }
     goldPhase(phase, judgedId);
 
@@ -739,8 +797,9 @@ export function validate(spec, lib = {}, opts = {}) {
   steps.forEach((s, i) => {
     if (!isObj(s)) return;
     const p = `$.steps[${i}]`, l = isObj(s.ladder) ? s.ladder : {}, r = isObj(s.right) ? s.right : {};
-    spoken(s.line, `${p}.line`); spoken(l.reply, `${p}.ladder.reply`); spoken(r.line, `${p}.right.line`);
-    (Array.isArray(l.hints) ? l.hints : []).forEach((h, j) => spoken(h, `${p}.ladder.hints[${j}]`));
+    const w = isObj(s.wait) ? s.wait : {};
+    spoken(s.line, `${p}.line`); spoken(saidOf(l.reply), `${p}.ladder.reply`); spoken(r.line, `${p}.right.line`); spoken(w.takeover, `${p}.wait.takeover`);
+    for (const [k, list_] of [['ladder.hints', l.hints], ['ladder.replies', l.replies], ['wait.reminders', w.reminders]]) (Array.isArray(list_) ? list_ : []).forEach((h, j) => spoken(saidOf(h), `${p}.${k}[${j}]`));
     const b = steps[i - 1];
     if (s.by !== 'learner' || !isObj(b) || b.by !== 'learner' || !isObj(b.expect)) return;
     const acted = (x) => Array.isArray(x) && x.some((a) => isObj(a) && !a.sound); // a sound alone writes nothing

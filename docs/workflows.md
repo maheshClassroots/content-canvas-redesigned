@@ -22,7 +22,9 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 
 | Tool | Use |
 |---|---|
-| `pointer` | the short list: widgets, components, layout grammar. Read first. |
+| `start` | the author's guide in one read: steps, rules, the shape of a board, the menu. Read first, once. |
+| `open <id> <id> ...` | everything you picked, in one call: what it is for, its values or holes, an example that passes |
+| `pointer` | the short list as data, for tools |
 | `find` | search components and widgets by model, visual, idea, band; `{ chapter }` lists a kit |
 | `route need.json` | a need in; one choice and a board skeleton out; the nearest components when nothing fits exactly; or a refusal with the reason |
 | `schema <id>` | the holes of a widget, or the values of a component variant (`fraction.bar`) |
@@ -34,7 +36,7 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 ## A. Build a board from a teaching intent
 
 ```
-1 teaching intent  ->  2 find  ->  3 route  ->  4 fill  ->  5 check --render
+1 teaching intent  ->  2 start ->  3 open   ->  4 fill  ->  5 check --render
                                                  ^              |
                                                  +-- errors: ---+   (apply each fix)
                                                                 |
@@ -43,10 +45,10 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 
 1. **Say the intent** in the terms below: claim, intent, moment, what the learner does, model,
    numbers, band. Name a chapter code only if a kit should be used.
-2. **find** what exists; read `pointer` once per session.
-3. **route** the need. An offer names the nearest components: route again with
-   the need of the one that can carry the claim. A refusal says why and what to ask; fix the need, do not work around it.
-4. **fill** the skeleton: holes or values from `schema`, the words, the steps.
+2. **start** once per session, and pick from its menu. Not sure which model fits: `route` the need in a
+   sentence; it chooses, or offers the nearest. Take one only if it can carry the claim.
+3. **open** everything you picked, in one call.
+4. **fill** the holes or values, the words, the steps.
 5. **check --render** until 0 errors. Every error carries its fix.
 6. **look** at the pictures in both themes and answer `rules --by-eye`.
 7. **bundle** and hand the page to the journey build.
@@ -54,7 +56,7 @@ The same tools run from the command line (`node bin/ccr.mjs <tool>`) and over MC
 Example request:
 
 > Grade 5, middle band. Intent: catch-mistake. Claim: 3/4 is more than 2/3. Moment: try. The
-> learner picks the larger fraction on a fraction bar. Use ccr: find, route, fill, check --render,
+> learner picks the larger fraction on a fraction bar. Use ccr: start, open, fill, check --render,
 > then show me both themes.
 
 ## Terms that carry teaching intent

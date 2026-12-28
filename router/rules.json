@@ -222,7 +222,8 @@
     }
   ],
   "text": {
-    "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. Phrases match whole words, case and hyphens ignored.",
+    "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. A phrase in generic (fraction, line, share) says the topic, not the picture: when only such words chose the model and the act is not one a model takes (shade, place, count), route offers the nearest instead of choosing. Phrases match whole words, case and hyphens ignored.",
+    "generic": ["line", "grid", "share", "shared", "sharing", "groups", "term", "terms", "count", "how many", "counter", "round", "circle", "cake", "wall", "tape", "fraction", "fractions", "half", "halves", "thirds", "quarters", "fifths", "sixths", "eighths", "tenths", "hundredths"],
     "facets": [
       {
         "id": "rule:text-lines-of-working",

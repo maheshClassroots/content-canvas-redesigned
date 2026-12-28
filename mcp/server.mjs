@@ -15,6 +15,10 @@ const json = (x) => JSON.stringify(x, null, 1);
 // ---------- tools
 
 const TOOLS = [
+  { name: 'start', description: 'Read this first, once: the whole guide for turning a storyboard or a learning intent into boards (steps, rules, the shape of a board, moves, layouts, and the menu of every widget and component), as one text. No other reading is needed before open.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'open', description: 'Everything needed to write with the widgets and components you picked from the menu: values, parts, answers, moves, when not to use them, an example of each. Open all of them in one call.',
+    inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, description: '["working.lines", "option.set", "next-step"]' } }, required: ['ids'], additionalProperties: false } },
   { name: 'find', description: 'Search components and widgets by facets. Returns id, kind, tier, status, one line and a resource URI. Chapter kit widgets (tier kit, id CBG06P1C01/name) are used only when a person names one: find { chapter } lists a chapter\'s kit widgets with their version and holes.',
     inputSchema: { type: 'object', properties: {
       model: { type: 'string', description: 'maths model, e.g. part-whole' }, visual: { type: 'string', description: 'visual model, e.g. fraction.bar' },
@@ -40,6 +44,8 @@ const TOOLS = [
 
 async function callTool(name, args = {}) {
   switch (name) {
+    case 'start': return T.start();
+    case 'open': return T.open(args.ids);
     case 'find': return T.find(args);
     case 'route': return T.route(args.need);
     case 'schema': return T.schema(args.id, { variant: args.variant });
@@ -104,15 +110,10 @@ const PROMPTS = [
 ];
 
 const STEPS = [
-  '0. Plan before any JSON: read design (canvas://design/plan) and write a brief: the claim, the one focus, what Max says and what the learner does at each ask, model or picture. Read design teach for the order of ideas and design words before writing any line. Then at each stage read its design guidance before choosing: layout (pattern and preset), elements (pass the need: which variant; read-only or tappable; open a look-alike with ids), states (the state per step, one look-now signal, the ladder), colour (roles, learning groups in the phase ledger.json, hues apart).',
-  '1. Route first. Read canvas://pointer if you do not know the ids. Call route with { widget, object } when a widget fits; else with { model or visual or idea, numbers, grade, moment }.',
-  '2. If route answers with an offer, nothing fits exactly: read each nearest one\'s useWhen and notFor, and if one can carry the claim call route again with its need. If route refuses, read its reason and ask. Change the need or raise the ask; never force a poor fit.',
-  '2b. Compose only when route answers with "compose" and none of the nearest it offers can carry the claim (no model in the library draws the idea: a balance, a clock face, an area model of a product). Use compose.model: shapes in a box, parts named once ({ name, kind }), a hue and look per shape, no colour or size. Steps name the parts (tap, pick, shade, place with drag); a hint plays a system gesture on them (args.gesture). Motion: values.timelines (move, turn, scale, fade, hue at a pace) played by the move play { timeline }. Paint beyond kind, hue and look: weight, tone, pattern. Only if none of that can draw it: raw { svg, css }, which check refuses until a reviewer signs review { by, on } after looking at the PNGs. A composed board needs a look review: render it (check --render) and look at every PNG in both themes before it ships.',
-  '3. Fill only the holes (or the skeleton\'s "fill" paths): claim, lines, answer, options. Get exact fields with schema(<id>); a model\'s values with schema(<type>.<variant>). An answer has its verb\'s shape (route gives it in "answer"; canvas://base/verbs lists every verb).',
-  '3b. Never state the answer in a line or text before the learner gives it; hints and the right line may.',
-  '4. Call check on the spec. Fix every error with its "fix" and check again until ok is true.',
-  '5. Never write style, colour, size, timing or motion code. The open slot is the only free drawing, and it is checked too.',
-  '6. ok from check is not done. Run check with render: true, open every picture it writes (each step, light and dark), and answer each rule from rules { byEye: true } that the board touches. Report the brief, the choices and why, the by-eye answers, and anything ccr could not do with the design rule it breaks. List what the applet still needs from design tutor; never claim a pending rule.',
+  '1. Call start and read it once. It holds the steps, the rules, the shape of a board and the menu.',
+  '2. Pick from its menu and call open once with everything you picked. Need the reason behind a rule: design(stage). Not sure which model fits: route { text } offers the nearest.',
+  '3. Write the board or widget instance. check with render: true, fix by each fix, and look at every picture, light and dark.',
+  '4. bundle. Report the choices, what you saw in the pictures, and what the storyboard asked for that no board does.',
 ];
 
 function getPrompt(name, args = {}) {
@@ -152,7 +153,7 @@ export async function handle(msg) {
         let out, isError = false;
         try { out = await callTool(params.name, params.arguments || {}); isError = !!(out && out.error); }
         catch (e) { out = { version: T.version(), error: e.message }; isError = true; }
-        return ok(id, { content: [{ type: 'text', text: JSON.stringify(out) }], isError });
+        return ok(id, { content: [{ type: 'text', text: typeof out === 'string' ? out : JSON.stringify(out) }], isError });
       }
       case 'resources/list': return ok(id, { resources: await listResources() });
       case 'resources/templates/list': return ok(id, { resourceTemplates: TEMPLATES });

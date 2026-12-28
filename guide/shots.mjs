@@ -55,10 +55,15 @@ if (!jobs.length) { console.log('guide pictures: all current'); process.exit(0);
 const { chromium } = createRequire(import.meta.url)('playwright');
 const { createServer } = await import(pathToFileURL(path.join(ROOT, 'tools/serve.mjs')).href);
 const srv = createServer(); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 988, height: 555 }, deviceScaleFactor: 1 });
-await page.goto(`http://127.0.0.1:${srv.address().port}/check/harness.html`); await page.waitForFunction(() => window.ccrReady === true);
+const browser = await chromium.launch();
 let ok = 0; const failed = [];
-for (const { name, spec, th, end } of jobs) {
+// each page draws one board after another; a few pages share the list, since a kit board plays in real time to its end
+let at = 0;
+const draw = async () => {
+ const page = await browser.newPage({ viewport: { width: 988, height: 555 }, deviceScaleFactor: 1 });
+ await page.goto(`http://127.0.0.1:${srv.address().port}/check/harness.html`); await page.waitForFunction(() => window.ccrReady === true);
+ while (at < jobs.length) {
+  const { name, spec, th, end } = jobs[at++];
   try {
     await page.evaluate(([s, t]) => window.ccr.mount(s, { frame: '988', theme: t }), [spec, th]);
     // a kit board plays to its end (learner steps answered right); the others stop at their first ask
@@ -67,7 +72,9 @@ for (const { name, spec, th, end } of jobs) {
     await ((await page.$('.ccr-board')) || page).screenshot({ path: path.join(OUT, `${name}-${th}.png`) });
     ok++;
   } catch (e) { failed.push(`${name}-${th}: ${e.message.slice(0, 100)}`); }
-}
+ }
+};
+await Promise.all(Array.from({ length: Math.min(5, jobs.length) }, draw));
 await browser.close(); srv.close();
 console.log(`guide pictures: ${ok} drawn, ${failed.length} failed`); failed.forEach((f) => console.log('  FAIL', f));
 process.exit(failed.length ? 1 : 0);

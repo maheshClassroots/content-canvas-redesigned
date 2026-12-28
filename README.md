@@ -25,12 +25,13 @@ Nothing else lists components. To add one, add a folder; the catalogue, router, 
 ## Seats: route, fill, check, bundle
 
 ```
-node bin/ccr.mjs pointer                      # the short list (about 8 KB)
+node bin/ccr.mjs start                        # the author's guide, read once: steps, rules, board shape, menu
+node bin/ccr.mjs open fraction.bar next-step  # everything you picked, in one call
 node bin/ccr.mjs route need.json              # widget + holes, or a board skeleton with a learner step
 node bin/ccr.mjs schema question-and-answer   # holes (about 6 KB); schema fraction bar for one variant
 node bin/ccr.mjs check spec.json [--render]   # one error shape: {check, path, message, fix}
 node bin/ccr.mjs bundle spec.json --out a.html  # one self-contained applet page
-node bin/ccr.mjs mcp                          # the same five tools over MCP (stdio), plus canvas:// resources and prompts
+node bin/ccr.mjs mcp                          # the same tools over MCP (stdio), plus canvas:// resources and prompts
 ```
 
 Seats write specs only, so no style or motion can be written wrong. Every rule is a check: [spec/acceptance.md](spec/acceptance.md).

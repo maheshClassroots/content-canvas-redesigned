@@ -1,0 +1,266 @@
+{
+ "about": "What an author reads before writing boards, sent whole by the start tool (mcp/author.mjs). One line per thing to do; from names the design decisions it stands for (base/design.json, with the why), and every decision a board can obey is named by some line (check/tests.mjs). Write a line as an instruction, in plain words, under 260 characters.",
+ "version": "1.0.0",
+ "steps": [
+  "Read the storyboard or intent. For each beat write one line: what the learner should understand, what Max says, what the learner does, what is on the board. One claim is one board; later states are steps of the same board.",
+  "Pick from the menu below: a widget when one fits the act, else one model for the idea plus an answer control. compose.model draws a new picture from shapes, only when nothing in the menu can carry the claim. Open what you picked in one call: open { ids: [...] }. It gives the values, parts, answers, moves and an example of each.",
+  "Write the board (or the widget instance). Copy the storyboard's words for lines, options, replies and reminders exactly; only write numbers and signs as they are said.",
+  "check { spec, render: true }. Fix each error with its fix. Then look at the pictures: every question as it opens (…-asked) and every step, in both themes: is the one idea clear at a glance, does anything touch or stand apart from what it belongs to, does anything give the answer away?",
+  "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it."
+ ],
+ "rules": [
+  {
+   "h": "Learning"
+  },
+  {
+   "say": "One claim per board, one sentence, carried by one component (focus: true).",
+   "from": [
+    "plan.one-claim",
+    "plan.one-board"
+   ]
+  },
+  {
+   "say": "The learner acts to think (predict, choose, judge, find), never to turn the page. If a robot tapping on cue could finish it, let the app do it.",
+   "from": [
+    "plan.act-to-think",
+    "plan.act-decides-element"
+   ]
+  },
+  {
+   "say": "Go from a thing they know, to its picture, to the symbols, each beside the one before. Practice of a taught method may open on the symbols.",
+   "from": [
+    "teach.thing-picture-symbol",
+    "teach.concept-first"
+   ]
+  },
+  {
+   "say": "Whatever has a quantity is a model with values that are true to size and in step with the symbols; an image only sets the scene.",
+   "from": [
+    "plan.model-or-picture",
+    "teach.true-model"
+   ]
+  },
+  {
+   "say": "One model per module. A second only to contrast or to show both mean the same, beside the first with matching labels.",
+   "from": [
+    "teach.one-model"
+   ]
+  },
+  {
+   "say": "Change one thing at a time. Show every line of the working; every number on the board comes from somewhere the learner saw.",
+   "from": [
+    "teach.one-change",
+    "teach.show-the-working"
+   ]
+  },
+  {
+   "say": "Experience first, then the name. A rule comes with its reason. Where a model could mislead, say once where it stops.",
+   "from": [
+    "teach.name-after-experience",
+    "teach.rule-with-reason",
+    "teach.model-limit"
+   ]
+  },
+  {
+   "say": "Nothing before the answer may show it: no line, label, hint or move. The unknown is on the board as a ?.",
+   "from": [
+    "plan.answer-hidden"
+   ]
+  },
+  {
+   "h": "Words"
+  },
+  {
+   "say": "Max says it; the board prints only what must be seen while he speaks. Never print his line, or the question he asks, again.",
+   "from": [
+    "plan.voice-and-board",
+    "layout.stem-only-to-read"
+   ]
+  },
+  {
+   "say": "Spoken text has no signs: one half, divided by, equals, 3 over 1. Printed maths has real signs (− × ÷) and stacked fractions.",
+   "from": [
+    "words.as-heard",
+    "words.signs-as-words"
+   ]
+  },
+  {
+   "say": "Praise in a word or two. Hyphens only, no long dashes. No word alone on a last line.",
+   "from": [
+    "words.brief-praise",
+    "words.hyphens-only",
+    "words.no-stray-words"
+   ]
+  },
+  {
+   "say": "Words and things on the board at once: early 8 words, 5 things; middle 20, 8; upper 28, 12; senior 38, 16.",
+   "from": [
+    "layout.reading-load"
+   ]
+  },
+  {
+   "h": "Asking"
+  },
+  {
+   "say": "Ask one thing at a time, on a settled board; the answer is written on the board before the next question.",
+   "from": [
+    "states.ask-settled"
+   ]
+  },
+  {
+   "say": "Options: 2 to 4 of one form and length, each wrong one a real mistake, the right one in a different place each time. Keep the storyboard's.",
+   "from": [
+    "element.options"
+   ]
+  },
+  {
+   "say": "Every wrong answer the storyboard has words for goes in ladder.replies; reply must be true of any other wrong answer. Hints give new help and never the answer; the ladder ends by showing it.",
+   "from": [
+    "states.reply-to-that-answer",
+    "state.ladder"
+   ]
+  },
+  {
+   "say": "\"If the learner waits\" goes in wait.reminders, \"if Max takes over\" in wait.takeover. The host keeps the time.",
+   "from": [
+    "states.waiting"
+   ]
+  },
+  {
+   "say": "A hint strip or a lit term after a wrong answer goes in the reply's do; it leaves by itself when the question is solved.",
+   "from": [
+    "states.reply-to-that-answer"
+   ]
+  },
+  {
+   "say": "A number is keyed on a pad into a blank, never typed. The blank to fill now has emphasis, the others wait.",
+   "from": [
+    "element.pad",
+    "element.blanks"
+   ]
+  },
+  {
+   "h": "Look"
+  },
+  {
+   "say": "Tint is read-only. Border and edge can be tapped. Solid face is do this now. Gold ring is look here. Verdict border and badge is judged. Grey is not available.",
+   "from": [
+    "element.grammar",
+    "element.depth",
+    "state.meanings",
+    "element.tap-or-read",
+    "state.affordance"
+   ]
+  },
+  {
+   "say": "One look-now signal at a time: emphasis on the thing in use, attention on the asked component (never one option), highlight on what Max names.",
+   "from": [
+    "state.signals",
+    "state.muted-disabled"
+   ]
+  },
+  {
+   "say": "Correct and wrong come only from judging. Never write style, size, colour value, timing or motion.",
+   "from": [
+    "state.judged",
+    "state.no-improvising"
+   ]
+  },
+  {
+   "say": "Violet by default. Give a hue only to a group that must be told apart, the same hue on every board; at most four, far apart (violet, orange, teal), and always with a label. Never green, red or gold.",
+   "from": [
+    "colour.default",
+    "colour.roles",
+    "colour.reserved",
+    "colour.groups",
+    "colour.apart",
+    "colour.not-alone",
+    "colour.resolve"
+   ]
+  },
+  {
+   "say": "Give each component its role: context (sets the scene), explanation (carries the idea), instruction (takes the answer).",
+   "from": [
+    "element.jobs",
+    "element.ladder"
+   ]
+  },
+  {
+   "say": "Words on the board take the lightest form that works: plain text, pill, then a card. A short fact is callout.fact; a definition or key idea is text.aside. Group only what belongs together; mark the line being worked on with focus-frame.",
+   "from": [
+    "element.text-forms",
+    "element.group",
+    "element.fact",
+    "element.definition"
+   ]
+  },
+  {
+   "h": "Layout"
+  },
+  {
+   "say": "Header orients, the visual (v1 to v4) holds the models and the words that explain them, the footer is the moment now: a cue or the options.",
+   "from": [
+    "layout.zones",
+    "layout.zones-not-panels",
+    "layout.arrival"
+   ]
+  },
+  {
+   "say": "Models fill at least 55% of the height. Too empty: a bigger or richer model (working.lines: size figure). Too full: fewer words, then split the board. Never shrink type.",
+   "from": [
+    "layout.fill",
+    "layout.fit",
+    "layout.hit"
+   ]
+  },
+  {
+   "say": "Compare side by side at one unit size with the relation between. Keep what is being explained in view as the header.",
+   "from": [
+    "layout.compare",
+    "layout.anchor",
+    "layout.tray"
+   ]
+  },
+  {
+   "say": "Take a preset's frame, flow and slots as they are.",
+   "from": [
+    "layout.skeleton",
+    "layout.flow",
+    "layout.pattern"
+   ]
+  }
+ ],
+ "board": [
+  "{ ccr: 1, key, band: early (K-2) | middle (3-5) | upper (6-8) | senior (9-10), frame, flow, moment: introduce | model | try | check, claim, header?: { title | statement | caption }, footer?: { cue }, components: [...], steps: [...] }",
+  "component: { id, slot, type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }",
+  "step: { id, by: \"app\", line, do: [acts] }",
+  "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
+  "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
+  "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
+  "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
+  "An option's answer into a ?: right.do: [{ \"move\": \"carry\", \"target\": { \"id\": \"answers\", \"part\": \"label\", \"index\": 0 }, \"args\": { \"to\": { \"id\": \"work\", \"part\": \"blank\" } } }, { \"move\": \"exit\", \"target\": { \"id\": \"answers\" } }]. It stays there.",
+  "A widget instance is { ccr: 1, widget, key, band, holes: {...} }."
+ ],
+ "moves": [
+  "enter",
+  "exit",
+  "highlight",
+  "ring",
+  "flash",
+  "move",
+  "replace",
+  "transform",
+  "draw",
+  "count",
+  "frame",
+  "shade",
+  "annotate",
+  "point",
+  "carry"
+ ],
+ "example": "check/examples/replies-and-waiting.json",
+ "widgetExamples": {
+  "growing-picture": "kits/CBG06P1C01/presets/growing-picture-squares-as-dots.json",
+  "sequence-strip": "kits/CBG06P1C01/presets/sequence-strip-rule-on-the-steps.json"
+ }
+}

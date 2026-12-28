@@ -49,9 +49,11 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     expect('ping', (await call('ping', {})).result);
     const list = await call('tools/list', {});
     const names = list.result.tools.map((t) => t.name).sort().join(',');
-    expect('tools/list has 7 tools', names === 'bundle,check,design,find,route,rules,schema', names);
+    expect('tools/list has 9 tools', names === 'bundle,check,design,find,open,route,rules,schema,start', names);
     expect('every tool has an inputSchema', list.result.tools.every((t) => t.inputSchema && t.inputSchema.type === 'object'));
 
+    const g = await call('tools/call', { name: 'start', arguments: {} });
+    expect('start works on any library', !g.result.isError && /^# Content Canvas/.test(g.result.content[0].text), g.result.content[0].text.slice(0, 120));
     const f = await tool('find', { model: 'part-whole' });
     expect('find part-whole', f.version && f.results.some((r) => r.id === 'fraction'), JSON.stringify(f).slice(0, 200));
     const s = await tool('schema', { id: 'fraction.bar' });
@@ -59,7 +61,7 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     const sv = await tool('schema', { id: 'fraction', variant: 'bar' });
     expect('schema with a variant argument', sv.schema && sv.schema.title === 'fraction.bar');
     const sb = await tool('schema', { id: 'board' });
-    expect('schema board under 6 KB (the layout grammar: frame, flow, settings, relayout)', sb.schema && JSON.stringify(sb).length < 6144, JSON.stringify(sb).length);
+    expect('schema board under 7.5 KB (the layout grammar, the ladder and the waiting words)', sb.schema && JSON.stringify(sb).length < 7680, JSON.stringify(sb).length);
     const r = await tool('route', { need: { widget: 'question-and-answer', object: 'fraction.bar', numbers: { numerator: 3, denominator: 4 } } });
     expect('route widget-first', r.version && r.choice && r.choice.variant === 'bar' && r.skeleton.holes.model.values.numerator === 3, JSON.stringify(r).slice(0, 200));
     const rr = await tool('route', { need: { model: 'nothing-here' } });
@@ -100,7 +102,7 @@ export async function run({ root = path.join(HERE, 'fixtures', 'lib') } = {}) {
     const pl = await call('prompts/list', {});
     expect('prompts/list', pl.result.prompts.map((x) => x.name).join(',') === 'build-board,build-phase');
     const pg = await call('prompts/get', { name: 'build-board', arguments: { need: 'three quarters of a roti' } });
-    expect('prompts/get', /Route first/.test(pg.result.messages[0].content.text));
+    expect('prompts/get', /Call start/.test(pg.result.messages[0].content.text));
     const bad = await call('nope/nope', {});
     expect('unknown method -32601', bad.error && bad.error.code === -32601);
     expect('stdout carries only JSON-RPC', stray.length === 0, stray.join(' | '));

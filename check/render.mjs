@@ -125,6 +125,7 @@ export async function render(spec, opts = {}) {
     if (pt && pt.none) record({ check: 'check:hit-reachable', severity: 'error', path: pt.path, message: `${pt.path} draws no hit area, so a child cannot tap the answer`, fix: 'Give the target a look that takes a press (surface kind "tappable" or "card"), or ask on a control.' }, `${frame}/${theme}`);
     else if (pt) {
       await p.mouse.click(pt.x, pt.y);
+      await p.mouse.move(1, 1); // the pointer leaves: no later picture shows a hover nobody makes
       const r = await p.evaluate(() => window.ccr.afterPointer());
       if (r.acted && r.result === 'right') return r;
       record({ check: 'check:hit-reachable', severity: 'error', path: pt.path, message: r.acted ? `a real tap on ${pt.path} gave "${r.result}", not the right answer` : `a real tap on ${pt.path} reached nothing (${pt.cover || 'something'} is drawn on top and takes it)`, fix: 'What is drawn over a target must let the pointer through (pointer-events: none), or route its tap to the target.' }, `${frame}/${theme}`);
@@ -165,7 +166,10 @@ export async function render(spec, opts = {}) {
       let n = 1;
       for (const st of mnt.steps) {
         const b = await p.evaluate(() => window.ccr.begin());
-        if (b.waiting) await giveRight(p, frame, theme, st);
+        if (b.waiting) {
+          await check(p, frame, theme, `${n}-${st.id}-asked`); // the question as the learner meets it
+          await giveRight(p, frame, theme, st);
+        }
         await check(p, frame, theme, `${n++}-${st.id}`);
         if (frame === o.frames[0] && theme === o.themes[0]) (restStates.reduced ||= []).push(await p.evaluate(() => window.ccr.snapshot()));
       }
@@ -203,7 +207,7 @@ export async function render(spec, opts = {}) {
     if (flat != null) lo = Math.min(lo, flat);
     const most = Math.max(0, ...list);
     report.measures.fill = { ...(report.measures.fill || {}), [at]: Math.round(most * 100) / 100 };
-    if (most < lo - 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height at its fullest; at least ${Math.round(lo * 100)}%`, fix: 'Draw the model to its room (one visual that explains), or set the board kind; never add empty panels or bigger type.' }, at);
+    if (most < lo - 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height at its fullest moment (every question as it opens and every step at rest, before anything leaves); at least ${Math.round(lo * 100)}%`, fix: 'Lines of working: values.size "figure". Otherwise draw the model to its room (one visual that explains), or set the board kind; never add empty panels or bigger type.' }, at);
     if (most > hi + 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height; at most ${Math.round(hi * 100)}%`, fix: `Say less on a ${kind} board, or make it a content board.` }, at);
   }
 

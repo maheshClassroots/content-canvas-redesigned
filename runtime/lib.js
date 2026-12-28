@@ -6,7 +6,7 @@
 const META = new Set(['about', 'version', '$schema', 'notes', 'note', 'source', 'sources', 'why']);
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints', 'icons'];
 // Authoring guidance (ruling D1): read by the guide, the MCP server and the CLI; never by the runtime or a bundle.
-const DESIGN_FILES = ['design', 'rules', 'patterns', 'use'];
+const DESIGN_FILES = ['design', 'rules', 'patterns', 'use', 'author'];
 
 import { bare } from './resolve.js';
 
@@ -159,14 +159,14 @@ export function pointer(lib) {
     });
   }
   const widgets = Object.values(lib.widgets).filter((w) => w.tier !== 'kit').map((w) => ({
-    id: bare(w.widget), tier: w.tier || 'widget', status: w.status, line: line(w.purpose),
+    id: bare(w.widget), ...(w.tier && w.tier !== 'widget' ? { tier: w.tier } : {}), ...(w.status !== 'core' ? { status: w.status } : {}), line: line(w.purpose),
   }));
   // chapter kits: used only when a person names one; the pointer lists their ids by chapter
   const kits = {};
   for (const w of Object.values(lib.widgets)) if (w.tier === 'kit') (kits[bare(w.widget).split('/')[0]] ||= []).push(bare(w.widget));
   return {
     version: lib.version,
-    how: 'Plan first: canvas://design/plan. Widget first: route { widget, object }. Else route a need. Then schema, fill, check, check --render, and look at every picture.',
+    how: 'Authors: call start, then open. This list is for tools.',
     grammar: 'tint = read-only; border + edge = tappable; solid face + deep edge = do this now; gold ring = look now (one); verdict border + badge = judged; grey = not available',
     design: 'canvas://design/{plan|teach|words|layout|elements|states|colour|tutor}: the why and when of each choice; canvas://rules/by-eye: what to check by looking',
     widgets, components,

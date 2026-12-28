@@ -3,7 +3,7 @@
 
 import { Parts } from './parts.js';
 import { ensureStyle, addComponentCss } from './style.js';
-import { notate } from './text.js';
+import { notate, readMaths } from './text.js';
 import { Verbs } from './verbs.js';
 import { bare, isObj, resolveComponent, CHECK, fromLayout } from './resolve.js';
 import { plan, solve, slotPart, shorthandValues } from './layout.js';
@@ -696,6 +696,9 @@ export class Board {
     try { this.opts.soundPlay(name, { reducedMotion: this.reducedMotion }); } catch { /* sound is never required */ }
   }
 
+  /** What a part says, a stacked fraction as "a/b". */
+  textOf(ref) { const p = this.parts.find(ref)[0]; return p ? readMaths(p.node) : ''; }
+
   /** move:point or one of its aliases (tapHint, firstCue, hint). */
   isPoint(id) {
     const m = ((this.base.moves || {}).moves || []).find((x) => x.id === 'move:point');
@@ -743,6 +746,11 @@ export class Board {
       const own = rec && rec.api.moves && rec.api.moves[id];
       if (own) await own({ ...args, stressed: a.stressed, ref });
       else if (this.opts.run) await this.opts.run(id, nodes, { ...args, stressed: a.stressed, ref }, this.moveCtx());
+      // a value carried into a blank is that component's value from now on: a later redraw keeps it
+      if (id === 'carry' && isObj(a.args && a.args.to) && bare(a.args.to.part || '') === 'blank') {
+        const to = this.comps.get(a.args.to.id), val = args.value ?? this.textOf(ref);
+        if (to && to.api.put && val) to.api.put(val, a.args.to.index);
+      }
       if (id === 'exit') for (const n of nodes) n.dataset.ccrOut = '';
       return;
     }
@@ -762,6 +770,10 @@ export class Board {
     if (a.relayout) { await this.relayoutAct(a.relayout); return; }
     if (a.sound) { this.sound(a.sound); }
   }
+
+  /** While nobody answers the open step: the next waiting reminder ({ pulse: true } only points), or the tutor takes over. */
+  remind(o) { return this.verbs.remind(o); }
+  takeOver() { return this.verbs.takeOver(); }
 
   async runActs(list) { for (const a of list || []) await this.runAct(a); }
 

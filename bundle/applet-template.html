@@ -48,6 +48,20 @@ document.body.dataset.theme = theme;
 const tell = (event, detail) => { try { if (window.parent !== window) window.parent.postMessage({ source: 'ccr', event, detail }, '*'); } catch { /* the host is optional */ } };
 const steps = () => (board && board.spec.steps) || [];
 const asking = (b) => !!(b && b.step && b.step.by === 'learner' && b.step.expect);
+// Waiting: the board has the words, this page keeps the time (ruling M4). ?wait=host leaves the clock to the host.
+let clock = null, turn = 0;
+const stop = () => { clearTimeout(clock); clock = null; };
+function wait(w, fresh = true) {
+  stop();
+  if (fresh) turn = 0;
+  if (!w || q.get('wait') === 'host') return;
+  const b = board, say = (w.pulse ? 1 : 0) + w.reminders;
+  clock = setTimeout(async () => {
+    if (b !== board || !asking(b)) return;
+    if (turn < say) { const p = w.pulse && turn === 0; turn += 1; await b.remind({ pulse: p }); wait(w, false); }
+    else if (w.takeover) await b.takeOver();
+  }, w.every * 1000);
+}
 function sync() {
   const n = steps().length, i = board ? board.stepIndex : -1;
   $('where').textContent = !n ? '' : i < 0 ? `${n} steps` : `Step ${i + 1} of ${n}`;
@@ -59,6 +73,8 @@ function sync() {
   $('back').disabled = i < 0;
   $('again').disabled = i < 0;
   $('next').disabled = !!pending || i >= n - 1;
+  $('board').disabled = !!pending || i < n - 1; // the next board waits for this one
+  $('board').toggleAttribute('data-primary', i >= n - 1 && !pending); $('next').toggleAttribute('data-primary', i < n - 1 || !!pending);
   $('end').disabled = i >= n - 1 || (!!pending && !(board.verbs && board.verbs.live));
 }
 // the running step (or run): Next waits for it; a learner step stays open until it is answered
@@ -69,7 +85,7 @@ function track(p) {
   return p;
 }
 async function show(i) {
-  gen += 1; pending = null;
+  gen += 1; pending = null; stop();
   board?.destroy();
   $('frame').replaceChildren(); $('line').textContent = ''; $('err').textContent = '';
   at = i;
@@ -78,6 +94,10 @@ async function show(i) {
   $('bar').style.setProperty('--bar-hit', `${board.hitPx()}px`);
   board.on('*', (name, d) => tell(name, d));
   board.on('line', (d) => { $('line').textContent = d.text; $('line').dataset.kind = d.kind; });
+  let open = null;
+  board.on('ask', (d) => { open = d.wait; wait(open); });
+  board.on('judged', (d) => (d.right ? stop() : wait(open)));
+  board.on('shown', stop); board.on('takeover', stop); board.on('step', () => { open = null; stop(); });
   board.on('step', sync);
   board.on('error', (e) => { $('err').textContent += `${e.check}: ${e.message}\n`; });
   sync();

@@ -482,7 +482,7 @@ async function seatTests() {
   // 4. compact schemas and hole paths
   const tools = await import('../mcp/tools.mjs');
   const size = async (id, o) => JSON.stringify(await tools.schema(id, o), null, 2).length;
-  for (const w of Object.keys(lib.widgets)) out.push(t(`schema ${w} under 6 KB`, (await size(w)) < 6144, `${await size(w)} bytes`));
+  for (const w of Object.keys(lib.widgets)) out.push(t(`schema ${w} under 7 KB`, (await size(w)) < 7168, `${await size(w)} bytes`));
   for (const id of ['fraction.bar', 'number-line.parts', 'counting.groups', 'fraction-chart.rows']) out.push(t(`schema ${id} under 4 KB`, (await size(id)) < 4096, `${await size(id)} bytes`));
   out.push(t('schema <type> with a variant argument', JSON.stringify(await tools.schema('fraction', { variant: 'bar' })) === JSON.stringify(await tools.schema('fraction.bar'))));
   out.push(t('schema <type> lists shared params once', (await tools.schema('fraction')).schema.$defs.params.denominator && (await size('fraction')) < 15802));
@@ -777,7 +777,7 @@ async function composeTests() {
   const { handle } = await import('../mcp/server.mjs');
   const pr = await handle({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build-board', arguments: {} } });
   const txt = JSON.stringify(pr);
-  out.push(t('build-board prompt: compose only when nothing route offers can carry the claim, and a look review of the PNGs', /Compose only when route answers with .{0,4}compose.{0,4} and none of the nearest it offers can carry the claim/.test(txt) && /look review/.test(txt) && /both themes/.test(txt)));
+  out.push(t('the guide: the prompt sends to start; compose only when nothing in the menu can carry the claim; look at the pictures in both themes', /Call start/.test(txt) && /only when nothing in the menu can carry the claim/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO })) && /both themes/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO }))));
   // check:compose-apart's judgement
   const { apartProblem } = await import('./measure.js');
   const W = [255, 255, 255, 1], faint = [240, 240, 245, 1], ink = [40, 30, 90, 1], mid = [150, 150, 200, 1];
@@ -816,6 +816,83 @@ async function composeTests() {
 }
 
 // Design guidance (ruling D1): base/design.json and base/rules.json name only real ids, checks and rules.
+// the author's two reads: complete, light, and true to the runtime
+async function authorTests() {
+  const out = [];
+  const T = await import('../mcp/tools.mjs');
+  const L = await T.lib(REPO), A = L.design.author, D = L.design.design.decisions;
+  const guide = await T.start({ root: REPO });
+  const { handle } = await import('../mcp/server.mjs');
+  const viaServer = await handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'start', arguments: {} } });
+  out.push(t('start: the server sends it as plain text, not as a JSON string', viaServer.result.content[0].text === guide));
+  out.push(t('start: the whole guide is under 26 KB', Buffer.byteLength(guide) < 26 * 1024, `${Buffer.byteLength(guide)}`));
+  const ids = new Set(D.map((d) => d.id.slice(7))), named = new Set(A.rules.flatMap((r) => r.from || []));
+  const missing = [...ids].filter((x) => !x.startsWith('tutor.') && !named.has(x)), extra = [...named].filter((x) => !ids.has(x));
+  out.push(t('start: every design decision a board can obey is behind some rule', !missing.length, missing.join(', ')));
+  out.push(t('start: every rule names real decisions', !extra.length, extra.join(', ')));
+  const long = A.rules.filter((r) => r.say && r.say.length > 260).map((r) => r.say.slice(0, 40));
+  out.push(t('start: a rule is one short instruction', !long.length, long.join('; ')));
+  const comps = Object.values(L.cards).filter((c) => !c.kit && c.status !== 'lab');
+  const off = comps.flatMap((c) => Object.keys(c.variants || {}).filter((v) => !new RegExp(`^- ${bare(c.type)}: .*\\b${v} \\(`, 'm').test(guide)).map((v) => `${c.type}.${v}`));
+  out.push(t('start: the menu names every component variant', !off.length, off.join(', ')));
+  out.push(t('start: the menu names every widget', Object.values(L.widgets).filter((w) => w.tier !== 'kit').every((w) => guide.includes(`- ${bare(w.widget)}: `))));
+  const unknownMove = A.moves.filter((m) => !L.base.moves.moves.some((x) => bare(x.id) === m));
+  out.push(t('start: every move it lists exists', !unknownMove.length, unknownMove.join(', ')));
+  // open: every variant and widget opens, small, and its example is a real one
+  const big = [], bad = [];
+  for (const c of comps) for (const v of Object.keys(c.variants || {})) {
+    const id = `${bare(c.type)}.${v}`, x = await T.open([id], { root: REPO });
+    if (!x.startsWith(`## ${id}\n`)) bad.push(`${id} does not open`);
+    if (Buffer.byteLength(x) > 5000 && c.tier !== 'open') big.push(`${id} ${Buffer.byteLength(x)}`);
+    const m = /^example: (.*)$/m.exec(x);
+    if (m) {
+      const e = JSON.parse(m[1]);
+      const errs = validate({ ccr: 1, key: 'x', band: 'upper', components: [{ id: 'x', slot: 'v1', ...e }], steps: [] }, L).filter((q) => q.severity !== 'warn' && /\.values/.test(q.path));
+      if (errs.length) bad.push(`${id}: ${errs[0].message}`);
+    }
+  }
+  out.push(t('open: every variant opens under 5 KB', !big.length, big.join(', ')));
+  out.push(t('open: every example it gives has valid values', !bad.length, bad.slice(0, 5).join('; ')));
+  const noEx = [];
+  for (const w of Object.values(L.widgets).filter((x) => x.tier !== 'kit')) {
+    const m = /^example: (.*)$/m.exec(await T.open([bare(w.widget)], { root: REPO }));
+    if (!m) noEx.push(bare(w.widget)); else if (validate(JSON.parse(m[1]), L).some((e) => e.severity !== 'warn')) noEx.push(`${bare(w.widget)} fails`);
+  }
+  out.push(t('open: every widget comes with an example that passes', !noEx.length, noEx.join(', ')));
+  out.push(t('open: an unknown id names what is near it', /No "fraction\.strip"\. Near it: .*fraction\.bar/.test(await T.open(['fraction.strip'], { root: REPO }))));
+  return out;
+}
+
+// the ladder with a reply per wrong answer, and what a reply may do
+async function ladderTests() {
+  const out = [];
+  const { createLadder } = await import('../runtime/ladder.js');
+  const step = { expect: { answer: { index: 0 } }, ladder: { reply: 'any', replies: [{ answer: { index: 1 }, line: 'one', do: [{ sound: 'tick' }] }, { answer: { index: 3 }, line: 'three' }], hints: ['h1'], show: 'auto' } };
+  const L1 = createLadder(step);
+  const a = L1.judge({ index: 1 }), b = L1.judge({ index: 2 }), c = L1.judge({ index: 3 }), d = L1.judge({ index: 4 });
+  out.push(t('ladder: a named wrong answer gets its own reply and acts', a.rung === 'reply' && a.text === 'one' && a.do.length === 1, JSON.stringify(a)));
+  out.push(t('ladder: another wrong answer takes the rung of its try', b.rung === 'hint' && b.text === 'h1', JSON.stringify(b)));
+  out.push(t('ladder: a named one speaks at any try before show-it', c.text === 'three', JSON.stringify(c)));
+  out.push(t('ladder: the fourth wrong try shows the answer', d.rung === 'show' && L1.done));
+  const lib = await loadLib(REPO), spec = readJSON(path.join(REPO, 'check/examples/replies-and-waiting.json'));
+  const ask = (f) => { const s = JSON.parse(JSON.stringify(spec)); f(s.steps[1]); return validate(s, lib).filter((e) => e.severity !== 'warn').map((e) => e.check); };
+  out.push(t('replies: the example passes', !ask(() => {}).length, ask(() => {}).join(', ')));
+  for (const [name, f, want] of [
+    ['a reply for the right answer is refused', (s) => { s.ladder.replies[0].answer = { index: 0 }; }, 'check:spec-shape'],
+    ['a reply for an option that is not there is refused', (s) => { s.ladder.replies[0].answer = { index: 7 }; }, 'check:answer-shape'],
+    ['a reply that changes the board is refused', (s) => { s.ladder.replies[0].do = [{ move: 'exit', target: { id: 'work' } }]; }, 'check:reply-points'],
+    ['a reply that gives a verdict is refused', (s) => { s.ladder.replies[0].do = [{ state: 'correct', target: { id: 'answers', part: 'choice', index: 0 } }]; }, 'check:reply-points'],
+    ['two replies for one answer are refused', (s) => { s.ladder.replies[1].answer = { index: 1 }; }, 'check:spec-shape'],
+    ['wait takes no unknown field', (s) => { s.wait.idle = 3; }, 'check:spec-shape'],
+    ['a pace under 8 seconds is refused', (s) => { s.wait.every = 2; }, 'check:spec-shape'],
+    ['an empty wait is refused', (s) => { s.wait = {}; }, 'check:spec-shape'],
+  ]) out.push(t(`replies: ${name}`, ask(f).includes(want), ask(f).join(', ')));
+  const { stacks } = await import('../runtime/text.js');
+  for (const [s, want] of [['1/4 × 1/3', 3], ['(1 × 1)/(4 × 3) = 1/12', 3], ['?/12', 1], ['(2 × 6)/3', 1], ['1.5/2', 1], ['and/or 3', 1]]) out.push(t(`stacks ${s}`, stacks(s).length === want, JSON.stringify(stacks(s))));
+  out.push(t('stacks: the brackets are not drawn', JSON.stringify(stacks('(1 × 1)/(4 × 3)')) === '[{"top":"1 × 1","bottom":"4 × 3"}]'));
+  return out;
+}
+
 async function designTests() {
   const out = [];
   const design = readJSON(path.join(REPO, 'base', 'design.json'));
@@ -847,7 +924,7 @@ async function designTests() {
   out.push(t('design: every decision sits in a defined stage', design.decisions.every((d) => stages.has(d.stage))));
   out.push(t('design: every decision has ask, rule, why and a source (a CC chapter or a relay rule)', design.decisions.every((d) => d.ask && d.rule && d.why && /^(CC 2\.5\.0 |Relay [a-z]+-[a-z]+-\d\d$)/.test(d.source))));
   const relay = new Set(design.decisions.map((d) => (/^Relay (.+)$/.exec(d.source) || [])[1]).filter(Boolean));
-  out.push(t('design: the 25 relay rules of ruling N1 are all here', relay.size === 25, `${relay.size}`));
+  out.push(t('design: the 25 relay rules of ruling N1 and the 5 learning rules of N6 are all here', relay.size === 30, `${relay.size}`));
   out.push(t('design: the MCP server lists every stage', [...stages].every((s) => fs.readFileSync(path.join(REPO, 'mcp', 'server.mjs'), 'utf8').split(`'${s}'`).length > 2)));
   const badIds = design.decisions.flatMap((d) => d.ids.filter((i) => !resolves(i)).map((i) => `${d.id}: ${i}`));
   out.push(t('design: every ccr id it points to exists', badIds.length === 0, badIds.join('; ')));
@@ -1094,6 +1171,8 @@ export async function runAll({ only } = {}) {
   await add('compose', composeTests);
   await add('type', typeTests);
   await add('design', designTests);
+  await add('author', authorTests);
+  await add('ladder', ladderTests);
   await add('kits', kitTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
