@@ -257,10 +257,11 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
       continue;
     }
     if (el.matches('.ccr-ring')) {
-      const w = px(cs.outlineWidth) * scale;
+      const z = el.offsetWidth ? r.width / el.offsetWidth : scale; // its drawn scale: the board's, times its model's own
+      const w = px(cs.outlineWidth) * z, off = px(cs.outlineOffset) * z; // the ring is drawn off its box
       // on a small screen the ring is a pixel or two wide: read across it, so one sample lands on its solid part
-      const at = [0.5, 0.25, 0.75].flatMap((k) => ys.flatMap((y) => [2, Math.max(1, 2 * scale)].map((gap) => [k, y, gap])));
-      samples.push({ what: 'ring', path: where(el.parentElement), a: at.map(([k, y]) => [r.left - w * k, y]), b: at.map(([, y, gap]) => [r.left - w - gap, y]) });
+      const at = [0.5, 0.25, 0.75].flatMap((k) => ys.flatMap((y) => [2, Math.max(1, 2 * z)].map((gap) => [k, y, gap])));
+      samples.push({ what: 'ring', path: where(el.parentElement), a: at.map(([k, y]) => [r.left - off - w * k, y]), b: at.map(([, y, gap]) => [r.left - off - w - gap, y]) });
       continue;
     }
     const bw = px(cs.getPropertyValue('--p-border-w'));

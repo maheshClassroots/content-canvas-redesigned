@@ -71,6 +71,12 @@
     "practice"
    ]
   },
+  "next-step": {
+   "intent": "worked-steps",
+   "also": [
+    "practice"
+   ]
+  },
   "place-and-read": {
    "intent": "recall",
    "also": [
