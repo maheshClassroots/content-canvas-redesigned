@@ -6,7 +6,7 @@
   "Pick from the menu below: a widget when one fits the act, else one model for the idea plus an answer control. compose.model draws a new picture from shapes, only when nothing in the menu can carry the claim. Open what you picked in one call: open { ids: [...] }. It gives the values, parts, answers, moves and an example of each.",
   "Write the board (or the widget instance). Copy the storyboard's words for lines, options, replies and reminders exactly; only write numbers and signs as they are said.",
   "check { spec, render: true }. Fix each error with its fix. Then look at the pictures: every question as it opens (…-asked) and every step, in both themes: is the one idea clear at a glance, does anything touch or stand apart from what it belongs to, does anything give the answer away?",
-  "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it. The page brings its own captions, Next buttons and waiting clock; it has no arrow on the board and does not hear Max stop speaking."
+  "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it. ?theme=dark shows it dark. The page brings its own captions, Next buttons and waiting clock; it has no arrow on the board and does not hear Max stop speaking."
  ],
  "rules": [
   {
@@ -247,9 +247,10 @@
  "board": [
   "{ ccr: 1, key, band: early (K-2) | middle (3-5) | upper (6-8) | senior (9-10), frame, flow, moment: introduce | model | try | check, claim, header?: { title | statement | caption }, footer?: { cue }, components: [...], steps: [...] }",
   "component: { id, slot, type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }",
+  "slots: flow one has v1 e1 c1; across and down add v2 to v4 with their e and c (across also relation); all have header and footer. flowSettings { \"explain\": \"beside\" } puts e1 next to v1 instead of under it: use it when the model needs the height.",
   "step: { id, by: \"app\", line, do: [acts] }",
   "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply?, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
-  "Wrong tries: a named answer gets its own reply at any try; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
+  "Wrong tries: every one counts, and the 4th shows the answer. A named answer gets its own reply; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
   "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
   "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
@@ -300,6 +301,17 @@
    "lines": [
     "A hop, or the learner's tap, moves the first point. To keep the start marked, write it twice: points [2, 2]. denominator 0 is whole numbers only.",
     "Name a tick: { move: annotate, target: { id, part: tick, index }, args: { form: note, text, side: over } }."
+   ]
+  },
+  "area-model.array": {
+   "lines": [
+    "Cells count row by row from the top left: row r of n columns is index [r × n, ..., r × n + n - 1]. Pick a row out with { move: frame, target: { id, part: cell, index: [0, 1, 2, 3] } }; framing the next row moves the frame.",
+    "To turn it round: { move: move, target: { id }, args: { form: turn, deg: 90 } } in a full-height slot (preset beside), or show the second array beside the first (preset pair). plan sets both to one unit size."
+   ]
+  },
+  "pad.keys": {
+   "lines": [
+    "Leave values.answer out on an ask: it holds the answer's length and check refuses it as a leak. blank names the slot it fills; a pad sits in the footer."
    ]
   }
  }

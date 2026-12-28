@@ -222,8 +222,72 @@
     }
   ],
   "text": {
-    "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. A phrase in generic (fraction, line, share) says the topic, not the picture: when only such words chose the model and the act is not one a model takes (shade, place, count), route offers the nearest instead of choosing. Phrases match whole words, case and hyphens ignored.",
-    "generic": ["line", "grid", "share", "shared", "sharing", "groups", "term", "terms", "count", "how many", "counter", "round", "circle", "cake", "wall", "tape", "fraction", "fractions", "half", "halves", "thirds", "quarters", "fifths", "sixths", "eighths", "tenths", "hundredths"],
+    "about": "need.text: a sentence about the need. Used only for the fields the need leaves out: the first keyword rule (in order) whose phrase is in the text gives model, visual, idea or whole; the first asks rule gives asks (and moment try when the learner acts); numbers are read in order (a/b, 0.45 as 45/100, whole numbers and their words up to twenty, a grade number left out); 'grade n' gives grade. A phrase in generic (fraction, line, share) says the topic, not the picture: when only such words chose the model and the act is not one a model takes (shade, place, count), route offers the nearest instead of choosing. In a phrase # stands for a number, in digits or words. Phrases match whole words, case and hyphens ignored.",
+    "generic": [
+      "line",
+      "grid",
+      "share",
+      "shared",
+      "sharing",
+      "groups",
+      "term",
+      "terms",
+      "count",
+      "how many",
+      "counter",
+      "round",
+      "circle",
+      "cake",
+      "wall",
+      "tape",
+      "fraction",
+      "fractions",
+      "half",
+      "halves",
+      "thirds",
+      "quarters",
+      "fifths",
+      "sixths",
+      "eighths",
+      "tenths",
+      "hundredths",
+      "times table",
+      "outcomes",
+      "vertices",
+      "cube",
+      "cubes",
+      "bond",
+      "both sides",
+      "balance",
+      "simplify",
+      "net",
+      "ml",
+      "grams",
+      "jug",
+      "bottle",
+      "perimeter",
+      "overlap of",
+      "times ten",
+      "ten times",
+      "ray",
+      "hexagon",
+      "same amount",
+      "ratio",
+      "dice",
+      "die",
+      "temperature",
+      "polygon",
+      "#/# and #/#",
+      "#/# or #/#",
+      "graph of",
+      "parallelogram",
+      "pentagon",
+      "quadrilateral",
+      "rhombus",
+      "trapezium",
+      "in # lines",
+      "next line of"
+    ],
     "facets": [
       {
         "id": "rule:text-lines-of-working",
@@ -257,11 +321,893 @@
           "cancel first",
           "cancel before",
           "by cancelling",
-          "cancel common factors"
+          "cancel common factors",
+          "line by line",
+          "next line of",
+          "in # lines",
+          "worked example of dividing"
         ],
         "need": {
           "visual": "working.lines"
         }
+      },
+      {
+        "id": "rule:text-hundred-grid-named",
+        "need": {
+          "model": "part-whole",
+          "visual": "fraction.grid"
+        },
+        "phrases": [
+          "hundred grid",
+          "hundredths grid",
+          "100 grid"
+        ]
+      },
+      {
+        "id": "rule:text-dot-plot",
+        "need": {
+          "visual": "chart-plot.dot-plot"
+        },
+        "phrases": [
+          "dot plot",
+          "line plot"
+        ]
+      },
+      {
+        "id": "rule:text-box-plot",
+        "need": {
+          "visual": "chart-spread.box-plot"
+        },
+        "phrases": [
+          "box plot",
+          "box and whisker",
+          "quartile",
+          "quartiles"
+        ]
+      },
+      {
+        "id": "rule:text-line-named",
+        "need": {
+          "model": "number-line"
+        },
+        "phrases": [
+          "on a number line",
+          "on the number line",
+          "number line"
+        ]
+      },
+      {
+        "id": "rule:text-tenths-squared",
+        "need": {
+          "visual": "area-model.tenths"
+        },
+        "phrases": [
+          "tenths times tenths",
+          "tenth of a tenth",
+          "decimal times decimal",
+          "multiply two decimals"
+        ]
+      },
+      {
+        "id": "rule:text-partial-products",
+        "need": {
+          "visual": "area-model.partial"
+        },
+        "phrases": [
+          "partial products",
+          "partial product",
+          "area model",
+          "box method",
+          "grid method"
+        ]
+      },
+      {
+        "id": "rule:text-split-rectangle",
+        "need": {
+          "visual": "area-model.split"
+        },
+        "phrases": [
+          "distributive",
+          "split the rectangle",
+          "split the array",
+          "break the array",
+          "break apart to multiply"
+        ]
+      },
+      {
+        "id": "rule:text-array",
+        "need": {
+          "visual": "area-model.array"
+        },
+        "phrases": [
+          "array",
+          "arrays",
+          "# rows of",
+          "rows of #",
+          "equal rows",
+          "rows and columns",
+          "# by # tray",
+          "times table"
+        ]
+      },
+      {
+        "id": "rule:text-sample-space",
+        "need": {
+          "visual": "structure-pairs.sample-space"
+        },
+        "phrases": [
+          "sample space",
+          "possible outcomes",
+          "outcomes",
+          "two coins",
+          "coin and a dice"
+        ]
+      },
+      {
+        "id": "rule:text-probability",
+        "need": {
+          "visual": "structure-tree.probability"
+        },
+        "phrases": [
+          "probability tree",
+          "tree diagram",
+          "chance tree"
+        ]
+      },
+      {
+        "id": "rule:text-factor-tree",
+        "need": {
+          "visual": "structure-tree.factor"
+        },
+        "phrases": [
+          "factor tree",
+          "prime factors",
+          "prime factorisation",
+          "prime factorization",
+          "product of primes"
+        ]
+      },
+      {
+        "id": "rule:text-venn",
+        "need": {
+          "visual": "venn.overlap"
+        },
+        "phrases": [
+          "venn",
+          "venn diagram",
+          "common factors",
+          "common multiples",
+          "both sets",
+          "two sets",
+          "overlap of"
+        ]
+      },
+      {
+        "id": "rule:text-place-value",
+        "need": {
+          "visual": "place-value.chart"
+        },
+        "phrases": [
+          "place value",
+          "place value chart",
+          "hundreds tens and ones",
+          "tens and ones",
+          "value of the digit",
+          "value of the #",
+          "digit in the"
+        ]
+      },
+      {
+        "id": "rule:text-shift",
+        "need": {
+          "visual": "place-value.shift"
+        },
+        "phrases": [
+          "digits move",
+          "multiply by 10",
+          "divide by 10",
+          "times ten",
+          "ten times"
+        ]
+      },
+      {
+        "id": "rule:text-blocks",
+        "need": {
+          "visual": "base-ten.places"
+        },
+        "phrases": [
+          "base ten",
+          "regroup",
+          "regrouping",
+          "trade ten",
+          "ten ones",
+          "place value blocks",
+          "flats and longs"
+        ]
+      },
+      {
+        "id": "rule:text-bond",
+        "need": {
+          "visual": "number-bond.bond"
+        },
+        "phrases": [
+          "number bond",
+          "bond",
+          "part part whole",
+          "make 10",
+          "make ten",
+          "pairs that make"
+        ]
+      },
+      {
+        "id": "rule:text-clock",
+        "need": {
+          "visual": "instrument.clock"
+        },
+        "phrases": [
+          "clock",
+          "half past",
+          "quarter past",
+          "quarter to",
+          "o clock",
+          "tell the time",
+          "clock hands"
+        ]
+      },
+      {
+        "id": "rule:text-scale",
+        "need": {
+          "visual": "instrument.scale"
+        },
+        "phrases": [
+          "weighing scale",
+          "kitchen scale",
+          "how heavy",
+          "kilograms",
+          "grams"
+        ]
+      },
+      {
+        "id": "rule:text-measuring-jug",
+        "need": {
+          "visual": "instrument.jug"
+        },
+        "phrases": [
+          "measuring jug",
+          "millilitres",
+          "ml"
+        ]
+      },
+      {
+        "id": "rule:text-protractor",
+        "need": {
+          "visual": "geo-tool.protractor"
+        },
+        "phrases": [
+          "protractor",
+          "measure an angle",
+          "measure the angle",
+          "measure # degrees"
+        ]
+      },
+      {
+        "id": "rule:text-compass",
+        "need": {
+          "visual": "geo-tool.compass"
+        },
+        "phrases": [
+          "compass",
+          "compasses",
+          "perpendicular bisector",
+          "bisect",
+          "bisector"
+        ]
+      },
+      {
+        "id": "rule:text-set-square",
+        "need": {
+          "visual": "geo-tool.set-square"
+        },
+        "phrases": [
+          "set square",
+          "perpendicular from a point",
+          "draw a parallel line"
+        ]
+      },
+      {
+        "id": "rule:text-ruler",
+        "need": {
+          "visual": "instrument.ruler"
+        },
+        "phrases": [
+          "ruler",
+          "centimetres long",
+          "measure the length",
+          "length in cm"
+        ]
+      },
+      {
+        "id": "rule:text-net",
+        "need": {
+          "visual": "shape-net.net"
+        },
+        "phrases": [
+          "net",
+          "nets",
+          "unfold the box",
+          "folds into a cube",
+          "makes a box"
+        ]
+      },
+      {
+        "id": "rule:text-solid",
+        "need": {
+          "visual": "graph-solid.cuboid"
+        },
+        "phrases": [
+          "cuboid",
+          "faces edges and vertices",
+          "vertices of a",
+          "edges and vertices",
+          "vertices"
+        ]
+      },
+      {
+        "id": "rule:text-prism",
+        "need": {
+          "visual": "graph-solid.prism"
+        },
+        "phrases": [
+          "prism"
+        ]
+      },
+      {
+        "id": "rule:text-pyramid",
+        "need": {
+          "visual": "graph-solid.pyramid"
+        },
+        "phrases": [
+          "pyramid"
+        ]
+      },
+      {
+        "id": "rule:text-cylinder",
+        "need": {
+          "visual": "graph-solid.cylinder"
+        },
+        "phrases": [
+          "cylinder"
+        ]
+      },
+      {
+        "id": "rule:text-unit-cubes",
+        "need": {
+          "visual": "figure.cubes"
+        },
+        "phrases": [
+          "unit cubes",
+          "small cubes",
+          "cube numbers",
+          "cube",
+          "cubes"
+        ]
+      },
+      {
+        "id": "rule:text-reflection",
+        "need": {
+          "visual": "transform.reflection"
+        },
+        "phrases": [
+          "reflect",
+          "reflection",
+          "mirror line",
+          "mirror image",
+          "flip over a line",
+          "symmetry",
+          "lines of symmetry"
+        ]
+      },
+      {
+        "id": "rule:text-rotation",
+        "need": {
+          "visual": "transform.rotation"
+        },
+        "phrases": [
+          "rotate",
+          "rotation",
+          "about a point",
+          "quarter turn",
+          "half turn"
+        ]
+      },
+      {
+        "id": "rule:text-translation",
+        "need": {
+          "visual": "transform.translation"
+        },
+        "phrases": [
+          "translate",
+          "translation",
+          "slide a shape",
+          "slide the shape",
+          "# right and # up"
+        ]
+      },
+      {
+        "id": "rule:text-dilation",
+        "need": {
+          "visual": "transform.dilation"
+        },
+        "phrases": [
+          "dilation",
+          "enlarge",
+          "enlargement",
+          "scale factor"
+        ]
+      },
+      {
+        "id": "rule:text-angle-kinds",
+        "need": {
+          "visual": "shape-angle.angle"
+        },
+        "phrases": [
+          "acute",
+          "obtuse",
+          "reflex",
+          "kind of angle",
+          "right angle or"
+        ]
+      },
+      {
+        "id": "rule:text-angle-marks",
+        "need": {
+          "visual": "construction-mark.angle-arcs"
+        },
+        "phrases": [
+          "angles of a triangle",
+          "angle sum",
+          "corresponding angles",
+          "transversal",
+          "alternate angles",
+          "vertically opposite"
+        ]
+      },
+      {
+        "id": "rule:text-side-marks",
+        "need": {
+          "visual": "construction-mark.side-ticks"
+        },
+        "phrases": [
+          "isosceles",
+          "scalene",
+          "equilateral",
+          "equal sides",
+          "congruent"
+        ]
+      },
+      {
+        "id": "rule:text-circle-parts",
+        "need": {
+          "visual": "shape-circle.circle"
+        },
+        "phrases": [
+          "circumference",
+          "radius",
+          "diameter",
+          "chord",
+          "centre of a circle",
+          "parts of a circle"
+        ]
+      },
+      {
+        "id": "rule:text-polygon",
+        "need": {
+          "visual": "shape-polygon.polygon"
+        },
+        "phrases": [
+          "polygon",
+          "polygons",
+          "pentagon",
+          "hexagon",
+          "quadrilateral",
+          "parallelogram",
+          "trapezium",
+          "rhombus"
+        ]
+      },
+      {
+        "id": "rule:text-line-names",
+        "need": {
+          "visual": "shape-line.line"
+        },
+        "phrases": [
+          "line segment",
+          "a ray",
+          "ray or line",
+          "line through two points"
+        ]
+      },
+      {
+        "id": "rule:text-coordinates",
+        "need": {
+          "visual": "graph.point"
+        },
+        "phrases": [
+          "coordinate",
+          "coordinates",
+          "coordinate plane",
+          "ordered pair",
+          "plot the point",
+          "x axis",
+          "y axis"
+        ]
+      },
+      {
+        "id": "rule:text-squared-paper",
+        "need": {
+          "visual": "sheet.grid"
+        },
+        "phrases": [
+          "squared paper",
+          "unit squares",
+          "count the squares",
+          "perimeter",
+          "area of a rectangle",
+          "area in squares"
+        ]
+      },
+      {
+        "id": "rule:text-fold",
+        "need": {
+          "visual": "sheet.flat"
+        },
+        "phrases": [
+          "fold a sheet",
+          "paper fold",
+          "fold the paper",
+          "folded paper"
+        ]
+      },
+      {
+        "id": "rule:text-histogram",
+        "need": {
+          "visual": "chart-bar.histogram"
+        },
+        "phrases": [
+          "histogram",
+          "class intervals"
+        ]
+      },
+      {
+        "id": "rule:text-double-bar",
+        "need": {
+          "visual": "chart-bar.double-bar"
+        },
+        "phrases": [
+          "double bar graph",
+          "double bar chart",
+          "two bars side by side"
+        ]
+      },
+      {
+        "id": "rule:text-bar-graph",
+        "need": {
+          "visual": "chart-bar.bar"
+        },
+        "phrases": [
+          "bar graph",
+          "bar chart",
+          "column graph"
+        ]
+      },
+      {
+        "id": "rule:text-pictogram",
+        "need": {
+          "visual": "chart-plot.pictogram"
+        },
+        "phrases": [
+          "pictogram",
+          "pictograph",
+          "picture graph",
+          "each picture stands for",
+          "each symbol stands for"
+        ]
+      },
+      {
+        "id": "rule:text-line-graph",
+        "need": {
+          "visual": "chart-plot.line"
+        },
+        "phrases": [
+          "line graph",
+          "line chart"
+        ]
+      },
+      {
+        "id": "rule:text-pie",
+        "need": {
+          "visual": "chart-round.pie"
+        },
+        "phrases": [
+          "pie chart",
+          "circle graph"
+        ]
+      },
+      {
+        "id": "rule:text-scatter",
+        "need": {
+          "visual": "chart-spread.scatter"
+        },
+        "phrases": [
+          "scatter",
+          "scatter plot",
+          "correlation",
+          "line of best fit"
+        ]
+      },
+      {
+        "id": "rule:text-graph-line",
+        "need": {
+          "visual": "graph.segment"
+        },
+        "phrases": [
+          "slope",
+          "gradient",
+          "rise over run",
+          "graph of",
+          "straight line graph",
+          "y intercept",
+          "crosses the axis",
+          "linear equation",
+          "line y",
+          "cross the axis",
+          "graph of y"
+        ]
+      },
+      {
+        "id": "rule:text-tally",
+        "need": {
+          "visual": "tally.marks"
+        },
+        "phrases": [
+          "tally",
+          "tally marks"
+        ]
+      },
+      {
+        "id": "rule:text-dice",
+        "need": {
+          "visual": "dice.faces"
+        },
+        "phrases": [
+          "dice",
+          "die",
+          "rolling a"
+        ]
+      },
+      {
+        "id": "rule:text-ten-frame",
+        "need": {
+          "visual": "counting.ten-frame"
+        },
+        "phrases": [
+          "ten frame",
+          "ten frames"
+        ]
+      },
+      {
+        "id": "rule:text-percent",
+        "need": {
+          "visual": "tape.double-scale"
+        },
+        "phrases": [
+          "percent",
+          "per cent",
+          "percentage",
+          "double number line",
+          "percent bar"
+        ]
+      },
+      {
+        "id": "rule:text-ratio",
+        "need": {
+          "visual": "tape.comparison"
+        },
+        "phrases": [
+          "ratio",
+          "how many more",
+          "how many fewer",
+          "how much more",
+          "more than her",
+          "times as many",
+          "difference between two amounts"
+        ]
+      },
+      {
+        "id": "rule:text-one-part",
+        "need": {
+          "visual": "tape.part-whole"
+        },
+        "phrases": [
+          "find the other part",
+          "missing part",
+          "one part is"
+        ]
+      },
+      {
+        "id": "rule:text-jug",
+        "need": {
+          "visual": "container.jug"
+        },
+        "phrases": [
+          "litre jug",
+          "jug",
+          "litres",
+          "capacity"
+        ]
+      },
+      {
+        "id": "rule:text-bottle",
+        "need": {
+          "visual": "container.bottle"
+        },
+        "phrases": [
+          "bottle"
+        ]
+      },
+      {
+        "id": "rule:text-balance",
+        "need": {
+          "visual": "equation.balance"
+        },
+        "phrases": [
+          "both sides",
+          "balance",
+          "solve for x",
+          "solve the equation",
+          "find x"
+        ]
+      },
+      {
+        "id": "rule:text-substitute",
+        "need": {
+          "visual": "equation.substitute"
+        },
+        "phrases": [
+          "substitute",
+          "value of the expression",
+          "put x"
+        ]
+      },
+      {
+        "id": "rule:text-terms",
+        "need": {
+          "visual": "working.lines"
+        },
+        "phrases": [
+          "like terms",
+          "collect terms",
+          "simplify",
+          "expand the brackets",
+          "factorise"
+        ]
+      },
+      {
+        "id": "rule:text-column",
+        "need": {
+          "visual": "working.column"
+        },
+        "phrases": [
+          "in columns",
+          "column addition",
+          "column subtraction",
+          "carrying",
+          "borrowing",
+          "borrow"
+        ]
+      },
+      {
+        "id": "rule:text-long-division",
+        "need": {
+          "visual": "working.division"
+        },
+        "phrases": [
+          "long division",
+          "quotient",
+          "divide step by step",
+          "divide # by # step"
+        ]
+      },
+      {
+        "id": "rule:text-zoom",
+        "need": {
+          "visual": "zoom-line.stack"
+        },
+        "phrases": [
+          "zoom in",
+          "between two hundredths",
+          "between two tenths"
+        ]
+      },
+      {
+        "id": "rule:text-interval",
+        "need": {
+          "visual": "number-line-span.region"
+        },
+        "phrases": [
+          "inequality",
+          "interval"
+        ]
+      },
+      {
+        "id": "rule:text-integers",
+        "need": {
+          "visual": "number-line.point"
+        },
+        "phrases": [
+          "negative numbers",
+          "integers",
+          "below zero",
+          "minus #",
+          "temperature",
+          "thermometer",
+          "nearest ten",
+          "round # to"
+        ]
+      },
+      {
+        "id": "rule:text-growing",
+        "need": {
+          "visual": "dot-field.growing"
+        },
+        "phrases": [
+          "growing pattern",
+          "matchstick",
+          "matchsticks",
+          "pattern that grows",
+          "pattern grows"
+        ]
+      },
+      {
+        "id": "rule:text-compare-fractions",
+        "need": {
+          "visual": "fraction-chart.rows"
+        },
+        "phrases": [
+          "compare #/#",
+          "equivalent fractions",
+          "same amount",
+          "#/# or #/#",
+          "#/# and #/#"
+        ]
+      },
+      {
+        "id": "rule:text-benchmark",
+        "need": {
+          "visual": "reference-compare.rows"
+        },
+        "phrases": [
+          "benchmark",
+          "closer to one half",
+          "greater than one half",
+          "less than one half"
+        ]
+      },
+      {
+        "id": "rule:text-sweets",
+        "need": {
+          "visual": "counting.groups"
+        },
+        "phrases": [
+          "into # groups",
+          "equal groups",
+          "among # children",
+          "among # friends",
+          "boxes of #",
+          "bags of #",
+          "packets of #",
+          "groups of #"
+        ]
       },
       {
         "id": "rule:text-hundred-grid",

@@ -864,6 +864,7 @@ async function authorTests() {
 }
 
 // the ladder with a reply per wrong answer, and what a reply may do
+const bareId = (c) => `${String(c.type || c.widget).replace(/^.*:/, '')}.${c.variant || ''}`;
 async function ladderTests() {
   const out = [];
   const { createLadder } = await import('../runtime/ladder.js');
@@ -1176,6 +1177,16 @@ export async function runAll({ only } = {}) {
   await add('design', designTests);
   await add('author', authorTests);
   await add('ladder', ladderTests);
+  await add('router', async () => { // plain sentences across the grades reach a component that can draw them
+    const { route } = await import('../mcp/tools.mjs'), miss = [], late = [], list = readJSON(path.join(REPO, 'check/topics.json')).topics;
+    for (const { text, grade, models } of list) {
+      const r = await route({ text, grade }), ids = r.choice ? [bareId(r.choice)] : r.offer ? r.offer.nearest.map((x) => x.id) : [];
+      const fits = (id) => models.some((m) => id.split('.')[0] === m || id.split('.')[0].startsWith(`${m}-`));
+      if (!ids.some(fits)) miss.push(text); else if (!fits(ids[0])) late.push(text);
+    }
+    return [t(`topics: ${list.length} plain sentences, at most 1 in 15 misses its model`, miss.length <= list.length / 15, miss.join(' | ')),
+      t('topics: the model comes first for 9 in 10', miss.length + late.length <= list.length / 10, [...miss, ...late].join(' | '))];
+  });
   await add('kits', kitTests);
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);

@@ -7,7 +7,7 @@
     "title": { "means": "a short header over the model", "kind": "string", "maxLength": 60, "optional": true },
     "claim": { "means": "the one sentence the board shows", "kind": "string", "maxLength": 200 },
     "model": { "means": "the model the question is about (760 x 232; beside the pad 408 x 476)", "kind": "component",
-      "fits": ["fraction.bar", "fraction.circle", "fraction.set", "fraction.grid", "fraction-chart.rows", "number-line.wide", "number-line.parts", "number-line.point", "counting.groups", "counting.counters", "tape.part-whole", "tape.comparison", "dot-field.square", "dot-field.growing", "sequence.strip"] },
+      "fits": ["area-model.array", "fraction.bar", "fraction.circle", "fraction.set", "fraction.grid", "fraction-chart.rows", "number-line.wide", "number-line.parts", "number-line.point", "counting.groups", "counting.counters", "tape.part-whole", "tape.comparison", "dot-field.square", "dot-field.growing", "sequence.strip"] },
     "look": { "means": "acts on the model while the tutor says lines.look", "kind": "list", "max": 6, "optional": true },
     "acts": { "means": "app steps on the model before the ask, each { id, line, do } (e.g. the hops on a line)", "kind": "list", "max": 4, "optional": true },
     "working": { "means": "options only: the working under the model, with \"?\" where the answer goes", "kind": "list", "of": "string", "min": 2, "max": 8, "optional": true },

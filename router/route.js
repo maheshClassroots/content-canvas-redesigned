@@ -61,7 +61,8 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export function textNeed(need, T = {}) {
   const raw = String(need.text || '');
   const t = ` ${raw.toLowerCase().replace(/\u2212/g, '-').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/[^\p{L}\p{N}./ ]+/gu, ' ').replace(/\s+/g, ' ')} `;
-  const has = (ph) => t.includes(` ${String(ph).toLowerCase()} `) || t.includes(` ${String(ph).toLowerCase()}.`);
+  const num = `(?:\\d+|${WORDS.slice(1).join('|')}|two digits?)`;
+  const has = (ph) => String(ph).includes('#') ? new RegExp(` ${String(ph).toLowerCase().replace(/#/g, num)}[ .]`).test(t) : t.includes(` ${String(ph).toLowerCase()} `) || t.includes(` ${String(ph).toLowerCase()}.`);
   const out = {}, why = [];
   let sure = null; // the words that chose a model: true once one of them names a picture, not only the topic
   const structured = ['widget', 'model', 'visual', 'idea'].some((k) => need[k] !== undefined);
