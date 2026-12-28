@@ -127,11 +127,11 @@
    "source": "Relay applet-design-11"
   },
   {
-   "id": "design:teach.two-representations",
+   "id": "design:teach.one-model",
    "stage": "teach",
-   "ask": "Is the idea shown in more than one way?",
-   "rule": "Use at least two representations where the idea supports it. When a new one takes over (cake to strip, object to bar), keep the earlier one beside it on the first board, with matching labels.",
-   "why": "Side by side with the same labels, the learner sees that both show the same amount.",
+   "ask": "Does the idea need a second model?",
+   "rule": "Use one model per module. Bring in a second only to contrast with it or to show that both mean the same (cake to strip, object to bar), never for variety. Keep the first beside it on that board, with matching labels.",
+   "why": "One familiar model keeps attention on the idea. Where a second is needed, the same labels side by side let the learner see how the two relate.",
    "ids": [],
    "check": "by-eye",
    "source": "Relay applet-design-11"

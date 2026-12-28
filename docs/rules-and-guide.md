@@ -59,7 +59,7 @@ Take the first of these that fits: a widget or chapter kit, then components, the
 | 3.3 | `introduce` and `model` boards ask the learner nothing. `try` and `check` boards ask something. | `check:moment-acts` |
 | 3.4 | **New.** Teach the idea before the procedure. If the board corrects a misconception, bring the idea in after the reveal. | You |
 | 3.5 | **New.** Change one thing at a time and keep the rest the same. | You |
-| 3.6 | **New.** Use at least two representations where the idea supports it. When a new one takes over, keep the earlier one beside it on the first board, with matching labels. | You |
+| 3.6 | **New.** Use one model per module. Bring in a second only to contrast with it or to show that both mean the same, never for variety. Keep the first beside it on that board, with matching labels. | You |
 | 3.7 | **New.** Never use a technical term before the learner has experienced what it names. Name it afterwards, in its own step. | You |
 | 3.8 | **New.** Never give a rule or shortcut without why it works and when it applies. Show the reason on the model first. | You |
 | 3.9 | **New.** If a model could teach something wrong beyond the cases shown, say once where it stops, in the learner's words. | You |

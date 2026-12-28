@@ -97,7 +97,7 @@ Everything else keeps its current look. Only the tap pill, chips and the seconda
 
 | # | Ruling |
 |---|---|
-| N1 | **25 relay rules the system lacked are now design guidance** (`base/design.json`: stages teach, words and tutor, and two in states; each names its relay rule as its source). Colour rules were left out: ccr's own stand. Where the two systems disagree, the ccr ruling stands. |
+| N1 | **25 relay rules the system lacked are now design guidance** (`base/design.json`: stages teach, words and tutor, and two in states; each names its relay rule as its source). Colour rules were left out: ccr's own stand. Where the two systems disagree, the ccr ruling stands. *(28 Dec 2026, the human: `applet-design-11` asked for at least two representations; it now follows chapter 08, one model per module, a second only to contrast or show equivalence.)* |
 | N2 | **Spoken lines are written as they are heard.** `check:spoken-words` warns on notation in a line, reply, hint or right line. |
 | N3 | **Hyphens only in learner copy.** `check:hyphens-only` warns on a long dash. |
 | N4 | **Ask on a settled board.** `check:ask-settled` warns when a choice, tap, pick or count is followed straight away by another ask. |
