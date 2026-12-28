@@ -309,7 +309,7 @@ export class Verbs {
         if (b.judgedIn(trec) === 'slot') b.parts.outcome(trec, null);
         continue;
       }
-      else await b.runActs([el === 'figure' ? { move: 'frame', form: 'answer', quiet: true, target: tref } : { move: 'highlight', target: tref }]);
+      else await b.runActs([el === 'figure' ? { move: 'frame', target: tref, args: { form: 'answer', quiet: true } } : { move: 'highlight', target: tref }]);
     }
     // the board ends as it does after a right answer: the answer is written where it belongs, the options leave
     if (step.right && step.right.do) await b.runActs(step.right.do);
