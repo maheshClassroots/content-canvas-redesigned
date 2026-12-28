@@ -410,6 +410,7 @@ export async function bundle(specs, { out, minify = true, js, audit = false, roo
     if (re.test(scan)) kept.hues.add(h);
   }
   const tokensOut = { ...tokens, hues: Object.fromEntries(Object.entries(tokens.hues || {}).filter(([h]) => kept.hues.has(h))) };
+  delete tokensOut.platform; // the product's palette, for reference: nothing on the page reads it
   if (Array.isArray(tokens.hueOrder)) tokensOut.hueOrder = tokens.hueOrder.filter((h) => kept.hues.has(h));
   if (isObj(tokens.families)) tokensOut.families = Object.fromEntries(Object.entries(tokens.families).map(([k, v]) => [k, Array.isArray(v) ? v.filter((h) => kept.hues.has(h)) : v]));
   // sounds: the verdict pair, and every sound the specs, the kept moves and the kept code name

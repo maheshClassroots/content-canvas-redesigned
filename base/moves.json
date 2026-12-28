@@ -339,20 +339,20 @@
   "about": "Colours the motion layer paints with. moves.js writes var(<css>, <fallback for the board theme>); style.js may define the variables from tokens.json.",
   "attention-ring": {
    "css": "--ccr-attention-ring",
-   "light": "#A58A07",
-   "dark": "#DCBC33",
+   "light": "#B87A0E",
+   "dark": "#FFC94D",
    "from": "tokens.attention.ring (V4)"
   },
   "highlight-tint": {
    "css": "--ccr-highlight-tint",
-   "light": "#FFF0BA",
-   "dark": "#382D00",
+   "light": "#FFE6AB",
+   "dark": "#4D3A19",
    "from": "tokens.attention.highlight.tint"
   },
   "highlight-ink": {
    "css": "--ccr-highlight-ink",
-   "light": "#403100",
-   "dark": "#F6E8B3",
+   "light": "#7A4700",
+   "dark": "#FFD98A",
    "from": "tokens.attention.highlight.ink"
   },
   "sheen": {
@@ -369,8 +369,8 @@
   },
   "ink": {
    "css": "--ccr-ink",
-   "light": "#212529",
-   "dark": "#CDC7DE",
+   "light": "#2D1985",
+   "dark": "#F3F0FF",
    "from": "neutrals.ink"
   },
   "body": {

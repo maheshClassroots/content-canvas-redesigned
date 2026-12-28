@@ -62,7 +62,7 @@ Practice profile (D5): tap target 47.6 px. A zone target obeys the band floor (D
 | surface2 | #F1F3F5 | #2E2745 |
 | line | #E9ECEF | #3D3459 |
 | line2 | #CED4DA | #4D4666 |
-| ink | #212529 | #CDC7DE |
+| ink (N8) | #2D1985 | #F3F0FF |
 | ink-2 (body) | #495057 | #B8B1CA |
 | muted | #626975 | #AAA2BD |
 | faint | #ADB5BD | #6B6485 |
@@ -84,7 +84,7 @@ Eight derived stops sit beside them: groupFill, cardFill, cardEdge, secondaryBut
 | teal | 190 | #8FEEE8 #1DD2CA #137F7A #084E4B | #043E3C #075C58 #1BC3BC #139A94 |
 | pink | 350 | #FEC9E1 #FD8DC5 #C43B88 #7C1652 | #5C153D #84255A #F57BB9 #C45E92 |
 | grape | 320 | #F4C9FE #E88FFC #A74ABC #682377 | #4D1D58 #702F7E #D885EB #AB67BB |
-| gold (look-now only) | 95 | #FFF0BA #F2CD20 #857013 #504206 | #403502 #5F4F05 #C8A919 #9E840E |
+| gold (look-now only, N8) | 80 | #FFE6AB #FFC94D #8F5A06 #7A4700 | #4D3A19 #6E5320 #FFC94D #C98A14 |
 | azure | 220 | #A0E7FE #1DCBF4 #167C96 #094B5B | #043C4A #07596C #1ABDE4 #1195B4 |
 | cocoa | 55 | #FCD5BC #EBAF86 #844F27 #55341C | #542700 #7B3C00 #F28E42 #C16E2D |
 | apple | 40 | #FFD7CA #FFAD90 #A94620 #692F1A | #5D1D03 #843312 #F9875E #C66846 |
@@ -99,9 +99,9 @@ The 04-colour doc table's fill2 and tint1 hexes predate the 3 Dec ladder change.
 
 | Signal | Value |
 |---|---|
-| Attention ring | light oklch(84% 0.155 95) #EAC93B; dark oklch(80% 0.15 95) #DCBC33 |
+| Attention ring | light #B87A0E; dark #FFC94D (N8) |
 | Ring geometry | 3 wide at a 4 gap; outer offset 7 |
-| Highlight tint | light #FFF0BA with ink #403100; dark #382D00 with ink #F6E8B3 |
+| Highlight tint | light #FFE6AB with ink #7A4700; dark #4D3A19 with ink #FFD98A (N8) |
 
 Flag: the light ring is 1.63:1 on white, under the 3:1 floor.
 
