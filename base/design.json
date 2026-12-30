@@ -309,7 +309,7 @@
    "id": "design:layout.pattern",
    "stage": "layout",
    "ask": "Which layout pattern tells this idea?",
-   "rule": "Find the closest Content Canvas pattern (layout.json patterns), keep its reading order, and use its preset. Voice-led patterns first for a tutored applet: S01 one model, S02 two models with a relation, S03 answer on the model's own parts, S04 and S05 a row of pictures to choose from, S06 two models side by side, L01 working, L02 multi-part problem, W01 story scene. Do not accept the router's stage or ask default without this check.",
+   "rule": "Find the closest Content Canvas pattern (layout.json patterns), keep its reading order, and use its preset. Voice-led patterns first for a tutored applet: S01 one model, S02 two models with a relation, S03 answer on the model's own parts, S04 and S05 a row of pictures to choose from, S06 two models side by side, L01 working, L02 multi-part problem, W01 story scene. Do not accept the router's stage or ask default without this check. When no pattern tells the idea, place things yourself (at, scale, relayout).",
    "why": "The pattern carries a tested reading order; choosing it deliberately is the layout decision.",
    "ids": [
     "preset:stage",
@@ -381,7 +381,7 @@
    "id": "design:layout.fit",
    "stage": "layout",
    "ask": "The board does not fit. What now?",
-   "rule": "Never shrink type or clip. In order: shorter labels, keep the title and actions outside a repeating list, fewer repeats, then split the board.",
+   "rule": "Do not clip, and do not shrink words a learner must read. In order: shorter labels, keep the title and actions outside a repeating list, fewer repeats, then split the board.",
    "why": "Type sizes carry hierarchy and readability; a shrunk board breaks both silently.",
    "ids": [],
    "check": "check:fit, check:text-floor, check:inside-slot",
@@ -391,10 +391,10 @@
    "id": "design:layout.fill",
    "stage": "layout",
    "ask": "The visual is too small for the board.",
-   "rule": "Teaching content fills at least 55% of a content board's usable height. Meet it with a bigger model, a richer model, or another board kind, never with padding, empty panels or bigger type.",
+   "rule": "Teaching content fills at least 55% of a content board's usable height. Meet it with a bigger model (scale fit), bigger labels (text 1.5), a richer model, or another board kind, never with padding or empty panels.",
    "why": "Fill is the teaching content earning the room, not decoration filling it.",
    "ids": [],
-   "check": "check:fill, check:focus-fills",
+   "check": "check:fill, check:focus-fills, check:model-small, check:empty, check:text-small, check:hierarchy",
    "source": "CC 2.5.0 ch 3 Fill and reading load"
   },
   {

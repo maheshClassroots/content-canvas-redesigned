@@ -5,9 +5,9 @@
   "info": ["explanation"],
   "aliases": ["type:fraction-chart", "type:fraction-wall"],
   "params": {
-    "rows": { "type": "list", "minItems": 1, "maxItems": 8, "required": true, "means": "one row each, top down: { parts, shaded, hue, label, cut, more, moreHue }" },
-    "shown": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "rows drawn at rest; the rest wait hidden until a step enters them" },
-    "dots": { "type": "list", "maxItems": 8, "means": "dots to pick: { row, at, label }; at counts pieces from the left (0 to parts, halves too: 1.5 is half way along the second piece); label is named under it" },
+    "rows": { "type": "list", "minItems": 1, "maxItems": 8, "required": true, "means": "one row each, top down: { parts, shaded, hue, label, cut, more, moreHue }", "hard": true },
+    "shown": { "type": "integer", "min": 0, "max": 8, "default": 8, "means": "rows drawn at rest; the rest wait hidden until a step enters them", "hard": true },
+    "dots": { "type": "list", "maxItems": 8, "means": "dots to pick: { row, at, label }; at counts pieces from the left (0 to parts, halves too: 1.5 is half way along the second piece); label is named under it", "hard": true },
     "labels": { "type": "enum", "values": ["right", "none"], "default": "right", "means": "each row's fraction stacked at its right end" }
   },
   "moves": {

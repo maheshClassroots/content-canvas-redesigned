@@ -7,10 +7,10 @@
  "info":["explanation"],
  "aliases":["type:container"],
  "params":{
-  "numerator":{"type":"integer","min":0,"max":48,"default":3,"means":"parts filled, in order"},
+  "numerator":{"type":"integer","min":0,"max":48,"default":3,"means":"parts filled, in order","hard":true},
   "denominator":{"type":"integer","min":1,"max":12,"default":4,"means":"parts per whole"},
-  "wholes":{"type":"integer","min":1,"max":4,"default":1,"means":"containers"},
-  "levels":{"type":"list","of":"integer","maxItems":4,"means":"parts in each, by place"},
+  "wholes":{"type":"integer","min":1,"max":4,"default":1,"means":"containers","hard":true},
+  "levels":{"type":"list","of":"integer","maxItems":4,"means":"parts in each, by place","hard":true},
   "shadeable":{"type":"boolean","default":false,"means":"tap fills to a score"},
   "pickParts":{"type":"boolean","default":false,"means":"tap picks a level"},
   "marks":{"type":"boolean","default":false,"means":"scores named k/d"},

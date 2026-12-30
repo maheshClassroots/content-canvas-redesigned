@@ -18,13 +18,12 @@ const kebab = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 const TEMPLATE = {
   ccr: 1, frame: 'stack', flow: 'one', moment: 'model',
   claim: { $hole: 'claim' },
-  header: { $if: 'title', caption: { $hole: 'title' } },
   components: [{ id: 'piece', slot: 'v1', type: 'classic', variant: 'page', role: 'explanation', focus: true, values: { page: { $hole: 'page' } } }],
   steps: [{ $each: 'plays', id: { $item: 'id' }, by: 'app', line: { $item: 'line' }, do: [{ move: 'next', target: { id: 'piece' } }] }],
 };
 const HOLES = {
   claim: { means: 'the one sentence the board shows', kind: 'string', maxLength: 200 },
-  title: { means: 'a caption over the board', kind: 'string', maxLength: 60, optional: true },
+  title: { means: 'the board\'s name in lists (not drawn: the page takes the whole board)', kind: 'string', maxLength: 60, optional: true },
   page: { means: 'the content-kit teacher page under vendor/content-kit (<chapter>/<component>)', kind: 'string' },
   plays: { means: "the page's own steps, in order, each played with its Next: { id, line } each", kind: 'list', max: 60 },
 };
@@ -54,11 +53,11 @@ for (const ch of fs.readdirSync(V).filter((d) => /^G\d\d/.test(d))) {
     const name = kebab(c.id);
     const purpose = times(clip(c.what || c.short || c.title, 400));
     write(path.join(ROOT, 'kits', code, name, 'widget.json'), {
-      widget: `${code}/${name}`, tier: 'kit', status: 'lab', version: 1,
+      widget: `${code}/${name}`, tier: 'kit', status: 'lab', version: 2,
       from: `content-kit ${ch}/${c.id} (${c.title}), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026`,
       purpose, serves: SERVES[`${code}/${name}`] || {}, notFor: ['new work: build it in ccr'], aliases: [`kit:${ch.toLowerCase()}-${c.id}`],
       holes: HOLES, template: TEMPLATE, events: [], rules: [],
-      fixed: ["the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"],
+      fixed: ["the teacher page's board draws and animates itself over the whole board, with the page's default settings; each step presses its Next"],
       libs: c.lib || [],
     });
     write(path.join(ROOT, 'kits', code, name, 'presets', 'default.json'), {

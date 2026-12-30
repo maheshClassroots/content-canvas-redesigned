@@ -36,7 +36,7 @@
     }
   },
   "rules": [
-    { "id": "rule:callout.pointer-short", "variants": ["pointer"], "test": "len(text) <= 24", "message": "a pointer label is up to 24 characters", "fix": "Name the part in a word or two." },
+    { "id": "rule:callout.pointer-short", "soft": true, "variants": ["pointer"], "test": "len(text) <= 24", "message": "a pointer label is up to 24 characters", "fix": "Name the part in a word or two." },
     { "id": "rule:callout.one-line", "variants": ["fact"], "test": "len(text) <= 60", "message": "a fact is one short line", "fix": "Cut it to one line, or use text." }
   ],
   "serves": { "maths-model": [], "visual-model": ["aside"], "idea": [] },

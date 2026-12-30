@@ -1,0 +1,653 @@
+{
+ "ccr": 1,
+ "key": "compose-circle-strip",
+ "band": "senior",
+ "moment": "try",
+ "claim": "A circle has the same area as a strip half its circumference long and one radius high.",
+ "header": {
+  "title": "Where does a circle’s area come from?"
+ },
+ "components": [
+  {
+   "id": "cut",
+   "type": "compose",
+   "variant": "model",
+   "at": [
+    24,
+    90,
+    876,
+    260
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a circle in 12 slices that slide into a strip",
+    "parts": [
+     {
+      "name": "was",
+      "kind": "line",
+      "hidden": true
+     },
+     {
+      "name": "slice",
+      "kind": "figure"
+     },
+     {
+      "name": "go",
+      "kind": "line",
+      "hidden": true
+     },
+     {
+      "name": "side",
+      "kind": "line",
+      "hidden": true
+     },
+     {
+      "name": "long",
+      "kind": "line",
+      "hidden": true
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "circle",
+      "cx": 100,
+      "cy": 100,
+      "r": 100,
+      "look": "dashed",
+      "part": "was"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L100.0 0.0A100 100 0 0 1 150.0 13.4Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L150.0 13.4A100 100 0 0 1 186.6 50.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L186.6 50.0A100 100 0 0 1 200.0 100.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L200.0 100.0A100 100 0 0 1 186.6 150.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L186.6 150.0A100 100 0 0 1 150.0 186.6Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "blue",
+      "d": "M100 100L150.0 186.6A100 100 0 0 1 100.0 200.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L100.0 200.0A100 100 0 0 1 50.0 186.6Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L50.0 186.6A100 100 0 0 1 13.4 150.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L13.4 150.0A100 100 0 0 1 0.0 100.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L0.0 100.0A100 100 0 0 1 13.4 50.0Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L13.4 50.0A100 100 0 0 1 50.0 13.4Z"
+     },
+     {
+      "shape": "path",
+      "part": "slice",
+      "hue": "orange",
+      "d": "M100 100L50.0 13.4A100 100 0 0 1 100.0 0.0Z"
+     },
+     {
+      "shape": "arrow",
+      "part": "go",
+      "x1": 212,
+      "y1": 70,
+      "x2": 312,
+      "y2": 70,
+      "bend": 22
+     },
+     {
+      "shape": "arrow",
+      "part": "side",
+      "x1": 684.3392041388943,
+      "y1": 54,
+      "x2": 684.3392041388943,
+      "y2": 146,
+      "ends": "both"
+     },
+     {
+      "shape": "text",
+      "part": "side",
+      "x": 694.3392041388943,
+      "y": 100,
+      "text": "radius",
+      "size": "body",
+      "anchor": "start"
+     },
+     {
+      "shape": "arrow",
+      "part": "long",
+      "x1": 330,
+      "y1": 168,
+      "x2": 644.1592653589794,
+      "y2": 168,
+      "ends": "both"
+     },
+     {
+      "shape": "text",
+      "part": "long",
+      "x": 487.0796326794897,
+      "y": 190,
+      "text": "half of the circumference",
+      "size": "body"
+     }
+    ],
+    "timelines": {
+     "unroll": [
+      {
+       "part": "was",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "go",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 0,
+       "do": "turn",
+       "to": -15.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow"
+      },
+      {
+       "part": "slice",
+       "index": 0,
+       "do": "move",
+       "to": [
+        243.09,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 1,
+       "do": "turn",
+       "to": -45.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 1,
+       "do": "move",
+       "to": [
+        295.45,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 2,
+       "do": "turn",
+       "to": -75.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 2,
+       "do": "move",
+       "to": [
+        347.81,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 3,
+       "do": "turn",
+       "to": -105.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 3,
+       "do": "move",
+       "to": [
+        400.17,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 4,
+       "do": "turn",
+       "to": -135.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 4,
+       "do": "move",
+       "to": [
+        452.53,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 5,
+       "do": "turn",
+       "to": -165.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 5,
+       "do": "move",
+       "to": [
+        504.89,
+        50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 6,
+       "do": "turn",
+       "to": -15.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 6,
+       "do": "move",
+       "to": [
+        269.27,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 7,
+       "do": "turn",
+       "to": -45.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 7,
+       "do": "move",
+       "to": [
+        321.63,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 8,
+       "do": "turn",
+       "to": -75.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 8,
+       "do": "move",
+       "to": [
+        373.99,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 9,
+       "do": "turn",
+       "to": -105.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 9,
+       "do": "move",
+       "to": [
+        426.35,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 10,
+       "do": "turn",
+       "to": -135.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 10,
+       "do": "move",
+       "to": [
+        478.71,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 11,
+       "do": "turn",
+       "to": -165.0,
+       "about": [
+        100,
+        100
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "slice",
+       "index": 11,
+       "do": "move",
+       "to": [
+        531.07,
+        -50
+       ],
+       "pace": "slow",
+       "with": true
+      }
+     ],
+     "measure": [
+      {
+       "part": "long",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      }
+     ],
+     "height": [
+      {
+       "part": "side",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sum",
+   "type": "working",
+   "variant": "lines",
+   "at": [
+    162,
+    366,
+    600,
+    64
+   ],
+   "scale": 1.4,
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "Area = half of the circumference × radius"
+    ]
+   }
+  },
+  {
+   "id": "answers",
+   "type": "option",
+   "variant": "set",
+   "slot": "footer",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "the radius",
+     "the diameter",
+     "the circumference"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "circle",
+   "by": "app",
+   "line": "Here is a circle, cut into twelve equal slices.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "cut"
+     }
+    }
+   ]
+  },
+  {
+   "id": "unroll",
+   "by": "app",
+   "line": "Slide the slices out, and fit them point to edge. Nothing is added and nothing is lost.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "cut"
+     },
+     "args": {
+      "timeline": "unroll"
+     }
+    }
+   ]
+  },
+  {
+   "id": "long",
+   "by": "app",
+   "line": "The blue edges came from half of the circle. So the strip is half of the circumference long.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "cut"
+     },
+     "args": {
+      "timeline": "measure"
+     }
+    }
+   ]
+  },
+  {
+   "id": "high",
+   "by": "learner",
+   "line": "How high is the strip?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Not that one. Follow one slice from its point to its edge.",
+    "hints": [
+     "Each slice reaches from the middle of the circle to its edge."
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Each slice is one radius tall.",
+    "do": [
+     {
+      "move": "play",
+      "target": {
+       "id": "cut"
+      },
+      "args": {
+       "timeline": "height"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "rule",
+   "by": "app",
+   "line": "So the area is half of the circumference times the radius.",
+   "do": [
+    {
+     "move": "exit",
+     "target": {
+      "id": "answers"
+     }
+    },
+    {
+     "relayout": {
+      "id": "cut",
+      "at": [
+       24,
+       90,
+       876,
+       290
+      ]
+     }
+    },
+    {
+     "relayout": {
+      "id": "sum",
+      "at": [
+       62,
+       400,
+       800,
+       90
+      ],
+      "scale": 1.6
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "sum"
+     }
+    }
+   ]
+  }
+ ]
+}

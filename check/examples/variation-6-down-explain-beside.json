@@ -13,6 +13,7 @@
   "components": [
     {
       "id": "a",
+      "scale": "fit",
       "slot": "v1",
       "type": "fraction",
       "variant": "circle",
@@ -36,6 +37,7 @@
     },
     {
       "id": "b",
+      "scale": "fit",
       "slot": "v2",
       "type": "fraction",
       "variant": "circle",
@@ -58,6 +60,7 @@
     },
     {
       "id": "c",
+      "scale": "fit",
       "slot": "v3",
       "type": "fraction",
       "variant": "circle",

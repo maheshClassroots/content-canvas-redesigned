@@ -7,9 +7,9 @@
 "info":["explanation"],
 "aliases":["type:graph"],
 "params":{
-"xmin":{"type":"integer","min":-10,"max":0,"default":0,"means":"x from"},
+"xmin":{"type":"integer","min":-10,"max":0,"default":0,"means":"x from","hard":true},
 "xmax":{"type":"integer","min":1,"max":12,"default":6,"means":"x to"},
-"ymin":{"type":"integer","min":-10,"max":0,"default":0,"means":"y from"},
+"ymin":{"type":"integer","min":-10,"max":0,"default":0,"means":"y from","hard":true},
 "ymax":{"type":"integer","min":1,"max":10,"default":6,"means":"y to"},
 "every":{"type":"integer","min":1,"max":5,"default":1,"means":"number every n"},
 "xName":{"type":"string","maxLength":3,"default":"x","means":"x axis name"},
@@ -17,7 +17,7 @@
 "points":{"type":"list","maxItems":10,"means":"\"A(2, 3)\" or {name, x, y, guide}"},
 "coords":{"type":"boolean","default":false,"means":"names show (x, y)"},
 "guides":{"type":"string","maxLength":10,"default":"","means":"names led, or *"},
-"segments":{"type":"list","maxItems":8,"means":"segments: \"AB\""},
+"segments":{"type":"list","maxItems":8,"means":"segments: \"AB\"","hard":true},
 "lines":{"type":"list","maxItems":4,"means":"lines through two points: \"AB\""},
 "polygon":{"type":"string","maxLength":16,"default":"","means":"vertices: \"ABCD\""},
 "sides":{"type":"boolean","default":false,"means":"side lengths"},
@@ -39,7 +39,7 @@
 "shape":{"purpose":"a polygon","params":["xmin","xmax","ymin","ymax","every","points","coords","segments","polygon","sides","unit","angles","tap","hue"],"parts":["grid","axis","tick-label","point","point-label","segment","polygon","side-label","angle"],"counts":{"axis":"2","point":"len(points) + (tap == 'place')","polygon":"1"},"verbs":["place","pick"],"moves":["plot","join"],"aliases":["variant:graph.shape","variant:graph.scene"]}
 },
 "rules":[
-{"id":"rule:gr-size","test":"(xmax - xmin) <= 14 && (ymax - ymin) <= 12","message":"over 14 by 12","fix":"Narrow it."}
+{"id":"rule:gr-size","soft":true,"truth":"xmax > xmin && ymax > ymin","test":"(xmax - xmin) <= 14 && (ymax - ymin) <= 12","message":"over 14 by 12","fix":"Narrow it."}
 ],
 "serves":{"maths-model":["coordinate-plane"],"visual-model":["plane","grid"],"idea":["plot","position","shape"]},
 "examples":[

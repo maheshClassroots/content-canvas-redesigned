@@ -56,8 +56,7 @@
    "min": -1,
    "max": 4,
    "default": -1,
-   "means": "the sorted column, its head in emphasis (-1 = none)"
-  }
+   "means": "the sorted column, its head in emphasis (-1 = none)", "hard": true }
  },
  "variants": {
   "grid": {
@@ -94,7 +93,7 @@
  },
  "rules": [
   {
-   "id": "rule:table-size",
+   "id": "rule:table-size", "soft": true,
    "test": "len(rows) <= 5 && len(columns) <= 5",
    "message": "a table is at most 5 columns by 5 rows (D15)",
    "fix": "Cut rows or columns, or split the board."

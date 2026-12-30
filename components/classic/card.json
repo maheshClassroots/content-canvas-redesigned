@@ -73,7 +73,8 @@
    ]
   },
   "page": {
-   "purpose": "a content-kit teacher page's board, its own steps played by ccr steps",
+   "wholeBoard": true,
+   "purpose": "a content-kit teacher page's board, its own steps played by ccr steps; alone on its board it takes the whole of it",
    "params": [
     "page",
     "set"

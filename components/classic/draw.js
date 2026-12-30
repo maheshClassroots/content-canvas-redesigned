@@ -11,12 +11,89 @@
 import { code, sheet } from '../../vendor/content-canvas/runtime.js';
 
 export const css = `
-.ccr-classic{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+/* clipped at the board's own margin: the empty part of an enlarged drawing must not take taps meant for a button outside it */
+.ccr-classic{width:100%;height:100%;display:flex;align-items:center;justify-content:center;clip-path:inset(calc(-1 * var(--ccr-space-block)))}
 .ccr-classic > .cc-theme{width:100%;height:100%;background:none}
 .ccr-classic .ccr-classic-host{width:100%;height:100%}
-.ccr-classic-page{position:relative;overflow:hidden}
-.ccr-classic-frame{border:0;position:absolute;left:50%;top:50%;translate:-50% -50%;transform-origin:50% 50%;background:none}
+.ccr-classic > .cc-theme{transform-origin:0 0}
+.ccr-classic-page{container-type:size}
+.ccr-classic-window{position:relative;overflow:hidden;border-radius:calc(var(--ccr-radius-panel) / var(--ccr-scale, 1));flex:none;width:min(100cqw,calc(100cqh * var(--p-shape)));aspect-ratio:var(--p-shape)}
+.ccr-classic-frame{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:none}
 `;
+
+// ----- fit: an old piece fills its slot -----
+// The old code lays itself out a moment after it is drawn, so the runtime's draw-time fit would measure it half placed
+// and keep it small. Both variants say ownFit and scale themselves instead, once they are laid out.
+const MOST = 2;  // a small old drawing is never blown up past this
+const AIR = 2;   // board units kept free at the slot's edge
+const PAINTS = 'path,rect,circle,ellipse,line,polyline,polygon,text,image,use';
+const clear = (c) => !c || c === 'none' || c === 'transparent' || /[,/] 0\)$/.test(c);
+
+/** What is seen of the piece, in the piece's own units: [left, top, right, bottom], or null when nothing is. */
+function inkOf(root) {
+  const w = root.ownerDocument.defaultView, o = root.getBoundingClientRect(), k = o.width / (root.offsetWidth || 1);
+  if (!k) return null;
+  let u = null;
+  const visit = (el) => {
+    const cs = w.getComputedStyle(el);
+    if (cs.display === 'none' || +cs.opacity < 0.05 || el.matches('defs,clipPath,mask,symbol,marker,style,script')) return;
+    const svg = !!el.ownerSVGElement;
+    // an old part's finger area (cc-…-hit) is not seen, but it stays in the slot with the part
+    const drawn = cs.visibility !== 'hidden' && (svg ? el.matches(PAINTS) && (el.matches('image,use,[class*="-hit"]') || !clear(cs.fill) || !clear(cs.stroke))
+      : el.matches('img,canvas') || !clear(cs.backgroundColor) || cs.backgroundImage !== 'none' || (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor))
+        || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    if (drawn) {
+      const r = el.getBoundingClientRect();
+      if (r.width || r.height) {
+        const b = [(r.left - o.left) / k, (r.top - o.top) / k, (r.right - o.left) / k, (r.bottom - o.top) / k];
+        u = u ? [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])] : b;
+      }
+    }
+    for (const c of el.children) visit(c);
+  };
+  for (const c of root.children) visit(c);
+  return u;
+}
+
+/**
+ * fitPiece(ctx, wrap, inner) -> { during }: inner is scaled (up to MOST) and centred so what it draws fills wrap.
+ */
+function fitPiece(ctx, wrap, inner) {
+  const w = wrap.ownerDocument.defaultView;
+  let at = null; // { k, x, y } once something has been seen
+  const put = (u, glide) => {
+    const W = wrap.offsetWidth, H = wrap.offsetHeight, uw = Math.max(1, u[2] - u[0]), uh = Math.max(1, u[3] - u[1]);
+    if (!W || !H) return;
+    const k = Math.min(MOST, (W - 2 * AIR) / uw, (H - 2 * AIR) / uh);
+    at = { k, x: W / 2 - (k * (u[0] + u[2])) / 2, y: H / 2 - (k * (u[1] + u[3])) / 2 };
+    inner.style.transition = glide && !ctx.reducedMotion ? 'transform .3s ease-out' : 'none';
+    inner.style.transform = `translate(${at.x.toFixed(2)}px, ${at.y.toFixed(2)}px) scale(${at.k.toFixed(4)})`;
+  };
+  const settle = () => { const u = inkOf(inner); if (u) put(u, false); };
+  const out = (u) => {
+    const p = at || { k: 1, x: 0, y: 0 }, W = wrap.offsetWidth, H = wrap.offsetHeight;
+    return p.x + p.k * u[0] < -0.5 || p.y + p.k * u[1] < -0.5 || p.x + p.k * u[2] > W + 0.5 || p.y + p.k * u[3] > H + 0.5;
+  };
+  let over = 0, eased = false; // checks in a row it has been outside; whether this play has moved it
+  // while a play moves: only what stays outside counts, not a part flying in from beyond the slot
+  const watch = () => { const u = inkOf(inner); over = u && out(u) ? over + 1 : 0; if (over > 1) { put(u, true); eased = true; } };
+  // at rest: the size holds from step to step unless the drawing left the slot, was eased for, or is seen for the first time
+  const keep = () => { const u = inkOf(inner); if (u && (!at || eased || out(u))) put(u, true); over = 0; eased = false; };
+  // the old code places itself in the next moments: follow it until its first play
+  let played = false;
+  const early = () => { if (!played) settle(); };
+  w.requestAnimationFrame(() => { early(); w.requestAnimationFrame(early); });
+  for (const ms of [120, 400, 900]) w.setTimeout(early, ms);
+  if (w.ResizeObserver) new w.ResizeObserver(() => { if (played) keep(); else settle(); }).observe(wrap);
+  return {
+    /** Runs a play; while it moves, a drawing that outgrows the slot is eased back into it. */
+    during: async (run) => {
+      if (!played) { early(); played = true; }
+      const t = w.setInterval(watch, 120);
+      try { return await run(); } finally { w.clearInterval(t); keep(); }
+    },
+  };
+}
 
 function boot(doc) {
   const w = doc.defaultView;
@@ -54,57 +131,65 @@ export function draw(ctx) {
   try { api = CC.createComponent(host, config); } catch (e) {
     host.append(ctx.h('p', { class: 'ccr-classic-refused' }, ctx.text('Content Canvas 2.5.0 refused this piece: ' + e.message)));
   }
-  ctx.part(host, { name: 'piece', kind: 'figure', look: 'figure' });
+  ctx.part(wrap, { name: 'piece', kind: 'figure', look: 'figure' }); // the slot-sized box: the piece inside it is scaled
+  const fit = fitPiece(ctx, wrap, theme);
+  const play = (name, args) => fit.during(() => api.interact(name, args));
 
   let last = null;
   host.addEventListener('cc:act', (e) => {
     const d = e.detail || {};
     last = { interaction: d.interaction, args: d.args || {} };
     const r = ctx.act('tap', { interaction: d.interaction, ...(d.args || {}) });
-    if (r == null && api) api.interact(last.interaction, last.args).catch(() => {});
+    if (r == null && api) play(last.interaction, last.args).catch(() => {});
   });
 
   return {
+    ownFit: true,
     verbs: { tap: (dt = {}) => ({ value: dt, target: { part: 'piece', index: 0 } }) },
-    judged: ({ right }) => { if (right && api && last) return api.interact(last.interaction, last.args).catch(() => {}); },
+    judged: ({ right }) => { if (right && api && last) return play(last.interaction, last.args).catch(() => {}); },
     candidates: (verb, answer) => (verb === 'tap' && answer ? [answer] : []),
     moves: {
       play: async (args = {}) => {
         if (!api || !args.name) return;
         if (CC.host) CC.host({ reducedMotion: !!ctx.reducedMotion });
         // what the old sample plays first to make the state this interaction needs ([[name, args], ...])
-        for (const b of args.before || []) await api.interact(b[0], b[1] || {});
-        await api.interact(args.name, args.with || {});
+        for (const b of args.before || []) await play(b[0], b[1] || {});
+        await play(args.name, args.with || {});
       },
     },
   };
 }
 
 // ----- page: a content-kit teacher page (vendor/content-kit/<page>/index.html, unchanged) -----
-// The page runs in a frame with ?in=kits; only its board shows, scaled to the slot, always in its own light theme. Move next presses the page's own
+// The page runs in a frame with ?in=kits; only its board shows, over the whole board (card wholeBoard), in its own light theme. Move next presses the page's own
 // Next and rests when its step is done (the page's "Step i of n" moves on and no dot is playing).
+const PAGE_W = 924, PAGE_H = 520; // the old board
 const PAGE_HIDE = `.top,.side,.panel,.teaches,.intro,.steps,.say,.mock,.err{display:none!important}
 html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important}
-.shell,.work,.play,.stage,main{display:block!important;margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:transparent!important}`;
+.shell,.work,.play,.stage,main{display:block!important;margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:transparent!important}
+html:not(.ccr-ground) :is(#board,.cc-viewport,.ck-wrap,.ck-frame){background:transparent!important;border-color:transparent!important;box-shadow:none!important}`;
 
 function drawPage(ctx) {
   const doc = ctx.el.ownerDocument, v = ctx.values;
   const url = new URL(`../../vendor/content-kit/${v.page}/index.html?in=kits`, import.meta.url).href;
   const wrap = ctx.h('div', { class: 'ccr-classic ccr-classic-page' });
-  // the page lays out at the old board's width (924), then the whole board is scaled into the slot
-  const frame = ctx.h('iframe', { class: 'ccr-classic-frame', src: url, title: v.page, scrolling: 'no', style: 'width:924px;height:520px' });
-  wrap.append(frame); ctx.el.append(wrap);
-  ctx.part(frame, { name: 'piece', kind: 'figure', look: 'figure' });
+  // the page lays out at the old board's width (924); the window takes the board's shape and as much of the slot as that
+  // shape allows (CSS, so it is right before the page has loaded), and the frame is scaled to the window
+  const win = ctx.h('div', { class: 'ccr-classic-window', style: `--p-shape:${PAGE_W / PAGE_H}` });
+  const frame = ctx.h('iframe', { class: 'ccr-classic-frame', src: url, title: v.page, scrolling: 'no', style: `width:${PAGE_W}px;height:${PAGE_H}px` });
+  win.append(frame); wrap.append(win); ctx.el.append(wrap);
+  ctx.part(win, { name: 'piece', kind: 'figure', look: 'figure' });
   let ready;
   const loaded = new Promise((r) => { ready = r; });
-  // the teacher pages were made light only: the page keeps its light board, a light card on a dark board
-  const theme = () => { const d = frame.contentDocument; if (!d) return; d.documentElement.dataset.theme = 'light'; const b = d.getElementById('board'); if (b) b.dataset.theme = 'light'; };
+  // no ground of its own: the board shows through. The teacher pages were made light only (dark ink), so on a dark
+  // board they keep their light ground (ccr-ground)
+  const board = ctx.el.closest('[data-theme]');
+  const theme = () => { const d = frame.contentDocument; if (!d) return; d.documentElement.dataset.theme = 'light'; d.documentElement.classList.toggle('ccr-ground', ((board && board.dataset.theme) || ctx.theme) === 'dark'); const b = d.getElementById('board'); if (b) b.dataset.theme = 'light'; };
   const fit = () => {
-    const d = frame.contentDocument, b = d && d.getElementById('board'); if (!b) return;
-    frame.style.width = '924px';
-    const r = b.getBoundingClientRect(), W = Math.max(1, Math.ceil(r.right) + Math.floor(r.left)), H = Math.max(1, Math.ceil(r.bottom) + Math.floor(r.top));
-    const box = wrap.getBoundingClientRect(), k = Math.min(box.width / W, box.height / H) || 1;
-    frame.style.height = H + 'px'; frame.style.transform = `scale(${Math.min(k * W / 924, box.height / H) || 1})`;
+    const d = frame.contentDocument, b = d && d.getElementById('board'), H = b && b.offsetWidth ? Math.ceil((b.offsetHeight * PAGE_W) / b.offsetWidth) : 0;
+    if (H) { frame.style.height = `${H}px`; win.style.setProperty('--p-shape', String(PAGE_W / H)); }
+    // layout sizes, not drawn ones: the board above is scaled, and the page's own board may be for a moment
+    if (win.offsetWidth) frame.style.transform = `scale(${win.offsetWidth / PAGE_W})`;
   };
   frame.addEventListener('load', () => {
     const d = frame.contentDocument;
@@ -115,13 +200,17 @@ function drawPage(ctx) {
       const btn = val != null && d.querySelector(`#${CSS.escape(id)} button[data-v="${CSS.escape(String(val))}"]`);
       if (btn) btn.click();
     }
-    theme(); requestAnimationFrame(() => { fit(); ready(); });
+    theme(); fit();
+    // the page sizes its board a moment later, and may change it at a step
+    const RO = frame.contentWindow.ResizeObserver, b = d.getElementById('board');
+    if (RO && b) new RO(fit).observe(b);
+    requestAnimationFrame(() => { fit(); ready(); });
   });
-  const board = ctx.el.closest('[data-theme]');
   if (board && doc.defaultView.MutationObserver) new doc.defaultView.MutationObserver(theme).observe(board, { attributes: true, attributeFilter: ['data-theme'] });
-  if (doc.defaultView.ResizeObserver) new doc.defaultView.ResizeObserver(fit).observe(wrap);
+  if (doc.defaultView.ResizeObserver) new doc.defaultView.ResizeObserver(fit).observe(win);
   const busy = (d) => !!d.querySelector('#dots i.now') || (d.getElementById('next') || {}).disabled && !/of/.test((d.getElementById('count') || {}).textContent || '');
   return {
+    ownFit: true,
     verbs: { tap: (dt = {}) => ({ value: dt, target: { part: 'piece', index: 0 } }) },
     moves: {
       next: async () => {

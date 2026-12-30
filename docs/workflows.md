@@ -14,7 +14,7 @@ The guide shows the same steps as diagrams: `/guide/index.html#workflows`. Hyphe
 
 A board spec names components, values, words and steps. It never says a colour, font size, pixel
 or duration. Take the highest rung that fits: widget or kit, then components, then compose, then
-(after review) the raw layer.
+the raw layer (look at it in both themes).
 
 ## Tools
 

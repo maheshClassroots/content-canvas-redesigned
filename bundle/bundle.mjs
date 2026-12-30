@@ -25,7 +25,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VROOT = 'https://ccr.invalid/';
 const BASE_FILES = ['tokens', 'type', 'bands', 'states', 'layout', 'moves', 'sounds', 'verbs', 'hints', 'icons'];
 // loaded on first use by runtime/index.js and never by a mounted board: specs are expanded here
-const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
+const BUILD_ONLY = new Set(['runtime/validate.js', 'runtime/allow.js', 'runtime/expand.js', 'runtime/lib.js', 'runtime/expr.js']);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const bare = (id) => String(id).replace(/^[a-z-]+:/, '');
 const readJSON = (root, rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
@@ -99,7 +99,8 @@ export function strip(src, minify = true) {
       // a lone space stays only between two word characters, or between + and - signs (a - -b)
       const lc = out[out.length - 1] || '', nc = src[j] || '';
       if (out.length && !out.endsWith('\n')) {
-        if (nl) emit('\n');
+        // after ; { , ( a newline carries nothing (a line of import or export keeps its own: rewrite reads them by line)
+        if (nl) { if (!(';{,('.includes(lc) && lc) || /^(import|export)\b/.test(src.slice(j, j + 7)) || !nc) emit('\n'); }
         else if ((/[\w$\\]/.test(lc) && /[\w$\\]/.test(nc)) || ('+-'.includes(lc) && '+-'.includes(nc))) emit(' ');
       }
       i = j;

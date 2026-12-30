@@ -12,6 +12,9 @@ export function slotPart(slot) {
   return m ? { part: m[1], k: Number(m[2]) } : { part: slot };
 }
 
+/** freeBox(c) -> [x, y, w, h] when a component names its own place (at, board units); it then takes no slot. */
+export const freeBox = (c) => (c && Array.isArray(c.at) && c.at.length === 4 && c.at.every((n) => typeof n === 'number' && Number.isFinite(n)) ? c.at : null);
+
 /** The slots a flow allows (check:slot-exists). */
 export function slotsFor(flow, flowSettings = {}) {
   const n = flow === 'one' || !flow ? 1 : 4;
@@ -39,6 +42,7 @@ export function plan(cur, members, inView = () => true) {
     const p = slotPart(m.slot);
     const on = inView(m.key);
     if (p.part === 'header' || p.part === 'footer') { if (on) L[p.part].push(m.key); continue; }
+    if (p.part === 'free') { L.visIn = true; continue; } // placed by the author: the header and footer keep their edges
     if (p.part === 'relation') { L.relation = m.key; if (on) L.visIn = true; continue; }
     const it = L.items[p.k - 1];
     if (!it) continue;
@@ -64,6 +68,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
   const X0 = side, IW = W - 2 * side, Y0 = P, IH = H - 2 * P;
   const boxes = {}, zones = {};
   let over = 0;
+  const share = typeof ws.share === 'number' ? ws.share : null; // the visual's part of the width beside its explanation
   const hts = (keys, w) => keys.map((k) => Math.max(0, Number(measure(k, w)) || 0));
   const stackAt = (keys, hs, x, y, w) => { let yy = y; keys.forEach((k, i) => { boxes[k] = [x, yy, w, hs[i]]; yy += hs[i] + mg; }); };
 
@@ -77,7 +82,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
     const hg = (k, ww) => { const v = k ? Number(hug(k, ww)) : NaN; return v > 0 ? v : Infinity; };
     if (L.flow === 'down') {
       const anyE = withE && items.some((it) => it.e);
-      const vw = anyE ? (w - gap) * (1 - G.explainBeside) : w, ew = w - vw - gap;
+      const vw = anyE ? (w - gap) * (share ?? 1 - G.explainBeside) : w, ew = w - vw - gap;
       const rh = (h - gap * (n - 1)) / n;
       const rows = items.map((it) => {
         const ch = meas(it.c, vw), eh = withE ? meas(it.e, ew) : 0;
@@ -96,7 +101,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
     }
     if (L.flow === 'across') {
       const eBeside = withE && ws.explain === 'beside';
-      const ew = eBeside && items[0].e ? (w - gap) * (G.explainRow || 0.3) : 0;
+      const ew = eBeside && items[0].e ? (w - gap) * (share !== null ? 1 - share : G.explainRow || 0.3) : 0;
       const rowW = ew ? w - ew - gap : w;
       const rel = n === 2 && L.relation ? G.relation : 0;
       const iw = (rowW - gap * (n - 1) - (rel ? rel + gap : 0)) / n;
@@ -119,7 +124,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
     // one
     const it = items[0];
     const beside = withE && ws.explain === 'beside' && it.e;
-    const vw = beside ? (w - gap) * (1 - G.explainBeside) : w;
+    const vw = beside ? (w - gap) * (share ?? 1 - G.explainBeside) : w;
     const ch = meas(it.c, vw), eh = withE && !beside ? meas(it.e, w) : 0;
     const room = h - (ch ? ch + gap : 0) - (eh ? eh + gap : 0);
     over += Math.max(0, -room);
@@ -186,7 +191,7 @@ export function solve(L, G, measure = () => G.row, hug = () => Infinity) {
       const hh = hts(L.header, IW), hH = sumOf(hh, mg);
       if (hH) { zones.header = [X0, Y0, IW, hH]; stackAt(L.header, hh, X0, Y0, IW); y1 += hH + gap; H1 -= hH + gap; }
     }
-    const iw = (IW - gap) * (G.split[fs.split] || G.split.half), tw = IW - gap - iw;
+    const iw = (IW - gap) * (typeof fs.split === 'number' ? fs.split : G.split[fs.split] || G.split.half), tw = IW - gap - iw;
     const ix = mirror ? X0 + tw + gap : X0, tx = mirror ? X0 : X0 + iw + gap;
     flow(ix, y1, iw, H1, false);
     zones.vis = [ix, y1, iw, H1];

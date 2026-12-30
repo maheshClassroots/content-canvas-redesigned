@@ -38,7 +38,7 @@
     }
   },
   "rules": [
-    { "id": "rule:card-face-short", "test": "len(front) <= 24 && len(back) <= 24 && len(answer) <= 24", "message": "a card face holds 24 characters at most", "fix": "Say less on the face; put the rest in the tutor line." }
+    { "id": "rule:card-face-short", "soft": true, "test": "len(front) <= 24 && len(back) <= 24 && len(answer) <= 24", "message": "a card face holds 24 characters at most", "fix": "Say less on the face; put the rest in the tutor line." }
   ],
   "serves": { "maths-model": [], "visual-model": ["card"], "idea": ["same idea, two forms"] },
   "presets": {

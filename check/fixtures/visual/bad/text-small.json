@@ -1,0 +1,164 @@
+{
+ "ccr": 1,
+ "key": "name-the-angle",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "An angle of more than a quarter turn, but less than a straight line, is obtuse.",
+ "components": [
+  {
+   "id": "turn",
+   "slot": "v1",
+   "type": "shape-angle",
+   "variant": "angle",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "deg": 115,
+    "names": false
+   }
+  },
+  {
+   "id": "work",
+   "slot": "e1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "? angle"
+    ]
+   }
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "acute",
+     "obtuse",
+     "right"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Here is a new angle. Look how far the arm has turned."
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What kind of angle is it?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Acute is less than a quarter turn. Picture the corner of a square here. Does the arm stop before it, or go past it?",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "turn",
+         "part": "angle"
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Close. A right angle is exactly a quarter turn, with the arm straight up. Is this arm straight up?",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "turn",
+         "part": "arm",
+         "index": 1
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Think of the corner of a square.",
+     "Has the arm turned less than a quarter, or more?"
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes, obtuse. It went past a quarter turn.",
+    "do": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       }
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     },
+     {
+      "set": {
+       "id": "turn",
+       "values": {
+        "size": true
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

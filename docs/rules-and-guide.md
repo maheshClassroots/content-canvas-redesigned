@@ -107,14 +107,16 @@ Take the first of these that fits: a widget or chapter kit, then components, the
 |---|---|---|
 | 5.1 | Header: context that rarely changes, at most a fifth of the height. Visual: the model and the words that explain it. Footer: what is happening now, in one or two lines. | `check:zone-role`, `check:zone-share` |
 | 5.2 | Use a header or footer only when something belongs in it. | You |
-| 5.3 | On a content board, teaching content fills at least 55% of the height. Use a bigger or richer model, never padding. | `check:fill` |
+| 5.3 | On a content board, teaching content fills at least 55% of the height. Make the main thing clearly biggest (`"scale": "fit"`) and its labels easy to read (`"text": 1.5`), never padding. | `check:fill`, `check:model-small`, `check:empty`, `check:text-small`, `check:focus-quiet`, `check:hierarchy` |
 | 5.4 | Use `stack` by default. Use `beside` when a picture must stay in view while its explanation is read. | You |
 | 5.5 | Things being compared sit side by side at the same scale. | `check:one-scale` |
 | 5.6 | Everything fits without shrinking type. Shorten labels first, then repeat less, then split the board. | `check:fit` |
-| 5.7 | Teaching objects and labels never overlap. | `check:no-overlap` |
+| 5.7 | Teaching objects and labels do not overlap. Where the maths needs it (a lid on a box), release it with `allow` and a reason. | `check:no-overlap`, `check:text-overlap` |
 | 5.8 | Things arrive in the order Max mentions them. The board makes room before a step arrives, never after. | Built in (making room), You (order) |
 | 5.9 | Keep what must stay in view, such as the original expression, as an anchor in the header. | `check:zone-role` |
 | 5.10 | Continue one idea on one board. Add later states by moves, not by cutting to a new board. | You |
+| 5.11 | **New.** Slots are the starting point. When the storyboard needs another arrangement, place a component with `at`, `scale`, `text`, `turn` and `layer`, and change them between steps with `relayout`. | You, `check:off-board` |
+| 5.12 | **New.** Limits are defaults. A judgement can be released with `allow` and a reason; what keeps the board running, readable, tappable and in its colours cannot. | `check:allow` |
 
 ## 6. Questions and answers
 

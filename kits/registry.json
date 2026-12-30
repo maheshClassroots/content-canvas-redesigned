@@ -387,7 +387,7 @@
           "id": "kit:CBG07P1C03/column",
           "line": "Write decimals one under the other, decimal under decimal, then work each place from the right",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -419,7 +419,7 @@
           "id": "kit:CBG07P1C03/place",
           "line": "Put a decimal's digits in their places, read what each digit is worth, and line two decimals up by the decimal, filling empty decimal places",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -448,7 +448,7 @@
           "id": "kit:CBG07P1C03/run-row",
           "line": "A row of numbers that changes by the same amount each time, or by two changes taking turns",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -480,7 +480,7 @@
           "id": "kit:CBG07P1C03/between",
           "line": "Which two whole numbers is a decimal between? The whole number part is the one below; the next whole number is the one above",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -509,7 +509,7 @@
           "id": "kit:CBG07P1C03/lands",
           "line": "Before or after working a sum or difference, find the smallest and the biggest it can be from the whole numbers on each side",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -548,7 +548,7 @@
           "id": "kit:CBG07P2C04/point-line",
           "line": "The digits stay where they are and the point hops",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -577,7 +577,7 @@
           "id": "kit:CBG07P2C04/lines-of-working",
           "line": "Multiplying decimals worked line by line on the point line's board",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",
@@ -606,7 +606,7 @@
           "id": "kit:CBG07P2C04/long-division-approach-2",
           "line": "The written long division on the left; on the right the number written out by place, 1 Thousand + 3 Hundreds + 2 Tens + 5 Ones, each place s",
           "status": "lab",
-          "version": 1,
+          "version": 2,
           "holes": [
             "claim",
             "title",

@@ -1,0 +1,200 @@
+{
+ "ccr": 1,
+ "key": "same-turn",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "check",
+ "claim": "Two angles with the same turn are equal, even when their arms are different lengths.",
+ "components": [
+  {
+   "id": "pair",
+   "slot": "v1",
+   "type": "construction-mark",
+   "variant": "angle-arcs",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "points": [
+     [
+      1.1,
+      2.23
+     ],
+     [
+      0.1,
+      0.5
+     ],
+     [
+      2.1,
+      0.5
+     ],
+     [
+      6.7,
+      5.87
+     ],
+     [
+      3.6,
+      0.5
+     ],
+     [
+      9.8,
+      0.5
+     ]
+    ],
+    "sides": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "arcs": [
+     [
+      1,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "names": false
+   },
+   "scale": "fit",
+   "text": 1.6
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "Left is bigger",
+     "Right is bigger",
+     "They are equal"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Here are two more angles. Look closely at how far each one opens."
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What do you think? Is one bigger, or are they equal?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "replies": [
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "The right one has longer arms. Imagine cutting them short. Would the corner open any less?",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "pair",
+         "part": "angle",
+         "index": 4
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Its arms are shorter. But does it open any wider? Compare just the corners, where the arms meet.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "pair",
+         "part": "angle"
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Look only at the corners.",
+     "Slide one corner onto the other in your mind."
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes, equal. Both turn 60 degrees. An angle is about the turn, not the arms.",
+    "do": [
+     {
+      "set": {
+       "id": "pair",
+       "values": {
+        "arcs": [
+         [
+          1,
+          1,
+          "60°"
+         ],
+         [
+          4,
+          1,
+          "60°"
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "header": {
+  "title": "Compare the turns"
+ }
+}

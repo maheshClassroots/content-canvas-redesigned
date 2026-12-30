@@ -9,7 +9,7 @@
 "params":{
 "min":{"type":"number","min":-100,"max":100,"default":0,"means":"the left end"},
 "max":{"type":"number","min":-100,"max":100,"default":1,"means":"the right end"},
-"step":{"type":"number","min":0.1,"max":50,"default":1,"means":"gap between ticks"},
+"step":{"type":"number","min":0.1,"max":50,"default":1,"means":"gap between ticks","hard":true},
 "denominator":{"type":"integer","min":0,"max":1000,"default":4,"means":"parts per whole (0: wholes only)"},
 "ticks":{"type":"enum","values":["fraction","decimal","mixed"],"default":"fraction","means":"part names"},
 "labels":{"type":"enum","values":["all","ends","wholes","none"],"default":"all","means":"which ticks are named"},
@@ -41,9 +41,9 @@
 },
 "rules":[
 {"id":"rule:nl-range","test":"min < max","message":"min must be below max","fix":"Swap them."},
-{"id":"rule:nl-fraction-marks","variants":["parts"],"test":"(max - min) * denominator <= 12","message":"at most 12 parts","fix":"Use wide, or fewer parts."},
-{"id":"rule:nl-wide-marks","variants":["wide"],"test":"(max - min) * denominator <= 24","message":"at most 24 parts","fix":"Fewer parts or a shorter range."},
-{"id":"rule:nl-point-ticks","variants":["point"],"test":"(max - min) / step <= 20","message":"at most 20 steps","fix":"A larger step."}
+{"id":"rule:nl-fraction-marks","soft":true,"variants":["parts"],"test":"(max - min) * denominator <= 12","message":"at most 12 parts","fix":"Use wide, or fewer parts."},
+{"id":"rule:nl-wide-marks","soft":true,"variants":["wide"],"test":"(max - min) * denominator <= 24","message":"at most 24 parts","fix":"Fewer parts or a shorter range."},
+{"id":"rule:nl-point-ticks","soft":true,"variants":["point"],"test":"(max - min) / step <= 20","message":"at most 20 steps","fix":"A larger step."}
 ],
 "serves":{"maths-model":["number-line"],"visual-model":["line"],"idea":["position","hop"]},
 "presets":{"sevenths-wide":{"variant":"wide","values":{"min":0,"max":1,"denominator":7}}},

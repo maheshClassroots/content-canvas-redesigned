@@ -20,7 +20,7 @@
     }
   },
   "rules": [
-    { "id": "rule:button-square-symbol", "test": "shape != \"square\" || len(label) <= 2", "message": "a square button holds one symbol", "fix": "Use shape rect for words." }
+    { "id": "rule:button-square-symbol", "soft": true, "test": "shape != \"square\" || len(label) <= 2", "message": "a square button holds one symbol", "fix": "Use shape rect for words." }
   ],
   "serves": { "maths-model": [], "visual-model": ["action"], "idea": [] },
   "presets": {

@@ -10,7 +10,7 @@
 "points":{"type":"list","maxItems":8,"means":"points [x, y, name?], x 0-10, y 0-7, y up; named A, B.. by default"},
 "lines":{"type":"list","maxItems":6,"means":"[i, j, kind]: kind segment (default), ray (from i through j) or line"},
 "names":{"type":"boolean","default":true,"means":"names by the points"},
-"shown":{"type":"integer","min":-1,"max":6,"default":-1,"means":"lines drawn (-1 all); draw grows more"},
+"shown":{"type":"integer","min":-1,"max":6,"default":-1,"means":"lines drawn (-1 all); draw grows more","hard":true},
 "tap":{"type":"enum","values":["none","point","line"],"default":"none","means":"what a pick takes"},
 "hue":{"type":"hue","means":"hue"}
 },

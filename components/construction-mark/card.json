@@ -22,8 +22,7 @@
 "sides": {
 "type": "list",
 "maxItems": 8,
-"means": "sides [i, j] (default: the closed polygon)"
-},
+"means": "sides [i, j] (default: the closed polygon)", "hard": true},
 "ticks": {
 "type": "list",
 "maxItems": 8,
@@ -37,8 +36,7 @@
 "rights": {
 "type": "list",
 "maxItems": 4,
-"means": "points with a right-angle square"
-},
+"means": "points with a right-angle square", "hard": true},
 "arrows": {
 "type": "list",
 "maxItems": 8,
@@ -59,8 +57,7 @@
 "min": -1,
 "max": 30,
 "default": -1,
-"means": "marks drawn (-1 all); a move draws more"
-},
+"means": "marks drawn (-1 all); a move draws more", "hard": true},
 "tap": {
 "type": "enum",
 "values": [

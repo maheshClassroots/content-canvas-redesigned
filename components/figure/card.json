@@ -6,11 +6,11 @@
   "aliases": ["type:figure", "type:cube-to-hexagon"],
   "params": {
     "side": { "type": "integer", "min": 1, "max": 8, "default": 4, "means": "the cube's side, and the hexagon's" },
-    "lit": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "shell parts of the cube lit in their own hues (corner azure, edges orange, faces teal)" },
-    "filled": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "hexagon dots filled by part: corner the centre, edges the spokes, faces the diamonds" },
+    "lit": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "shell parts of the cube lit in their own hues (corner azure, edges orange, faces teal)", "hard": true },
+    "filled": { "type": "list", "of": { "type": "enum", "values": ["corner", "edge", "face"] }, "maxItems": 3, "means": "hexagon dots filled by part: corner the centre, edges the spokes, faces the diamonds", "hard": true },
     "peeled": { "type": "boolean", "default": false, "means": "the shell taken away: the cube of side - 1 is left" },
     "outline": { "type": "boolean", "default": false, "means": "the hexagon's outline drawn round its dots" },
-    "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board" },
+    "captions": { "type": "list", "of": { "type": "string", "maxLength": 36 }, "maxItems": 2, "means": "one line under each picture, kept on the board", "hard": true },
     "board": { "type": "boolean", "default": false, "means": "corner: the whole board, the pictures over a sum line and the strip of cubes 1, 8, 27, ... (its last box blank until entered)" },
     "sum": { "type": "list", "of": { "type": "string", "maxLength": 8 }, "maxItems": 9, "means": "board: the sum line under the pictures, numbers in hued chips, empty = none" }
   },

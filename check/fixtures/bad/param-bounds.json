@@ -15,7 +15,7 @@
       "slot": "v1",
       "type": "fraction",
       "variant": "circle",
-      "values": { "denominator": 30, "numerator": 0, "material": "roti" },
+      "values": { "denominator": 60, "numerator": 0, "material": "roti" },
       "role": "explanation",
       "focus": true
     }

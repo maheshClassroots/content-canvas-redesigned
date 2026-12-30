@@ -1,0 +1,298 @@
+{
+ "ccr": 1,
+ "key": "laddu-2-turn",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Turning the tray does not change how many laddus there are.",
+ "components": [
+  {
+   "id": "tray",
+   "type": "compose",
+   "variant": "model",
+   "at": [
+    66,
+    6,
+    420,
+    420
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a tray of laddus that turns",
+    "parts": [
+     {
+      "name": "tray",
+      "kind": "figure"
+     },
+     {
+      "name": "room",
+      "kind": "mark",
+      "hidden": true
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "rect",
+      "x": -1,
+      "y": -51,
+      "w": 430,
+      "h": 430,
+      "part": "room",
+      "look": "dashed"
+     },
+     {
+      "shape": "group",
+      "x": 0,
+      "y": 0,
+      "part": "tray",
+      "children": [
+       {
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 428,
+        "h": 328,
+        "look": "unshaded",
+        "weight": "bold"
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 64,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 164,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 264,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "timelines": {
+     "turn": [
+      {
+       "part": "tray",
+       "do": "turn",
+       "to": 90,
+       "about": [
+        214,
+        164
+       ],
+       "pace": "slow"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "before",
+   "type": "maths-text",
+   "variant": "expression",
+   "at": [
+    564,
+    117,
+    340,
+    96
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "3",
+     "×",
+     "4",
+     "=",
+     "12"
+    ],
+    "context": true
+   }
+  },
+  {
+   "id": "after",
+   "type": "maths-text",
+   "variant": "expression",
+   "at": [
+    564,
+    244,
+    340,
+    96
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "4",
+     "×",
+     "3",
+     "=",
+     "12"
+    ],
+    "context": true
+   }
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "text": 1.4,
+   "role": "instruction",
+   "values": {
+    "options": [
+     "More",
+     "Fewer",
+     "The same"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Now I turn the tray round.",
+   "do": []
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "Will there be more laddus, fewer, or the same?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Nobody put any new laddus on the tray. Think again."
+     },
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "Nobody ate one. Think again."
+     }
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. We only turned the tray.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     },
+     {
+      "together": [
+       {
+        "relayout": {
+         "id": "tray",
+         "at": [
+          66,
+          50,
+          420,
+          420
+         ]
+        }
+       },
+       {
+        "relayout": {
+         "id": "before",
+         "at": [
+          564,
+          153,
+          340,
+          96
+         ]
+        }
+       },
+       {
+        "relayout": {
+         "id": "after",
+         "at": [
+          564,
+          271,
+          340,
+          96
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "move": "play",
+      "target": {
+       "id": "tray"
+      },
+      "args": {
+       "timeline": "turn"
+      }
+     },
+     {
+      "move": "enter",
+      "target": {
+       "id": "after"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

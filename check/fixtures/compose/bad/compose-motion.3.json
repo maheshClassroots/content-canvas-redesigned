@@ -289,10 +289,7 @@
       {
        "part": "mystery",
        "do": "move",
-       "to": [
-        0,
-        400
-       ]
+       "to": [0]
       }
      ],
      "level": [

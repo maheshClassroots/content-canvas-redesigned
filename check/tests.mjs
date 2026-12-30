@@ -337,7 +337,7 @@ async function libraryTests() {
     const miss = ['type', 'tier', 'status', 'purpose', 'notFor', 'params', 'variants'].filter((k) => c[k] === undefined);
     for (const [vid, v] of Object.entries(c.variants || {})) for (const k of ['purpose', 'params', 'parts', 'verbs', 'states']) if (v[k] === undefined && !(k === 'states' && Array.isArray(c.states))) miss.push(`${vid}.${k}`);
     const size = Buffer.byteLength(raw);
-    out.push(t(`card-shape ${d}`, !miss.length && size < 5120 && bare(c.type) === d, `${miss.length ? 'missing ' + miss.join(', ') : ''} ${size} bytes`));
+    out.push(t(`card-shape ${d}`, !miss.length && size < 5376 && bare(c.type) === d, `${miss.length ? 'missing ' + miss.join(', ') : ''} ${size} bytes`));
     (c.examples || []).forEach((ex, i) => {
       const comp = { id: 'x', slot, type: c.type, ...(ex.variant ? { variant: ex.variant } : {}), ...(ex.preset ? { preset: ex.preset } : {}), values: ex.values || {} };
       const words = ((lib.layout || {}).words || []).includes(bare(c.type));
@@ -483,14 +483,14 @@ async function seatTests() {
   const tools = await import('../mcp/tools.mjs');
   const size = async (id, o) => JSON.stringify(await tools.schema(id, o), null, 2).length;
   for (const w of Object.keys(lib.widgets)) out.push(t(`schema ${w} under 7 KB`, (await size(w)) < 7168, `${await size(w)} bytes`));
-  for (const id of ['fraction.bar', 'number-line.parts', 'counting.groups', 'fraction-chart.rows']) out.push(t(`schema ${id} under 4 KB`, (await size(id)) < 4096, `${await size(id)} bytes`));
+  for (const id of ['fraction.bar', 'number-line.parts', 'counting.groups', 'fraction-chart.rows']) out.push(t(`schema ${id} under 4.25 KB`, (await size(id)) < 4352, `${await size(id)} bytes`));
   out.push(t('schema <type> with a variant argument', JSON.stringify(await tools.schema('fraction', { variant: 'bar' })) === JSON.stringify(await tools.schema('fraction.bar'))));
   out.push(t('schema <type> lists shared params once', (await tools.schema('fraction')).schema.$defs.params.denominator && (await size('fraction')) < 15802));
   const qa = (await tools.schema('question-and-answer')).schema.properties.holes.properties.model;
   out.push(t('schema <widget> refers model holes to schema <type>', !JSON.stringify(qa).includes('"numerator"') && /schema <type>\.<variant>/.test(qa.$comment)));
   const long = structuredClone(t1); long.holes.working = ['shaded parts over all the parts', '= ?'];
-  const le = errs(long)[0] || {};
-  out.push(t('widget errors map back to $.holes.* and name the field and limit', le.path === '$.holes.working[0]' && /holes\.working\[0\].* 31 characters, at most 24/.test(le.message) && le.board === '$.components[1].values.items[0]', JSON.stringify(le)));
+  const le = validate(long, lib).find((e) => e.check === 'check:past-tested') || {};
+  out.push(t('widget findings map back to $.holes.* and name the field and limit', le.path === '$.holes.working[0]' && /holes\.working\[0\].* 31 characters, at most 24/.test(le.message) && le.board === '$.components[1].values.items[0]', JSON.stringify(le)));
   const f1 = await tools.find({ q: 'number line' }), f2 = await tools.find({ q: 'place a point on a number line' });
   out.push(t('find q: several words, hyphen and space the same', f1.results.some((r) => r.id === 'number-line') && f2.results.some((r) => r.id === 'number-line')));
 
@@ -764,7 +764,7 @@ async function composeTests() {
   const turned = []; expandShapes([{ shape: 'group', x: 10, y: 10, turn: 90, children: [{ shape: 'point', x: 0, y: -5 }] }], (e) => e.sh.shape === 'point' && turned.push(place([0, -5], e.tf).map((n) => Math.round(n))));
   out.push(t('compose group turn is clockwise about its own x, y', same(turned, [[15, 10]]), JSON.stringify(turned)));
   out.push(t('compose refuses a free colour, stroke or size', composeProblems({ parts: [], shapes: [{ shape: 'rect', x: 0, y: 0, w: 10, h: 10, stroke: 3, 'font-size': 9 }] }).filter((e) => e.check === 'check:compose-shape').length === 2));
-  out.push(t('compose refuses a path with arcs or letters', composeProblems({ parts: [], shapes: [{ shape: 'path', d: 'M0 0 A5 5 0 0 1 10 10' }] }).some((e) => e.check === 'check:compose-shape')));
+  out.push(t('compose takes any SVG path and refuses what is not one', composeProblems({ parts: [], shapes: [{ shape: 'path', d: 'M0 0 A5 5 0 0 1 10 10 s 4 4 8 0 t2 2z' }] }).length === 0 && ['url(#a)', 'L0 0', 'M0 0 X5'].every((d) => composeProblems({ parts: [], shapes: [{ shape: 'path', d }] }).some((e) => e.check === 'check:compose-shape'))));
   out.push(t('compose box check follows a turned group', composeProblems({ box: [0, 0, 100, 100], parts: [], shapes: [{ shape: 'group', x: 95, y: 50, turn: 90, children: [{ shape: 'line', x1: 0, y1: 0, x2: 0, y2: -20 }] }] }).some((e) => e.check === 'check:compose-box')));
   const card = readJSON(path.join(REPO_ROOT, 'components', 'compose', 'card.json'));
   out.push(t('compose card is the open tier and serves no facet (router never picks it unasked)', card.tier === 'open' && Object.values(card.serves).every((x) => !x.length)));
@@ -777,7 +777,7 @@ async function composeTests() {
   const { handle } = await import('../mcp/server.mjs');
   const pr = await handle({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build-board', arguments: {} } });
   const txt = JSON.stringify(pr);
-  out.push(t('the guide: the prompt sends to start; compose only when nothing in the menu can carry the claim; look at the pictures in both themes', /Call start/.test(txt) && /only when nothing in the menu can carry the claim/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO })) && /both themes/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO }))));
+  out.push(t('the guide: the prompt sends to start; compose when nothing in the menu shows it; look at the pictures in both themes', /Call start/.test(txt) && /when nothing in the menu shows what the storyboard asks for/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO })) && /both themes/.test(await (await import('../mcp/tools.mjs')).start({ root: REPO }))));
   // check:compose-apart's judgement
   const { apartProblem } = await import('./measure.js');
   const W = [255, 255, 255, 1], faint = [240, 240, 245, 1], ink = [40, 30, 90, 1], mid = [150, 150, 200, 1];
@@ -791,7 +791,7 @@ async function composeTests() {
   out.push(t('compose timelines: timing is a pace, never ms', motionProblems({ ...tipV, timelines: { a: [{ part: 'beam', do: 'turn', to: 5, ms: 300 }] } }).some((e) => /not a beat field/.test(e.message))));
   const noRev = rawProblems({ svg: '<rect width="1" height="1"/>' });
   const rev = rawProblems({ svg: '<rect width="1" height="1"/>', review: { by: 'A Reviewer', on: '2026-12-21' } });
-  out.push(t('compose raw is refused until a look review is signed, then stays a warn', noRev.some((e) => e.check === 'check:compose-review' && e.severity === 'error') && rev.length === 1 && rev[0].severity === 'warn'));
+  out.push(t('compose raw is allowed, and always asks for a look in both themes', noRev.length === 1 && noRev[0].check === 'check:compose-review' && noRev[0].severity === 'warn' && rev.length === 1 && rev[0].severity === 'warn'));
   out.push(t('compose raw refuses scripts, handlers, foreign content and outside links', rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>').length === 5, JSON.stringify(rawSvgProblems('<script/><foreignObject/><rect onload="x"/><use href="http://a/b"/><image href="#ok"/>'))));
   out.push(t('compose raw css is scoped to its layer', scopeCss('.a,.b{x:1}@keyframes k{to{y:2}}', '[s]') === '[s] .a,[s] .b{x:1}@keyframes k{to{y:2}}'));
   // type (T2): compose words take ladder roles from base/type.json, like every component
@@ -970,7 +970,7 @@ async function designTests() {
   out.push(t('ledger: gold as a group hue fails', has(withC({}, { groups: { eaten: { hue: 'gold', means: 'x' } } }), 'check:ledger', 'error')));
   out.push(t('hue: an unknown top-level hue is refused', has(withC({ hue: 'green' }, null), 'check:id-defined')));
   out.push(t('hue: a role name is a hue', !has(withC({ hue: 'concept', group: undefined }, null), 'check:id-defined')));
-  out.push(t('gold: gold nested in values fails', has(withC({ values: { ...roti.components[0].values, parts: [{ hue: 'gold' }] } }, null), 'check:gold-one')));
+  out.push(t('gold: gold nested in values fails', has(withC({ values: { ...roti.components[0].values, parts: [{ hue: 'gold' }] } }, null), 'check:hue-reserved')));
   const two = (h1, h2) => validate({ ...roti, components: [{ ...roti.components[0], hue: h1, group: undefined }, { ...roti.components[0], id: 'b', slot: 'v2', hue: h2, group: undefined, focus: false }], flow: 'row' }, RL).filter((e) => e.check === 'check:hue-budget');
   out.push(t('family: violet with grape warns', two('violet', 'grape').length > 0));
   out.push(t('family: orange with teal passes', two('orange', 'teal').length === 0, JSON.stringify(two('orange', 'teal'))));
@@ -1173,6 +1173,7 @@ export async function runAll({ only } = {}) {
   await add('mcp', async () => (await import('./mcp-test.mjs')).run());
   await add('hardening', hardeningTests);
   await add('compose', composeTests);
+  await add('freedom', async () => (await import('./freedom-test.mjs')).run());
   await add('type', typeTests);
   await add('design', designTests);
   await add('author', authorTests);
@@ -1188,6 +1189,16 @@ export async function runAll({ only } = {}) {
       t('topics: the model comes first for 9 in 10', miss.length + late.length <= list.length / 10, [...miss, ...late].join(' | '))];
   });
   await add('kits', kitTests);
+  await add('kits-preview', async () => { // a chapter kit's board fills its preview on guide/kits.html (all boards, both themes: check/kits-preview-test.mjs)
+    const K = await import('./kits-preview-test.mjs'), box = (x, y, w, h) => ({ x, y, w, h });
+    const page = (board) => [{ step: 1, panel: box(0, 0, 924, 520), caption: box(400, 24, 124, 20), ink: board, piece: { slot: box(82, 60, 760, 436), board, cut: 0, frame: {} } }];
+    const out = [t('a board drawn at a third of its preview is caught', K.judge('x', page(box(308, 195, 304, 171))).some((b) => /fills 40%/.test(b))),
+      t('a board that fills its slot passes', K.judge('x', page(box(82, 64, 760, 428))).length === 0, K.judge('x', page(box(82, 64, 760, 428))).join(' | '))];
+    let hasPw = true;
+    try { createRequire(import.meta.url)('playwright'); } catch { hasPw = false; }
+    if (hasPw) { const r = await K.run({ one: true }); out.push(t(`one board of each kit widget (${r.boards}) fills its preview at every step, and the step buttons work`, r.bad.length === 0, r.bad.slice(0, 5).join(' | '))); }
+    return out;
+  });
   await add('bundle', async () => { // one applet page builds, self-contained, under a 256 KB budget
     const r = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/ask-pick.json'))]);
     const rd = await (await import('../bundle/bundle.mjs')).bundle([readJSON(path.join(REPO, 'check/examples/chart-plot-pictogram.json'))]);

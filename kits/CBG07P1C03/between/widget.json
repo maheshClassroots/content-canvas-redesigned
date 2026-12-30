@@ -2,7 +2,7 @@
  "widget": "CBG07P1C03/between",
  "tier": "kit",
  "status": "lab",
- "version": 1,
+ "version": 2,
  "from": "content-kit G07P1C03/between (Between), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "Which two whole numbers is a decimal between? The whole number part is the one below; the next whole number is the one above. A first step towards estimating where a sum or difference lands.",
  "serves": {
@@ -30,7 +30,7 @@
    "maxLength": 200
   },
   "title": {
-   "means": "a caption over the board",
+   "means": "the board's name in lists (not drawn: the page takes the whole board)",
    "kind": "string",
    "maxLength": 60,
    "optional": true
@@ -52,12 +52,6 @@
   "moment": "model",
   "claim": {
    "$hole": "claim"
-  },
-  "header": {
-   "$if": "title",
-   "caption": {
-    "$hole": "title"
-   }
   },
   "components": [
    {
@@ -98,7 +92,7 @@
  "events": [],
  "rules": [],
  "fixed": [
-  "the teacher page's board draws and animates itself in the model slot, with the page's default settings; each step presses its Next"
+  "the teacher page's board draws and animates itself over the whole board, with the page's default settings; each step presses its Next"
  ],
  "libs": [
   "column-kit",

@@ -24,7 +24,7 @@
   },
   "rules": [
     { "id": "rule:arrange-targets", "test": "kind == \"order\" || kind == \"reorder\" || len(targets) >= 1", "message": "place, sort, match and link need targets", "fix": "Give 1 to 4 targets, or use kind order or reorder." },
-    { "id": "rule:arrange-many", "test": "len(targets) <= 4 || (layout == \"line\" && len(targets) <= 10) || (layout == \"circle\" && len(targets) <= 6)", "message": "4 targets at most, 6 in a circle, 10 on a line", "fix": "Cut the targets, or lay them on a line." },
+    { "id": "rule:arrange-many", "soft": true, "truth": "len(targets) >= 1", "test": "len(targets) <= 4 || (layout == \"line\" && len(targets) <= 10) || (layout == \"circle\" && len(targets) <= 6)", "message": "4 targets at most, 6 in a circle, 10 on a line", "fix": "Cut the targets, or lay them on a line." },
     { "id": "rule:arrange-match", "test": "(kind != \"match\" && kind != \"link\") || (len(options) <= 4 && len(targets) <= 4)", "message": "match and link take 1 to 4 items each side", "fix": "Keep 4 or fewer on each side." }
   ],
   "serves": { "maths-model": [], "visual-model": ["drag"], "idea": [] },

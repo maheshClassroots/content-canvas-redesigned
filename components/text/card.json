@@ -9,7 +9,7 @@
     "text": { "type": "string", "maxLength": 160, "means": "the words; [[ ]] marks one gold highlight run; {{ }} marks anchored words (heavier, in the component's hue: the referent named)" },
     "term": { "type": "string", "maxLength": 40, "means": "the eyebrow of a heading, the term of a definition, or the source of a quote" },
     "aside": { "type": "enum", "values": ["key-idea", "note", "definition", "warning"], "default": "key-idea", "means": "the kind of aside (role aside only); warning takes the gold fill" },
-    "number": { "type": "integer", "min": 1, "max": 99, "default": 1, "means": "the number a numeral shows" }
+    "number": { "type": "integer", "min": 1, "max": 99, "default": 1, "means": "the number a numeral shows", "hard": true }
   },
   "variants": {
     "line": {

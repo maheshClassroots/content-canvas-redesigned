@@ -1,0 +1,191 @@
+{
+ "ccr": 1,
+ "key": "rows-of-four",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "introduce",
+ "claim": "3 equal rows of 4 make 12, so 3 times 4 is 12.",
+ "components": [
+  {
+   "id": "tray",
+   "type": "area-model",
+   "variant": "array",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "rows": 3,
+    "cols": 4,
+    "mark": "dot"
+   },
+   "at": [
+    24,
+    24,
+    540,
+    400
+   ],
+   "scale": "fit"
+  },
+  {
+   "id": "run",
+   "type": "maths-text",
+   "variant": "expression",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "4"
+    ]
+   },
+   "at": [
+    24,
+    430,
+    540,
+    78
+   ],
+   "scale": 1.5
+  },
+  {
+   "id": "sum",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "3 × 4 = 12"
+    ],
+    "size": "figure"
+   },
+   "at": [
+    590,
+    150,
+    310,
+    150
+   ],
+   "scale": 1.4
+  }
+ ],
+ "steps": [
+  {
+   "id": "tray",
+   "by": "app",
+   "line": "Here is a tray of laddus."
+  },
+  {
+   "id": "one-row",
+   "by": "app",
+   "line": "Look at one row. It has 4.",
+   "do": [
+    {
+     "move": "frame",
+     "target": {
+      "id": "tray",
+      "part": "cell",
+      "index": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "by": "app",
+   "line": "There are 3 rows of 4. 4, 8, 12.",
+   "do": [
+    {
+     "move": "frame",
+     "target": {
+      "id": "tray",
+      "part": "cell",
+      "index": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "run"
+     }
+    },
+    {
+     "move": "frame",
+     "target": {
+      "id": "tray",
+      "part": "cell",
+      "index": [
+       4,
+       5,
+       6,
+       7
+      ]
+     }
+    },
+    {
+     "set": {
+      "id": "run",
+      "values": {
+       "items": [
+        "4",
+        "8"
+       ]
+      }
+     }
+    },
+    {
+     "move": "frame",
+     "target": {
+      "id": "tray",
+      "part": "cell",
+      "index": [
+       8,
+       9,
+       10,
+       11
+      ]
+     }
+    },
+    {
+     "set": {
+      "id": "run",
+      "values": {
+       "items": [
+        "4",
+        "8",
+        "12"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "times",
+   "by": "app",
+   "line": "So 3 times 4 is 12.",
+   "do": [
+    {
+     "move": "frame",
+     "target": {
+      "id": "tray"
+     },
+     "args": {
+      "form": "release"
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "sum"
+     }
+    }
+   ]
+  }
+ ]
+}

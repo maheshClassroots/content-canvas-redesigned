@@ -7,7 +7,7 @@
   "params": {
     "kind": { "type": "enum", "values": ["bulleted", "numbered", "checklist", "stepped"], "default": "bulleted", "means": "the marker: a dot, a numeral disc, a check ring, or numbered steps" },
     "items": { "type": "list", "of": { "type": "string", "maxLength": 80 }, "minItems": 1, "maxItems": 5, "required": true, "means": "1 to 5 short rows" },
-    "done": { "type": "list", "of": { "type": "integer", "min": 0, "max": 4 }, "maxItems": 5, "default": [], "means": "checklist: the indexes of the rows done" }
+    "done": { "type": "list", "of": { "type": "integer", "min": 0, "max": 4 }, "maxItems": 5, "default": [], "means": "checklist: the indexes of the rows done", "hard": true }
   },
   "variants": {
     "rows": {
@@ -21,7 +21,7 @@
     }
   },
   "rules": [
-    { "id": "rule:list-rows", "test": "len(items) >= 1 && len(items) <= 5", "message": "a list holds 1 to 5 rows", "fix": "Cut to 5 rows, or split the board." }
+    { "id": "rule:list-rows", "soft": true, "truth": "len(items) >= 1", "test": "len(items) >= 1 && len(items) <= 5", "message": "a list holds 1 to 5 rows", "fix": "Cut to 5 rows, or split the board." }
   ],
   "serves": { "maths-model": [], "visual-model": ["list"], "idea": [] },
   "presets": {

@@ -1,0 +1,156 @@
+{
+ "ccr": 1,
+ "key": "turn-grows",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "introduce",
+ "claim": "An angle measures how far an arm has turned: less than a quarter turn is acute, a quarter turn is right, more is obtuse.",
+ "components": [
+  {
+   "id": "turn",
+   "type": "shape-angle",
+   "variant": "angle",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "deg": 10,
+    "names": false
+   },
+   "at": [
+    112,
+    80,
+    700,
+    360
+   ],
+   "scale": 1.06,
+   "text": 1.5
+  }
+ ],
+ "steps": [
+  {
+   "id": "arms",
+   "by": "app",
+   "line": "Here are two arms, joined at a corner. One of them can turn, like the hand of a clock.",
+   "do": [
+    {
+     "move": "open",
+     "target": {
+      "id": "turn"
+     },
+     "args": {
+      "deg": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "small",
+   "by": "app",
+   "line": "Watch it turn. How far it turns is called the angle.",
+   "do": [
+    {
+     "move": "open",
+     "target": {
+      "id": "turn"
+     },
+     "args": {
+      "deg": 40
+     }
+    },
+    {
+     "set": {
+      "id": "turn",
+      "values": {
+       "size": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "quarter",
+   "by": "app",
+   "line": "On it goes, and stop. That is a quarter of the way round. It is 90 degrees, like the corner of a square.",
+   "do": [
+    {
+     "move": "open",
+     "target": {
+      "id": "turn"
+     },
+     "args": {
+      "deg": 90
+     }
+    },
+    {
+     "text": {
+      "slot": "footer",
+      "cue": "a quarter turn"
+     }
+    }
+   ]
+  },
+  {
+   "id": "right",
+   "by": "app",
+   "line": "A quarter turn has its own name. It is a right angle.",
+   "do": [
+    {
+     "set": {
+      "id": "turn",
+      "values": {
+       "kind": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "obtuse",
+   "by": "app",
+   "line": "Now it goes past the quarter turn, but stops before a straight line. This angle is obtuse.",
+   "do": [
+    {
+     "move": "open",
+     "target": {
+      "id": "turn"
+     },
+     "args": {
+      "deg": 130
+     }
+    },
+    {
+     "text": {
+      "slot": "footer",
+      "cue": "more than a quarter turn"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acute",
+   "by": "app",
+   "line": "And back it comes, to less than a quarter turn. This angle is acute.",
+   "do": [
+    {
+     "move": "open",
+     "target": {
+      "id": "turn"
+     },
+     "args": {
+      "deg": 40
+     }
+    },
+    {
+     "text": {
+      "slot": "footer",
+      "cue": "less than a quarter turn"
+     }
+    }
+   ]
+  }
+ ],
+ "header": {
+  "title": "How far does it turn?"
+ }
+}

@@ -11,6 +11,7 @@
   "components": [
     {
       "id": "gap",
+      "scale": "fit",
       "slot": "v1",
       "type": "blank",
       "variant": "slot",

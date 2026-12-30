@@ -127,6 +127,21 @@ export function compile(src) {
   return (scope = {}) => run(ast, scope);
 }
 
+/** loosen(src, k) -> compile(src) with every upper limit k times higher: x <= 24 is read as x <= 24 * k. Only a number
+ *  written on the right of < or <= is a limit; what must hold as it stands (>=, ==, a comparison of two names) is kept. */
+export function loosen(src, k) {
+  const wide = (n) => {
+    const m = { ...n };
+    if (n.a) m.a = wide(n.a);
+    if (n.b) m.b = wide(n.b);
+    if (n.args) m.args = n.args.map(wide);
+    if (n.k === 'bin' && (n.op === '<' || n.op === '<=') && n.b.k === 'lit' && typeof n.b.v === 'number' && n.b.v > 0) m.b = { k: 'lit', v: n.b.v * k };
+    return m;
+  };
+  const ast = wide(parse(String(src)));
+  return (scope = {}) => run(ast, scope);
+}
+
 /** refs(src) -> the names the expression reads, in first-use order. */
 export function refs(src) {
   const out = [];

@@ -1,0 +1,28 @@
+{
+ "ccr": 1,
+ "key": "nlpt-25",
+ "band": "senior",
+ "components": [
+  {
+   "id": "x",
+   "slot": "v1",
+   "type": "number-line",
+   "variant": "point",
+   "values": {
+    "min": 0,
+    "max": 25,
+    "step": 1,
+    "points": [
+     7
+    ]
+   },
+   "focus": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "a",
+   "by": "app"
+  }
+ ]
+}

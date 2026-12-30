@@ -7,7 +7,7 @@
 "info":["explanation"],
 "aliases":["type:shape-polygon"],
 "params":{
-"sides":{"type":"integer","min":3,"max":12,"default":5,"means":"sides of a regular polygon"},
+"sides":{"type":"integer","min":3,"max":12,"default":5,"means":"sides of a regular polygon","hard":true},
 "points":{"type":"list","maxItems":12,"means":"vertices [x, y] for an irregular polygon (x 0-10, y 0-7, y up); overrides sides"},
 "names":{"type":"boolean","default":true,"means":"vertices named A, B, C.."},
 "face":{"type":"boolean","default":true,"means":"the inside tinted"},

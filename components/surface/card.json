@@ -56,8 +56,7 @@
     },
     "holds": {
       "type": "list", "of": { "type": "string" }, "minItems": 0, "maxItems": 6, "default": [],
-      "means": "ids of components drawn on this group or card: it takes no room of its own and sits behind their union"
-    }
+      "means": "ids of components drawn on this group or card: it takes no room of its own and sits behind their union", "hard": true }
   },
   "variants": {
     "block": {

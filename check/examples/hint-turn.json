@@ -12,6 +12,7 @@
  "components": [
   {
    "id": "shape",
+   "scale": "fit",
    "slot": "v1",
    "type": "target",
    "variant": "layer",

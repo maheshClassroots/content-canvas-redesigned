@@ -12,12 +12,12 @@
     "rows": { "type": "list", "of": { "type": "integer", "min": 1, "max": 8 }, "minItems": 1, "maxItems": 6, "default": [4], "means": "triangle: the rows of each triangle" },
     "shape": { "type": "enum", "values": ["square", "triangle", "two-rows", "odd"], "default": "square", "means": "growing: the picture (odd: two columns from the top, 2k - 1 dots)" },
     "terms": { "type": "integer", "min": 2, "max": 8, "default": 4, "means": "growing: how many stages" },
-    "labels": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a short label under each stage" },
+    "labels": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a short label under each stage", "hard": true },
     "counts": { "type": "boolean", "default": false, "means": "the number of dots under each stage (or the square)" },
-    "notes": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a bold line under each label (1 times 1 = 1)" },
+    "notes": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "maxItems": 8, "means": "growing: a bold line under each label (1 times 1 = 1)", "hard": true },
     "blank": { "type": "integer", "min": 0, "max": 3, "default": 0, "means": "growing: the last stages as dashed boxes to fill" },
     "view": { "type": "enum", "values": ["row", "one"], "default": "row", "means": "growing: stages in a row, or one (at) growing in place" },
-    "at": { "type": "integer", "min": 0, "max": 8, "default": 0, "means": "one: the stage drawn (0: none yet)" }
+    "at": { "type": "integer", "min": 0, "max": 8, "default": 0, "means": "one: the stage drawn (0: none yet)", "hard": true }
   },
   "moves": {
     "grow": { "means": "one: stage + 1 grows in dot by dot, then its count", "args": { "stage": { "type": "integer", "min": 0, "max": 7, "required": true, "means": "from 0" } } },

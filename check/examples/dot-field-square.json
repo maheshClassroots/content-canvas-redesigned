@@ -10,6 +10,7 @@
   "components": [
     {
       "id": "sq",
+      "scale": "fit",
       "slot": "v1",
       "type": "dot-field",
       "variant": "square",

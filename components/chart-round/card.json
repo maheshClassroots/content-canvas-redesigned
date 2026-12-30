@@ -7,7 +7,7 @@
 "params":{
 "categories":{"type":"list","of":{"type":"string","maxLength":12},"minItems":2,"maxItems":6,"default":["Walk","Bus","Cycle","Car"],"means":"slice names"},
 "values":{"type":"list","of":{"type":"number","min":0},"minItems":2,"maxItems":6,"default":[12,8,6,4],"means":"slice amounts"},
-"hues":{"type":"list","of":{"type":"hue"},"maxItems":6,"default":["blue","orange","pink","teal"],"means":"slice hues"},
+"hues":{"type":"list","of":{"type":"hue"},"maxItems":6,"default":["blue","orange","pink","teal"],"means":"slice hues","hard":true},
 "show":{"type":"enum","values":["none","value","percent"],"default":"value","means":"key shows"},
 "centre":{"type":"string","maxLength":12,"default":"","means":"donut centre word"},
 "shown":{"type":"integer","min":-1,"default":-1,"means":"slices shown (-1 all)"},

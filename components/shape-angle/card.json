@@ -7,11 +7,11 @@
 "info":["explanation"],
 "aliases":["type:shape-angle"],
 "params":{
-"deg":{"type":"integer","min":1,"max":359,"default":50,"means":"the angle in degrees, measured anticlockwise from the right arm"},
+"deg":{"type":"integer","min":1,"max":359,"default":50,"means":"the angle in degrees, measured anticlockwise from the right arm","hard":true},
 "names":{"type":"boolean","default":true,"means":"A on the turned arm, B the vertex, C on the first arm"},
 "size":{"type":"boolean","default":false,"means":"the size written by the arc"},
 "kind":{"type":"boolean","default":false,"means":"its kind written under the vertex"},
-"shown":{"type":"integer","min":0,"max":359,"default":0,"means":"the angle drawn while it opens (0: deg)"},
+"shown":{"type":"integer","min":0,"max":359,"default":0,"means":"the angle drawn while it opens (0: deg)","hard":true},
 "tap":{"type":"enum","values":["none","arm","vertex","angle"],"default":"none","means":"what a pick takes"},
 "hue":{"type":"hue","means":"hue"}
 },

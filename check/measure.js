@@ -64,11 +64,20 @@ const where = (el) => {
   return `${comp ? comp.dataset.comp : 'board'}${p ? `.${p.dataset.part}[${p.dataset.index}]` : ''}`;
 };
 
+// words not displayed have an empty box (a Range over them still has one, and checkVisibility() says yes for SVG)
+const shown = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0 || getComputedStyle(el).display === 'contents'; };
 function textNodes(root) {
   const out = [];
   const w = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !isOut(n.parentElement)) out.push(n);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !isOut(n.parentElement) && shown(n.parentElement)) out.push(n);
   return out;
+}
+
+/** The size a text is drawn at, in board units, whatever scales it (an SVG viewBox, a fitted or resized model). */
+function sizeIn(el, scale) {
+  const fs = px(getComputedStyle(el).fontSize);
+  if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); return (fs * Math.hypot(m.a, m.b)) / scale; }
+  return (fs * (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : scale)) / scale;
 }
 
 function rectIn(board, r) {
@@ -169,13 +178,14 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     const slotEl = host.parentElement;
     const slot = rectIn(board, slotEl.getBoundingClientRect());
     const id = host.dataset.comp;
-    if (!inside(u, slot, 1)) add('inside-slot', id, `"${id}" draws ${fmt(u)} outside its slot ${slotEl.dataset.slot} ${fmt(slot)}`, 'Fewer items, or a layout with a bigger slot.');
-    drawn.push({ id, u, info: host.dataset.info, focus: host.hasAttribute('data-focus'), host });
+    const rec_ = board.comps.get(id) || {}, onBoard = { x: 0, y: 0, w: 924, h: 519.75 };
+    if (!inside(u, rec_.turn ? onBoard : slot, 1)) add('inside-slot', id, `"${id}" draws ${fmt(u)} outside its slot ${slotEl.dataset.slot} ${fmt(slot)}`, board.free && board.free.has(id) ? 'Give it a bigger box (at), or a smaller scale.' : 'Fewer items, or a layout with a bigger slot.');
+    drawn.push({ id, layer: rec_.spec && (rec_.spec.layer !== undefined || slotEl.style.zIndex !== ''), u, info: host.dataset.info, focus: host.hasAttribute('data-focus'), host });
   }
   for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) {
     const a = overlap(drawn[i].u, drawn[j].u);
     const holds = (d, o) => ((d.host.querySelector('.ccr-surface[data-holds]') || {}).dataset || {}).holds !== undefined && (d.host.dataset.holds || '').split(' ').includes(o.id);
-    if (a > 1 && !holds(drawn[i], drawn[j]) && !holds(drawn[j], drawn[i])) add('no-overlap', `${drawn[i].id} x ${drawn[j].id}`, `"${drawn[i].id}" and "${drawn[j].id}" overlap by ${a.toFixed(0)} square units`, 'Each thing in its own slot; drop a zone or move one.');
+    if (a > 1 && !drawn[i].layer && !drawn[j].layer && !holds(drawn[i], drawn[j]) && !holds(drawn[j], drawn[i])) add('no-overlap', `${drawn[i].id} x ${drawn[j].id}`, `"${drawn[i].id}" and "${drawn[j].id}" overlap by ${a.toFixed(0)} square units`, 'Move one, or, if one is meant to sit on the other, give the front one "layer": 1.');
   }
   const teach = drawn.filter((d) => d.info === 'explanation');
   const focus = drawn.find((d) => d.focus);
@@ -201,7 +211,7 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
   if (zones.header && G.headerMax && zones.header[3] > G.headerMax + 0.5 && (cur.frameSettings || {}).header !== 'column') {
     add('zone-share', 'header', `the header is ${Math.round(zones.header[3])} units tall; at most ${G.headerMax} (a fifth of the board)`, 'Keep the header to its title, statement or anchor; move the rest to the footer or the visualisation.', zsev);
   }
-  if (kind === 'content' && zones.vis && G.visMin && zones.vis[3] < G.visMin * IH - 0.5) {
+  if (kind === 'content' && [...(board.slotOf || new Map()).values()].some((s) => /^[ve]\d$/.test(s)) && zones.vis && G.visMin && zones.vis[3] < G.visMin * IH - 0.5) {
     add('zone-share', 'vis', `the visualisation keeps ${Math.round((100 * zones.vis[3]) / IH)}% of the usable height; a content board keeps at least ${Math.round(G.visMin * 100)}%`, 'Move supporting items out of the footer (or the header), or split the board.', zsev);
   }
   // the height the drawn teaching content covers (its rows merged): empty space between blocks does not count
@@ -285,7 +295,10 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     // a dashed (revealed) border needs many samples so at least one lands on a dash
     const bys = flag.includes('revealed') ? Array.from({ length: 13 }, (_, i) => r.top + r.height * (0.2 + i * 0.05)) : ys;
     // the neighbour is read past the border's 1px outward bleed (runtime/style.js, paint: blocks)
-    if (meaningfulBorder) samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * scale) / 2, y]), b: bys.map((y) => [r.left - Math.max(1, 2 * scale) - scale, y]) });
+    if (meaningfulBorder) {
+      const z = el.offsetWidth ? r.width / el.offsetWidth : scale; // its drawn scale: a model resized by its author has thicker edges
+      samples.push({ what: `border (${state}${flag ? ' ' + flag : ''})`, path: where(el), a: bys.map((y) => [r.left + (bw * z) / 2, y]), b: bys.map((y) => [r.left - Math.max(1, 2 * z) - z, y]) });
+    }
     if (el.dataset.look === 'button-primary' && state === 'default') samples.push({ what: 'primary face', path: where(el), a: ys.map((y) => [r.left + 6, y]), b: ys.map((y) => [r.left - 3, y]) });
   }
 
@@ -307,8 +320,40 @@ export function measure(board, { hitPx, decorative = [] } = {}) {
     }
   }
 
+  // --- check:text-overlap: two different words on the same place (labels too close to read)
+  const inkOf = (t) => {
+    const r = root.ownerDocument.createRange(); r.selectNodeContents(t);
+    return [...r.getClientRects()].map((q) => rectIn(board, q)).filter((q) => q.w > 1 && q.h > 1).map((q) => ({ x: q.x, w: q.w, y: q.y + q.h * 0.22, h: q.h * 0.56 })); // the letters, not the line's leading
+  };
+  const said = textNodes(root).filter((t) => !t.parentElement.closest('.ccr-mark,.ccr-sr,[data-ccr-motion]') && Number(getComputedStyle(t.parentElement).opacity) > 0.1)
+    .map((t) => ({ t, el: t.parentElement, id: where(t.parentElement).split(/[.[]/)[0], ink: inkOf(t) })).filter((x) => x.ink.length);
+  const faced = (el) => { for (let n = el; n && n !== root; n = n.parentElement) if (n instanceof HTMLElement && n.getAttribute('aria-hidden') === 'true') return true; return false; }; // what is under a cover, or the hidden face of a card
+  const hitPairs = new Map();
+  for (let i = 0; i < said.length; i++) for (let j = i + 1; j < said.length; j++) {
+    const a = said[i], b = said[j];
+    if (a.el === b.el || (a.id === b.id && (faced(a.el) || faced(b.el)))) continue;
+    const bad = a.ink.some((p) => b.ink.some((q) => Math.min(right(p), right(q)) - Math.max(p.x, q.x) > 1.5 && Math.min(bottom(p), bottom(q)) - Math.max(p.y, q.y) > 2));
+    // number labels on one line with no gap between them read as one number (10 11 12 as 101112)
+    const num = (x) => /^[−-]?[\d.,]+$/.test(x.t.textContent.trim());
+    const run = !bad && a.id === b.id && num(a) && num(b) && a.t.textContent.trim().length + b.t.textContent.trim().length > 2 && !a.el.closest('.ccr-maths') && a.ink.some((p) => b.ink.some((q) => {
+      const gap = Math.max(p.x, q.x) - Math.min(right(p), right(q));
+      return Math.abs(p.y - q.y) < 2 && gap < 0.14 * sizeIn(a.el, scale) && gap > -2;
+    }));
+    if (bad || run) { const k = a.id === b.id ? a.id : `${a.id} x ${b.id}`; const g = hitPairs.get(k) || { n: 0, a: a.t.textContent.trim(), b: b.t.textContent.trim(), run }; g.n++; hitPairs.set(k, g); }
+  }
+  for (const [k, g] of hitPairs) add('text-overlap', k, `the words "${g.a.slice(0, 20)}" and "${g.b.slice(0, 20)}" ${g.run ? 'run together' : 'are drawn over each other'}${g.n > 1 ? ` (and ${g.n - 1} more pairs)` : ''}`, k.includes(' x ') ? 'Move one of them: another slot, or "at": [x, y, w, h].' : 'Fewer labels, a wider place, or smaller words ("text" under 1).');
+
   typeChecks(board, root, scale, add);
-  return { findings: F, samples, nodes: root.querySelectorAll('*').length, page: hex(page), fill, kind };
+  // what check/visual.mjs judges over the whole board: each thing's ink, the room it could take, and its words
+  const rooms = board.rooms ? board.rooms() : {};
+  const things = drawn.map((d) => {
+    const s = board.slotOf ? board.slotOf.get(d.id) : '', rm = rooms[d.id], rec = board.comps.get(d.id) || {}, c = (board.spec.components || []).find((x) => x.id === d.id) || {};
+    const words = said.filter((x) => x.id === d.id).map((x) => ({ s: x.t.textContent.trim(), z: sizeIn(x.el, scale) }));
+    return { id: d.id, type: d.host.dataset.type || 'words', slot: s || d.id, info: d.info, focus: d.focus, ink: { x: d.u.x, y: d.u.y, w: d.u.w, h: d.u.h },
+      room: rm ? { w: rm[2], h: rm[3] } : null, model: !!d.host.querySelector(':scope > svg, .ccr-cmp, :scope > * > svg'), tier: (rec.card || {}).tier || '', free: !!(board.free && board.free.has(d.id)), sized: rec.size, turn: !!rec.turn,
+      group: c.compare || null, words };
+  });
+  return { findings: F, things, flow: cur.flow, room: { x: G.pad || 24, y: G.pad || 24, w: (G.board ? G.board.width : 924) - 2 * (G.pad || 24), h: IH }, samples, nodes: root.querySelectorAll('*').length, page: hex(page), fill, kind };
 }
 
 // --- type (base/type.json, rulings T1 and T2; spec/typography.md)
@@ -351,8 +396,9 @@ export function typeChecks(board, root, scale, add) {
     if (el instanceof SVGElement && el.matches('.ccr-cmp-t')) {
       // a composed model's words are drawn at their role's size over the scale, so after it they sit on the ladder
       const z = Math.round(((parseFloat(cs.fontSize) * (el.getScreenCTM ? el.getScreenCTM().a : scale)) / scale) * 2) / 2;
-      if (!combos.has(`${z}/${w}`)) add('type-role', where(el), `composed text "${txt.slice(0, 30)}" lands at ${z}/${w}; that is no role on the ladder`, 'Compose text takes size label, numeral or figure; the model draws it at the role\'s size.');
-      if (WORDS.test(txt) && mathsSizes.has(z)) add('maths-only', where(el), `words "${txt.slice(0, 30)}" are at ${z}: figure and micro are for maths only`, 'Use size label for words.');
+      const own = 'own' in el.dataset || (el.closest('[data-sized]')); // a size the author chose
+      if (!own && !combos.has(`${z}/${w}`)) add('type-role', where(el), `composed text "${txt.slice(0, 30)}" lands at ${z}/${w}; that is no role on the ladder`, 'Give it a role (label, body, statement, title; numeral, figure for maths), or a size of your own in board units.');
+      if (!own && WORDS.test(txt) && mathsSizes.has(z)) add('maths-only', where(el), `words "${txt.slice(0, 30)}" are at ${z}: figure and micro are for maths only`, 'Use size label for words.');
       continue;
     }
     if (el instanceof SVGElement) continue; // a model's own words land at modelText after its scale (checked by text-floor)

@@ -1,0 +1,234 @@
+{
+ "ccr": 1,
+ "key": "fraction-by-whole-second-step",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The second step keeps the dividend, changes the sign and flips the divisor.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "lines": [
+     "1/4 ÷ 3",
+     "= 1/4 ÷ 3/1",
+     "= ?"
+    ],
+    "size": "numeral",
+    "done": 1
+   },
+   "scale": "fit"
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "1/4 × 3/1",
+     "1/4 × 1/3",
+     "4/1 × 1/3"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "try",
+   "by": "app",
+   "line": "Now you try. 1 over 4 divided by 3."
+  },
+  {
+   "id": "second-step",
+   "by": "learner",
+   "line": "3 is 3 over 1. What is the second step of this division?",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    },
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    },
+    {
+     "text": {
+      "slot": "footer",
+      "cue": "What is the second step of this division?"
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Not quite.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Close. The sign is changed. But times 3 over 1 makes 1 over 4 bigger, not smaller.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Good try. You flipped 1 over 4. The dividend stays as it is.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     }
+    ],
+    "show": [
+     {
+      "text": {
+       "slot": "footer",
+       "cue": ""
+      }
+     },
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "state": "default",
+      "target": {
+       "id": "work",
+       "part": "blank"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   },
+   "wait": {
+    "every": 20,
+    "reminders": [
+     {
+      "line": "Divided by becomes times. Then flip the divisor.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     },
+     {
+      "line": "To flip a fraction, swap its top and bottom.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     }
+    ],
+    "takeover": "Let me show you this one. Flip 3 over 1 to 1 over 3. That gives 1 over 4 times 1 over 3."
+   },
+   "right": {
+    "line": "Well done. Flip 3 over 1 to 1 over 3.",
+    "do": [
+     {
+      "text": {
+       "slot": "footer",
+       "cue": ""
+      }
+     },
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "state": "default",
+      "target": {
+       "id": "work",
+       "part": "blank"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -9,7 +9,7 @@
 "params":{
 "denominator":{"type":"integer","min":2,"max":12,"default":4,"means":"the unit is 1/denominator"},
 "max":{"type":"integer","min":1,"max":3,"default":1,"means":"wholes on the line"},
-"walked":{"type":"integer","min":0,"max":36,"default":0,"means":"units walked from 0"},
+"walked":{"type":"integer","min":0,"max":36,"default":0,"means":"units walked from 0","hard":true},
 "names":{"type":"enum","values":["fraction","mixed"],"default":"fraction","means":"past one: 5/4, or 1 1/4"},
 "labels":{"type":"enum","values":["walked","all","none"],"default":"walked","means":"which landings are named"},
 "count":{"type":"boolean","default":true,"means":"the count so far, over the walk"},
@@ -28,7 +28,7 @@
 },
 "rules":[
 {"id":"rule:uw-walked","test":"walked <= max * denominator","message":"walked is past the end of the line","fix":"Fewer units or more wholes."},
-{"id":"rule:uw-marks","test":"max * denominator <= 12","message":"at most 12 units on the line","fix":"Fewer wholes or a smaller denominator."}
+{"id":"rule:uw-marks","soft":true,"test":"max * denominator <= 12","message":"at most 12 units on the line","fix":"Fewer wholes or a smaller denominator."}
 ],
 "serves":{"maths-model":["number-line"],"visual-model":["line","strip"],"idea":["unit-fraction","count-on","mixed-number"]},
 "presets":{"quarters-past-one":{"variant":"line","values":{"denominator":4,"max":2,"names":"mixed"}}},

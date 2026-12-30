@@ -1,0 +1,340 @@
+{
+ "ccr": 1,
+ "key": "your-turn",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "check",
+ "claim": "Base times height gives the area of any parallelogram.",
+ "components": [
+  {
+   "id": "shape",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "parallelogram: base 9 cm, height 4 cm, slanted side 5 cm",
+    "parts": [
+     {
+      "name": "rest",
+      "kind": "figure"
+     },
+     {
+      "name": "corner",
+      "kind": "figure"
+     },
+     {
+      "name": "whole",
+      "kind": "figure"
+     },
+     {
+      "name": "square",
+      "kind": "line"
+     },
+     {
+      "name": "height",
+      "kind": "line"
+     },
+     {
+      "name": "high",
+      "kind": "label"
+     },
+     {
+      "name": "slant",
+      "kind": "label"
+     },
+     {
+      "name": "base",
+      "kind": "label"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        12,
+        16
+       ],
+       [
+        318,
+        16
+       ],
+       [
+        318,
+        152
+       ],
+       [
+        114,
+        152
+       ]
+      ],
+      "part": "rest"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        318,
+        16
+       ],
+       [
+        318,
+        152
+       ],
+       [
+        420,
+        152
+       ]
+      ],
+      "part": "corner"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        12,
+        16
+       ],
+       [
+        318,
+        16
+       ],
+       [
+        420,
+        152
+       ],
+       [
+        114,
+        152
+       ]
+      ],
+      "part": "whole"
+     },
+     {
+      "shape": "path",
+      "d": "M318 138 L304 138 L304 152",
+      "part": "square",
+      "look": "unshaded"
+     },
+     {
+      "shape": "line",
+      "x1": 318,
+      "y1": 16,
+      "x2": 318,
+      "y2": 152,
+      "part": "height",
+      "look": "dashed"
+     },
+     {
+      "shape": "text",
+      "x": 276,
+      "y": 84,
+      "text": "4 cm",
+      "size": "label",
+      "part": "high",
+      "hue": "violet"
+     },
+     {
+      "shape": "text",
+      "x": 415,
+      "y": 70,
+      "text": "5 cm",
+      "size": "label",
+      "part": "slant"
+     },
+     {
+      "shape": "text",
+      "x": 267,
+      "y": 178,
+      "text": "9 cm",
+      "size": "label",
+      "part": "base"
+     }
+    ],
+    "timelines": {
+     "slide": [
+      {
+       "part": "whole",
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "corner",
+       "do": "hue",
+       "to": "orange"
+      },
+      {
+       "part": "slant",
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "corner",
+       "do": "move",
+       "to": [
+        -306,
+        0
+       ],
+       "pace": "slow"
+      },
+      {
+       "part": "high",
+       "do": "move",
+       "to": [
+        84,
+        0
+       ],
+       "pace": "steady"
+      },
+      {
+       "part": "base",
+       "do": "move",
+       "to": [
+        -102,
+        0
+       ],
+       "pace": "steady",
+       "with": true
+      }
+     ]
+    }
+   },
+   "at": [
+    40,
+    24,
+    540,
+    325
+   ],
+   "text": 1.6,
+   "scale": "fit"
+  },
+  {
+   "id": "area",
+   "type": "blank",
+   "variant": "slot",
+   "role": "explanation",
+   "values": {
+    "lead": "Area =",
+    "trail": "cm²",
+    "size": "statement"
+   },
+   "at": [
+    600,
+    100,
+    300,
+    190
+   ],
+   "scale": "fit"
+  },
+  {
+   "id": "keys",
+   "slot": "footer",
+   "type": "pad",
+   "variant": "keys",
+   "role": "instruction",
+   "values": {
+    "mode": "whole",
+    "digits": 2,
+    "answer": "36",
+    "blank": "area",
+    "point": "up"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Here is a new parallelogram. This one is yours."
+  },
+  {
+   "id": "solve",
+   "by": "learner",
+   "line": "What is its area, in square centimetres?",
+   "do": [
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "area",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "key",
+    "on": "keys",
+    "answer": 36
+   },
+   "ladder": {
+    "reply": "Not quite. Cut and slide it, then look at the rectangle.",
+    "replies": [
+     {
+      "answer": 45,
+      "line": "You used the slanted side. Which length goes straight up?"
+     },
+     {
+      "answer": 20,
+      "line": "You used the slanted side and the height. Which length is the base?"
+     },
+     {
+      "answer": 18,
+      "line": "That is too few. Think how many squares fill the whole rectangle."
+     }
+    ],
+    "hints": [
+     "Find the length along the bottom, and the length straight up.",
+     "Count squares: how many in a row, and how many rows?"
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 20,
+    "pulse": true,
+    "reminders": [
+     "Picture the rectangle it makes.",
+     "Which two lengths are the sides of that rectangle?"
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes, 36.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "keys"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "show",
+   "by": "app",
+   "line": "The triangle slides over. The rectangle is 9 by 4, so the area is 36 square centimetres.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "shape"
+     },
+     "args": {
+      "timeline": "slide"
+     }
+    },
+    {
+     "set": {
+      "id": "area",
+      "values": {
+       "lead": "9 × 4 ="
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

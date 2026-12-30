@@ -6,8 +6,8 @@
   "aliases": ["type:switches"],
   "params": {
     "cards": { "type": "integer", "min": 1, "max": 100, "default": 12, "means": "how many numbered cards (1 to cards)" },
-    "walked": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "persons 1 to walked have walked; a card is open when an odd number of them changed it" },
-    "who": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "the cards this person changes are outlined (0: none)" }
+    "walked": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "persons 1 to walked have walked; a card is open when an odd number of them changed it", "hard": true },
+    "who": { "type": "integer", "min": 0, "max": 100, "default": 0, "means": "the cards this person changes are outlined (0: none)", "hard": true }
   },
   "moves": { "walk": { "means": "the next persons walk in turn, each flipping the cards at its multiples", "args": { "to": "the last person to walk (default: the next one)" } } },
   "variants": {

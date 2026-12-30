@@ -44,7 +44,9 @@ for (const kp of kitPresets(ROOT)) {
   const own = kp.widget.includes('/'); // a kit widget's preset (else a chapter board on a shared widget)
   const name = own ? `k-${kp.widget.replace('/', '-')}-${kp.name}` : `k-${kp.chapter}-${kp.name}`;
   const wdir = own ? path.join(ROOT, 'kits', kp.widget) : path.join(ROOT, 'widgets', kp.widget);
-  add(name, spec, ['light', 'dark'], [f, ...['widget.json', 'card.json', 'draw.js'].map((x) => path.join(wdir, x))], true);
+  // an old-style kit is drawn by the classic component: its fit is in every one of these pictures
+  const classic = own && fs.readFileSync(path.join(wdir, 'widget.json'), 'utf8').includes('"classic"') ? [path.join(ROOT, 'components/classic/draw.js')] : [];
+  add(name, spec, ['light', 'dark'], [f, ...classic, ...['widget.json', 'card.json', 'draw.js'].map((x) => path.join(wdir, x))], true);
 }
 const sample = path.join(ROOT, 'guide/sample-board.json');
 add('b-name-the-part', JSON.parse(fs.readFileSync(sample, 'utf8')), ['light', 'dark'], [sample]);

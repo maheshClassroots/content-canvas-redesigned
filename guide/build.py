@@ -52,6 +52,37 @@ TIER_NAME = {"basic": "Building block", "domain": "Maths model", "open": "Draw y
 
 # ---------- sections ----------
 
+def page_template():
+    """guide/template.html with its text colours read from base/tokens.json, so the guide is inked like the boards."""
+    t = open(os.path.join(ROOT, "guide", "template.html")).read()
+    gold = tokens["attention"]["highlight"]
+    for k, v in {"INK": tokens["neutrals"]["light"]["ink"], "INK_DARK": tokens["neutrals"]["dark"]["ink"],
+                 "GOLD_INK": gold["light"]["ink"], "GOLD_INK_DARK": gold["dark"]["ink"]}.items():
+        t = t.replace("{{%s}}" % k, v)
+    return t
+
+
+def text_rows():
+    """The text colours in both themes, each written on that theme's surface."""
+    gold = tokens["attention"]["highlight"]
+
+    def cell(theme, colour, tint=None):
+        words = "3 rows of 4"
+        if tint:
+            words = '<mark style="background:%s;color:%s">%s</mark>' % (tint, colour, words)
+        return '<div class="txt" style="background:%s;color:%s">%s<code>%s</code></div>' % (
+            tokens["neutrals"][theme]["surface"], colour, words, colour)
+
+    def row(name, use, cells):
+        return '<div class="hue"><div class="hname"><b>%s</b><small>%s</small></div>%s</div>' % (e(name), e(use), "".join(cells))
+
+    themes = ("light", "dark")
+    out = [row(n, use, [cell(t, tokens["neutrals"][t][n]) for t in themes]) for n, use in (
+        ("ink", "titles, maths, main text"), ("body", "supporting sentences"), ("muted", "captions, finished lines"))]
+    out.append(row("gold text", "only on the gold highlight", [cell(t, gold[t]["ink"], gold[t]["tint"]) for t in themes]))
+    return "\n".join(out)
+
+
 def hue_rows():
     out = []
     roles = {v["hue"]: k for k, v in tokens["roles"].items()}
@@ -857,9 +888,9 @@ BB_GROUPS = [
 ]
 
 
-PAGE = open(os.path.join(ROOT, "guide", "template.html")).read()
+PAGE = page_template()
 for k, val in {
-    "HUES": hue_rows(), "DESIGN": design_html(), "RULES_STATUS": rules_status_html(), "N_BYEYE": str(sum(1 for r in vrules if r["status"] not in ("construction", "checked"))), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
+    "HUES": hue_rows(), "TEXTS": text_rows(), "DESIGN": design_html(), "RULES_STATUS": rules_status_html(), "N_BYEYE": str(sum(1 for r in vrules if r["status"] not in ("construction", "checked"))), "TYPE": type_rows(), "BANDS": band_rows(), "STATES": state_rows(),
     "MOVES_PRIM": prim, "MOVES_SYS": sysm, "VERBS": verb_rows(), "HINTS": hint_rows(),
     "MODELS": MODELS, "STRAND_TOC": STRAND_TOC, "STRAND_LINKS": STRAND_TOC.replace('href="#g-s-', 'href="components.html#s-'), "BLOCK_LINKS": "".join('<a href="components.html#b-%s">%s</a>' % (e(g[0]), e(g[1])) for g in BB_GROUPS), "BLOCKS": blocks_by_group(), "WIDGETS": widgets_by_intent(), "BOARDS": boards(),
     "N_COMP": str(len(cards)), "N_BASIC": str(n_basic), "N_DOMAIN": str(n_domain),
@@ -995,7 +1026,7 @@ document.querySelectorAll('main section').forEach((s) => io.observe(s));
        sum(len(ch["widgets"]) for _, ch in chs), "" if sum(len(ch["widgets"]) for _, ch in chs) == 1 else "s", total, "\n".join(body)))
 
 
-PAGE_TEMPLATE = open(os.path.join(ROOT, "guide", "template.html")).read()
+PAGE_TEMPLATE = page_template()
 KITS = kits_page()
 with open(os.path.join(ROOT, "guide", "kits.html"), "w") as f:
     f.write(KITS)

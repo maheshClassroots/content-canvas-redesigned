@@ -95,7 +95,10 @@ as one element, with its own 30-word cap; early has no passage. Grids and ticks 
   placed at the solved boxes.
 - Header and footer take their content height (text measured; a component reports its natural height, default 84
   for a control row). The visualisation takes the rest. Fixed rows (controls, text) keep their height; visuals share.
-- **Fit without shrinking:** type never steps down. When content will not fit: compact row padding, then a scroll
+- **Your own places (F1).** A component with `at` leaves the flow: it takes that box, header and footer keep their edges, and
+  the rest is laid out as if it were absent. `scale: "fit"` draws it as big as its place allows (at most 2.5 times); a number is
+  that many times; `text` sizes its words alone; `turn` turns it about the middle of its place; `layer` puts it in front.
+- **Fit without shrinking:** the runtime never steps type down by itself. When content will not fit: compact row padding, then a scroll
   list for a repeating list (title and actions reserved outside it), then `check:fit` errors with the fix "cut
   repetition or split the board".
 - Each control keeps its hit size (`--ccr-hit`) and never grows into a neighbour.

@@ -13,6 +13,7 @@
   "components": [
     {
       "id": "mixed",
+      "scale": "fit",
       "slot": "v1",
       "type": "maths-text",
       "variant": "expression",

@@ -10,7 +10,7 @@
 //   { "$if": "h", "$value": a, "$else": b } -> a scalar: a when hole h is given (and not an empty list), else b
 
 import { isObj } from './resolve.js';
-const INSTANCE_KEYS = ['ccr', 'widget', 'key', 'band', 'profile', 'holes'];
+const INSTANCE_KEYS = ['ccr', 'widget', 'key', 'band', 'profile', 'holes', 'change'];
 const err = (path, message, fix) => ({ check: 'check:hole', severity: 'error', path, message, fix });
 
 function get(obj, dotted) {
@@ -187,7 +187,44 @@ export function expand(widget, instance) {
   spec.key = instance.key || spec.key || widget.widget;
   if (instance.band) spec.band = instance.band;
   if (instance.profile) spec.profile = instance.profile;
+  if (instance.change !== undefined) {
+    const bad = applyChange(spec, instance.change);
+    if (bad.length) { const e = new Error(`widget ${widget.widget}: ${bad.length} change error(s)`); e.errors = bad; throw e; }
+  }
   return spec;
+}
+
+/**
+ * applyChange(spec, change) -> the errors; spec is changed in place. A widget's board is a start, not a cage:
+ *   change: { components: { <id>: { at, scale, hue, values: {...} } | null }, add: [component], steps: { <id>: {...} },
+ *             header, footer, frame, flow, frameSettings, flowSettings, claim, allow }
+ * Objects are merged field by field, lists and plain values replaced; null takes a component or field away.
+ */
+export function applyChange(spec, change) {
+  const out = [];
+  if (!isObj(change)) return [err('$.change', 'change is an object', 'Give { "components": { "<id>": { "scale": "fit" } } }.')];
+  const merge = (a, b) => {
+    const o = { ...(isObj(a) ? a : {}) };
+    for (const [k, v] of Object.entries(b)) { if (v === null) delete o[k]; else o[k] = isObj(v) ? merge(o[k], v) : structuredClone(v); }
+    return o;
+  };
+  const byId = (list, name) => {
+    const want = change[name];
+    if (want === undefined) return;
+    if (!isObj(want)) { out.push(err(`$.change.${name}`, `change.${name} is { <id>: what changes }`, 'Name each one by its id.')); return; }
+    for (const [id, c] of Object.entries(want)) {
+      const i = list.findIndex((x) => isObj(x) && x.id === id);
+      if (i < 0) { out.push(err(`$.change.${name}.${id}`, `this widget's board has no ${name.slice(0, -1)} "${id}"`, `Use one of: ${list.map((x) => x.id).join(', ')}.`)); continue; }
+      if (c === null) list.splice(i, 1); else if (isObj(c)) list[i] = merge(list[i], c);
+    }
+  };
+  const KEYS = ['components', 'add', 'steps', 'header', 'footer', 'frame', 'flow', 'frameSettings', 'flowSettings', 'claim', 'allow', 'kind', 'moment'];
+  for (const k of Object.keys(change)) if (!KEYS.includes(k)) out.push(err(`$.change.${k}`, `"${k}" is not something change can change`, `Use: ${KEYS.join(', ')}.`));
+  byId(spec.components || [], 'components');
+  byId(spec.steps || [], 'steps');
+  if (change.add !== undefined) { if (Array.isArray(change.add)) spec.components = [...(spec.components || []), ...structuredClone(change.add)]; else out.push(err('$.change.add', 'add is a list of components', 'Give [{ id, type, variant, at | slot, values }].')); }
+  for (const k of KEYS.slice(3)) if (change[k] !== undefined) { if (change[k] === null) delete spec[k]; else spec[k] = isObj(change[k]) ? merge(spec[k], change[k]) : structuredClone(change[k]); }
+  return out;
 }
 
 /** tryExpand -> { spec, errors, map } and never throws for hole errors. map: board path -> hole path. */

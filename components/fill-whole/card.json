@@ -5,9 +5,9 @@
   "info": ["explanation"],
   "aliases": ["type:fill-whole"],
   "params": {
-    "unit": { "type": "integer", "min": 2, "max": 12, "default": 4, "means": "the piece is 1/unit of the whole; unit places wait in it" },
-    "placed": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "pieces laid at rest, from the left" },
-    "pieces": { "type": "list", "maxItems": 12, "means": "a mix of sizes instead: denominators laid in order ([2, 4, 4] is a half and two quarters); laying stops at one whole" },
+    "unit": { "type": "integer", "min": 2, "max": 12, "default": 4, "means": "the piece is 1/unit of the whole; unit places wait in it", "hard": true },
+    "placed": { "type": "integer", "min": 0, "max": 12, "default": 0, "means": "pieces laid at rest, from the left", "hard": true },
+    "pieces": { "type": "list", "maxItems": 12, "means": "a mix of sizes instead: denominators laid in order ([2, 4, 4] is a half and two quarters); laying stops at one whole", "hard": true },
     "sum": { "type": "boolean", "default": true, "means": "the fraction sum under the count" },
     "ask": { "type": "boolean", "default": false, "means": "a key lays one more unit piece (verb count: how many fill the whole)" },
     "hue": { "type": "hue", "means": "the pieces' hue" }

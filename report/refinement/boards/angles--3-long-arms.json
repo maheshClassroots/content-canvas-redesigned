@@ -1,0 +1,203 @@
+{
+ "ccr": 1,
+ "key": "long-arms",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The bigger angle is the one that opens wider, however long its arms are.",
+ "components": [
+  {
+   "id": "pair",
+   "slot": "v1",
+   "type": "construction-mark",
+   "variant": "angle-arcs",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "points": [
+     [
+      3.93,
+      5.82
+     ],
+     [
+      0.2,
+      0.5
+     ],
+     [
+      6.7,
+      0.5
+     ],
+     [
+      7.35,
+      2.29
+     ],
+     [
+      8,
+      0.5
+     ],
+     [
+      9.9,
+      0.5
+     ]
+    ],
+    "sides": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "arcs": [
+     [
+      1,
+      1
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "names": false,
+    "tap": "angle"
+   },
+   "scale": "fit",
+   "text": 1.6
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Two angles. One has long arms, and one has short arms."
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "Which angle is bigger? Tap its shaded corner.",
+   "expect": {
+    "verb": "pick",
+    "on": {
+     "id": "pair",
+     "part": "angle"
+    },
+    "answer": {
+     "index": 4
+    }
+   },
+   "ladder": {
+    "reply": "Look at the corners. Which one opens wider?",
+    "replies": [
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "Those arms are longer, yes. But an angle is how far one arm turns from the other. Look at the corners. Which one opens wider?",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "pair",
+         "part": "angle"
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Look at the corner, where the two arms meet.",
+     "Which arm has turned further?"
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes. Its arms are short, but it opens wider.",
+    "do": []
+   }
+  },
+  {
+   "id": "measure",
+   "by": "app",
+   "line": "The one with long arms turns only 55 degrees.",
+   "do": [
+    {
+     "set": {
+      "id": "pair",
+      "values": {
+       "arcs": [
+        [
+         1,
+         1,
+         "55°"
+        ],
+        [
+         4,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "trim",
+   "by": "app",
+   "line": "Watch me cut its arms short. Still 55 degrees. Long or short, the arms do not change the turn.",
+   "do": [
+    {
+     "set": {
+      "id": "pair",
+      "values": {
+       "points": [
+        [
+         1.29,
+         2.06
+        ],
+        [
+         0.2,
+         0.5
+        ],
+        [
+         2.1,
+         0.5
+        ],
+        [
+         7.35,
+         2.29
+        ],
+        [
+         8,
+         0.5
+        ],
+        [
+         9.9,
+         0.5
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "header": {
+  "title": "Long arms, short arms"
+ }
+}

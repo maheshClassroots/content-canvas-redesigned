@@ -5,9 +5,9 @@
   "info": ["explanation"],
   "aliases": ["type:structure-ladder"],
   "params": {
-    "questions": { "type": "list", "minItems": 1, "maxItems": 4, "default": [ { "ask": "Is it even?", "yes": "even" } ], "means": "{ ask, yes }: a yes-or-no question and where its yes leads, top down" },
+    "questions": { "type": "list", "minItems": 1, "maxItems": 4, "default": [ { "ask": "Is it even?", "yes": "even" } ], "means": "{ ask, yes }: a yes-or-no question and where its yes leads, top down", "hard": true },
     "otherwise": { "type": "string", "maxLength": 40, "default": "odd", "means": "where the last no leads" },
-    "shown": { "type": "integer", "min": 1, "max": 4, "default": 4, "means": "the questions asked so far; the rest wait (next brings one in)" },
+    "shown": { "type": "integer", "min": 1, "max": 4, "default": 4, "means": "the questions asked so far; the rest wait (next brings one in)", "hard": true },
     "yesWord": { "type": "string", "maxLength": 8, "default": "yes", "means": "the word on each yes" },
     "noWord": { "type": "string", "maxLength": 8, "default": "no", "means": "the word on each no" },
     "hue": { "type": "hue", "means": "the connectors' and answers' hue" }

@@ -4,13 +4,15 @@ A design system for maths learning applets, rebuilt from scratch. It took only t
 
 ## Tiers
 
-| Tier | What | Where | Seat can change |
+| Tier | What | Where | An author can change |
 |---|---|---|---|
-| 0 Base (locked) | board space, bands, type, colour (8 hues), states, layout (frames, flows, presets), moves, sounds, verb answer shapes | `base/*.json` | nothing |
-| 1 Basic (locked) | surface, text, button, option, pill, focus-frame, list, table, maths-text, blank, pad, callout, media, target, slider, counter, toggle, arrange, card-turn | `components/<type>/` | values within bounds |
-| 2 Domain (tuned) | fraction, fraction-chart, number-line, counting, tape, sequence, dot-field, figure, story | `components/<type>/` | values within bounds |
-| 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon | `widgets/<id>/` | holes only |
+| 0 Base | board space, bands, type, colour (8 hues), states, layout (frames, flows, presets), moves, sounds, verb answer shapes | `base/*.json` | where a thing sits, its size, words, turn and layer (`at`, `scale`, `text`, `turn`, `layer`); colours, states, moves and sounds go by name |
+| 1 Basic | surface, text, button, option, pill, focus-frame, list, table, maths-text, blank, pad, callout, media, target, slider, counter, toggle, arrange, card-turn | `components/<type>/` | values; past the tested size draws with a warning |
+| 2 Domain (tuned) | fraction, fraction-chart, number-line, counting, tape, sequence, dot-field, figure, story | `components/<type>/` | values; past the tested size draws with a warning |
+| 3 Widgets | question-and-answer, claim-and-judge, story-scene, sequence-strip, growing-picture, cube-to-hexagon | `widgets/<id>/` | holes, and anything inside with `change` |
 | Packs | materials (roti, paper, cookie, sweets; cocoa and apple hues); chapter CBG06P1C01 presets | `packs/` | choose a preset |
+
+What no component draws, `compose` draws from shapes. A check that is a judgement can be released with a reason (`allow`); see F1 to F5 in [spec/rulings.md](spec/rulings.md).
 
 **Profiles.** Learn is the base. Practice holds answers until Check (`profiles/`).
 
@@ -43,6 +45,7 @@ node bin/ccr.mjs test                         # static suite (rules, notation, v
 node check/render.mjs <spec> --out <dir>      # drawn checks at 988, 776, phone x light, dark, every step + the wrong-answer ladder
 node check/ui-test.mjs                        # real pointer and keyboard input
 node check/moves-test.mjs                     # 22 moves, timing, reduced motion
+node check/kits-preview-test.mjs              # every chapter kit board fills its preview on guide/kits.html, at every step
 node tools/serve.mjs                          # then /catalogue.html and /player.html?spec=...
 node bench/tools/compare.mjs                  # both systems on the 15 bench targets
 ```

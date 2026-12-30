@@ -7,17 +7,17 @@
 "params":{
 "system":{"type":"enum","values":["international","indian"],"default":"international","means":"millions, or lakhs and crores"},
 "high":{"type":"integer","min":0,"max":8,"default":3,"means":"top place by power (3: thousands)"},
-"low":{"type":"integer","min":-3,"max":0,"default":0,"means":"lowest place (-2: hundredths)"},
+"low":{"type":"integer","min":-3,"max":0,"default":0,"means":"lowest place (-2: hundredths)","hard":true},
 "number":{"type":"string","maxLength":14,"default":"4305","means":"like 52.75; ? a blank"},
 "value":{"type":"string","maxLength":1,"default":"","means":"the keyed digit"},
 "rows":{"type":"list","of":{"type":"string","maxLength":14},"minItems":1,"maxItems":4,"default":["4305","40305"],"means":"one number a row"},
 "show":{"type":"enum","values":["digits","counters","empty"],"default":"digits","means":"what places hold"},
-"counts":{"type":"list","of":{"type":"integer","min":0,"max":15},"maxItems":12,"means":"counters, highest place first"},
+"counts":{"type":"list","of":{"type":"integer","min":0,"max":15},"maxItems":12,"means":"counters, highest place first","hard":true},
 "head":{"type":"enum","values":["names","short","values"],"default":"names","means":"Thousands, Th, or 1000"},
 "periods":{"type":"boolean","default":false,"means":"a band names periods"},
-"lit":{"type":"list","of":{"type":"integer","min":-3,"max":8},"maxItems":3,"means":"places lit, by power"},
+"lit":{"type":"list","of":{"type":"integer","min":-3,"max":8},"maxItems":3,"means":"places lit, by power","hard":true},
 "tap":{"type":"enum","values":["none","pick","place"],"default":"none","means":"pick or place cards"},
-"cards":{"type":"list","of":{"type":"string","maxLength":1},"maxItems":6,"means":"place: digit cards"},
+"cards":{"type":"list","of":{"type":"string","maxLength":1},"maxItems":6,"means":"place: digit cards","hard":true},
 "arcs":{"type":"enum","values":["up","down"],"default":"up","means":"up: x10 arcs over; down: /10 arcs under"}
 },
 "moves":{
@@ -30,7 +30,7 @@
 "table":{"purpose":"numbers across headed places, one a row","params":["system","high","low","rows","head","periods","lit","tap"],"parts":["column","cell","point","period"],"counts":{"column":"high - low + 1","cell":"len(rows) * (high - low + 1)"},"verbs":["pick","tap"],"states":["default","selected","correct","wrong","muted","disabled","emphasis","attention","revealed","complete"],"aliases":["variant:place-value.table"]}
 },
 "rules":[
-{"id":"rule:pv-places","test":"high - low <= 9","message":"more than 10 places do not fit across","fix":"Raise low or lower high."},
+{"id":"rule:pv-places","soft":true,"test":"high - low <= 9","message":"more than 10 places do not fit across","fix":"Raise low or lower high."},
 {"id":"rule:pv-cards","test":"tap != 'place' || len(cards) >= 1","variants":["chart"],"message":"place needs digit cards","fix":"Give cards, like [\"3\"]."}
 ],
 "serves":{"maths-model":["place-value","decimals","large-numbers"],"visual-model":["place-value-chart"],"idea":["regroup","indian-system","times-ten"]},

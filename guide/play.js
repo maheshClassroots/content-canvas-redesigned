@@ -58,7 +58,7 @@ async function start(card) {
     if (board) { live.delete(board); board.destroy(); }
     frame.replaceChildren(); lineEl.textContent = '';
     board = await mount(frame, spec, { theme, sounds: true });
-    live.add(board);
+    live.add(board); card.ccrBoard = board; // for check/kits-preview-test.mjs
     card.querySelector('.playbar').style.setProperty('--bar-hit', '40px');
     board.on('line', (d) => { lineEl.textContent = d.text; lineEl.dataset.kind = d.kind; });
     board.on('step', sync);

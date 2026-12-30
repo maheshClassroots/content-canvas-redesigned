@@ -1,0 +1,147 @@
+{
+ "ccr": 1,
+ "key": "negative-direction",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "check",
+ "claim": "Adding a negative number always moves left.",
+ "components": [
+  {
+   "id": "line",
+   "type": "number-line",
+   "variant": "wide",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "denominator": 0,
+    "min": -6,
+    "max": 6,
+    "points": [
+     -1,
+     -1
+    ]
+   },
+   "at": [
+    24,
+    30,
+    876,
+    230
+   ],
+   "text": 1.6,
+   "scale": "fit"
+  },
+  {
+   "id": "work",
+   "type": "maths-text",
+   "variant": "expression",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "−1",
+     "+",
+     "(−4)"
+    ],
+    "context": true
+   },
+   "at": [
+    162,
+    270,
+    600,
+    110
+   ],
+   "scale": 1.6
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "Left",
+     "Right",
+     "We stay"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "Now start at negative 1 and add negative 4. Which way do we move?",
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 0
+    }
+   },
+   "ladder": {
+    "reply": "Look at the sign of the number we add.",
+    "replies": [
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "Right is for adding a positive number. Look at the sign of the number we add.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "term",
+         "index": 1
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Only adding zero keeps us in place. Here we add negative 4.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "term",
+         "index": 1
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. Adding a negative number always moves left.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     },
+     {
+      "move": "hop",
+      "target": {
+       "id": "line"
+      },
+      "args": {
+       "from": -1,
+       "to": -5,
+       "label": "−4"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

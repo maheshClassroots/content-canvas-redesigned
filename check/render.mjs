@@ -16,6 +16,8 @@ import http from 'node:http';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { applyAllow } from '../runtime/allow.js';
+import { visualFindings } from './visual.mjs';
 
 const LOST = Symbol('an answer no part can give');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -154,14 +156,14 @@ export async function render(spec, opts = {}) {
     // zone-share grades itself by the board's drawn size (measure.js)
     for (const f of m.findings) record(f, `${frame}/${theme}/${label}`);
     const fk = `${frame}/${theme}`;
-    if (!label.startsWith('ladder')) { (fills[fk] ||= []).push(m.fill); kinds[fk] = m.kind; }
+    if (!label.startsWith('ladder')) { (fills[fk] ||= []).push(m.fill); kinds[fk] = m.kind; if (frame === o.frames[0] && theme === o.themes[0]) states.push({ label, things: m.things, room: m.room, flow: m.flow }); }
     report.measures.domNodes = Math.max(report.measures.domNodes, m.nodes);
     return m;
   }
 
   const restStates = {};
   let lost = false;
-  const fills = {}, kinds = {};
+  const fills = {}, kinds = {}, states = [];
   try { for (const theme of o.themes) {
     for (const frame of o.frames) {
       const { p, ctx, bytes } = await page(frame, theme);
@@ -217,6 +219,9 @@ export async function render(spec, opts = {}) {
     if (most > hi + 0.005) record({ check: 'check:fill', severity: 'error', path: 'board', message: `a ${kind} board fills ${Math.round(most * 100)}% of the usable height; at most ${Math.round(hi * 100)}%`, fix: `Say less on a ${kind} board, or make it a content board.` }, at);
   }
 
+  // the whole picture (check/visual.mjs): size, use of the board, what leads. In board units, so one frame settles it
+  if (!lost) for (const f of visualFindings(states, { kind: kinds[`${o.frames[0]}/${o.themes[0]}`] || 'content' })) record(f, `${o.frames[0]}/${o.themes[0]}`);
+
   // check:reduced-motion: the same rest states with full motion
   if (o.motion && !lost) {
     const frame = o.frames[0], theme = o.themes[0];
@@ -238,6 +243,8 @@ export async function render(spec, opts = {}) {
 
   await browser.close();
   srv.close();
+  report.allowed = [];
+  for (const k of ['errors', 'warnings']) { const r = applyAllow(report[k], spec); report[k] = r.kept; report.allowed.push(...r.allowed); }
   for (const e of [...report.errors, ...report.warnings]) delete e.id;
   report.counts = { errors: report.errors.length, warnings: report.warnings.length, shots: report.shots.length };
   fs.writeFileSync(path.join(o.out, 'report.json'), JSON.stringify(report, null, 2));

@@ -1,0 +1,659 @@
+{
+ "ccr": 1,
+ "key": "which-sides",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The area of a parallelogram is its base times its height, not its base times its slanted side.",
+ "components": [
+  {
+   "id": "shape",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "parallelogram: base 8 cm, height 5 cm, slanted side 6 cm",
+    "parts": [
+     {
+      "name": "rest",
+      "kind": "figure"
+     },
+     {
+      "name": "corner",
+      "kind": "figure"
+     },
+     {
+      "name": "whole",
+      "kind": "figure"
+     },
+     {
+      "name": "square",
+      "kind": "line"
+     },
+     {
+      "name": "height",
+      "kind": "line"
+     },
+     {
+      "name": "high",
+      "kind": "label"
+     },
+     {
+      "name": "slant",
+      "kind": "label"
+     },
+     {
+      "name": "base",
+      "kind": "label"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        216,
+        16
+       ],
+       [
+        568,
+        16
+       ],
+       [
+        422,
+        236
+       ],
+       [
+        216,
+        236
+       ]
+      ],
+      "part": "rest"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        70,
+        236
+       ],
+       [
+        216,
+        16
+       ],
+       [
+        216,
+        236
+       ]
+      ],
+      "part": "corner",
+      "hue": "orange"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        70,
+        236
+       ],
+       [
+        216,
+        16
+       ],
+       [
+        568,
+        16
+       ],
+       [
+        422,
+        236
+       ]
+      ],
+      "part": "whole"
+     },
+     {
+      "shape": "path",
+      "d": "M216 220 L232 220 L232 236",
+      "part": "square",
+      "look": "unshaded"
+     },
+     {
+      "shape": "line",
+      "x1": 216,
+      "y1": 16,
+      "x2": 216,
+      "y2": 236,
+      "part": "height",
+      "look": "dashed"
+     },
+     {
+      "shape": "text",
+      "x": 258,
+      "y": 126,
+      "text": "5 cm",
+      "size": "label",
+      "part": "high",
+      "hue": "violet"
+     },
+     {
+      "shape": "text",
+      "x": 103,
+      "y": 112,
+      "text": "6 cm",
+      "size": "label",
+      "part": "slant"
+     },
+     {
+      "shape": "text",
+      "x": 246,
+      "y": 260,
+      "text": "8 cm",
+      "size": "label",
+      "part": "base"
+     }
+    ],
+    "timelines": {
+     "slide": [
+      {
+       "part": "whole",
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "corner",
+       "do": "move",
+       "to": [
+        352,
+        0
+       ],
+       "pace": "slow"
+      },
+      {
+       "part": "slant",
+       "do": "move",
+       "to": [
+        352,
+        0
+       ],
+       "pace": "slow",
+       "with": true
+      },
+      {
+       "part": "high",
+       "do": "move",
+       "to": [
+        -84,
+        0
+       ],
+       "pace": "steady"
+      },
+      {
+       "part": "base",
+       "do": "move",
+       "to": [
+        146,
+        0
+       ],
+       "pace": "steady",
+       "with": true
+      }
+     ]
+    }
+   },
+   "at": [
+    40,
+    30,
+    540,
+    350
+   ],
+   "text": 1.6,
+   "scale": "fit"
+  },
+  {
+   "id": "work",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "Area = ?",
+     "= 40 cm²",
+     "Area = base × height"
+    ],
+    "done": 1
+   },
+   "at": [
+    610,
+    90,
+    290,
+    230
+   ],
+   "scale": 1.3
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "8 × 6",
+     "6 × 5",
+     "8 × 5"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "base",
+   "by": "app",
+   "line": "The base of this one is 8 centimetres.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "base"
+     },
+     "args": {
+      "form": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "slant",
+   "by": "app",
+   "line": "The slanted side is 6 centimetres.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "base"
+     },
+     "args": {
+      "form": "text",
+      "release": true
+     }
+    },
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "slant"
+     },
+     "args": {
+      "form": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "height",
+   "by": "app",
+   "line": "The height goes straight up. It is 5 centimetres.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "slant"
+     },
+     "args": {
+      "form": "text",
+      "release": true
+     }
+    },
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "high"
+     },
+     "args": {
+      "form": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "which",
+   "by": "learner",
+   "line": "Picture the triangle sliding across. Which two lengths do we multiply to get the area?",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "high"
+     },
+     "args": {
+      "form": "text",
+      "release": true
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "reply": "Look at the rectangle you would get.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "6 is the slanted side. Is it a side of the rectangle after the slide?",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "shape",
+         "part": "base"
+        },
+        "args": {
+         "form": "text",
+         "release": true
+        }
+       },
+       {
+        "move": "highlight",
+        "target": {
+         "id": "shape",
+         "part": "slant"
+        },
+        "args": {
+         "form": "text"
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "Those are the slanted side and the height. The rectangle also needs its base.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "shape",
+         "part": "slant"
+        },
+        "args": {
+         "form": "text",
+         "release": true
+        }
+       },
+       {
+        "move": "highlight",
+        "target": {
+         "id": "shape",
+         "part": "base"
+        },
+        "args": {
+         "form": "text"
+        }
+       }
+      ]
+     }
+    ],
+    "hints": [
+     "A rectangle is as long as its base and as tall as its height."
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Slide the triangle over in your mind.",
+     "Which lengths are the sides of the rectangle?"
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes.",
+    "do": [
+     {
+      "move": "highlight",
+      "target": {
+       "id": "shape",
+       "part": "slant"
+      },
+      "args": {
+       "form": "text",
+       "release": true
+      }
+     },
+     {
+      "move": "highlight",
+      "target": {
+       "id": "shape",
+       "part": "base"
+      },
+      "args": {
+       "form": "text",
+       "release": true
+      }
+     },
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 2
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       }
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "slide",
+   "by": "app",
+   "line": "See where the slanted side went. It is inside the rectangle now, so it is not one of its sides.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "shape"
+     },
+     "args": {
+      "timeline": "slide"
+     }
+    },
+    {
+     "move": "highlight",
+     "target": {
+      "id": "shape",
+      "part": "slant"
+     },
+     "args": {
+      "form": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "squares",
+   "by": "app",
+   "line": "8 squares in each row, and 5 rows. That is 40 square centimetres.",
+   "do": [
+    {
+     "set": {
+      "id": "shape",
+      "values": {
+       "box": [
+        0,
+        0,
+        588,
+        278
+       ],
+       "label": "the 8 by 5 rectangle in unit squares",
+       "parts": [
+        {
+         "name": "rest",
+         "kind": "figure"
+        },
+        {
+         "name": "corner",
+         "kind": "figure"
+        },
+        {
+         "name": "grid",
+         "kind": "line"
+        },
+        {
+         "name": "high",
+         "kind": "label"
+        },
+        {
+         "name": "base",
+         "kind": "label"
+        }
+       ],
+       "shapes": [
+        {
+         "shape": "polygon",
+         "points": [
+          [
+           216,
+           16
+          ],
+          [
+           568,
+           16
+          ],
+          [
+           422,
+           236
+          ],
+          [
+           216,
+           236
+          ]
+         ],
+         "part": "rest"
+        },
+        {
+         "shape": "polygon",
+         "points": [
+          [
+           422,
+           236
+          ],
+          [
+           568,
+           16
+          ],
+          [
+           568,
+           236
+          ]
+         ],
+         "part": "corner",
+         "hue": "orange"
+        },
+        {
+         "shape": "repeat",
+         "part": "grid",
+         "count": 7,
+         "step": [
+          44,
+          0
+         ],
+         "of": {
+          "shape": "line",
+          "x1": 260,
+          "y1": 16,
+          "x2": 260,
+          "y2": 236,
+          "weight": "thin"
+         }
+        },
+        {
+         "shape": "repeat",
+         "part": "grid",
+         "count": 4,
+         "step": [
+          0,
+          44
+         ],
+         "of": {
+          "shape": "line",
+          "x1": 216,
+          "y1": 60,
+          "x2": 568,
+          "y2": 60,
+          "weight": "thin"
+         }
+        },
+        {
+         "shape": "text",
+         "x": 174,
+         "y": 126,
+         "text": "5 cm",
+         "size": "label",
+         "part": "high"
+        },
+        {
+         "shape": "text",
+         "x": 392,
+         "y": 260,
+         "text": "8 cm",
+         "size": "label",
+         "part": "base"
+        }
+       ],
+       "timelines": {}
+      }
+     }
+    },
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "by": "app",
+   "line": "Same base, same height, same area. So a parallelogram is base times height.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "ccr": 1,
+ "key": "turn-the-tray",
+ "band": "middle",
+ "frame": "beside",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Turning the array round does not change how many there are.",
+ "components": [
+  {
+   "id": "tray",
+   "type": "area-model",
+   "variant": "array",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "rows": 3,
+    "cols": 4,
+    "mark": "dot"
+   },
+   "at": [
+    60,
+    16,
+    400,
+    400
+   ],
+   "scale": "fit"
+  },
+  {
+   "id": "sum",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "3 × 4 = 12",
+     "4 × 3 = 12"
+    ],
+    "size": "figure",
+    "done": 1
+   },
+   "at": [
+    570,
+    120,
+    330,
+    190
+   ],
+   "scale": 1.4
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "More",
+     "Fewer",
+     "The same"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "predict",
+   "by": "learner",
+   "line": "Now I turn the tray round. Will there be more laddus, fewer, or the same?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 2
+    }
+   },
+   "ladder": {
+    "reply": "Think again.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Nobody put any new laddus on the tray. Think again."
+     },
+     {
+      "answer": {
+       "index": 1
+      },
+      "line": "Nobody ate one. Think again."
+     }
+    ],
+    "show": "auto"
+   },
+   "right": {
+    "line": "Yes. We only turned the tray.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     },
+     {
+      "move": "move",
+      "target": {
+       "id": "tray"
+      },
+      "args": {
+       "form": "turn",
+       "deg": 90
+      }
+     },
+     {
+      "move": "next",
+      "target": {
+       "id": "sum"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

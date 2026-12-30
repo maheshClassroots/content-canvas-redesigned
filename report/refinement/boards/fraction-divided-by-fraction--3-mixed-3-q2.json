@@ -1,0 +1,255 @@
+{
+ "ccr": 1,
+ "key": "mixed-3-q2",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "Multiply the tops and the bottoms, cancelling first, to get the value.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "numeral",
+    "lines": [
+     "[1 1/4] ÷ [2 1/2]",
+     "= 5/4 ÷ 5/2",
+     "= 5/4 × 2/5",
+     "= ?",
+     "(5 × 2)/(4 × 5) = 1/2"
+    ],
+    "done": 4
+   },
+   "scale": "fit"
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "2",
+     "1/2",
+     "25/8"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What is 5 over 4 times 2 over 5?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     },
+     "args": {
+      "form": "fade"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Not quite.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Nice try. Check which number is on top after you multiply.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "Keep · Change · Flip"
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Careful. That multiplies by 5 over 2. Look at the flipped fraction.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "Keep · Change · Flip"
+        }
+       }
+      ]
+     }
+    ],
+    "show": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   },
+   "wait": {
+    "every": 12,
+    "reminders": [
+     {
+      "line": "Multiply the tops. Then multiply the bottoms.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "line",
+         "index": 2
+        }
+       }
+      ]
+     },
+     {
+      "line": "Cancel first if a top and a bottom share a number.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "line",
+         "index": 2
+        }
+       }
+      ]
+     }
+    ],
+    "takeover": "Let me show you this one. 5 over 4 times 2 over 5 is 1 over 2."
+   },
+   "right": {
+    "line": "Yes, it is 1 over 2. Nicely done.",
+    "do": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "work-out",
+   "by": "app",
+   "line": "5 times 2 on top, 4 times 5 below. Cancel 5 and 5. Then cancel 2 and 4. 2 becomes 1, and 4 becomes 2. So it is 1 over 2.",
+   "do": [
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "line",
+      "index": 2
+     }
+    },
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    },
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    },
+    {
+     "set": {
+      "id": "work",
+      "values": {
+       "lines": [
+        "[1 1/4] ÷ [2 1/2]",
+        "= 5/4 ÷ 5/2",
+        "= 5/4 × 2/5",
+        "= ?",
+        "(5~1 × 2)/(4 × 5~1) = 1/2"
+       ]
+      }
+     }
+    },
+    {
+     "set": {
+      "id": "work",
+      "values": {
+       "lines": [
+        "[1 1/4] ÷ [2 1/2]",
+        "= 5/4 ÷ 5/2",
+        "= 5/4 × 2/5",
+        "= ?",
+        "(5~1 × 2~1)/(4~2 × 5~1) = 1/2"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "by": "app",
+   "line": "Great work. The same three steps work for a mixed fraction too. Tap the blue arrow to go on."
+  }
+ ]
+}

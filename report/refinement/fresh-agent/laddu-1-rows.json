@@ -1,0 +1,323 @@
+{
+ "ccr": 1,
+ "key": "laddu-1-rows",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "3 rows of 4 is 3 times 4, and that is 12.",
+ "components": [
+  {
+   "id": "tray",
+   "type": "compose",
+   "variant": "model",
+   "at": [
+    24,
+    24,
+    876,
+    472
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a tray with 3 rows of 4 laddus",
+    "parts": [
+     {
+      "name": "tray",
+      "kind": "figure"
+     },
+     {
+      "name": "row",
+      "kind": "figure"
+     },
+     {
+      "name": "mark",
+      "kind": "mark",
+      "hidden": true
+     },
+     {
+      "name": "count",
+      "kind": "label",
+      "hidden": true
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 428,
+      "h": 328,
+      "part": "tray",
+      "look": "unshaded",
+      "weight": "bold"
+     },
+     {
+      "shape": "rect",
+      "x": 6,
+      "y": 18,
+      "w": 416,
+      "h": 92,
+      "part": "mark",
+      "look": "dashed",
+      "weight": "bold"
+     },
+     {
+      "shape": "rect",
+      "x": 6,
+      "y": 118,
+      "w": 416,
+      "h": 92,
+      "part": "mark",
+      "look": "dashed",
+      "weight": "bold"
+     },
+     {
+      "shape": "rect",
+      "x": 6,
+      "y": 218,
+      "w": 416,
+      "h": 92,
+      "part": "mark",
+      "look": "dashed",
+      "weight": "bold"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 64,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 4,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 164,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 4,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 264,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 4,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "text",
+      "x": 490,
+      "y": 64,
+      "text": "4",
+      "part": "count",
+      "size": 60,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 490,
+      "y": 164,
+      "text": "8",
+      "part": "count",
+      "size": 60,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 490,
+      "y": 264,
+      "text": "12",
+      "part": "count",
+      "size": 60,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     }
+    ],
+    "timelines": {
+     "one": [
+      {
+       "part": "mark",
+       "index": 0,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 0,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady",
+       "with": true
+      }
+     ],
+     "all": [
+      {
+       "part": "count",
+       "index": 0,
+       "do": "scale",
+       "to": 1.2,
+       "pace": "quick"
+      },
+      {
+       "part": "count",
+       "index": 0,
+       "do": "scale",
+       "to": 1,
+       "pace": "quick"
+      },
+      {
+       "part": "mark",
+       "index": 1,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 1,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady",
+       "with": true
+      },
+      {
+       "part": "mark",
+       "index": 2,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 2,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady",
+       "with": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sum",
+   "type": "maths-text",
+   "variant": "expression",
+   "at": [
+    162,
+    416,
+    600,
+    84
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "3",
+     "×",
+     "4",
+     "=",
+     "12"
+    ],
+    "context": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "tray",
+   "by": "app",
+   "line": "Here is a tray of laddus.",
+   "do": []
+  },
+  {
+   "id": "one-row",
+   "by": "app",
+   "line": "Look at one row. It has 4.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "tray"
+     },
+     "args": {
+      "timeline": "one"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "by": "app",
+   "line": "There are 3 rows of 4. 4, 8, 12.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "tray"
+     },
+     "args": {
+      "timeline": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sum",
+   "by": "app",
+   "line": "So 3 times 4 is 12.",
+   "do": [
+    {
+     "relayout": {
+      "id": "tray",
+      "at": [
+       24,
+       16,
+       876,
+       388
+      ]
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "sum"
+     }
+    }
+   ]
+  }
+ ]
+}

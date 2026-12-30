@@ -22,7 +22,7 @@
     }
   },
   "rules": [
-    { "id": "rule:blank.fraction-value", "test": "form != \"whole\" || len(value) <= 6", "message": "a whole blank holds up to 6 characters", "fix": "Shorten the value." }
+    { "id": "rule:blank.fraction-value", "soft": true, "test": "form != \"whole\" || len(value) <= 6", "message": "a whole blank holds up to 6 characters", "fix": "Shorten the value." }
   ],
   "serves": { "maths-model": [], "visual-model": ["answer-slot"], "idea": [] },
   "presets": {

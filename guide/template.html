@@ -7,14 +7,14 @@
 <style>
 @font-face{font-family:Roboto;src:url(../base/fonts/roboto-latin-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --paper:#faf9fc;--panel:#ffffff;--ink:#292433;--muted:#726b80;--text:#665f73;--rule:#e4dfeb;--accent:#6541c8;--soft:#f0ebf8;--faint:#a39bad;
+  --paper:#faf9fc;--panel:#ffffff;--ink:{{INK}};--gold-ink:{{GOLD_INK}};--muted:#726b80;--text:#665f73;--rule:#e4dfeb;--accent:#6541c8;--soft:#f0ebf8;--faint:#a39bad;
   --room:#F8F5FE;--sample:#efedf4;--board:#F8F5FE;--boardpage:#FBFAF7;
   --v-tint:#F4F2FE;--v-fill:#E7CFFF;--v-base:#5E33B2;--v-edge:#472885;
   --b-base:#1374C3;--o-base:#AE5C12;--o-tint:#FFF1E6;--t-base:#137F7A;--t-tint:#D5F7F4;
   --ok:#00721B;--ok-tint:#D3F7D3;--no:#B3261E;--no-tint:#FDE7E7;--gold:#B87A0E;--gold-tint:#FFE6AB;
 }
 html[data-theme=dark]{
-  --paper:#15121F;--panel:#1E1A2B;--ink:#F1EEF8;--muted:#A69FB8;--text:#CFC9DD;--rule:#2E2840;--accent:#B296FD;--soft:#2A2142;--faint:#6F6884;
+  --paper:#15121F;--panel:#1E1A2B;--ink:{{INK_DARK}};--gold-ink:{{GOLD_INK_DARK}};--muted:#A69FB8;--text:#CFC9DD;--rule:#2E2840;--accent:#B296FD;--soft:#2A2142;--faint:#6F6884;
   --room:#1A1626;--sample:#1A1626;--board:#1A1526;--boardpage:#15141A;
   --v-tint:#2A2142;--v-fill:#3B2C63;--v-base:#B296FD;--v-edge:#CDB9FF;
   --b-base:#63B0FC;--o-base:#F88A2F;--o-tint:#3A2515;--t-base:#1BC3BC;--t-tint:#033633;
@@ -116,9 +116,12 @@ tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-c
 .hname small{display:block}
 .ramp{display:flex;border-radius:8px;overflow:hidden;height:40px}
 .ramp i{flex:1}
+.txt{border-radius:8px;border:1px solid var(--rule);padding:8px 14px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.txt code{font-size:11px;background:none;color:inherit;padding:0}
+.txt mark{border-radius:6px;padding:1px 7px}
 .hues-head{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
 .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--accent);vertical-align:2px}
-.tag.gold{background:var(--gold-tint);color:var(--ink)}
+.tag.gold{background:var(--gold-tint);color:var(--gold-ink)}
 .verdicts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
 .verdicts span{padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px}
 
@@ -366,7 +369,7 @@ ul.chips b{flex:none;color:var(--ink)}
     <article><span>03</span><h4>Check</h4><p>Every error has a path and a fix; drawn in every frame and theme.</p></article>
     <article><span>04</span><h4>Bundle</h4><p>One offline page with only what the boards use.</p></article>
   </div>
-  <p class="note">A board never says a colour, font size, pixel or duration. It names components, values, words and steps.</p>
+  <p class="note">A board names components, values, words and steps. Colour, motion and sound go by name. Where a thing sits and how big it is start from the layout, and can be set by hand.</p>
 </section>
 
 <section class="chapter" id="ladder">
@@ -377,7 +380,19 @@ ul.chips b{flex:none;color:var(--ink)}
     <div class="rung"><div class="n" style="background:var(--v-base)">1</div><div><h4>Widget or kit</h4><p>A teaching pattern with its steps fixed. Fill the holes.</p></div><div class="who">Fill holes</div></div>
     <div class="rung"><div class="n" style="background:var(--b-base)">2</div><div><h4>Components on a board</h4><p>Building blocks and maths models. Pick values from each menu.</p></div><div class="who">Pick values</div></div>
     <div class="rung"><div class="n" style="background:var(--t-base)">3</div><div><h4>Compose</h4><p>No model fits: draw one from shapes with named parts.</p></div><div class="who">Shapes</div></div>
-    <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Hand-drawn pictures inside a composed model. Needs a signed review.</p></div><div class="who">Needs review</div></div>
+    <div class="rung"><div class="n" style="background:var(--o-base)">4</div><div><h4>Raw layer</h4><p>Hand-drawn pictures inside a composed model. Look at them in light and dark.</p></div><div class="who">Look twice</div></div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>Limits are defaults</h4><ul>
+      <li><b>Place</b>: any component can leave its slot with <code>at</code>, and move or resize between steps.</li>
+      <li><b>Size</b>: <code>scale: "fit"</code> fills the place; <code>text: 1.5</code> enlarges only the words.</li>
+      <li><b>Turn and layer</b>: turn a thing, or put one in front of another.</li>
+      <li><b>Counts</b>: past the tested size a model still draws, with a warning to look.</li>
+      <li><b>Widgets</b>: <code>change</code> edits anything inside one.</li>
+      <li><b>Checks</b>: a judgement can be released with a reason (<code>allow</code>).</li>
+    </ul></div>
+    <div class="box"><h4>What stays fixed</h4><p>Only what protects something: the board runs, the learner can answer and be judged, everyone can see, read and press it, and it keeps the visual language.</p>
+    <h4 style="margin-top:20px">The checker looks at the whole picture</h4><p>It measures the drawn board and says when a model is too small for its space, words are too small, most of the board is empty, words run into each other, or nothing leads. Each message names the thing, the measure and a fix.</p></div>
   </div>
 </section>
 
@@ -475,9 +490,13 @@ ul.chips b{flex:none;color:var(--ink)}
   <h3>The hues</h3>
   <div class="hues-head"><span>Hue</span><span>Light: tint, fill, fill2, base, edge</span><span>Dark: fill, fill2, base, edge</span></div>
   {{HUES}}
+  <h3>Text colours</h3>
+  <p>Text is never pure black. The darkest text and the gold are the learning platform's own colours, so a board looks part of it.</p>
+  <div class="hues-head"><span>Text</span><span>Light</span><span>Dark</span></div>
+  {{TEXTS}}
   <h3>Verdict colours</h3>
   <p>Green and red mean only right and not yet. Nothing else uses them.</p>
-  <div class="verdicts"><span style="background:var(--ok-tint);color:var(--ok)">&#10003; correct</span><span style="background:var(--no-tint);color:var(--no)">&#10007; not yet</span><span style="background:var(--gold-tint);color:var(--ink);outline:3px solid var(--gold);outline-offset:3px">look here</span></div>
+  <div class="verdicts"><span style="background:var(--ok-tint);color:var(--ok)">&#10003; correct</span><span style="background:var(--no-tint);color:var(--no)">&#10007; not yet</span><span style="background:var(--gold-tint);color:var(--gold-ink);outline:3px solid var(--gold);outline-offset:3px">look here</span></div>
 </section>
 
 <section class="chapter" id="type">
@@ -619,12 +638,12 @@ ul.chips b{flex:none;color:var(--ink)}
   </div>
   <div class="grid2">
     <div class="box"><h4>What can be chosen</h4><ul>
-      <li><b>Shapes</b>: rectangles, circles, lines, paths, text, groups and repeats.</li>
+      <li><b>Shapes</b>: rectangles, circles, ellipses, lines, arrows, any path, text, groups and repeats.</li>
       <li><b>Paint</b>: kind, hue and look (shaded, unshaded, dashed); weight, tone and pattern.</li>
-      <li><b>Text</b>: a role on the type ladder, label, numeral or figure.</li>
+      <li><b>Text</b>: any role on the type ladder, or a size of your own.</li>
       <li><b>Motion</b>: timelines of beats (move, turn, scale, fade, hue) at a pace: quick, steady or slow.</li>
     </ul></div>
-    <div class="box"><h4>Kept honest</h4><p>Parts must exist, stay in the box, keep contrast and land on the type ladder. Hand-drawn pictures are allowed only with a signed review.</p></div>
+    <div class="box"><h4>Kept honest</h4><p>Parts must exist and keep contrast, and words stay big enough to read. Hand-drawn pictures always ask for a look in both themes.</p></div>
   </div>
 </section>
 

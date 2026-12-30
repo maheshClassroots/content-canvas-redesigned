@@ -1,0 +1,294 @@
+{
+ "ccr": 1,
+ "key": "one-cut",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "header": {
+  "title": "Cut and slide"
+ },
+ "claim": "One straight-down cut turns a parallelogram into a rectangle of the same area.",
+ "components": [
+  {
+   "id": "cuts",
+   "slot": "v1",
+   "type": "compose",
+   "variant": "model",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "one parallelogram drawn three times, each with its own cut",
+    "box": [
+     0,
+     0,
+     805,
+     280
+    ],
+    "parts": [
+     {
+      "name": "rest",
+      "kind": "figure"
+     },
+     {
+      "name": "corner",
+      "kind": "figure"
+     },
+     {
+      "name": "shape",
+      "kind": "figure"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        360,
+        10
+       ],
+       [
+        525,
+        10
+       ],
+       [
+        445,
+        270
+       ],
+       [
+        360,
+        270
+       ]
+      ],
+      "part": "rest"
+     },
+     {
+      "shape": "polygon",
+      "points": [
+       [
+        280,
+        270
+       ],
+       [
+        360,
+        10
+       ],
+       [
+        360,
+        270
+       ]
+      ],
+      "part": "corner"
+     },
+     {
+      "shape": "group",
+      "part": "shape",
+      "x": 8,
+      "y": 0,
+      "children": [
+       {
+        "shape": "polygon",
+        "points": [
+         [
+          0,
+          270
+         ],
+         [
+          80,
+          10
+         ],
+         [
+          245,
+          10
+         ],
+         [
+          165,
+          270
+         ]
+        ]
+       },
+       {
+        "shape": "line",
+        "x1": 80,
+        "y1": 10,
+        "x2": 165,
+        "y2": 270,
+        "look": "dashed"
+       }
+      ]
+     },
+     {
+      "shape": "group",
+      "part": "shape",
+      "x": 280,
+      "y": 0,
+      "children": [
+       {
+        "shape": "polygon",
+        "points": [
+         [
+          0,
+          270
+         ],
+         [
+          80,
+          10
+         ],
+         [
+          245,
+          10
+         ],
+         [
+          165,
+          270
+         ]
+        ]
+       },
+       {
+        "shape": "line",
+        "x1": 80,
+        "y1": 10,
+        "x2": 80,
+        "y2": 270,
+        "look": "dashed"
+       }
+      ]
+     },
+     {
+      "shape": "group",
+      "part": "shape",
+      "x": 552,
+      "y": 0,
+      "children": [
+       {
+        "shape": "polygon",
+        "points": [
+         [
+          0,
+          270
+         ],
+         [
+          80,
+          10
+         ],
+         [
+          245,
+          10
+         ],
+         [
+          165,
+          270
+         ]
+        ]
+       },
+       {
+        "shape": "line",
+        "x1": 162,
+        "y1": 10,
+        "x2": 82,
+        "y2": 270,
+        "look": "dashed"
+       }
+      ]
+     }
+    ],
+    "timelines": {
+     "slide": [
+      {
+       "part": "shape",
+       "index": 1,
+       "do": "fade",
+       "to": "out",
+       "pace": "quick"
+      },
+      {
+       "part": "corner",
+       "do": "hue",
+       "to": "orange"
+      },
+      {
+       "part": "corner",
+       "do": "move",
+       "to": [
+        165,
+        0
+       ],
+       "pace": "slow"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Here is one parallelogram, drawn three times. Each has a different cut."
+  },
+  {
+   "id": "which",
+   "by": "learner",
+   "line": "Slide the left piece over to the right side. Which cut makes a rectangle?",
+   "expect": {
+    "verb": "pick",
+    "on": {
+     "id": "cuts",
+     "part": "shape"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Not that one.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "That triangle has no square corner, so it cannot make a rectangle."
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Both pieces still have slanted ends. Slide one over, and the ends still slant."
+     }
+    ],
+    "hints": [
+     "A rectangle has four square corners. Look for a cut that makes square corners."
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     "Picture the left piece moving across.",
+     "Think about the corners of a rectangle."
+    ],
+    "takeover": "Let me show you this one."
+   },
+   "right": {
+    "line": "Yes, straight down."
+   }
+  },
+  {
+   "id": "slide",
+   "by": "app",
+   "line": "The triangle slides across and fits. Nothing is added and nothing is lost, so the area stays the same.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "cuts"
+     },
+     "args": {
+      "timeline": "slide"
+     }
+    }
+   ]
+  }
+ ]
+}

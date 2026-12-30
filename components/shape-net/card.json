@@ -7,9 +7,9 @@
 "info":["explanation"],
 "aliases":["type:shape-net"],
 "params":{
-"length":{"type":"integer","min":1,"max":6,"default":2,"means":"across the base"},
-"width":{"type":"integer","min":1,"max":6,"default":2,"means":"down the base"},
-"height":{"type":"integer","min":1,"max":6,"default":2,"means":"the flaps that fold up"},
+"length":{"type":"integer","min":1,"max":6,"default":2,"means":"across the base","hard":true},
+"width":{"type":"integer","min":1,"max":6,"default":2,"means":"down the base","hard":true},
+"height":{"type":"integer","min":1,"max":6,"default":2,"means":"the flaps that fold up","hard":true},
 "folded":{"type":"boolean","default":false,"means":"drawn folded up, as the solid"},
 "words":{"type":"boolean","default":false,"means":"faces named (base, top, front, back, left, right)"},
 "tap":{"type":"enum","values":["none","face"],"default":"none","means":"what a pick takes"},

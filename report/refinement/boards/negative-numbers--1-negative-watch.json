@@ -1,0 +1,141 @@
+{
+ "ccr": 1,
+ "key": "negative-watch",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "Adding a negative number moves left on the number line.",
+ "components": [
+  {
+   "id": "line",
+   "type": "number-line",
+   "variant": "wide",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "denominator": 0,
+    "min": -6,
+    "max": 6,
+    "points": [
+     2,
+     2,
+     2
+    ]
+   },
+   "at": [
+    24,
+    30,
+    876,
+    290
+   ],
+   "text": 1.6,
+   "scale": "fit"
+  },
+  {
+   "id": "work",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "size": "figure",
+    "lines": [
+     "2 + 3 = 5",
+     "2 + (−3) = −1"
+    ],
+    "done": 1
+   },
+   "at": [
+    162,
+    325,
+    600,
+    170
+   ],
+   "scale": 1.3
+  }
+ ],
+ "steps": [
+  {
+   "id": "start",
+   "by": "app",
+   "line": "A diver stands at 2 on this line. Zero is the water level.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "line",
+      "part": "tick-label",
+      "index": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "right",
+   "by": "app",
+   "line": "Adding a positive number moves right. 2 plus 3 is 5.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "line",
+      "part": "tick-label",
+      "index": 6
+     },
+     "args": {
+      "release": true
+     }
+    },
+    {
+     "move": "hop",
+     "target": {
+      "id": "line"
+     },
+     "args": {
+      "from": 2,
+      "to": 5,
+      "label": "+3"
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "left",
+   "by": "app",
+   "line": "Adding a negative number moves left. 2 plus negative 3.",
+   "do": [
+    {
+     "move": "hop",
+     "target": {
+      "id": "line"
+     },
+     "args": {
+      "token": 1,
+      "from": 2,
+      "to": -1,
+      "label": "−3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "by": "app",
+   "line": "We land on negative 1. So 2 plus negative 3 is negative 1.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  }
+ ]
+}

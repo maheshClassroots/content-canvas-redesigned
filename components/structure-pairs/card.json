@@ -7,15 +7,15 @@
   "info": ["explanation"],
   "aliases": ["type:structure-pairs"],
   "params": {
-    "left": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["1", "2", "3"], "means": "first set, top down (sample-space: rows, up to 6)"},
-    "right": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["2", "4", "6"], "means": "second set (sample-space: columns, up to 6)"},
-    "names": {"type": "list", "maxItems": 2, "default": [], "means": "the two sets' names"},
-    "pairs": {"type": "list", "maxItems": 24, "default": [[0, 0], [1, 1], [2, 2]], "means": "mapping: [i, j], an arrow left i to right j"},
-    "joined": {"type": "integer", "min": 0, "max": 64, "default": 64, "means": "arrows drawn so far, in order"},
-    "lit": {"type": "integer", "min": -1, "max": 7, "default": -1, "means": "a left member whose joins are lit (-1: none)"},
+    "left": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["1", "2", "3"], "means": "first set, top down (sample-space: rows, up to 6)", "hard": true},
+    "right": {"type": "list", "minItems": 1, "maxItems": 8, "default": ["2", "4", "6"], "means": "second set (sample-space: columns, up to 6)", "hard": true},
+    "names": {"type": "list", "maxItems": 2, "default": [], "means": "the two sets' names", "hard": true},
+    "pairs": {"type": "list", "maxItems": 24, "default": [[0, 0], [1, 1], [2, 2]], "means": "mapping: [i, j], an arrow left i to right j", "hard": true},
+    "joined": {"type": "integer", "min": 0, "max": 64, "default": 64, "means": "arrows drawn so far, in order", "hard": true},
+    "lit": {"type": "integer", "min": -1, "max": 7, "default": -1, "means": "a left member whose joins are lit (-1: none)", "hard": true},
     "combine": {"type": "enum", "values": ["pair", "sum", "product"], "default": "pair", "means": "sample-space: a cell shows the pair, sum or product"},
     "joiner": {"type": "string", "maxLength": 3, "default": "", "means": "sample-space: what joins a pair (\"\": H1, \", \": H, 1)"},
-    "filled": {"type": "integer", "min": 0, "max": 6, "default": 6, "means": "sample-space: the rows written in so far"},
+    "filled": {"type": "integer", "min": 0, "max": 6, "default": 6, "means": "sample-space: the rows written in so far", "hard": true},
     "hue": {"type": "hue", "means": "the arrows' and heads' hue"}
   },
   "moves": {

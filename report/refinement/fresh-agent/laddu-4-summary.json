@@ -1,0 +1,282 @@
+{
+ "ccr": 1,
+ "key": "laddu-4-summary",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "3 rows of 4 is as many as 4 rows of 3.",
+ "components": [
+  {
+   "id": "trays",
+   "type": "compose",
+   "variant": "model",
+   "at": [
+    24,
+    20,
+    876,
+    360
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a 3 by 4 tray turned round into a 4 by 3 tray",
+    "parts": [
+     {
+      "name": "first",
+      "kind": "figure"
+     },
+     {
+      "name": "go",
+      "kind": "line",
+      "hidden": true
+     },
+     {
+      "name": "words",
+      "kind": "label",
+      "hidden": true
+     },
+     {
+      "name": "second",
+      "kind": "figure"
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "group",
+      "x": 0,
+      "y": 50,
+      "part": "first",
+      "children": [
+       {
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 428,
+        "h": 328,
+        "look": "unshaded",
+        "weight": "bold"
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 64,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 164,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 264,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 4,
+        "step": [
+         100,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "shape": "arrow",
+      "part": "go",
+      "x1": 445,
+      "y1": 214,
+      "x2": 743,
+      "y2": 214,
+      "bend": 60,
+      "weight": "bold"
+     },
+     {
+      "shape": "text",
+      "x": 594,
+      "y": 110,
+      "text": "turn it round",
+      "part": "words",
+      "size": 40,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "group",
+      "x": 760,
+      "y": 0,
+      "part": "second",
+      "children": [
+       {
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 428,
+        "look": "unshaded",
+        "weight": "bold"
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 64,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 3,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 164,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 3,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 264,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 3,
+        "step": [
+         100,
+         0
+        ]
+       },
+       {
+        "shape": "repeat",
+        "of": {
+         "shape": "circle",
+         "cx": 64,
+         "cy": 364,
+         "r": 38,
+         "hue": "orange"
+        },
+        "count": 3,
+        "step": [
+         100,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "timelines": {
+     "turn": [
+      {
+       "part": "go",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "words",
+       "do": "fade",
+       "to": "in",
+       "pace": "steady",
+       "with": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sum",
+   "type": "maths-text",
+   "variant": "expression",
+   "at": [
+    82,
+    396,
+    760,
+    104
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "3",
+     "×",
+     "4",
+     "=",
+     "4",
+     "×",
+     "3"
+    ],
+    "context": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "rule",
+   "by": "app",
+   "line": "Rows times columns tells you how many.",
+   "do": []
+  },
+  {
+   "id": "turn",
+   "by": "app",
+   "line": "Turn it round, and it stays the same.",
+   "do": [
+    {
+     "move": "play",
+     "target": {
+      "id": "trays"
+     },
+     "args": {
+      "timeline": "turn"
+     }
+    },
+    {
+     "move": "enter",
+     "target": {
+      "id": "sum"
+     }
+    }
+   ]
+  }
+ ]
+}

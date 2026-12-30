@@ -1,0 +1,400 @@
+{
+ "ccr": 1,
+ "key": "laddu-3-count",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "check",
+ "claim": "5 rows of 6 is 30.",
+ "allow": [
+  {
+   "check": "answer-hidden",
+   "on": "tray",
+   "why": "the running count is a hidden part; it only fades in after the right answer"
+  }
+ ],
+ "components": [
+  {
+   "id": "tray",
+   "type": "compose",
+   "variant": "model",
+   "at": [
+    70,
+    16,
+    460,
+    290
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "label": "a tray with 5 rows of 6 laddus",
+    "parts": [
+     {
+      "name": "tray",
+      "kind": "figure"
+     },
+     {
+      "name": "row",
+      "kind": "figure"
+     },
+     {
+      "name": "count",
+      "kind": "label",
+      "hidden": true
+     }
+    ],
+    "shapes": [
+     {
+      "shape": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 628,
+      "h": 528,
+      "part": "tray",
+      "look": "unshaded",
+      "weight": "bold"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 64,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 6,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 164,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 6,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 264,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 6,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 364,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 6,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "repeat",
+      "of": {
+       "shape": "circle",
+       "cx": 64,
+       "cy": 464,
+       "r": 38,
+       "hue": "orange"
+      },
+      "count": 6,
+      "step": [
+       100,
+       0
+      ],
+      "part": "row"
+     },
+     {
+      "shape": "text",
+      "x": 712,
+      "y": 64,
+      "text": "6",
+      "part": "count",
+      "size": 44,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 712,
+      "y": 164,
+      "text": "12",
+      "part": "count",
+      "size": 44,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 712,
+      "y": 264,
+      "text": "18",
+      "part": "count",
+      "size": 44,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 712,
+      "y": 364,
+      "text": "24",
+      "part": "count",
+      "size": 44,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     },
+     {
+      "shape": "text",
+      "x": 712,
+      "y": 464,
+      "text": "30",
+      "part": "count",
+      "size": 44,
+      "anchor": "middle",
+      "hue": "violet",
+      "tone": "deep"
+     }
+    ],
+    "timelines": {
+     "all": [
+      {
+       "part": "count",
+       "index": 0,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 1,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 2,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 3,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      },
+      {
+       "part": "count",
+       "index": 4,
+       "do": "fade",
+       "to": "in",
+       "pace": "steady"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "total",
+   "type": "blank",
+   "variant": "slot",
+   "at": [
+    560,
+    106,
+    300,
+    110
+   ],
+   "scale": 1.6,
+   "role": "instruction",
+   "values": {}
+  },
+  {
+   "id": "pad",
+   "type": "pad",
+   "variant": "keys",
+   "slot": "footer",
+   "role": "instruction",
+   "values": {
+    "mode": "whole",
+    "digits": 2,
+    "blank": "total"
+   }
+  },
+  {
+   "id": "sum",
+   "type": "maths-text",
+   "variant": "expression",
+   "at": [
+    162,
+    410,
+    600,
+    90
+   ],
+   "scale": "fit",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "5",
+     "×",
+     "6",
+     "=",
+     "30"
+    ],
+    "context": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "How many laddus are on this tray?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "pad"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "total",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "key",
+    "on": {
+     "id": "pad"
+    },
+    "answer": "30"
+   },
+   "ladder": {
+    "reply": "Not quite.",
+    "replies": [
+     {
+      "answer": "11",
+      "line": "11 is 5 and 6 added. We need 5 rows of 6."
+     }
+    ],
+    "hints": [
+     {
+      "line": "Count one row. Then count on, one row at a time.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "tray",
+         "part": "row",
+         "index": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "reminders": [
+     "Count one row. Then count on, one row at a time."
+    ],
+    "takeover": "Let me count the rows. 6, 12, 18, 24, 30."
+   },
+   "right": {
+    "line": "Yes. 5 times 6 is 30.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "pad"
+      }
+     },
+     {
+      "relayout": {
+       "id": "tray",
+       "at": [
+        40,
+        16,
+        560,
+        380
+       ]
+      }
+     },
+     {
+      "relayout": {
+       "id": "total",
+       "at": [
+        600,
+        150,
+        280,
+        110
+       ]
+      }
+     },
+     {
+      "move": "play",
+      "target": {
+       "id": "tray"
+      },
+      "args": {
+       "timeline": "all"
+      }
+     },
+     {
+      "move": "enter",
+      "target": {
+       "id": "sum"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

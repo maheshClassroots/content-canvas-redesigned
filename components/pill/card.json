@@ -27,7 +27,7 @@
     }
   },
   "rules": [
-    { "id": "rule:pill.short", "test": "len(label) <= 40", "message": "a pill names one short thing", "fix": "Keep it to a few words, or use text." }
+    { "id": "rule:pill.short", "soft": true, "test": "len(label) <= 40", "message": "a pill names one short thing", "fix": "Keep it to a few words, or use text." }
   ],
   "serves": { "maths-model": [], "visual-model": ["term"], "idea": [] },
   "presets": {

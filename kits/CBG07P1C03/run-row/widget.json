@@ -2,7 +2,7 @@
  "widget": "CBG07P1C03/run-row",
  "tier": "kit",
  "status": "lab",
- "version": 1,
+ "version": 2,
  "from": "content-kit G07P1C03/run-row (Run of numbers), the teacher page as posted, brought in as it is on the classic component, 23 Dec 2026",
  "purpose": "A row of numbers that changes by the same amount each time, or by two changes taking turns. Find the change between neighbours, then use it to keep the run going.",
  "serves": {
@@ -30,7 +30,7 @@
    "maxLength": 200
   },
   "title": {
-   "means": "a caption over the board",
+   "means": "the board's name in lists (not drawn: the page takes the whole board)",
    "kind": "string",
    "maxLength": 60,
    "optional": true
@@ -62,12 +62,6 @@
   "moment": "model",
   "claim": {
    "$hole": "claim"
-  },
-  "header": {
-   "$if": "title",
-   "caption": {
-    "$hole": "title"
-   }
   },
   "components": [
    {
@@ -113,7 +107,7 @@
  "events": [],
  "rules": [],
  "fixed": [
-  "the teacher page's board draws and animates itself in the model slot, with the page's default settings and the scene chosen; each step presses its Next"
+  "the teacher page's board draws and animates itself over the whole board, with the page's default settings and the scene chosen; each step presses its Next"
  ],
  "libs": [
   "column-kit",

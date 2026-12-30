@@ -39,7 +39,7 @@ async function main() {
       return print(await T.design(pos[0], { need: isNeed ? arg(pos[1]) : undefined, ids: isNeed ? undefined : pos.slice(1), all: flags.includes('--all') }));
     }
     case 'rules': return print(await T.rules({ byEye: flags.includes('--by-eye') }));
-    case 'find': return print(await T.find(arg(pos[0])));
+    case 'find': return print(await T.find(pos[0] && !pos[0].trim().startsWith('{') && !fs.existsSync(pos[0]) ? { q: pos.join(' ') } : arg(pos[0]))); // plain words search
     case 'route': return print(await T.route(arg(pos[0])));
     case 'schema': return print(await T.schema(pos[0] || 'board', { variant: pos[1] }));
     case 'check': {

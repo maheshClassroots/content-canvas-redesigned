@@ -1,0 +1,367 @@
+{
+ "ccr": 1,
+ "key": "five-rows-of-six",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "5 equal rows of 6 are counted by multiplying: 5 times 6 is 30.",
+ "components": [
+  {
+   "id": "tray",
+   "type": "area-model",
+   "variant": "array",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "rows": 5,
+    "cols": 6,
+    "mark": "dot"
+   },
+   "at": [
+    24,
+    16,
+    480,
+    272
+   ],
+   "scale": "fit"
+  },
+  {
+   "id": "sum",
+   "type": "blank",
+   "variant": "slot",
+   "role": "explanation",
+   "values": {
+    "lead": "5 × 6 ="
+   },
+   "at": [
+    530,
+    100,
+    370,
+    140
+   ],
+   "scale": 1.4
+  },
+  {
+   "id": "run",
+   "type": "maths-text",
+   "variant": "expression",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "6"
+    ]
+   },
+   "at": [
+    24,
+    300,
+    480,
+    76
+   ],
+   "scale": 1.5
+  },
+  {
+   "id": "keys",
+   "slot": "footer",
+   "type": "pad",
+   "variant": "keys",
+   "role": "instruction",
+   "values": {
+    "mode": "whole",
+    "digits": 3,
+    "blank": "sum"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "how-many",
+   "by": "learner",
+   "line": "How many laddus are on this tray?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "keys"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "sum",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "key",
+    "on": "keys",
+    "answer": "30"
+   },
+   "ladder": {
+    "reply": "Count one row. Then count on, one row at a time.",
+    "replies": [
+     {
+      "answer": "11",
+      "line": "11 is 5 and 6 added. We need 5 rows of 6."
+     },
+     {
+      "answer": "25",
+      "line": "That is 5 rows of 5. Look at one row again.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "tray",
+         "part": "cell",
+         "index": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        },
+        "args": {
+         "form": "element"
+        }
+       }
+      ]
+     }
+    ],
+    "hints": [
+     {
+      "line": "Count one row. Then count on, one row at a time.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "tray",
+         "part": "cell",
+         "index": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        },
+        "args": {
+         "form": "element"
+        }
+       }
+      ]
+     },
+     {
+      "line": "Count one row. Then count on, one row at a time.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "tray",
+         "part": "cell",
+         "index": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        },
+        "args": {
+         "form": "element"
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     {
+      "line": "How many are in one row?",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "tray",
+         "part": "cell",
+         "index": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        },
+        "args": {
+         "form": "element"
+        }
+       }
+      ]
+     },
+     "Count in sixes, one row at a time."
+    ],
+    "takeover": "Let me count with you. 6, 12, 18, 24, 30."
+   },
+   "right": {
+    "line": "Well done. 5 rows of 6 make 30.",
+    "do": [
+     {
+      "move": "exit",
+      "target": {
+       "id": "keys"
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray",
+       "part": "cell",
+       "index": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     },
+     {
+      "move": "enter",
+      "target": {
+       "id": "run"
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray",
+       "part": "cell",
+       "index": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      }
+     },
+     {
+      "set": {
+       "id": "run",
+       "values": {
+        "items": [
+         "6",
+         "12"
+        ]
+       }
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray",
+       "part": "cell",
+       "index": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+       ]
+      }
+     },
+     {
+      "set": {
+       "id": "run",
+       "values": {
+        "items": [
+         "6",
+         "12",
+         "18"
+        ]
+       }
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray",
+       "part": "cell",
+       "index": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+       ]
+      }
+     },
+     {
+      "set": {
+       "id": "run",
+       "values": {
+        "items": [
+         "6",
+         "12",
+         "18",
+         "24"
+        ]
+       }
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray",
+       "part": "cell",
+       "index": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+       ]
+      }
+     },
+     {
+      "set": {
+       "id": "run",
+       "values": {
+        "items": [
+         "6",
+         "12",
+         "18",
+         "24",
+         "30"
+        ]
+       }
+      }
+     },
+     {
+      "move": "frame",
+      "target": {
+       "id": "tray"
+      },
+      "args": {
+       "form": "release"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

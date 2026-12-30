@@ -5,8 +5,8 @@
   "info": ["explanation"],
   "aliases": ["type:venn"],
   "params": {
-    "sets": { "type": "list", "minItems": 2, "maxItems": 4, "default": ["A", "B"], "means": "the sets: a name, or { name, hue }; overlap and disjoint 2 or 3, nested 2 to 4 (outermost first)" },
-    "items": { "type": "list", "maxItems": 16, "default": [], "means": "{ label, in, placed }: in lists the sets the item is in ([] outside all); placed: false waits in the tray" },
+    "sets": { "type": "list", "minItems": 2, "maxItems": 4, "default": ["A", "B"], "means": "the sets: a name, or { name, hue }; overlap and disjoint 2 or 3, nested 2 to 4 (outermost first)", "hard": true },
+    "items": { "type": "list", "maxItems": 16, "default": [], "means": "{ label, in, placed }: in lists the sets the item is in ([] outside all); placed: false waits in the tray", "hard": true },
     "whole": { "type": "string", "maxLength": 24, "default": "", "means": "a name for the frame (everything), top left" },
     "tray": { "type": "boolean", "default": false, "means": "keep the tray row under the frame even when no item waits" },
     "hue": { "type": "hue", "means": "the sets' hue" }

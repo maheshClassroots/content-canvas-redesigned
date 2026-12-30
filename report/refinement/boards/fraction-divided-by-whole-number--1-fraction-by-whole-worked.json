@@ -1,0 +1,107 @@
+{
+ "ccr": 1,
+ "key": "fraction-by-whole-worked",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "One third divided by 2 is one sixth: keep, change, flip.",
+ "header": {
+  "title": "A fraction ÷ a whole number"
+ },
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "numeral",
+    "lines": [
+     "1/3 ÷ 2",
+     "= 1/3 ÷ [2/1]",
+     "= [1/3|KEEP] [×|CHANGE] [1/2|FLIP]",
+     "= (1 × 1)/(3 × 2)",
+     "= 1/6"
+    ],
+    "done": 1
+   },
+   "scale": "fit"
+  }
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "by": "app",
+   "line": "Let us start with a fraction divided by a whole number.",
+   "do": []
+  },
+  {
+   "id": "problem",
+   "by": "app",
+   "line": "Watch me do 1 over 3 divided by 2.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "over-one",
+   "by": "app",
+   "line": "2 is the same as 2 over 1.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "keep-change-flip",
+   "by": "app",
+   "line": "Keep 1 over 3. Change divided by to times. Flip 2 over 1 to 1 over 2.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multiply",
+   "by": "app",
+   "line": "1 times 1 is 1. 3 times 2 is 6.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "by": "app",
+   "line": "So 1 over 3 divided by 2 is 1 over 6.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  }
+ ]
+}

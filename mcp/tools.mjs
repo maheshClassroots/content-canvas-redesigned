@@ -4,6 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fixedWhy } from '../runtime/allow.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadLib, pointer as makePointer, bare } from '../runtime/lib.js';
 import { validate, paramDefs } from '../runtime/validate.js';
@@ -194,7 +195,7 @@ function componentSchema(card, only, L) {
         ...(!shared && card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}),
         ...(!shared ? { role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' } } : {}),
       },
-      ...(shared ? {} : { required: ['id', 'slot', 'type', 'variant'], additionalProperties: false }),
+      ...(shared ? {} : { required: ['id', 'type', 'variant'], additionalProperties: false, patternProperties: { '^(at|scale|text|turn|layer)$': {} } }),
     };
   };
   const id = `${card.type}${only ? '.' + only : ''}`;
@@ -218,9 +219,9 @@ function componentSchema(card, only, L) {
   const oneOf = variants.map(one);
   return {
     ...head, type: 'object',
-    properties: { id: { type: 'string' }, slot: { type: 'string' }, type: { const: card.type }, variant: { enum: variants },
+    properties: { id: { type: 'string' }, slot: { type: 'string', description: 'or at, scale, text, turn, layer: schema board' }, type: { const: card.type }, variant: { enum: variants },
       ...(card.presets ? { preset: { enum: Object.keys(card.presets) } } : {}), role: { enum: INFO }, focus: { type: 'boolean' }, compare: { type: 'string' } },
-    required: ['id', 'slot', 'type', 'variant'],
+    required: ['id', 'type', 'variant'],
     oneOf, $defs: { params },
     $comment: `One variant only: schema ${card.type}.<variant>.`,
   };
@@ -262,19 +263,28 @@ function widgetSchema(w, L) {
       profile: { type: 'string' },
       holes: { type: 'object', properties: Object.fromEntries(Object.entries(holes).map(([k, d]) => [k, holeSchema(d, L)])),
         required: Object.keys(holes).filter((k) => holes[k].optional !== true), additionalProperties: false },
+      change: { type: 'object', description: 'change the board it makes: { components: { <id>: fields | null }, add: [component], steps, header, footer, frame, flow, allow }. expand shows the ids.' },
     },
     required: ['ccr', 'widget', 'band', 'holes'], additionalProperties: false,
   };
 }
+
+// where and how big the author wants a component, beside its slot (runtime/board.js takePlace)
+const PLACE_SCHEMA = {
+  at: { type: 'array', items: { type: 'number' }, minItems: 4, maxItems: 4, description: 'in place of slot: [x, y, w, h] on the 924 x 520 board' },
+  scale: { anyOf: [{ const: 'fit' }, { type: 'number', minimum: 0.2, maximum: 5 }] }, text: { type: 'number', minimum: 0.5, maximum: 4 },
+  turn: { type: 'number' }, layer: { type: 'integer' },
+};
+const PLACE_REF = Object.fromEntries(Object.keys(PLACE_SCHEMA).map((k) => [k, { $ref: `#/$defs/${k}` }]));
 
 function boardSchema(L) {
   const str = { type: 'string' };
   const ref = { anyOf: [str, { type: 'object', properties: { id: str, part: str, index: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'array', items: { type: 'integer', minimum: 0 } }, { type: 'object', properties: { where: { type: 'object' } }, required: ['where'] }] }, where: { type: 'object' } }, required: ['id'], additionalProperties: false }] };
   const ids = (m) => (m ? { enum: Object.keys(m) } : str);
   const slot = { $ref: '#/$defs/slot' }, fset = { $ref: '#/$defs/fs' }, wset = { $ref: '#/$defs/ws' };
-  const defs = { slot: { type: 'string', pattern: '^(header|footer|relation|[vec][1-4])$' },
-    fs: { type: 'object', properties: { mirror: { type: 'boolean' }, header: { enum: ['top', 'column', 'side'] }, split: { enum: ['half', 'major'] } }, additionalProperties: false },
-    ws: { type: 'object', properties: { explain: { enum: ['under', 'beside'] } }, additionalProperties: false } };
+  const defs = { ...PLACE_SCHEMA, slot: { type: 'string', pattern: '^(header|footer|relation|[vec][1-4])$' },
+    fs: { type: 'object', properties: { mirror: { type: 'boolean' }, header: { enum: ['top', 'column', 'side'] }, split: { anyOf: [{ enum: ['half', 'major'] }, { type: 'number', minimum: 0.2, maximum: 0.8 }] } }, additionalProperties: false },
+    ws: { type: 'object', properties: { explain: { enum: ['under', 'beside'] }, share: { type: 'number', minimum: 0.2, maximum: 0.85 } }, additionalProperties: false } };
   const say = { anyOf: [str, { type: 'object', properties: { line: str, do: { $ref: '#/$defs/acts' } }, required: ['line'], additionalProperties: false }] };
   const act = { oneOf: [
     { type: 'object', properties: { move: ids(L.moves), target: ref, args: { type: 'object' }, stressed: { type: 'boolean' } }, required: ['move'], additionalProperties: false },
@@ -282,7 +292,7 @@ function boardSchema(L) {
     { type: 'object', properties: { set: { type: 'object', properties: { id: str, values: { type: 'object' } }, required: ['id', 'values'] } }, required: ['set'], additionalProperties: false },
     { type: 'object', properties: { text: { type: 'object', properties: { slot: str }, required: ['slot'] } }, required: ['text'], additionalProperties: false },
     { type: 'object', properties: { sound: ids(L.sounds) }, required: ['sound'], additionalProperties: false },
-    { type: 'object', properties: { relayout: { type: 'object', properties: { id: str, to: slot, frame: str, flow: str, frameSettings: fset, flowSettings: wset } } }, required: ['relayout'], additionalProperties: false },
+    { type: 'object', properties: { relayout: { type: 'object', properties: { id: str, to: slot, ...PLACE_REF, frame: str, flow: str, frameSettings: fset, flowSettings: wset } } }, required: ['relayout'], additionalProperties: false },
     { type: 'object', properties: { together: { type: 'array', items: { $ref: '#/$defs/act' } } }, required: ['together'], additionalProperties: false },
   ] };
   return {
@@ -295,7 +305,8 @@ function boardSchema(L) {
       moment: { enum: MOMENTS }, claim: { type: 'string', description: 'one sentence' },
       header: { type: 'object', properties: { title: str, statement: str, eyebrow: str, caption: str }, additionalProperties: false },
       footer: { type: 'object', properties: { cue: str, caption: str }, additionalProperties: false },
-      components: { type: 'array', items: { type: 'object', properties: { id: str, slot, anchor: { type: 'boolean' }, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str, hue: hueField(L), group: { type: 'string', description: 'its learning group in the phase ledger.json; give the hue the ledger binds' } }, required: ['id', 'slot', 'type'], additionalProperties: false }, description: 'values: see schema(<type>)' },
+      components: { type: 'array', items: { type: 'object', properties: { id: str, slot, anchor: { type: 'boolean' }, type: { enum: Object.keys(L.cards) }, variant: str, values: { type: 'object' }, preset: str, role: { enum: INFO }, focus: { type: 'boolean' }, compare: str, ...PLACE_REF, hue: hueField(L), group: { type: 'string', description: 'its learning group in the phase ledger.json; give the hue the ledger binds' } }, required: ['id', 'type'], additionalProperties: false }, description: 'slot or at. values: see schema(<type>)' },
+      allow: { type: 'array', description: 'release a judgement check on this board, with a reason', items: { type: 'object', properties: { check: str, on: str, why: str }, required: ['check', 'why'], additionalProperties: false } },
       steps: { type: 'array', items: { type: 'object', properties: {
         id: str, by: { enum: ['app', 'learner', 'tutor'] }, line: str, do: { $ref: '#/$defs/acts' },
         expect: { type: 'object', properties: { verb: str, on: ref, answer: {} }, required: ['verb', 'on', 'answer'] },
@@ -334,7 +345,7 @@ export async function check(spec, { render = false, root = ROOT, ledger, ...opts
   const L = await load(root);
   const all = validate(spec, L, { ledger });
   const out = { version: L.version, ok: !all.some((e) => e.severity !== 'warn'),
-    errors: all.filter((e) => e.severity !== 'warn'), warnings: all.filter((e) => e.severity === 'warn') };
+    errors: all.filter((e) => e.severity !== 'warn'), warnings: all.filter((e) => e.severity === 'warn'), ...(all.allowed.length ? { allowed: all.allowed } : {}) };
   if (spec && spec.widget && L.widgets[bare(spec.widget)]) {
     const { spec: board } = tryExpand(L.widgets[bare(spec.widget)], spec);
     if (board) out.board = board;
@@ -352,6 +363,10 @@ export async function check(spec, { render = false, root = ROOT, ledger, ...opts
         const r = await m.render(out.board || spec, { key, ...opts });
         const brief = (e) => ({ check: e.check, path: e.path, message: e.message, fix: e.fix, at: (e.at || []).slice(0, 4) });
         out.render = { out: r.out, counts: r.counts, errors: r.errors.map(brief), warnings: r.warnings.map(brief) };
+        if (r.allowed.length) out.allowed = [...(out.allowed || []), ...r.allowed];
+        // a release that matched nothing is stale: say so, or it hides the next real finding
+        const board = out.board || spec;
+        for (const [i, a] of (Array.isArray(board.allow) ? board.allow : []).entries()) if (!(out.allowed || []).some((x) => bare(x.check) === bare(a.check) && x.why === a.why)) out.warnings.push({ check: 'check:allow', severity: 'warn', path: `$.allow[${i}]`, message: `nothing on this board needs "${a.check}" released`, fix: 'Remove the entry.' });
         if (r.errors.length) out.ok = false;
       } catch (e) {
         out.ok = false;
@@ -361,6 +376,8 @@ export async function check(spec, { render = false, root = ROOT, ledger, ...opts
       }
     }
   }
+  const mine = [...out.errors, ...((out.render || {}).errors || [])].filter((e) => !fixedWhy(e.check));
+  if (mine.length) out.release = `Better as it is? ${[...new Set(mine.map((e) => bare(e.check)))].join(', ')} can be released: "allow": [{ "check": "${bare(mine[0].check)}", "on": "<component id>", "why": "..." }]. The others cannot.`;
   return out;
 }
 

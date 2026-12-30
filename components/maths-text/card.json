@@ -8,12 +8,12 @@
     "items": { "type": "list", "of": { "type": "string", "maxLength": 24 }, "minItems": 1, "maxItems": 8, "means": "terms and operators in order; \"?\" is a blank, \"3/4\" stacks, \"10^3\" raises" },
     "context": { "type": "boolean", "default": false, "means": "written large at figure size (44/800), numbers as digit runs" },
     "tappable": { "type": "boolean", "default": false, "means": "the terms are tap pills the learner taps (expanding terms, a scaffold); operators stay ink" },
-    "filled": { "type": "list", "of": { "type": "string", "maxLength": 12 }, "minItems": 0, "maxItems": 4, "default": [], "means": "what each \"?\" holds, in order; the first not yet right is the one to fill (a pad names this expression in blank)" },
+    "filled": { "type": "list", "of": { "type": "string", "maxLength": 12 }, "minItems": 0, "maxItems": 4, "default": [], "means": "what each \"?\" holds, in order; the first not yet right is the one to fill (a pad names this expression in blank)", "hard": true },
     "numerator": { "type": "integer", "min": 0, "max": 99, "default": 3, "means": "the top of the fraction" },
     "denominator": { "type": "integer", "min": 1, "max": 99, "default": 4, "means": "the bottom of the fraction" },
     "whole": { "type": "integer", "min": 0, "max": 99, "default": 0, "means": "the whole part of a mixed number (0 = none)" },
     "number": { "type": "string", "maxLength": 9, "means": "a number up to 7 digits, a point allowed" },
-    "highlight": { "type": "integer", "min": -1, "max": 6, "default": -1, "means": "the digit index in gold (-1 = none)" }
+    "highlight": { "type": "integer", "min": -1, "max": 6, "default": -1, "means": "the digit index in gold (-1 = none)", "hard": true }
   },
   "variants": {
     "expression": {
@@ -45,7 +45,7 @@
   },
   "rules": [
     { "id": "rule:maths-text.highlight-in-number", "test": "highlight < len(number)", "message": "the highlighted digit is past the end of the number", "fix": "Use a digit index from 0." },
-    { "id": "rule:maths-text.items", "test": "len(items) <= 8", "message": "an expression holds at most 8 items", "fix": "Split it, or use working." }
+    { "id": "rule:maths-text.items", "soft": true, "test": "len(items) <= 8", "message": "an expression holds at most 8 items", "fix": "Split it, or use working." }
   ],
   "serves": { "maths-model": [], "visual-model": ["notation"], "idea": ["place-value", "fraction-notation"] },
   "presets": {

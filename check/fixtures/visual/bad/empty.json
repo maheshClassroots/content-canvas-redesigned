@@ -1,0 +1,163 @@
+{
+ "ccr": 1,
+ "key": "mixed-1-worked",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "Change a mixed fraction to an improper fraction first, then keep, change, flip.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "numeral",
+    "lines": [
+     "[1 1/2] ÷ 3/8",
+     "= 3/2 ÷ 3/8",
+     "= [3/2|Keep] [×|Change] [8/3|Flip]",
+     "= (3 × 8)/(2 × 3)",
+     "= 4"
+    ],
+    "done": 1
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "open",
+   "by": "app",
+   "line": "Last one. Now a number is a mixed fraction."
+  },
+  {
+   "id": "show",
+   "by": "app",
+   "line": "Let me do one first. 1 and 1 over 2 divided by 3 over 8.",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "work"
+     },
+     "args": {
+      "form": "fade"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pick",
+   "by": "app",
+   "line": "First, change the mixed fraction to an improper fraction.",
+   "do": [
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "token",
+      "index": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "improper",
+   "by": "app",
+   "line": "1 whole is 2 halves. 2 halves and 1 half make 3 halves.",
+   "do": [
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "token",
+      "index": 0
+     }
+    },
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "flip",
+   "by": "app",
+   "line": "Now keep, change, flip. Keep 3 over 2. Change divided by to times. Flip 3 over 8 to 8 over 3.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multiply",
+   "by": "app",
+   "line": "3 times 8 on top. 2 times 3 below.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cancel",
+   "by": "app",
+   "line": "Cancel 3 and 3. Then cancel 2 and 8. 2 becomes 1, and 8 becomes 4.",
+   "do": [
+    {
+     "set": {
+      "id": "work",
+      "values": {
+       "lines": [
+        "[1 1/2] ÷ 3/8",
+        "= 3/2 ÷ 3/8",
+        "= [3/2|Keep] [×|Change] [8/3|Flip]",
+        "= (3~1 × 8)/(2 × 3~1)",
+        "= 4"
+       ]
+      }
+     }
+    },
+    {
+     "set": {
+      "id": "work",
+      "values": {
+       "lines": [
+        "[1 1/2] ÷ 3/8",
+        "= 3/2 ÷ 3/8",
+        "= [3/2|Keep] [×|Change] [8/3|Flip]",
+        "= (3~1 × 8~4)/(2~1 × 3~1)",
+        "= 4"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "by": "app",
+   "line": "That leaves 4. So 1 and 1 over 2 divided by 3 over 8 is 4.",
+   "do": [
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  }
+ ]
+}

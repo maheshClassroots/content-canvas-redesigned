@@ -6,7 +6,7 @@
   "aliases": ["type:number-bond"],
   "params": {
     "whole": { "type": "integer", "min": 0, "max": 100, "default": 10, "means": "the whole" },
-    "parts": { "type": "list", "of": { "type": "integer", "min": 0, "max": 100 }, "minItems": 2, "maxItems": 3, "default": [6, 4], "means": "the parts, left to right" },
+    "parts": { "type": "list", "of": { "type": "integer", "min": 0, "max": 100 }, "minItems": 2, "maxItems": 3, "default": [6, 4], "means": "the parts, left to right", "hard": true },
     "missing": { "type": "enum", "values": ["none", "whole", "first", "second", "third"], "default": "none", "means": "the circle that shows ? and takes the keyed number" },
     "value": { "type": "string", "maxLength": 3, "default": "", "means": "the number keyed into the missing circle (empty: ?)" },
     "split": { "type": "boolean", "default": true, "means": "false: the parts start inside the whole and the split move sends them out" }

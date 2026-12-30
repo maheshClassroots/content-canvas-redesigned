@@ -1,0 +1,232 @@
+{
+ "ccr": 1,
+ "key": "mixed-2-q1",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The first step is to change each mixed fraction to an improper fraction.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "figure",
+    "lines": [
+     "[1 1/4] ÷ [2 1/2]",
+     "= ?",
+     "= 5/4 × 2/5"
+    ],
+    "done": 2
+   }
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "1/4 ÷ 1/2",
+     "5/4 ÷ 5/2",
+     "4/5 ÷ 2/5"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "look",
+   "by": "app",
+   "line": "Your turn. Try 1 and 1 over 4 divided by 2 and 1 over 2."
+  },
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What is the first step of this division?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     },
+     "args": {
+      "form": "fade"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Not quite.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Good try. The whole numbers are missing. Each whole must be counted too."
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Close. Those are flipped already. First just change each mixed fraction."
+     }
+    ],
+    "show": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   },
+   "wait": {
+    "every": 12,
+    "reminders": [
+     {
+      "line": "Change each mixed fraction to an improper fraction.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "token",
+         "index": 0
+        }
+       },
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "token",
+         "index": 1
+        }
+       }
+      ]
+     },
+     {
+      "line": "1 whole is 4 quarters. 1 whole is 2 halves.",
+      "do": [
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "token",
+         "index": 0
+        }
+       },
+       {
+        "state": "emphasis",
+        "target": {
+         "id": "work",
+         "part": "token",
+         "index": 1
+        }
+       }
+      ]
+     }
+    ],
+    "takeover": "Let me show you this one. 1 and 1 over 4 is 5 over 4. 2 and 1 over 2 is 5 over 2."
+   },
+   "right": {
+    "line": "Well done. 1 and 1 over 4 is 5 over 4. 2 and 1 over 2 is 5 over 2.",
+    "do": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "form": "fill"
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "flip",
+   "by": "app",
+   "line": "Now keep, change, flip. 5 over 4 times 2 over 5.",
+   "do": [
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "token",
+      "index": 0
+     }
+    },
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "token",
+      "index": 1
+     }
+    },
+    {
+     "state": "default",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    },
+    {
+     "move": "next",
+     "target": {
+      "id": "work"
+     }
+    }
+   ]
+  }
+ ]
+}

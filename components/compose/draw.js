@@ -8,7 +8,7 @@
 // the count or set is reached), place (drag the `drag` part onto an index of the asked part; tap then tap works too).
 // Each asked copy carries a clear button over it, at least the band's hit size.
 
-import { pointsOf, place, PACE, RAW_TAGS, scopeCss } from '../../runtime/compose.js';
+import { pointsOf, place, PACE, RAW_TAGS, scopeCss, autoBox, textRoom, arrowPull } from '../../runtime/compose.js';
 
 const LIVE = ':is([data-part]:not([data-state="default"]),[data-part][data-overlay],[data-part][data-flag])';
 export const css = `
@@ -64,7 +64,12 @@ const tfAttr = (t) => `translate(${fm(t.dx)} ${fm(t.dy)})${t.turn ? ` rotate(${f
 
 export function draw(ctx) {
   const v = ctx.values;
-  const box = Array.isArray(v.box) ? v.box : [0, 0, 440, 280];
+  // words take a ladder role (base/type.json), or a size of the author's own in board units; the model-unit size is that
+  // over the scale, so after it they land where they were asked to
+  const ROLE = { label: 'composeLabel', numeral: 'composeNumeral', figure: 'composeFigure' };
+  const LADDER = (ctx.type_ || {}).ladder || {};
+  const roomOf = (s) => (typeof s === 'number' ? s : ROLE[s] || !LADDER[s] ? (ctx.typeSize ? ctx.typeSize(ROLE[s] || ROLE.label) : s === 'numeral' ? ctx.numeralText() : ctx.modelText()) : LADDER[s].size);
+  const box = Array.isArray(v.box) ? v.box : autoBox(v, ctx.box.w - 30, ctx.box.h - 30, roomOf);
   const [bx, by, bw, bh] = box;
   const kinds = Object.fromEntries((v.parts || []).filter(isObj).map((p) => [p.name, p.kind]));
   const k = Math.min((ctx.box.w - 30) / bw, (ctx.box.h - 30) / bh); // room for a verdict badge at the top right
@@ -75,10 +80,7 @@ export function draw(ctx) {
   const svg = ctx.s('svg', { class: 'ccr-cmp-svg', viewBox: `${bx} ${by} ${bw} ${bh}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   root.append(svg);
   const copies = {}; // name -> [{ node, pts }]
-  // words take a ladder role (base/type.json components composeLabel, composeNumeral, composeFigure), never a size of
-  // their own: the model-unit size is the role's board-unit size over the scale, so after it they land on the ladder
-  const ROLE = { label: 'composeLabel', numeral: 'composeNumeral', figure: 'composeFigure' };
-  const sizeOf = (s) => (ctx.typeSize ? ctx.typeSize(ROLE[s] || ROLE.label) : s === 'numeral' ? ctx.numeralText() : ctx.modelText()) / k;
+  const sizeOf = (s) => roomOf(s) / k;
 
   // patterns: one per (look, hue), in a defs that carries the hue so the ink is the hue's
   const uid = `cmp${Math.random().toString(36).slice(2, 8)}`;
@@ -120,7 +122,9 @@ export function draw(ctx) {
         continue;
       }
       const named = sh.part && kinds[sh.part] && !inPart ? sh.part : null;
-      const kind = (sh.part && kinds[sh.part]) || (sh.shape === 'text' || sh.shape === 'label' ? 'label' : sh.shape === 'point' ? 'mark' : ['line', 'arc'].includes(sh.shape) || (sh.shape === 'path' && !/[Zz]/.test(sh.d)) ? 'line' : 'figure');
+      const worded = sh.shape === 'text' || sh.shape === 'label', stroke = ['line', 'arrow', 'arc'].includes(sh.shape);
+      // words and strokes stay words and strokes, whatever kind their part has (a measure is an arrow and its words)
+      const kind = worded ? 'label' : stroke ? 'line' : (sh.part && kinds[sh.part]) || (sh.shape === 'text' || sh.shape === 'label' ? 'label' : sh.shape === 'point' ? 'mark' : ['line', 'arrow', 'arc'].includes(sh.shape) || (sh.shape === 'path' && !/[Zz]/.test(sh.d)) ? 'line' : 'figure');
       const look = sh.look || 'shaded';
       let node, own = [];
       if (sh.shape === 'group') {
@@ -133,6 +137,12 @@ export function draw(ctx) {
         const a = { class: 'ccr-cmp-s', 'data-k': kind, 'data-lk': look, ...(sh.weight && sh.weight !== 'normal' ? { 'data-w': sh.weight } : {}), ...(sh.tone && sh.tone !== 'mid' ? { 'data-tone': sh.tone } : {}) };
         if (sh.shape === 'rect') node = ctx.s('rect', { ...a, x: sh.x, y: sh.y, width: sh.w, height: sh.h });
         else if (sh.shape === 'circle') node = ctx.s('circle', { ...a, cx: sh.cx, cy: sh.cy, r: sh.r });
+        else if (sh.shape === 'ellipse') node = ctx.s('ellipse', { ...a, cx: sh.cx, cy: sh.cy, rx: sh.rx, ry: sh.ry });
+        else if (sh.shape === 'arrow') {
+          const [qx, qy] = arrowPull(sh), hd = 13 / k; // an open head, always the same size on the board
+          const tip = (x, y, fx, fy) => { const t = Math.atan2(y - fy, x - fx), w = (o) => `${fm(x - hd * Math.cos(t + o))} ${fm(y - hd * Math.sin(t + o))}`; return `M${w(0.5)}L${fm(x)} ${fm(y)}L${w(-0.5)}`; };
+          node = ctx.s('path', { ...a, d: `M${sh.x1} ${sh.y1}Q${fm(qx)} ${fm(qy)} ${sh.x2} ${sh.y2}${tip(sh.x2, sh.y2, qx, qy)}${sh.ends === 'both' ? tip(sh.x1, sh.y1, qx, qy) : ''}` });
+        }
         else if (sh.shape === 'polygon') node = ctx.s('polygon', { ...a, points: sh.points.map((q) => q.join(',')).join(' ') });
         else if (sh.shape === 'path') node = ctx.s('path', { ...a, d: sh.d });
         else if (sh.shape === 'line') node = ctx.s('line', { ...a, x1: sh.x1, y1: sh.y1, x2: sh.x2, y2: sh.y2 });
@@ -140,10 +150,16 @@ export function draw(ctx) {
         else if (sh.shape === 'point') node = ctx.s('circle', { ...a, cx: sh.x, cy: sh.y, r: 7 / k });
         else if (sh.shape === 'text' || sh.shape === 'label') {
           const fs = sizeOf(sh.size);
-          node = ctx.s('text', { class: 'ccr-cmp-t', 'data-role': ROLE[sh.size] ? sh.size : 'label', x: sh.x, y: sh.y, 'text-anchor': sh.anchor || 'middle', 'font-size': fm(fs) }, ctx.text(sh.text));
+          node = ctx.s('text', { class: 'ccr-cmp-t', 'data-role': ROLE[sh.size] ? sh.size : 'label', x: sh.x, y: sh.y, 'text-anchor': sh.anchor || 'middle', 'font-size': fm(fs) });
+          const lines = String(sh.text).split('\n');
+          if (lines.length === 1) node.textContent = ctx.text(sh.text);
+          else lines.forEach((l, i) => node.append(ctx.s('tspan', { x: sh.x, dy: fm(fs * 1.25 * (i ? 1 : -(lines.length - 1) / 2)) }, ctx.text(l))));
+          const own_ = LADDER[sh.size]; // a role past the model's three: its own weight, and ink
+          if (own_ && !ROLE[sh.size]) Object.assign(node.style, { fontWeight: own_.weight, fill: sh.hue ? '' : `var(--ccr-${own_.ink === 'muted' ? 'muted' : own_.ink === 'body' ? 'body' : 'ink'})` });
+          if (typeof sh.size === 'number') node.dataset.own = '';
           if (sh.hue) node.dataset.hued = '';
-          const w = String(sh.text).length * fs * 0.58, x0 = sh.anchor === 'start' ? sh.x : sh.anchor === 'end' ? sh.x - w : sh.x - w / 2;
-          own = [[x0, sh.y - fs / 2], [x0 + w, sh.y + fs / 2]].map((q) => place(q, tf));
+          const [w, th] = textRoom(sh.text, fs), x0 = sh.anchor === 'start' ? sh.x : sh.anchor === 'end' ? sh.x - w : sh.x - w / 2;
+          own = [[x0, sh.y - (lines.length > 1 ? th : fs) / 2], [x0 + w, sh.y + (lines.length > 1 ? th : fs) / 2]].map((q) => place(q, tf));
         }
         if (!node) continue;
         if (sh.pattern && sh.pattern !== 'none' && node.classList.contains('ccr-cmp-s')) { node.dataset.pat = sh.pattern; node.style.setProperty('--p-pat', `url(#${pattern(sh.pattern, sh.hue || inheritHue(parent))})`); }
@@ -168,8 +184,8 @@ export function draw(ctx) {
   if (v.raw && typeof v.raw.svg === 'string') drawRaw(v.raw);
   ctx.el.append(root);
 
-  // ---- B: the raw layer, under the shapes, sealed in the box; its CSS scoped to it. The validator refuses it until a
-  // look review is signed (check:compose-review); here it is cleaned again (tags off the list, handlers, outside links).
+  // ---- B: the raw layer, under the shapes, sealed in the box; its CSS scoped to it. The validator warns to look at it
+  // in both themes (check:compose-review); here it is cleaned again (tags off the list, handlers, outside links).
   function drawRaw(raw) {
     const win = ctx.el.ownerDocument.defaultView;
     if (!win || !win.DOMParser) return;

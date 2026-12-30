@@ -7,14 +7,14 @@
 <style>
 @font-face{font-family:Roboto;src:url(../base/fonts/roboto-latin-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --paper:#faf9fc;--panel:#ffffff;--ink:#292433;--muted:#726b80;--text:#665f73;--rule:#e4dfeb;--accent:#6541c8;--soft:#f0ebf8;--faint:#a39bad;
+  --paper:#faf9fc;--panel:#ffffff;--ink:#2D1985;--gold-ink:#7A4700;--muted:#726b80;--text:#665f73;--rule:#e4dfeb;--accent:#6541c8;--soft:#f0ebf8;--faint:#a39bad;
   --room:#F8F5FE;--sample:#efedf4;--board:#F8F5FE;--boardpage:#FBFAF7;
   --v-tint:#F4F2FE;--v-fill:#E7CFFF;--v-base:#5E33B2;--v-edge:#472885;
   --b-base:#1374C3;--o-base:#AE5C12;--o-tint:#FFF1E6;--t-base:#137F7A;--t-tint:#D5F7F4;
   --ok:#00721B;--ok-tint:#D3F7D3;--no:#B3261E;--no-tint:#FDE7E7;--gold:#B87A0E;--gold-tint:#FFE6AB;
 }
 html[data-theme=dark]{
-  --paper:#15121F;--panel:#1E1A2B;--ink:#F1EEF8;--muted:#A69FB8;--text:#CFC9DD;--rule:#2E2840;--accent:#B296FD;--soft:#2A2142;--faint:#6F6884;
+  --paper:#15121F;--panel:#1E1A2B;--ink:#F3F0FF;--gold-ink:#FFD98A;--muted:#A69FB8;--text:#CFC9DD;--rule:#2E2840;--accent:#B296FD;--soft:#2A2142;--faint:#6F6884;
   --room:#1A1626;--sample:#1A1626;--board:#1A1526;--boardpage:#15141A;
   --v-tint:#2A2142;--v-fill:#3B2C63;--v-base:#B296FD;--v-edge:#CDB9FF;
   --b-base:#63B0FC;--o-base:#F88A2F;--o-tint:#3A2515;--t-base:#1BC3BC;--t-tint:#033633;
@@ -116,9 +116,12 @@ tr.st-by-eye td:nth-child(3),tr.st-pending td:nth-child(3),tr.st-partly td:nth-c
 .hname small{display:block}
 .ramp{display:flex;border-radius:8px;overflow:hidden;height:40px}
 .ramp i{flex:1}
+.txt{border-radius:8px;border:1px solid var(--rule);padding:8px 14px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.txt code{font-size:11px;background:none;color:inherit;padding:0}
+.txt mark{border-radius:6px;padding:1px 7px}
 .hues-head{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
 .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--accent);vertical-align:2px}
-.tag.gold{background:var(--gold-tint);color:var(--ink)}
+.tag.gold{background:var(--gold-tint);color:var(--gold-ink)}
 .verdicts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
 .verdicts span{padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px}
 

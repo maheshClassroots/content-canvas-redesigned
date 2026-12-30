@@ -6,11 +6,11 @@
   "aliases": ["type:multiplier-pair"],
   "params": {
     "from": { "type": "fraction", "default": "2/5", "means": "the left fraction n/d (d 1 to 12, n 0 to d)" },
-    "by": { "type": "integer", "min": 1, "max": 12, "default": 3, "means": "the multiplier on top and bottom (with ask, where the keys start)" },
+    "by": { "type": "integer", "min": 1, "max": 12, "default": 3, "means": "the multiplier on top and bottom (with ask, where the keys start)", "hard": true },
     "reveal": { "type": "enum", "values": ["all", "from"], "default": "all", "means": "from: only the left fraction and its bar until a scale move" },
     "picture": { "type": "enum", "values": ["bar", "none"], "default": "bar", "means": "bar: two wholes under the pair, d parts and d x by parts, the same length shaded" },
-    "min": { "type": "integer", "min": 1, "max": 12, "default": 1, "means": "with ask, the least multiplier the keys reach" },
-    "max": { "type": "integer", "min": 1, "max": 12, "default": 12, "means": "with ask, the most multiplier the keys reach" },
+    "min": { "type": "integer", "min": 1, "max": 12, "default": 1, "means": "with ask, the least multiplier the keys reach", "hard": true },
+    "max": { "type": "integer", "min": 1, "max": 12, "default": 12, "means": "with ask, the most multiplier the keys reach", "hard": true },
     "ask": { "type": "boolean", "default": false, "means": "minus and plus keys set the multiplier (verb step); the right side follows" },
     "hue": { "type": "hue", "means": "the shading and arc hue" }
   },

@@ -3,9 +3,9 @@
  "version": "1.0.0",
  "steps": [
   "Read the storyboard or intent. For each beat write one line: what the learner should understand, what Max says, what the learner does, what is on the board. One claim is one board; later states are steps of the same board.",
-  "Pick from the menu below: a widget when one fits the act, else one model for the idea plus an answer control. compose.model draws a new picture from shapes, only when nothing in the menu can carry the claim. Open what you picked in one call: open { ids: [...] }. It gives the values, parts, answers, moves and an example of each.",
+  "Pick from the menu below: a widget when one fits the act, else one model for the idea plus an answer control. compose.model draws any other picture from shapes, when nothing in the menu shows what the storyboard asks for. Open what you picked in one call: open { ids: [...] }. It gives the values, parts, answers, moves and an example of each.",
   "Write the board (or the widget instance). Copy the storyboard's words for lines, options, replies and reminders exactly; only write numbers and signs as they are said.",
-  "check { spec, render: true }. Fix each error with its fix. Then look at the pictures: every question as it opens (…-asked) and every step, in both themes: is the one idea clear at a glance, does anything touch or stand apart from what it belongs to, does anything give the answer away?",
+  "check { spec, render: true }. Fix each error and each visual warning (model-small, empty, text-small, focus-quiet, hierarchy) with its fix. Then look at the pictures: every question as it opens (…-asked) and every step, in both themes: is the one idea clear at a glance, does anything touch or stand apart from what it belongs to, does anything give the answer away?",
   "bundle { specs, out } writes the applet. Report what the storyboard asked for that no board does; never fake it. ?theme=dark shows it dark. The page brings its own captions, Next buttons and waiting clock; it has no arrow on the board and does not hear Max stop speaking."
  ],
  "rules": [
@@ -166,7 +166,7 @@
    ]
   },
   {
-   "say": "Correct and wrong come only from judging. Never write style, size, colour value, timing or motion.",
+   "say": "Correct and wrong come only from judging. Colour, timing and motion go by name (hue, state, move), never a raw value. Size and place are yours: see Layout.",
    "from": [
     "state.judged",
     "state.no-improvising"
@@ -220,7 +220,7 @@
    ]
   },
   {
-   "say": "Models fill at least 55% of the height. Too empty: a bigger or richer model (working.lines: size figure). Too full: fewer words, then split the board. Never shrink type.",
+   "say": "Fill the board: the main thing clearly biggest, its words 24 units or more, the rest close by. Too empty: \"scale\": \"fit\" on the model, \"text\": 1.5 for its labels. Too full: fewer words, then split the board.",
    "from": [
     "layout.fill",
     "layout.fit",
@@ -236,7 +236,7 @@
    ]
   },
   {
-   "say": "Take a preset's frame, flow and slots as they are.",
+   "say": "Start from a preset's frame, flow and slots. When the storyboard's picture needs another arrangement, place things yourself with \"at\", and move them between steps with relayout.",
    "from": [
     "layout.skeleton",
     "layout.flow",
@@ -246,17 +246,18 @@
  ],
  "board": [
   "{ ccr: 1, key, band: early (K-2) | middle (3-5) | upper (6-8) | senior (9-10), frame, flow, moment: introduce | model | try | check, claim, header?: { title | statement | caption }, footer?: { cue }, components: [...], steps: [...] }",
-  "component: { id, slot, type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }",
+  "component: { id, slot (or at), type, variant, values, role: context | explanation | instruction, focus?: true (one), hue? }. Any component also takes at: [x, y, w, h] on the 924 x 520 board, scale: \"fit\" or 1.4, text: 1.5 (only its words), turn: degrees, layer: 1 (in front).",
   "slots: flow one has v1 e1 c1; across and down add v2 to v4 with their e and c (across also relation); all have header and footer. flowSettings { \"explain\": \"beside\" } puts e1 next to v1 instead of under it: use it when the model needs the height.",
   "step: { id, by: \"app\", line, do: [acts] }",
   "ask: { id, by: \"learner\", line, do?, expect: { verb, on: { id, part? }, answer }, ladder: { reply?, replies?: [{ answer, line, do? }], hints?: [up to 2], show: \"auto\" }, wait?: { every?, pulse?, reminders: [up to 3], takeover }, right: { line, do } }",
   "Wrong tries: every new one counts, and the 4th shows the answer (the same one tapped again does not count; the wait still ends the board). A named answer gets its own reply; any other gets reply, then each hint, then the answer is shown with the takeover line. With no hints the 2nd unnamed one shows it, so repeat reply in hints when it should be said again.",
   "A reply, hint or reminder is \"words\" or { line, do }; its do only points (text in the header or footer, state, highlight, ring, point, annotate).",
-  "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { together: [acts] }",
+  "act: { move, target: { id, part?, index? }, args? } | { state, target } | { set: { id, values } } | { text: { slot: \"header\" | \"footer\", cue | caption | title | statement } } | { relayout: { id, at?, scale?, text?, turn?, layer? } } | { together: [acts] }",
   "states an act may give: emphasis, attention, muted, disabled, default. A component whose first act is a whole enter starts hidden; everything else is there from the start.",
   "text \"\" clears a slot. enter with form offer leaves a thing faint until form full: never for options.",
   "An option's answer into a ?: right.do: [{ \"move\": \"carry\", \"target\": { \"id\": \"answers\", \"part\": \"label\", \"index\": 0 }, \"args\": { \"to\": { \"id\": \"work\", \"part\": \"blank\" } } }, { \"move\": \"exit\", \"target\": { \"id\": \"answers\" } }]. It stays there. ladder show: \"auto\" shows the answer and then plays right.do, so a take-over ends the board the same way.",
-  "A widget instance is { ccr: 1, widget, key, band, holes: {...} }."
+  "Limits are defaults. A warning may stand. An error check marks as yours to release: allow: [{ check, on: \"<id>\", why }]. Only what keeps the board running, readable, tappable and in its colours is fixed.",
+  "A widget instance is { ccr: 1, widget, key, band, holes: {...}, change? }. change edits what it draws: { components: { <id>: {...} or null }, add: [...], steps, header, ... }."
  ],
  "moves": [
   "enter",
@@ -283,13 +284,13 @@
  "more": {
   "compose.model": {
    "lines": [
-    "Shapes, in units of the box: rect { x, y, w, h }; circle { cx, cy, r }; polygon { points: [[x, y], ...] }; path { d } (M L H V Q C Z); line { x1, y1, x2, y2 }; arc { cx, cy, r, from, to } (degrees clockwise from the top); point { x, y }; text { x, y, text, size: label | numeral | figure, anchor: start | middle | end } (words only at size label); group { x, y, turn, children }.",
-    "repeat { of: shape, count, step: [dx, dy] } is a row; { of, cols, rows, step } a grid; { of, count, ring: [cx, cy, r], turn: true } a ring; texts gives each copy its own words.",
+    "Shapes, in any units (leave box out and the picture is measured): rect { x, y, w, h }; circle { cx, cy, r }; ellipse { cx, cy, rx, ry }; polygon { points: [[x, y], ...] }; path { d } (any SVG path); line { x1, y1, x2, y2 }; arrow { x1, y1, x2, y2, bend?, ends?: both }; arc { cx, cy, r, from, to } (degrees clockwise from the top); point { x, y }; text { x, y, text, size: label | body | statement | title | numeral | figure or 12 to 160 units, anchor: start | middle | end } (\\n breaks a line); group { x, y, turn, children }.",
+    "repeat { of: shape, count, step: [dx, dy] } is a row; { of, cols, rows, step } a grid; { of, count, ring: [cx, cy, r], turn: true } a ring; texts gives each copy its own words; a repeat may hold a repeat.",
     "On any shape: part, hue, look: shaded | unshaded | dashed, weight: thin | normal | bold, tone: light | mid | deep, pattern: hatched | dotted.",
     "timelines: { slide: [beat, ...] }. beat: { part, index?, do: move, to: [dx, dy] | do: turn, to: degrees, about: [x, y] | do: scale, to: 0.25..3 | do: fade, to: in | out | do: hue, to: a hue; pace: quick | steady | slow; with: true plays it with the beat before }. A move is counted from where the part was drawn.",
     "The learner acts on a named part: tap or pick { on: { id, part } }, or drag it (values.drag) onto another part (verb place). Compute points from the real lengths, so the picture is true to size."
    ],
-   "example": "check/examples/compose-cut-and-slide.json"
+   "example": "check/examples/compose-circle-strip.json"
   },
   "number-line.wide": {
    "lines": [

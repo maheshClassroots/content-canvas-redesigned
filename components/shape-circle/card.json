@@ -7,11 +7,11 @@
 "info":["explanation"],
 "aliases":["type:shape-circle"],
 "params":{
-"squash":{"type":"number","min":0.4,"max":1,"default":1,"means":"height over width (1 a circle, less an ellipse)"},
-"show":{"type":"list","maxItems":3,"means":"segments drawn, in order: radius, diameter, chord (default all three)"},
+"squash":{"type":"number","min":0.4,"max":1,"default":1,"means":"height over width (1 a circle, less an ellipse)","hard":true},
+"show":{"type":"list","maxItems":3,"means":"segments drawn, in order: radius, diameter, chord (default all three)","hard":true},
 "names":{"type":"boolean","default":true,"means":"O the centre, the ends lettered"},
 "words":{"type":"boolean","default":false,"means":"each segment named (radius, diameter, chord)"},
-"shown":{"type":"integer","min":-1,"max":3,"default":-1,"means":"segments drawn (-1 all); draw adds more"},
+"shown":{"type":"integer","min":-1,"max":3,"default":-1,"means":"segments drawn (-1 all); draw adds more","hard":true},
 "tap":{"type":"enum","values":["none","seg","centre"],"default":"none","means":"what a pick takes (seg k in show order)"},
 "hue":{"type":"hue","means":"hue"}
 },

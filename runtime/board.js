@@ -6,7 +6,7 @@ import { ensureStyle, addComponentCss } from './style.js';
 import { notate, readMaths } from './text.js';
 import { Verbs } from './verbs.js';
 import { bare, isObj, resolveComponent, CHECK, fromLayout } from './resolve.js';
-import { plan, solve, slotPart, shorthandValues } from './layout.js';
+import { plan, solve, slotPart, shorthandValues, freeBox } from './layout.js';
 
 const BOARD_W = 924;
 const BOARD_H = 519.75;
@@ -111,6 +111,7 @@ export class Board {
     this.host.appendChild(el);
     this.cur = { kind: sp.kind, frame: sp.frame || 'stack', flow: sp.flow || 'one', frameSettings: { ...(sp.frameSettings || {}) }, flowSettings: { ...(sp.flowSettings || {}) } };
     this.slotOf = new Map();
+    this.free = new Map(); // id -> [x, y, w, h]: components placed by the author (at), outside the solved zones
     this.slotEls = {};
     this.pending = new Set();
     this.measured = new Map();
@@ -159,7 +160,7 @@ export class Board {
   members() {
     const out = [];
     for (const z of ['header', 'footer']) if (this.textSlots.has(z)) out.push({ key: z, slot: z });
-    for (const id of this.order || []) if (this.comps.has(id) && !this.holderOf(id)) out.push({ key: id, slot: this.slotOf.get(id) });
+    for (const id of this.order || []) if (this.comps.has(id) && !this.holderOf(id)) out.push({ key: id, slot: this.free.has(id) ? 'free' : this.slotOf.get(id) });
     for (const k of this.textSlots.keys()) if (k !== 'header' && k !== 'footer') out.push({ key: k, slot: k });
     return out;
   }
@@ -224,18 +225,30 @@ export class Board {
     c.removeAttribute('data-ccr-out');
     Object.assign(c.style, { height: 'auto', transform: '' });
     m.replaceChildren(c);
-    let hh = c.offsetHeight;
+    const pre = rec.pre || 1, own = !rec.html && typeof rec.size === 'number' ? rec.size : 1;
+    let hh = c.offsetHeight * pre * own;
     m.replaceChildren();
-    if ((rec.card || {}).tier === 'domain') hh = Math.min(hh, slotPart(this.slotOf.get(key)).part === 'header' ? this.G.headerMax : 2 * this.G.row);
+    if ((rec.card || {}).tier === 'domain') hh = Math.min(hh, pre * own * (slotPart(this.slotOf.get(key)).part === 'header' ? this.G.headerMax : 2 * this.G.row));
     hh = Math.ceil(hh);
     this.measured.set(id, hh);
     return hh;
   }
 
+  /** A variant with its own margins (card wholeBoard: a teacher page) takes the whole board when nothing else is on it. */
+  takeWhole(res) {
+    const ms = this.members(), rec = ms.length === 1 && this.comps.get(ms[0].key);
+    if (!rec || !res.boxes[ms[0].key] || !((rec.card.variants || {})[rec.variantId] || {}).wholeBoard) return;
+    res.boxes[ms[0].key] = [0, 0, this.G.board.width, this.G.board.height];
+    res.zones.vis = [...res.boxes[ms[0].key]];
+  }
+
   /** Solve the layout for what is in view now (plus what is about to enter). */
   solveNow(all = false) {
     const L = plan(this.cur, this.members(), all ? () => true : (k) => this.inViewKey(k));
-    return solve(L, this.G, (k, w) => this.measureKey(k, w), (k) => { const r = this.comps.get(k); return r && r.hug ? r.hug.h : Infinity; });
+    const res = solve(L, this.G, (k, w) => this.measureKey(k, w), (k) => { const r = this.comps.get(k); return r && r.hug ? r.hug.h : Infinity; });
+    this.takeWhole(res);
+    for (const [k, b] of this.free) if (all || this.inViewKey(k)) res.boxes[k] = [...b];
+    return res;
   }
 
   /**
@@ -244,7 +257,8 @@ export class Board {
    * then the visuals, which are measured again so each takes only the height it draws (hug) and the block centres.
    */
   drawAll({ first = false } = {}) {
-    const visual = (rec) => /^v/.test(this.slotOf.get(rec.spec.id) || '');
+    const free = (rec) => this.free.has(rec.spec.id);
+    const visual = (rec) => free(rec) || /^v/.test(this.slotOf.get(rec.spec.id) || '');
     const domain = (rec) => (rec.card || {}).tier === 'domain';
     if (first) {
       const wide = solve(plan(this.cur, this.members(), () => true), this.G, () => this.G.row).boxes;
@@ -262,14 +276,20 @@ export class Board {
       }
     };
     fit(this.solveNow(true));
-    for (const rec of this.comps.values()) if (visual(rec)) rec.hug = this.drawnHeight(rec);
+    for (const rec of this.comps.values()) if (visual(rec) && !free(rec)) rec.hug = this.drawnHeight(rec);
     this.full = this.solveNow(true);
+  }
+
+  /** The room each member could take (no visual closed in to what it draws): what the size checks measure against. */
+  rooms() {
+    const L = plan(this.cur, this.members(), (k) => this.inViewKey(k));
+    return { ...solve(L, this.G, (k, w) => this.measureKey(k, w)).boxes, ...Object.fromEntries(this.free) };
   }
 
   /** The height a visual draws (its union, hidden parts included: a later step may enter them), in board units. */
   drawnHeight(rec) {
     const el = rec.el;
-    if (!el || !el.isConnected || !rec.drawBox) return null;
+    if (!el || !el.isConnected || !rec.drawBox || rec.size === 'fit') return null; // fit takes all the room there is
     let t = Infinity, b = -Infinity;
     for (const n of el.querySelectorAll('*')) {
       if (n.closest('.ccr-mark,.ccr-ring')) continue;
@@ -355,15 +375,32 @@ export class Board {
     for (const n of notes) n.follow();
   }
 
-  /** relayout act: { id, to } moves a component to another slot; { frame, flow, frameSettings, flowSettings } re-frames. */
+  /** Where and how big the author wants a component: at, scale, text, turn, layer (all optional). */
+  takePlace(rec, p) {
+    const id = rec.spec.id;
+    if (p.at !== undefined) { const b = freeBox(p); if (b) this.free.set(id, b); }
+    if (p.scale !== undefined) rec.size = p.scale;
+    if (p.text !== undefined) rec.words = p.text;
+    if (p.turn !== undefined) rec.turn = p.turn;
+    if (p.layer !== undefined) this.slotEls[id].style.zIndex = String(p.layer);
+    if (p.scale !== undefined || p.text !== undefined || p.turn !== undefined) { rec.fitT = null; rec.el.dataset.sized = ''; }
+  }
+
+  /** relayout act: { id, at, scale, text, turn, layer } places a component freely; { id, to } moves a component to another slot; { frame, flow, frameSettings, flowSettings } re-frames. */
   async relayoutAct(r) {
     if (r.id !== undefined) {
       if (!this.comps.has(r.id)) { this.fail('check:id-defined', `relayout: no component "${r.id}"`); return; }
-      this.slotOf.set(r.id, r.to);
       const rec = this.comps.get(r.id);
-      rec.slot = r.to;
-      rec.el.dataset.info = rec.spec.role || this.infoOf(r.to);
-      this.slotEls[r.id].dataset.slot = r.to;
+      if (r.to !== undefined) {
+        this.free.delete(r.id);
+        this.slotOf.set(r.id, r.to);
+        rec.slot = r.to;
+        rec.el.dataset.info = rec.spec.role || this.infoOf(r.to);
+        this.slotEls[r.id].dataset.slot = r.to;
+      }
+      this.takePlace(rec, r);
+      if (r.at !== undefined) this.slotEls[r.id].dataset.slot = 'free';
+      if (r.scale !== undefined || r.text !== undefined) this.redraw(rec, null);
     }
     for (const k of ['frame', 'flow']) if (r[k] !== undefined) this.cur[k] = r[k];
     for (const k of ['frameSettings', 'flowSettings']) if (isObj(r[k])) this.cur[k] = { ...r[k] };
@@ -387,6 +424,7 @@ export class Board {
     this.el.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
     this.el.style.setProperty('--ccr-hit', `${this.hitPx() / sc}px`);
     this.el.style.setProperty('--ccr-scale', String(sc));
+    for (const rec of this.comps.values()) if (rec.el && rec.el.dataset.sized !== undefined && rec.drawBox) { rec.fitT = null; this.fitComp(rec); }
   }
 
   hitPx() {
@@ -431,9 +469,10 @@ export class Board {
   }
 
   async addComponent(c) {
-    if (typeof c.slot !== 'string' || !/^(header|footer|relation|[vec][1-4])$/.test(c.slot)) { this.errors.push({ check: 'check:slot-exists', path: `$.components.${c.id}`, message: `no slot "${c.slot}" on this board` }); return; }
-    this.slotOf.set(c.id, c.slot);
-    const slotEl = this.slotEl(c.id, c.slot);
+    const free = freeBox(c);
+    if (!free && (typeof c.slot !== 'string' || !/^(header|footer|relation|[vec][1-4])$/.test(c.slot))) { this.errors.push({ check: 'check:slot-exists', path: `$.components.${c.id}`, message: `no slot "${c.slot}" on this board` }); return; }
+    this.slotOf.set(c.id, free ? 'free' : c.slot);
+    const slotEl = this.slotEl(c.id, free ? 'free' : c.slot);
     const { card, module } = await this.opts.loader(bare(c.type));
     const r = resolveComponent(c, card);
     const rec = { spec: c, card, module, slot: c.slot, variantId: r.variantId, values: r.values, defs: r.defs };
@@ -447,12 +486,13 @@ export class Board {
     slotEl.appendChild(el);
     rec.el = el;
     this.comps.set(c.id, rec);
+    this.takePlace(rec, c);
     if (module.css) addComponentCss(bare(c.type), module.css, this.doc);
   }
 
   ctxFor(rec) {
     const board = this;
-    const box = (rec.box = rec.drawBox ? [0, 0, ...rec.drawBox] : [0, 0, 760, 84]);
+    const box = (rec.box = rec.drawBox ? [0, 0, rec.drawBox[0] / (rec.pre || 1), rec.drawBox[1] / (rec.pre || 1)] : [0, 0, 760, 84]);
     const doc = this.doc;
     return {
       el: rec.el,
@@ -482,13 +522,14 @@ export class Board {
       // the parts the board's learner steps name on this component, with their verbs ([{ verb, part }]; compose)
       askedParts: (this.spec.steps || []).filter((st) => st.by === 'learner' && st.expect && bare(typeof st.expect.on === 'string' ? st.expect.on : (st.expect.on || {}).id) === rec.spec.id).map((st) => ({ verb: bare(st.expect.verb || ''), part: typeof st.expect.on === 'object' && st.expect.on.part ? bare(st.expect.on.part) : undefined })),
       // the band hit size in board units at the current scale
-      hitUnits: () => board.hitPx() / (board.scale || 1),
+      hitUnits: () => board.hitPx() / (board.scale || 1) / (rec.pre || 1) / (typeof rec.size === 'number' && !rec.html ? rec.size : 1),
       // the board-unit size a model's own words land at after its scale (base/type.json modelText: the label step)
       modelText: () => {
         const ty = board.base.type || {};
         return (((ty.ladder || {})[ty.modelText || 'label']) || {}).size || 16;
       },
       // the board-unit size of a ladder role or a component's role (base/type.json components), e.g. composeLabel
+      type_: this.base.type,
       typeSize: (name) => {
         const ty = board.base.type || {}, L = ty.ladder || {};
         const r = (ty.components || {})[name] ?? name;
@@ -511,48 +552,95 @@ export class Board {
 
   draw(rec) {
     rec.ver = (rec.ver || 0) + 1;
-    this.parts.clear(rec.spec.id);
-    rec.el.replaceChildren();
-    rec.api = rec.module.draw(this.ctxFor(rec)) || {};
+    const once = () => {
+      this.parts.clear(rec.spec.id);
+      rec.el.replaceChildren();
+      Object.assign(rec.el.style, { width: `${100 / (rec.pre || 1)}%`, height: `${100 / (rec.pre || 1)}%` });
+      rec.api = rec.module.draw(this.ctxFor(rec)) || {};
+    };
+    // text: the words of a drawn model grow while its picture keeps its room (it is drawn in a smaller box, then
+    // enlarged); a component made of words grows whole, and wraps to its slot
+    rec.pre = (rec.words || 1) * (rec.html && typeof rec.size === 'number' ? rec.size : 1);
+    once();
+    if (rec.html === undefined) {
+      rec.html = !rec.el.querySelector(':scope > svg, .ccr-cmp, :scope > * > svg');
+      if (rec.html && typeof rec.size === 'number') { rec.pre *= rec.size; once(); }
+    }
     this.fitComp(rec);
   }
 
   /**
-   * Draw-time fit: a domain model always fits its slot. When what it draws (hidden parts too: a later step
-   * may enter them) runs past its host box, the host is scaled down (and nudged) until it fits. Words in a
-   * domain model shrink with it; check:text-floor and check:hit-target still measure the result.
+   * Draw-time size. A domain model always fits its slot: when what it draws (hidden parts too, a later step may enter
+   * them) runs past its box it is scaled down until it fits. An author's size is applied here too:
+   *   scale: 0.4..3 draws it that much bigger (a model in a slot still stops at its slot; one placed with at does not)
+   *   scale: "fit"  draws it as big as its box allows (at most 2.5 times), so no empty margin is left round it
+   *   turn          degrees clockwise about its middle
+   * The size is kept through the steps, so a model never jumps; it only gives way when a step would run past the box.
    */
   fitComp(rec) {
-    if (!rec || !rec.el || (rec.card || {}).tier !== 'domain' || !rec.el.isConnected) return;
-    const el = rec.el;
-    el.style.transform = ''; el.style.transformOrigin = '';
-    delete el.dataset.fit;
-    const sc = this.scale || 1;
-    const hb = el.getBoundingClientRect();
-    if (!hb.width || !hb.height) return;
-    let u = null;
-    for (const n of el.querySelectorAll('*')) {
-      if (n.closest('.ccr-mark,.ccr-ring')) continue;
-      const paints = n instanceof this.doc.defaultView.SVGElement || n.hasAttribute('data-cc-kind') || [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
-      if (!paints || n.tagName === 'svg' && n.querySelector('*')) continue;
-      const r = n.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    if (!rec || !rec.el || !rec.el.isConnected) return;
+    const sized = rec.size !== undefined || rec.turn || (rec.pre || 1) !== 1;
+    if ((rec.card || {}).tier !== 'domain' && !sized) return;
+    if ((rec.api || {}).ownFit && !sized) return; // it lays itself out after it is drawn, and fits its slot itself (classic)
+    const el = rec.el, slot = el.parentNode, sc = this.scale || 1, pre = rec.pre || 1;
+    const sb = slot.getBoundingClientRect(), W = sb.width / sc, H = sb.height / sc;
+    if (!W || !H) return;
+    const ox = el.offsetLeft, oy = el.offsetTop; // a transform turns about the element's own corner, wherever its slot puts it
+    const moved = (rec.turn || pre !== 1) && (ox || oy) ? `translate(${-ox}px, ${-oy}px) ` : '';
+    const base = `${moved}${rec.turn ? `translate(${(W / 2).toFixed(2)}px, ${(H / 2).toFixed(2)}px) rotate(${rec.turn}deg) translate(${(-W / 2).toFixed(2)}px, ${(-H / 2).toFixed(2)}px) ` : ''}${pre !== 1 ? `scale(${pre})` : ''}`.trim();
+    const put = (t) => {
+      // a move that turns or swells the thing (CSS rotate, scale) does it about the middle of the drawing, not a corner
+      const o = !base && !t ? null : sized ? [W / 2 - ox, H / 2 - oy] : [el.offsetWidth / 2, el.offsetHeight / 2];
+      const by = (s) => `translate(${(s * o[0]).toFixed(2)}px, ${(s * o[1]).toFixed(2)}px)`;
+      el.style.transformOrigin = o ? `${o[0].toFixed(2)}px ${o[1].toFixed(2)}px` : '';
+      el.style.transform = o ? `${by(-1)} ${t ? `translate(${t.x.toFixed(2)}px, ${t.y.toFixed(2)}px) scale(${t.k.toFixed(4)}) ` : ''}${base} ${by(1)}` : '';
+      const k = pre * (t ? t.k : 1);
+      if (Math.abs(k - 1) > 0.001 && sized) el.style.setProperty('--ccr-hit', `${this.hitPx() / sc / k}px`); else el.style.removeProperty('--ccr-hit');
+      if (t && t.k < 0.9999) el.dataset.fit = t.k.toFixed(4); else delete el.dataset.fit;
+    };
+    const ink = () => {
+      let u = null;
+      for (const n of el.querySelectorAll('*')) {
+        if (n.closest('.ccr-mark,.ccr-ring')) continue;
+        const paints = n instanceof this.doc.defaultView.SVGElement || n.hasAttribute('data-cc-kind') || [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!paints || n.tagName === 'svg' && n.querySelector('*')) continue;
+        let r = n.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        // words may stand taller than the line they sit in (a stacked fraction): their own box counts too
+        for (const c of n.childNodes) if (c.nodeType === 3 && c.textContent.trim()) { const g = this.doc.createRange(); g.selectNodeContents(c); const q = g.getBoundingClientRect(); r = { left: Math.min(r.left, q.left), top: Math.min(r.top, q.top), right: Math.max(r.right, q.right), bottom: Math.max(r.bottom, q.bottom) }; }
+        u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      }
+      // a composed picture given its own box keeps that room (a tray that turns in it stays one size)
+      const own = sized && Array.isArray((rec.values || {}).box) && el.querySelector('.ccr-cmp-svg');
+      if (u && own) { const r = own.getBoundingClientRect(); u = { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }; }
+      return u && { x: (u.l - sb.left) / sc, y: (u.t - sb.top) / sc, w: (u.r - u.l) / sc, h: (u.b - u.t) / sc };
+    };
+    const edge = sized ? -3 : 0.5; // a resized model keeps a little air, so a part that lights up stays inside
+    const inBox = (U) => U.x >= -edge && U.y >= -edge && U.x + U.w <= W + edge && U.y + U.h <= H + edge;
+    const want = rec.size === 'fit' ? 2.5 : typeof rec.size === 'number' && !rec.html ? rec.size : 1;
+    if (rec.fitT && Math.abs(rec.fitT.W - W) < 1 && Math.abs(rec.fitT.H - H) < 1) { // keep the size it has, while that still fits
+      put(rec.fitT);
+      const now = ink();
+      if (now && inBox(now)) return;
     }
-    if (!u) return;
-    const tol = 0.5 * sc;
-    if (u.l >= hb.left - tol && u.t >= hb.top - tol && u.r <= hb.right + tol && u.b <= hb.bottom + tol) return;
-    // in board units, relative to the host
-    const U = { x: (u.l - hb.left) / sc, y: (u.t - hb.top) / sc, w: (u.r - u.l) / sc, h: (u.b - u.t) / sc };
-    const W = hb.width / sc, H = hb.height / sc;
-    const k = Math.min(1, (W - 1) / U.w, (H - 1) / U.h);
-    const cx = U.x + U.w / 2, cy = U.y + U.h / 2;
-    const l = cx - (U.w * k) / 2, t = cy - (U.h * k) / 2;
-    const dx = Math.max(0, 0.5 - l) + Math.min(0, W - 0.5 - (l + U.w * k));
-    const dy = Math.max(0, 0.5 - t) + Math.min(0, H - 0.5 - (t + U.h * k));
-    el.style.transformOrigin = `${cx.toFixed(2)}px ${cy.toFixed(2)}px`;
-    el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${k.toFixed(4)})`;
-    el.dataset.fit = k.toFixed(4);
+    const most = rec.fitT && Math.abs(rec.fitT.W - W) < 1 && Math.abs(rec.fitT.H - H) < 1 ? rec.fitT.k : want;
+    rec.fitT = null;
+    put(null);
+    const U = ink();
+    if (!U || !U.w && !U.h || (want === 1 && inBox(U))) return;
+    const air = sized ? 7 : 1, room = Math.min((W - air) / Math.max(1, U.w), (H - air) / Math.max(1, U.h));
+    const free = this.free.has(rec.spec.id) && typeof rec.size === 'number';
+    const k = free ? want : Math.min(most, room);
+    // where a move has turned it, its size is judged as turned and its middle as drawn (the turn is about that middle)
+    let M = U;
+    const spun = el.style.rotate;
+    if (sized && parseFloat(spun)) { el.style.rotate = '0deg'; M = ink() || U; el.style.rotate = spun; }
+    const cx = M.x + M.w / 2, cy = M.y + M.h / 2;
+    // the enlarged drawing sits in the middle of its box; a shrunk one stays where it was, nudged inside
+    const mid = (c, L, s) => (want !== 1 ? L / 2 : c) - 0 + (want !== 1 ? 0 : Math.max(0, 0.5 - (c - s / 2)) + Math.min(0, L - 0.5 - (c + s / 2)));
+    const t = { k, x: mid(cx, W, U.w * k) - ox - (cx - ox) * k, y: mid(cy, H, U.h * k) - oy - (cy - oy) * k, W, H };
+    if (rec.size !== undefined) rec.fitT = t;
+    put(t);
   }
 
   /** set act: new values for a component, redrawn in place. */

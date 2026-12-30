@@ -9,12 +9,12 @@
     "perRow": { "type": "integer", "min": 1, "max": 10, "default": 5, "means": "counters in one row" },
     "groups": { "type": "integer", "min": 1, "max": 6, "default": 3, "means": "equal groups (columns)" },
     "perGroup": { "type": "integer", "min": 1, "max": 8, "default": 4, "means": "things in each group" },
-    "left": { "type": "integer", "min": 0, "max": 5, "default": 0, "means": "things left over, kept apart and labelled" },
+    "left": { "type": "integer", "min": 0, "max": 5, "default": 0, "means": "things left over, kept apart and labelled", "hard": true },
     "thing": { "type": "enum", "values": ["dot", "cookie", "plain"], "default": "dot", "means": "the skin of each thing" },
     "dealt": { "type": "boolean", "default": true, "means": "false: the things start scattered and the deal move (or the learner) deals them" },
-    "shaded": { "type": "list", "of": "integer", "maxItems": 24, "means": "things drawn shaded at rest, by index" },
+    "shaded": { "type": "list", "of": "integer", "maxItems": 24, "means": "things drawn shaded at rest, by index", "hard": true },
     "frames": { "type": "list", "of": { "type": "integer", "min": 0, "max": 10 }, "maxItems": 4, "default": [7], "means": "counters in each 2 x 5 frame" },
-    "want": { "type": "integer", "min": 0, "max": 24, "default": 0, "means": "pick: how many picks make one entry (0: each pick is judged)" }
+    "want": { "type": "integer", "min": 0, "max": 24, "default": 0, "means": "pick: how many picks make one entry (0: each pick is judged)", "hard": true }
   },
   "moves": { "deal": { "means": "the scattered things travel one by one into their groups", "args": {} }, "make-ten": { "means": "counters of the next frame travel to fill a frame to ten", "args": { "at": "the frame to fill (0: first)" } } },
   "variants": {
@@ -49,7 +49,7 @@
     }
   },
   "rules": [
-    { "id": "rule:collection-size", "test": "groups * perGroup + left <= 24", "variants": ["groups"], "message": "a collection holds at most 24 things", "fix": "Fewer groups, fewer in each, or fewer left over." },
+    { "id": "rule:collection-size", "soft": true, "test": "groups * perGroup + left <= 24", "variants": ["groups"], "message": "a collection holds at most 24 things", "fix": "Fewer groups, fewer in each, or fewer left over." },
     { "id": "rule:left-under-groups", "test": "left < groups", "variants": ["groups"], "message": "as many left over as there are groups makes one more in each", "fix": "Keep left below groups." },
     { "id": "rule:want-fits", "test": "want <= count", "variants": ["counters"], "message": "the learner cannot pick more than there are", "fix": "Make want at most count." }
   ],

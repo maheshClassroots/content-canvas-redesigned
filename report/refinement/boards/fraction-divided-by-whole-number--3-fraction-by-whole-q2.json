@@ -1,0 +1,185 @@
+{
+ "ccr": 1,
+ "key": "fraction-by-whole-q2",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "One fourth divided by 3 is one twelfth: multiply the tops, then the bottoms.",
+ "components": [
+  {
+   "id": "work",
+   "slot": "v1",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "size": "figure",
+    "lines": [
+     "1/4 ÷ 3 = 1/4 ÷ 3/1",
+     "= 1/4 × 1/3",
+     "= ?"
+    ],
+    "done": 0
+   }
+  },
+  {
+   "id": "answers",
+   "slot": "footer",
+   "type": "option",
+   "variant": "set",
+   "role": "instruction",
+   "values": {
+    "options": [
+     "3/4",
+     "1/12",
+     "1/7"
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "ask",
+   "by": "learner",
+   "line": "What is 1 over 4 times 1 over 3?",
+   "do": [
+    {
+     "move": "enter",
+     "target": {
+      "id": "answers"
+     }
+    },
+    {
+     "state": "emphasis",
+     "target": {
+      "id": "work",
+      "part": "blank"
+     }
+    }
+   ],
+   "expect": {
+    "verb": "choose",
+    "on": {
+     "id": "answers",
+     "part": "choice"
+    },
+    "answer": {
+     "index": 1
+    }
+   },
+   "ladder": {
+    "reply": "Multiply the tops. Then multiply the bottoms.",
+    "replies": [
+     {
+      "answer": {
+       "index": 0
+      },
+      "line": "Nice try. 3 over 4 is bigger than 1 over 4. 1 over 3 of it must be smaller.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     },
+     {
+      "answer": {
+       "index": 2
+      },
+      "line": "Careful. 1 over 7 adds 4 and 3. We are not adding here.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     }
+    ],
+    "show": "auto"
+   },
+   "wait": {
+    "every": 15,
+    "pulse": true,
+    "reminders": [
+     {
+      "line": "Multiply the tops. Then multiply the bottoms.",
+      "do": [
+       {
+        "text": {
+         "slot": "header",
+         "caption": "KEEP · CHANGE · FLIP"
+        }
+       }
+      ]
+     },
+     "1 times 1 on top. 4 times 3 below."
+    ],
+    "takeover": "Let me show you this one. 1 times 1 is 1, 4 times 3 is 12. So it is 1 over 12."
+   },
+   "right": {
+    "line": "That is right. 1 times 1 is 1, 4 times 3 is 12. 1 over 12.",
+    "do": [
+     {
+      "move": "carry",
+      "target": {
+       "id": "answers",
+       "part": "label",
+       "index": 1
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       }
+      }
+     },
+     {
+      "move": "exit",
+      "target": {
+       "id": "answers"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "rule",
+   "by": "app",
+   "line": "To divide a fraction by a whole number, write the whole number over 1. Then keep, change, flip.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "work",
+      "part": "line",
+      "index": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "by": "app",
+   "line": "Well done. Next we divide by a fraction. Tap the blue arrow.",
+   "do": [
+    {
+     "move": "highlight",
+     "target": {
+      "id": "work",
+      "part": "line",
+      "index": 1
+     },
+     "args": {
+      "release": true
+     }
+    }
+   ]
+  }
+ ]
+}

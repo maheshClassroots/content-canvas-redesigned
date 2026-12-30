@@ -1,0 +1,223 @@
+{
+ "ccr": 1,
+ "key": "negative-place",
+ "band": "upper",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "try",
+ "claim": "The sum is smaller than where we started.",
+ "components": [
+  {
+   "id": "line",
+   "type": "number-line",
+   "variant": "wide",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "denominator": 0,
+    "min": -6,
+    "max": 8,
+    "points": [
+     3,
+     3,
+     3
+    ],
+    "tap": "place"
+   },
+   "at": [
+    24,
+    30,
+    876,
+    290
+   ],
+   "text": 1.6,
+   "scale": "fit"
+  },
+  {
+   "id": "work",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "size": "figure",
+    "lines": [
+     "3 + (−5) = ?"
+    ]
+   },
+   "at": [
+    162,
+    325,
+    600,
+    110
+   ],
+   "scale": 1.6
+  }
+ ],
+ "steps": [
+  {
+   "id": "place",
+   "by": "learner",
+   "line": "Your turn. Start at 3 and add negative 5. Where do we land? Put the point there.",
+   "expect": {
+    "verb": "place",
+    "on": {
+     "id": "line",
+     "part": "tick"
+    },
+    "answer": {
+     "value": -2
+    }
+   },
+   "ladder": {
+    "reply": "Count the steps one at a time. Start at 3.",
+    "replies": [
+     {
+      "answer": {
+       "value": 8
+      },
+      "line": "That is 5 steps right. A negative number moves us left."
+     },
+     {
+      "answer": {
+       "value": 2
+      },
+      "line": "Nice try. 2 is the right distance from zero, but on the other side."
+     }
+    ],
+    "hints": [
+     "Count the steps one at a time. Start at 3.",
+     "Count the steps one at a time. Start at 3."
+    ],
+    "show": [
+     {
+      "move": "highlight",
+      "target": {
+       "id": "line",
+       "part": "tick-label",
+       "index": 9
+      },
+      "args": {
+       "release": true
+      }
+     },
+     {
+      "move": "highlight",
+      "target": {
+       "id": "line",
+       "part": "tick-label",
+       "index": 6
+      },
+      "args": {
+       "release": true
+      }
+     },
+     {
+      "move": "hop",
+      "target": {
+       "id": "line"
+      },
+      "args": {
+       "token": 2,
+       "from": 3,
+       "to": -2,
+       "by": 1
+      }
+     },
+     {
+      "move": "carry",
+      "target": {
+       "id": "line",
+       "part": "tick-label",
+       "index": 4
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "value": "−2"
+      }
+     }
+    ]
+   },
+   "wait": {
+    "reminders": [
+     {
+      "line": "Start at 3. Move left, one step at a time.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "line",
+         "part": "tick-label",
+         "index": 9
+        }
+       }
+      ]
+     },
+     {
+      "line": "Pass zero and keep going until you have made 5 steps.",
+      "do": [
+       {
+        "move": "highlight",
+        "target": {
+         "id": "line",
+         "part": "tick-label",
+         "index": 9
+        },
+        "args": {
+         "release": true
+        }
+       },
+       {
+        "move": "highlight",
+        "target": {
+         "id": "line",
+         "part": "tick-label",
+         "index": 6
+        }
+       }
+      ]
+     }
+    ],
+    "takeover": "Let me show you. 5 steps left from 3 is negative 2."
+   },
+   "right": {
+    "line": "Well done. 5 steps left from 3 lands on negative 2.",
+    "do": [
+     {
+      "move": "hop",
+      "target": {
+       "id": "line"
+      },
+      "args": {
+       "from": 3,
+       "to": -2,
+       "by": 1
+      }
+     },
+     {
+      "move": "carry",
+      "target": {
+       "id": "line",
+       "part": "tick-label",
+       "index": 4
+      },
+      "args": {
+       "to": {
+        "id": "work",
+        "part": "blank"
+       },
+       "value": "−2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "close",
+   "by": "app",
+   "line": "Adding a negative number moves left. The sum is smaller than where we started."
+  }
+ ]
+}

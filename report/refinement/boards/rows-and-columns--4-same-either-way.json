@@ -1,0 +1,126 @@
+{
+ "ccr": 1,
+ "key": "same-either-way",
+ "band": "middle",
+ "frame": "stack",
+ "flow": "one",
+ "moment": "model",
+ "claim": "3 rows of 4 and 4 rows of 3 have the same number: 3 × 4 = 4 × 3.",
+ "components": [
+  {
+   "id": "three",
+   "type": "area-model",
+   "variant": "array",
+   "role": "explanation",
+   "focus": true,
+   "values": {
+    "rows": 3,
+    "cols": 4,
+    "plan": [
+     4,
+     4
+    ],
+    "mark": "dot",
+    "sides": true
+   },
+   "at": [
+    24,
+    24,
+    390,
+    370
+   ],
+   "scale": "fit",
+   "text": 1.5,
+   "compare": "pair"
+  },
+  {
+   "id": "is",
+   "type": "maths-text",
+   "variant": "expression",
+   "role": "explanation",
+   "values": {
+    "items": [
+     "="
+    ]
+   },
+   "at": [
+    422,
+    170,
+    80,
+    80
+   ],
+   "scale": 2.2
+  },
+  {
+   "id": "four",
+   "type": "area-model",
+   "variant": "array",
+   "role": "explanation",
+   "focus": false,
+   "values": {
+    "rows": 4,
+    "cols": 3,
+    "plan": [
+     4,
+     4
+    ],
+    "mark": "dot",
+    "sides": true
+   },
+   "at": [
+    510,
+    24,
+    390,
+    370
+   ],
+   "scale": "fit",
+   "text": 1.5,
+   "compare": "pair"
+  },
+  {
+   "id": "a",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "3 × 4 = 12"
+    ],
+    "size": "numeral"
+   },
+   "at": [
+    24,
+    410,
+    390,
+    80
+   ],
+   "scale": 1.6
+  },
+  {
+   "id": "b",
+   "type": "working",
+   "variant": "lines",
+   "role": "explanation",
+   "values": {
+    "lines": [
+     "4 × 3 = 12"
+    ],
+    "size": "numeral"
+   },
+   "at": [
+    510,
+    410,
+    390,
+    80
+   ],
+   "scale": 1.6
+  }
+ ],
+ "steps": [
+  {
+   "id": "close",
+   "by": "app",
+   "line": "Rows times columns tells you how many. Turn it round, and it stays the same."
+  }
+ ]
+}

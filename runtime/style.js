@@ -228,7 +228,7 @@ const FIXED = `
 /* in a drawing only a learner target takes the pointer: a side, label or picture over a target never swallows its tap (check:hit-reachable) */
 .ccr-c svg :not([data-ccr-hit]):not([data-ccr-hit] *):not([data-ccr-grab]):not([data-ccr-grab] *){pointer-events:none}
 .ccr-c svg [data-ccr-hit]{pointer-events:all}
-.ccr-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.ccr-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:20}
 [data-ccr-out]{visibility:hidden}
 [data-ccr-dropped]{display:none}
 /* paint: blocks. The border is an inset outline; when there is one it also bleeds 1px outward over the edge, so border and

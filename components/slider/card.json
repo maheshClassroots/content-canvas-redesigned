@@ -66,7 +66,7 @@
   },
   "rules": [
     { "id": "rule:slider-range", "test": "min < max && value >= min && value <= max", "message": "the value sits between min and max, and min is below max", "fix": "Put min below max and the value between them." },
-    { "id": "rule:slider-marks", "test": "variant == 'plain' || variant == 'counter' || (variant == 'track' && !notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Use a larger step." }
+    { "id": "rule:slider-marks", "soft": true, "test": "variant == 'plain' || variant == 'counter' || (variant == 'track' && !notches && readout != \"labels\") || (max - min) / step <= 12", "message": "more than 12 intervals cannot carry notches or stop labels", "fix": "Use a larger step." }
   ],
   "serves": { "maths-model": ["measure"], "visual-model": ["scale"], "idea": [] },
   "presets": {
