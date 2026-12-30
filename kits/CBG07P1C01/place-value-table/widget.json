@@ -1,0 +1,133 @@
+{
+ "widget": "CBG07P1C01/place-value-table",
+ "tier": "kit",
+ "status": "lab",
+ "version": 1,
+ "from": "content-kit G07P1C01/place-value-table (Place value table), the teacher page as redesigned on 30 Dec 2026, brought in as it is on the classic component, 30 Dec 2026",
+ "purpose": "A whole number of up to ten digits sits in a table from Ones to Arabs, each group of places in its own colour. The board adds or takes away step by step, reads the number group by group, places the commas from the right, and shows the Indian and American systems one under the other.",
+ "serves": {
+  "maths-model": [
+   "place-value",
+   "large-numbers"
+  ],
+  "visual-model": [
+   "place-value-chart"
+  ],
+  "idea": [
+   "indian-and-american",
+   "commas",
+   "expanded-form",
+   "number-names"
+  ]
+ },
+ "notFor": [
+  "new work: build it in ccr"
+ ],
+ "aliases": [
+  "kit:g07p1c01-place-value-table"
+ ],
+ "holes": {
+  "claim": {
+   "means": "the one sentence the board shows",
+   "kind": "string",
+   "maxLength": 200
+  },
+  "title": {
+   "means": "the board's name in lists (not drawn: the page takes the whole board)",
+   "kind": "string",
+   "maxLength": 60,
+   "optional": true
+  },
+  "page": {
+   "means": "the content-kit teacher page under vendor/content-kit (<chapter>/<component>)",
+   "kind": "string"
+  },
+  "idea": {
+   "means": "what the board teaches: one of the page's own ideas",
+   "kind": "enum",
+   "values": [
+    "step",
+    "name",
+    "commas",
+    "systems",
+    "terms",
+    "compare",
+    "change",
+    "build"
+   ]
+  },
+  "example": {
+   "means": "which of that idea's examples on the page, counted from 0; it sets the numbers, so take plays from the same preset",
+   "kind": "integer",
+   "min": 0,
+   "max": 3
+  },
+  "plays": {
+   "means": "the page's own steps, in order, each played with its Next: { id, line } each",
+   "kind": "list",
+   "max": 60
+  }
+ },
+ "template": {
+  "ccr": 1,
+  "frame": "stack",
+  "flow": "one",
+  "moment": "model",
+  "claim": {
+   "$hole": "claim"
+  },
+  "components": [
+   {
+    "id": "piece",
+    "slot": "v1",
+    "type": "classic",
+    "variant": "page",
+    "role": "explanation",
+    "focus": true,
+    "values": {
+     "page": {
+      "$hole": "page"
+     },
+     "set": {
+      "ideas": {
+       "$hole": "idea"
+      },
+      "presets": {
+       "$hole": "example"
+      }
+     }
+    }
+   }
+  ],
+  "steps": [
+   {
+    "$each": "plays",
+    "id": {
+     "$item": "id"
+    },
+    "by": "app",
+    "line": {
+     "$item": "line"
+    },
+    "do": [
+     {
+      "move": "next",
+      "target": {
+       "id": "piece"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "events": [],
+ "rules": [],
+ "fixed": [
+  "the teacher page's board draws and animates itself over the whole board, with the chosen example; each step presses its Next"
+ ],
+ "libs": [
+  "g07p1c01-kit",
+  "g07p2c04-kit",
+  "teacher-page"
+ ]
+}

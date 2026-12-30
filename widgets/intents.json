@@ -157,6 +157,26 @@
     "show-and-build"
    ]
   },
+  "kit:CBG07P1C01/place-value-table": {
+   "intent": "show-and-build",
+   "boards": {
+    "step-into-lakhs": "worked-steps",
+    "step-into-ten-lakhs": "worked-steps",
+    "step-back-from-a-lakh": "worked-steps",
+    "step-on-by-ten": "worked-steps",
+    "name-by-groups": "show-and-build",
+    "name-empty-places": "show-and-build",
+    "name-zero-group": "show-and-build",
+    "commas-from-the-right": "worked-steps",
+    "two-systems-arabs": "compare",
+    "two-systems-lakhs": "compare",
+    "terms": "show-and-build",
+    "compare": "compare",
+    "swap-digits": "explore",
+    "strike-a-digit": "explore",
+    "build-from-cards": "show-and-build"
+   }
+  },
   "kit:CBG07P1C03/column": {
    "intent": "worked-steps",
    "sameAs": "column-sum"

@@ -1,0 +1,191 @@
+/* place-value-table.css - the G07P1C01 place value table, Ones to Arabs. Redesign of 2026-12-30 in the look of the G07P1C03
+   and G07P1C04 kits, on Content Canvas tokens (G07P1C01/notes/REDESIGN-2026-12-30.md). One hue per group (28 Dec),
+   read through Canvas's hue tokens. Positions are set by place-value-table.js on the 924-wide board. */
+.g7pvt { position: absolute; inset: 0; color: var(--cc-ink); }
+.g7pvt [data-hue] { --pv-base: var(--cc-base); --pv-tint: var(--cc-fill); --pv-lit: var(--cc-fill2); --pv-ink: var(--cc-text); --pv-on: var(--cc-on-base); }
+.g7pvt-table { position: absolute; top: 0; height: 100%; }
+.g7pvt-group, .g7pvt-name, .g7pvt-cell, .g7pvt-add, .g7pvt-sign, .g7pvt-free, .g7pvt-tcomma, .g7pvt-copyd { position: absolute; box-sizing: border-box; display: flex;
+  align-items: center; justify-content: center; text-align: center; user-select: none; z-index: 1; }
+
+/* a group: its name over a bar that spans its places (a light header, so the place names carry the weight). A group with one
+   place shows the bar only: its place name says the same word */
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-group { height: 28px; padding-bottom: var(--cc-gap-tight); color: var(--pv-ink); font-size: var(--cc-label); font-weight: var(--cc-w-destination); line-height: 1;
+  transition: left var(--cc-morph) var(--cc-ease-move), width var(--cc-morph) var(--cc-ease-move), opacity var(--cc-enter); }
+.g7pvt-group::after { content: ''; position: absolute; inset: auto 0 0; height: var(--cc-emphasis-stroke); border-radius: var(--cc-r-pill); background: var(--pv-base); }
+.g7pvt-group[data-solo] { color: transparent; }
+
+/* the place name: G07P1C03's name tile, solid in its hue */
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-name { height: 44px; background: var(--pv-base); border-radius: var(--cc-r-row); color: var(--pv-on);
+  font-size: calc(var(--cc-label) * .875); font-weight: var(--cc-w-control); line-height: 1.05; transition: opacity var(--cc-enter); }
+
+/* the digit: G07P1C03's tile, the light tint of its hue with the deep digit; while a column sum is worked, plain digits */
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-cell, .g7pvt-add, .g7pvt-sign, .g7pvt-free, .g7pvt-tcomma, .g7pvt-copyd { height: 72px; font-size: calc(var(--cc-hero) * 1.08); font-weight: var(--cc-w-control); line-height: 1; font-variant-numeric: tabular-nums; }
+.g7pvt-cell { z-index: 1; border: var(--cc-selected) solid transparent; border-radius: var(--cc-r-row); color: var(--pv-base);
+  transition: background-color var(--cc-enter), border-color var(--cc-enter), color var(--cc-enter), opacity var(--cc-enter); }
+.g7pvt[data-tiles] .g7pvt-cell { background: var(--pv-tint) border-box; color: var(--pv-ink); }
+.g7pvt .g7pvt-cell:empty { background: var(--cc-surface) padding-box; border: var(--cc-selected) dashed var(--cc-line2); }   /* Canvas's blank */
+.g7pvt[data-moving] .g7pvt-cell { border-color: transparent !important; background: none !important; }
+/* nine places and more: narrower tiles, so the digits step down */
+.g7pvt[data-dense] :is(.g7pvt-cell, .g7pvt-add, .g7pvt-sign, .g7pvt-free, .g7pvt-tcomma, .g7pvt-copyd) { font-size: calc(var(--cc-hero) * .95); }
+.g7pvt[data-dense] .g7pvt-name { font-size: calc(var(--cc-label) * .8); }
+.g7pvt-digit { display: inline-block; position: relative; z-index: 1; }
+
+/* the places being worked stay lit, the rest of the table rests */
+.g7pvt[data-focus] :is(.g7pvt-group, .g7pvt-name, .g7pvt-cell):not([data-on]), .g7pvt [data-dim] { opacity: var(--cc-rest); }
+.g7pvt[data-tiles] .g7pvt-cell:is([data-on], [data-lit]):not(:empty) { background-color: var(--pv-lit); }
+
+/* the line where the number breaks into groups, and the commas on it */
+.g7pvt-break { position: absolute; z-index: 1; width: 0; border-left: var(--cc-selected) dashed var(--cc-line2); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-tcomma { z-index: 2; width: 20px; color: var(--cc-ink); }
+
+/* the result: the one gold thing on the board (Canvas's gold tint, no border) */
+.g7pvt .g7pvt-final[data-hue] { --pv-base: var(--cc-ink); padding: .1em .32em; margin: -.1em -.32em; background: var(--cc-fill); border-radius: var(--cc-r-chip); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt .g7pvt-final .g7pvt-note { top: calc(100% + 6px); }   /* level with the note under the first number, which has no gold box */
+
+/* writing under the table */
+.g7pvt-lines { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: var(--cc-gap-inner); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-line { font-size: var(--cc-body-size); font-weight: var(--cc-w-content); text-align: center; max-width: 860px; line-height: 1.3; }
+.g7pvt-line:empty { display: none; }
+.g7pvt-line.num { display: flex; align-items: baseline; font-size: var(--cc-title); font-weight: var(--cc-w-destination); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.g7pvt-line.big { font-size: var(--cc-title); font-weight: var(--cc-w-destination); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.g7pvt-label { margin-right: var(--cc-gap-inner); color: var(--cc-body); font-size: var(--cc-label); font-weight: var(--cc-w-content); }
+.g7pvt-d, .g7pvt-term, .g7pvt-cmpd { color: var(--pv-base); transition: color var(--cc-morph); }
+.g7pvt-term { white-space: nowrap; }
+.g7pvt-wd { color: var(--cc-body); font-weight: var(--cc-w-content); white-space: pre; }
+.g7pvt-key { color: var(--cc-ink); font-weight: var(--cc-w-destination); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-chead { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font-size: var(--cc-body-size); line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-chead.big { top: 18px; font-size: var(--cc-title); font-weight: var(--cc-w-destination); }
+.g7pvt-hd { transition: color var(--cc-morph); }
+.g7pvt-hd.done { color: var(--pv-base); }
+
+/* a number's name: each group's words on a tint pill of its hue, the place word bold */
+.g7pvt-ngrp, .g7pvt-tpill { display: inline-block; padding: .1em .3em; border-radius: var(--cc-r-chip); background: var(--pv-tint); color: var(--pv-ink); line-height: 1.15; }
+.g7pvt-nw { display: inline-block; color: var(--pv-ink); font-weight: var(--cc-w-content); }
+.g7pvt-nw.pw { font-weight: var(--cc-w-destination); }
+.g7pvt-name-line { position: absolute; white-space: nowrap; font-size: calc(var(--cc-title) * .8); font-weight: var(--cc-w-destination); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.g7pvt-npre { display: inline-block; white-space: pre; }
+.g7pvt-npre [data-hue] { color: var(--pv-base); }
+.g7pvt-neq { display: inline-block; margin: 0 .35em; }
+.g7pvt-nwords { display: inline-block; font-size: .88em; white-space: nowrap; text-align: left; }
+.g7pvt-name-line > span { vertical-align: top; }
+.g7pvt-nzero.cross { color: var(--cc-muted); text-decoration: line-through; text-decoration-thickness: var(--cc-emphasis-stroke); }   /* said as "zero thousand", then struck out */
+.g7pvt-nzero.cross .g7pvt-nw { color: inherit; text-decoration: inherit; }
+
+/* terms: each on its place's tint pill; the one whose value is being written stays lit */
+.g7pvt-tterm { display: inline-block; white-space: pre; }
+.g7pvt-tpill { transition: opacity var(--cc-enter); }
+.g7pvt-tpill .g7pvt-nw { font-weight: var(--cc-w-control); white-space: pre; }
+.g7pvt-terms-line[data-focus] .g7pvt-tpill:not(.lit) { opacity: var(--cc-rest); }
+.g7pvt-op { color: var(--cc-ink); }
+.g7pvt-vals-line .g7pvt-nw { color: var(--pv-base); font-weight: var(--cc-w-destination); }
+
+/* the sum at the top, with what the two numbers are named under them */
+.g7pvt-eq { position: absolute; z-index: 1; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline; gap: var(--cc-gap-block);
+  font-size: var(--cc-title); font-weight: var(--cc-w-destination); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.g7pvt-eqn { position: relative; display: inline-flex; align-items: baseline; }
+.g7pvt-eqn.plain .g7pvt-d { color: var(--cc-ink); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-note { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px;
+  white-space: nowrap; color: var(--cc-body); font-size: var(--cc-label); font-weight: var(--cc-w-content); line-height: 1.2; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-note .bracket { height: 6px; box-sizing: border-box; border: var(--cc-selected) solid var(--cc-faint); border-top: 0; border-radius: 0 0 var(--cc-selected) var(--cc-selected); }
+
+/* the column sum, as G07P1C03's column add */
+.g7pvt-add { z-index: 1; color: var(--cc-ink); }
+.g7pvt-sign { z-index: 1; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-rule { position: absolute; z-index: 2; height: 4px; background: var(--cc-ink); border-radius: var(--cc-r-pill); }
+/* the lit column is at the very back: names, breaks, blanks, the sum line, carries and digits are all above it */
+.g7pvt-band { position: absolute; z-index: 0; border-radius: var(--cc-r-row); background: var(--pv-tint); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-cell.sum .g7pvt-digit + .g7pvt-digit { margin-left: 2px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-carry { position: absolute; z-index: 3; height: 29px; display: flex; align-items: center; justify-content: center; color: var(--cc-muted); font-size: calc(var(--cc-title) * .8); font-weight: var(--cc-w-control); line-height: 1; }
+.g7pvt-free { z-index: 2; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-slash { position: absolute; left: 30%; width: 40%; top: 50%; height: 4px; margin-top: -2px; border-radius: var(--cc-r-pill); background: var(--pv-base); transform: rotate(-52deg); pointer-events: none; z-index: 2; }
+.g7pvt-slash.wide { left: 14%; width: 66%; transform: rotate(-38deg); }
+.g7pvt-one { position: absolute; left: 16%; top: 12%; font-size: var(--cc-body-size); font-weight: var(--cc-w-destination); line-height: 1; color: var(--pv-base); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-bsplit { position: absolute; z-index: 3; height: 32px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 10px; border-radius: var(--cc-r-chip);
+  background: var(--pv-tint); color: var(--pv-ink); font-size: calc(var(--cc-title) * .8); font-weight: var(--cc-w-control); line-height: 1; transition: background-color var(--cc-morph), color var(--cc-morph); }
+.g7pvt-bsplit.rest { background: transparent; color: var(--cc-muted); }
+
+/* copies that travel, then are gone */
+.g7pvt-fly { position: absolute; z-index: 6; display: flex; align-items: center; justify-content: center; pointer-events: none; font-weight: var(--cc-w-destination); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.g7pvt-fly[data-hue] { color: var(--pv-base); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-copy { position: absolute; z-index: 4; height: 72px; transform-origin: 0 0; pointer-events: none; }
+.g7pvt-copyd { top: 0; color: var(--pv-base); }
+.g7pvt-ghostword { position: absolute; z-index: 5; white-space: nowrap; pointer-events: none; font-weight: var(--cc-w-destination); line-height: 1.2; color: var(--pv-ink); }
+
+/* "Start from the left": an arrow under the first places, its words in body type */
+.g7pvt-start { position: absolute; display: flex; flex-direction: column; align-items: center; gap: var(--cc-gap-tight); color: var(--cc-body); font-size: var(--cc-body-size); font-weight: var(--cc-w-content); line-height: 1.2; white-space: nowrap; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-start .shaft { position: relative; align-self: stretch; height: var(--cc-emphasis-stroke); margin: 0 8px 0 20px; border-radius: var(--cc-r-pill); background: currentColor; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-start .shaft::before { content: ''; position: absolute; left: -12px; top: 50%; translate: 0 -50%; border: 8px solid transparent; border-left: 0; border-right: 13px solid currentColor; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-start.right .shaft { margin: 0 20px 0 8px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-start.right .shaft::before { left: auto; right: -12px; border-left: 13px solid currentColor; border-right: 0; }
+
+/* compare */
+.g7pvt-ctag { position: absolute; z-index: 1; text-align: center; white-space: nowrap; font-size: var(--cc-body-size); font-weight: var(--cc-w-destination); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.g7pvt-ctag [data-hue] { color: var(--pv-base); }
+.g7pvt-ctag .op { white-space: pre; }
+.g7pvt-rowtag { position: absolute; display: flex; align-items: center; white-space: nowrap; color: var(--cc-body); font-size: var(--cc-label); font-weight: var(--cc-w-content); }
+
+/* swap and strike, on the number's own line */
+.g7pvt-res { display: inline-flex; align-items: baseline; transition: background-color var(--cc-morph), box-shadow var(--cc-morph); }
+.g7pvt-becomes { margin: 0 1.15em 0 .7em; color: var(--cc-body); font-size: var(--cc-body-size); font-weight: var(--cc-w-content); }
+.g7pvt-becomes:first-child { margin-left: 0; }
+.g7pvt-becomes .g7pvt-pw { color: var(--pv-base); font-weight: var(--cc-w-destination); }
+.g7pvt-line.num.inked .g7pvt-d:not(.keep) { color: var(--cc-ink); }
+.g7pvt-xbox { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-xline { position: absolute; left: 50%; top: 50%; height: 4px; margin-top: -2px; background: var(--pv-base); border-radius: var(--cc-r-pill); translate: -50% 0; transform-origin: 50% 50%; }
+
+/* the child builds: Content Canvas's drag and drop. The cards are Canvas's draggable tile (.cc-chip, data-tappable) and take
+   every state from it; only their size is set here. The tray is Canvas's (cc-drop-tray), the empty places its dashed drop places */
+/* canvas-check: allow the tray is the board's own fill made lighter, worked from the Canvas token, and its size is the board's own (approved look, 30 Dec) */
+.g7pvt-tray { position: absolute; z-index: 4; left: 50%; translate: -50% 0; display: flex; gap: var(--cc-gap-inner); padding: var(--cc-gap-inner) 28px; border-radius: var(--cc-r-media); background: oklch(from var(--cc-fill) calc(l + .045) calc(c * .55) h); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-seat { display: block; width: 56px; height: 60px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt .g7pvt-card { position: relative; width: 56px; height: 60px; min-height: 0; padding: 0; font-size: var(--cc-title); font-weight: var(--cc-w-destination); line-height: 1; font-variant-numeric: tabular-nums; cursor: grab; }
+.g7pvt .g7pvt-card[data-cc-held] { z-index: 2; cursor: grabbing; }
+.g7pvt .g7pvt-cell[data-over] { background: var(--pv-tint); border: var(--cc-emphasis-stroke) solid var(--pv-lit); }   /* the place a card is over, in its group's hue */
+.g7pvt .g7pvt-cell.ok { box-shadow: inset 0 0 0 var(--cc-emphasis-stroke) var(--cc-correct-mark); }
+/* canvas-check: allow Canvas's own judged corner badge, copied as Canvas draws it (-12px, 26px); Canvas has no token for it */
+.g7pvt-cell.ok::after { content: ''; position: absolute; top: -12px; right: -12px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; background: var(--cc-correct-mark) var(--cc-tick-mark) center / 70% no-repeat; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read aloud only */
+
+/* Indian and American: one card for each system, the same columns in both, so each digit stands under itself */
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-sub { position: absolute; left: 0; right: 0; height: 216px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-frame { position: absolute; left: 24px; right: 24px; top: 0; height: 206px; box-sizing: border-box; border-radius: var(--cc-r-shape); background: var(--cc-surface); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt.two .g7pvt-frame { height: 224px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt-frame-label { position: absolute; z-index: 2; top: 9px; left: 44px; color: var(--cc-body); font-size: var(--cc-label); font-weight: var(--cc-w-control); line-height: 1.2; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt.compact .g7pvt-group { height: 26px; }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt.compact.compact .g7pvt-name { height: 34px; font-size: calc(var(--cc-label) * .8); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt.compact.compact .g7pvt-cell { height: 50px; font-size: calc(var(--cc-hero) * .75); }
+.g7pvt.compact .g7pvt-name-line { font-size: var(--cc-body-size); }
+.g7pvt.compact .g7pvt-start { font-size: var(--cc-label); }
+/* canvas-check: allow the board's own sizes, fitted to its 1200 stage (approved look, 30 Dec) */
+.g7pvt.two > .g7pvt-chead.big { top: 8px; font-size: calc(var(--cc-title) * .85); }

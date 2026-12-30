@@ -67,7 +67,9 @@
     return b ? a + '.' + b : a;
   };
   function isNum(s) { return /^-?(\d+\.?\d*|\.\d+)$/.test(String(s).trim()); }
-  function nums(t) { return String(t).replace(/[\s,]/g, '').match(/\d*\.\d+|\d+/g) || []; }
+  /* (2026-12-23) a leading minus belongs to the number ("-10", "−10" in a cell), so a negative answer finds its box; a minus
+     after something else ("x − 3", "10 − 8") is an operation and is not taken */
+  function nums(t) { var s = String(t).replace(/[\s,]/g, ''), n = s.match(/\d*\.\d+|\d+/g) || []; if (n.length && /^[-−]\.?\d/.test(s)) n[0] = '-' + n[0]; return n; }
   TP.isNum = isNum;
 
   /* the board's setup step, for a component with none of its own: the set-up board fades up (at once when replaying or
@@ -115,6 +117,29 @@
   TP.ideaLabel = function (c) { var l = (TP.spec && TP.spec.ideas || []).filter(function (x) { return x.id === c.idea; })[0]; return l ? l.label.toLowerCase() : ''; };
   TP.range = function (a, b) { var o = []; for (var i = a; i <= b; i++) o.push(String(i)); return o; };
   TP.int = function (s) { return /^\d+$/.test(String(s).trim()) ? +s : NaN; };
+
+  /* (2026-12-23) a teacher page that only previews a kit component: everything comes from the component's registry entry
+     (kit.pieces[id].teacher: cfg, off, ideas, fields, examples, parts, values, moments, intro, asks, byLearner, plain); the
+     page adds nothing of its own */
+  TP.fromKit = function (kitName, id, kitLabel) {
+    var K = w[kitName], def = K && K.pieces[id], t = def && def.teacher;
+    if (!t) throw Error(kitName + ': ' + id + ' has no teacher entry in its registry');
+    return TP.run({
+      id: id, kit: kitLabel || kitName, type: String(kitLabel || kitName).toLowerCase() + '-' + id,
+      cfg: JSON.parse(JSON.stringify(t.cfg)), ideas: t.ideas,
+      onIdea: t.onIdea || function (c) { var ex = t.examples(c)[0]; if (ex) Object.assign(c, ex.set); },
+      params: t.fields, presets: t.examples, parts: t.parts || function () { return []; }, values: t.values,
+      /* the entry may wrap its own board (e.g. learner turns no value can switch off, played inside the step after them) */
+      create: t.create ? function (board, values) {
+        var p = t.create(board, values);
+        return p && p.steps ? p : { raw: p, steps: p.stages().map(function (s) { return { id: s.id, line: s.name, pause: !!s.pause }; }),
+          next: function () { return p.next(); }, destroy: function () { p.destroy(); } };
+      } : TP.kitComponent(kitName, id, t.off),
+      moments: t.moments, intro: t.intro,
+      learnerSteps: function (c, comp) { return t.asks ? t.asks(c, comp && comp.steps) : []; },
+      byLearner: t.byLearner || function () { return []; }, plain: t.plain, line: t.line
+    });
+  };
 
   TP.run = function (spec) {
     TP.spec = spec;
@@ -246,6 +271,10 @@
           for (var i = 0; i < P.ad.steps.length; i++) {
             if (!(await playStep1(my))) return;
             var now = snap();
+            /* the places the component itself names for its answers (data-cc-answer="<stage id>"), where it has them */
+            now.places = {}; var bb0 = board.getBoundingClientRect();
+            Array.prototype.forEach.call(board.querySelectorAll('[data-cc-answer]'), function (e) { var r = e.getBoundingClientRect(); if (!r.width) return;
+              now.places[e.getAttribute('data-cc-answer')] = { x: (r.left - bb0.left) / bb0.width, y: (r.top - bb0.top) / bb0.height, w: r.width / bb0.width, h: r.height / bb0.height, t: e.textContent.trim(), n: true, items: [] }; });
             now.forEach(function (it) { it.n = !before.some(function (o) { return o.t === it.t && Math.abs(o.x - it.x) < 0.004 && Math.abs(o.y - it.y) < 0.004; }); });
             rec.push(now); before = now;
           }
@@ -285,12 +314,14 @@
     function zoneFor(q, rec) {
       var ids = P.ad.steps.map(function (s) { return s.id; }), from = ids.indexOf(q.zoneAt || q.before);
       if (from < 0) return null;
+      /* the component says where this answer is drawn: no guessing from the numbers on the board */
+      for (var d = from; d < rec.length; d++) if (rec[d].places && rec[d].places[q.zoneAt || q.before]) return rec[d].places[q.zoneAt || q.before];
       if (!isNum(q.answer)) { var fresh = rec[from] ? rec[from].filter(function (it) { return it.n; }) : []; return fresh.length ? union(fresh) : null; }
       for (var k = from; k < rec.length; k++) {
         var shown = rec[k].filter(function (it) { return it.t.length <= 24; });   // numbers and short labels, not sentences
         // first a number written new at this stage, then a number with something new in it (a digit brought down)
         var cand = runs(shown.filter(function (it) { return it.n; })).concat(runs(shown).filter(function (r) { return r.n; }));
-        for (var c = 0; c < cand.length; c++) { var n = nums(cand[c].t.replace(/^\.+|\.+$/g, '')); if (n.length === 1 && Number(n[0]) === Number(q.answer)) return cand[c]; }
+        for (var c = 0; c < cand.length; c++) { var n = nums(cand[c].t.replace(/^\.+|\.+$/g, '')); if (n.length === 1 && Number(n[0]) === Number(String(q.answer).replace(/^−/, "-"))) return cand[c]; }
       }
       return null;
     }

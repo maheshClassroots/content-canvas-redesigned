@@ -1,0 +1,43 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-step-back-from-a-lakh",
+ "band": "middle",
+ "holes": {
+  "claim": "1 less than 1,00,000 is 99,999.",
+  "title": "1,00,000 − 1 = 99,999",
+  "page": "G07P1C01/place-value-table",
+  "idea": "step",
+  "example": 2,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "What is 1,00,000 − 1?"
+   },
+   {
+    "id": "step-2",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-3",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-4",
+    "line": "Write 1 under 1,00,000, ones under ones."
+   },
+   {
+    "id": "step-5",
+    "line": "Take away from the ones. Where a digit is too small, borrow 1 from the next place."
+   },
+   {
+    "id": "step-6",
+    "line": "The new number: 99,999."
+   },
+   {
+    "id": "step-7",
+    "line": "1,00,000 − 1 = 99,999."
+   }
+  ]
+ }
+}

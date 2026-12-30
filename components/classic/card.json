@@ -42,7 +42,7 @@
   "set": {
    "type": "object",
    "default": {},
-   "means": "page only: the teacher page's own switches to set before its first step, by switch and value ({ segScene: train })"
+   "means": "page only: the teacher page's own switches to set before its first step, by switch and value ({ segScene: train }, or { ideas: compare, presets: 0 } for an idea and its example)"
   }
  },
  "variants": {

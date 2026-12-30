@@ -1,0 +1,15 @@
+{
+ "kit": "CBG07P1C01",
+ "title": "Large Numbers Around Us (CBSE Grade 7, content-kit kit)",
+ "curriculum": "cbse",
+ "grade": "G7",
+ "thread": "numbers",
+ "strand": "large-numbers",
+ "about": "Large Numbers Around Us: the content-kit chapter kit brought in as it is (ruling K7). Each kit widget hosts the chapter's teacher page (vendor/content-kit/G07P1C01) on the classic component and plays its own steps.",
+ "widgets": [
+  "place-value-table"
+ ],
+ "notes": {
+  "from": "content-kit/G07P1C01 (chapter.json, teacher pages and lib/, unchanged)"
+ }
+}

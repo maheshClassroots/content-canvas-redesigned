@@ -1,0 +1,83 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-two-systems-lakhs",
+ "band": "middle",
+ "holes": {
+  "claim": "12,78,830 and 1,278,830 are the same number.",
+  "title": "Indian and American: 12,78,830 and 1,278,830",
+  "page": "G07P1C01/place-value-table",
+  "idea": "systems",
+  "example": 1,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "One number, 1278830, in two systems."
+   },
+   {
+    "id": "step-2",
+    "line": "The Indian system: after the ones, the groups go in twos."
+   },
+   {
+    "id": "step-3",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-4",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-5",
+    "line": "The Lakhs group has 12."
+   },
+   {
+    "id": "step-6",
+    "line": "We say: twelve lakh."
+   },
+   {
+    "id": "step-7",
+    "line": "The Thousands group has 78."
+   },
+   {
+    "id": "step-8",
+    "line": "We say: seventy eight thousand."
+   },
+   {
+    "id": "step-9",
+    "line": "We say: eight hundred thirty."
+   },
+   {
+    "id": "step-10",
+    "line": "The American system: after the ones, the groups go in threes."
+   },
+   {
+    "id": "step-11",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-12",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-13",
+    "line": "The Millions group has 1."
+   },
+   {
+    "id": "step-14",
+    "line": "We say: one million."
+   },
+   {
+    "id": "step-15",
+    "line": "The Thousands group has 278."
+   },
+   {
+    "id": "step-16",
+    "line": "We say: two hundred seventy eight thousand."
+   },
+   {
+    "id": "step-17",
+    "line": "We say: eight hundred thirty."
+   }
+  ]
+ }
+}

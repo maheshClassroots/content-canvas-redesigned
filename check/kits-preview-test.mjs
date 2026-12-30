@@ -7,6 +7,7 @@
 //   inside    nothing leaves the slot, no teacher page is cut by its window, nothing covers the caption
 //             and nothing of the board takes a tap meant for a button outside it
 //   shape     a teacher page keeps its proportions
+//   leak      a teacher page's own caption and bars are hidden without hiding anything on its board
 //   drawn     every board draws something by its last step; no message on the card; no page error
 //   buttons   Next, Back, Start over and Play to the end, on one board of each sort
 // Usage: node check/kits-preview-test.mjs [text in a board's id ...] [--width 1280] [--theme light|dark] [--jobs 5]
@@ -40,6 +41,7 @@ export function judge(id, rows) {
     const tol = 1.5;
     if (b.x < s.x - tol || b.y < s.y - tol || right(b) > right(s) + tol || foot(b) > foot(s) + tol) say(r, 'leaves its slot');
     if (r.piece && r.piece.cut > tol) say(r, `its window cuts ${Math.round(r.piece.cut)} px off the page's board`);
+    if (r.piece && r.piece.leak) say(r, `the teacher page's own styles reach into its board and hide or mark "${r.piece.leak}"`);
     if (r.piece && r.piece.frame && Math.abs(b.w / b.h - 924 / 520) > 0.02) say(r, `is drawn ${(b.w / b.h).toFixed(2)}:1, not 16:9`);
     if (r.caption && r.ink && r.ink.y < foot(r.caption) - 1) say(r, 'covers the caption');
   }

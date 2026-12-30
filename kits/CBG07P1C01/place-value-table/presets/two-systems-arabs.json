@@ -1,0 +1,107 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-two-systems-arabs",
+ "band": "middle",
+ "holes": {
+  "claim": "The same ten digits are grouped and named in two ways.",
+  "title": "9,87,65,01,234, Indian and American",
+  "page": "G07P1C01/place-value-table",
+  "idea": "systems",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "One number, 9876501234, in two systems."
+   },
+   {
+    "id": "step-2",
+    "line": "The Indian system: after the ones, the groups go in twos."
+   },
+   {
+    "id": "step-3",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-4",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-5",
+    "line": "The Arabs group has 9."
+   },
+   {
+    "id": "step-6",
+    "line": "We say: nine arab."
+   },
+   {
+    "id": "step-7",
+    "line": "The Crores group has 87."
+   },
+   {
+    "id": "step-8",
+    "line": "We say: eighty seven crore."
+   },
+   {
+    "id": "step-9",
+    "line": "The Lakhs group has 65."
+   },
+   {
+    "id": "step-10",
+    "line": "We say: sixty five lakh."
+   },
+   {
+    "id": "step-11",
+    "line": "The Thousands group has 1."
+   },
+   {
+    "id": "step-12",
+    "line": "We say: one thousand."
+   },
+   {
+    "id": "step-13",
+    "line": "We say: two hundred thirty four."
+   },
+   {
+    "id": "step-14",
+    "line": "The American system: after the ones, the groups go in threes."
+   },
+   {
+    "id": "step-15",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-16",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-17",
+    "line": "The Billions group has 9."
+   },
+   {
+    "id": "step-18",
+    "line": "We say: nine billion."
+   },
+   {
+    "id": "step-19",
+    "line": "The Millions group has 876."
+   },
+   {
+    "id": "step-20",
+    "line": "We say: eight hundred seventy six million."
+   },
+   {
+    "id": "step-21",
+    "line": "The Thousands group has 501."
+   },
+   {
+    "id": "step-22",
+    "line": "We say: five hundred one thousand."
+   },
+   {
+    "id": "step-23",
+    "line": "We say: two hundred thirty four."
+   }
+  ]
+ }
+}

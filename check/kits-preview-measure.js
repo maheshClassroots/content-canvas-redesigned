@@ -59,7 +59,9 @@
       const full = map(plain(b.getBoundingClientRect()));
       const inner = walk(b, map, k, { l: -1e9, t: -1e9, r: 1e9, b: 1e9 });
       const cut = Math.max(0, clip.l - full.l, clip.t - full.t, full.r - clip.r, full.b - clip.b);
-      piece = { board: out(full), slot: out(slot), frame: { w: frame.offsetWidth, h: frame.offsetHeight, k }, doc: frame.contentWindow.innerWidth, cut, ink: out(inner.ink) };
+      // the page's own captions and bars (.say, .steps ...) share class names with some boards: their hiding and their "Max" tag must stop at the board
+      const fw = frame.contentWindow, leak = [...b.querySelectorAll('.top,.side,.panel,.teaches,.intro,.steps,.say,.mock,.err')].filter((e) => e.textContent.trim() && (fw.getComputedStyle(e).display === 'none' || /Max|Learner/.test(fw.getComputedStyle(e, '::before').content))).map((e) => String(e.className));
+      piece = { leak: leak[0] || '', board: out(full), slot: out(slot), frame: { w: frame.offsetWidth, h: frame.offsetHeight, k }, doc: frame.contentWindow.innerWidth, cut, ink: out(inner.ink) };
       grow(res.ink, full); if (inner.text < res.text) { res.text = inner.text; res.small = inner.small; }
     } else {
       const cl = panelEl.querySelector('.ccr-classic-host');

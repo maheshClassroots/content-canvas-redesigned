@@ -1,0 +1,91 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-terms",
+ "band": "middle",
+ "holes": {
+  "claim": "A number is the sum of each digit times its place value.",
+  "title": "6,04,018 as terms",
+  "page": "G07P1C01/place-value-table",
+  "idea": "terms",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-3",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-4",
+    "line": "The digit in the Lakhs place is 6."
+   },
+   {
+    "id": "step-5",
+    "line": "It is worth 6 × 1,00,000."
+   },
+   {
+    "id": "step-6",
+    "line": "The digit in the Ten thousands place is 0."
+   },
+   {
+    "id": "step-7",
+    "line": "There are 0 ten thousands, so it adds nothing."
+   },
+   {
+    "id": "step-8",
+    "line": "The digit in the Thousands place is 4."
+   },
+   {
+    "id": "step-9",
+    "line": "It is worth 4 × 1,000."
+   },
+   {
+    "id": "step-10",
+    "line": "The digit in the Hundreds place is 0."
+   },
+   {
+    "id": "step-11",
+    "line": "There are 0 hundreds, so it adds nothing."
+   },
+   {
+    "id": "step-12",
+    "line": "The digit in the Tens place is 1."
+   },
+   {
+    "id": "step-13",
+    "line": "It is worth 1 × 10."
+   },
+   {
+    "id": "step-14",
+    "line": "The digit in the Ones place is 8."
+   },
+   {
+    "id": "step-15",
+    "line": "It is worth 8 × 1."
+   },
+   {
+    "id": "step-16",
+    "line": "6 × 1,00,000 = 6,00,000."
+   },
+   {
+    "id": "step-17",
+    "line": "4 × 1,000 = 4,000."
+   },
+   {
+    "id": "step-18",
+    "line": "1 × 10 = 10."
+   },
+   {
+    "id": "step-19",
+    "line": "8 × 1 = 8."
+   }
+  ]
+ }
+}

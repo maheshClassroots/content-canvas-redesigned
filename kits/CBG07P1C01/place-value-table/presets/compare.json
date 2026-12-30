@@ -1,0 +1,51 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-compare",
+ "band": "middle",
+ "holes": {
+  "claim": "From the left, the first place that differs decides which number is greater.",
+  "title": "Compare 12,78,830 with 12,75,999",
+  "page": "G07P1C01/place-value-table",
+  "idea": "compare",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-3",
+    "line": "Write 12,75,999 under 12,78,830, place under place."
+   },
+   {
+    "id": "step-4",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-5",
+    "line": "Ten lakhs: 1 and 1 are the same, so look at the next place."
+   },
+   {
+    "id": "step-6",
+    "line": "Lakhs: 2 and 2 are the same, so look at the next place."
+   },
+   {
+    "id": "step-7",
+    "line": "Ten thousands: 7 and 7 are the same, so look at the next place."
+   },
+   {
+    "id": "step-8",
+    "line": "Thousands: 8 is greater than 5, so this place decides."
+   },
+   {
+    "id": "step-9",
+    "line": "12,78,830 > 12,75,999."
+   }
+  ]
+ }
+}

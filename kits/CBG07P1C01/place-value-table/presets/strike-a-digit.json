@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-strike-a-digit",
+ "band": "middle",
+ "holes": {
+  "claim": "Striking out a digit moves every digit on its left one place down.",
+  "title": "Strike out the thousands digit of 7,30,915",
+  "page": "G07P1C01/place-value-table",
+  "idea": "change",
+  "example": 1,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "With its commas: 7,30,915."
+   },
+   {
+    "id": "step-3",
+    "line": "Strike out the thousands digit: 7,30,915 gives 73,915."
+   }
+  ]
+ }
+}

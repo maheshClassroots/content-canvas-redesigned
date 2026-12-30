@@ -1,0 +1,67 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-step-on-by-ten",
+ "band": "middle",
+ "holes": {
+  "claim": "Adding 10 three times takes 7,99,980 past 8 lakh.",
+  "title": "7,99,980 on by 10, three steps",
+  "page": "G07P1C01/place-value-table",
+  "idea": "step",
+  "example": 3,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "What is 7,99,980 + 10?"
+   },
+   {
+    "id": "step-2",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-3",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-4",
+    "line": "Write 10 under 7,99,980, ones under ones."
+   },
+   {
+    "id": "step-5",
+    "line": "Add from the ones. No place reaches ten."
+   },
+   {
+    "id": "step-6",
+    "line": "The new number: 7,99,990."
+   },
+   {
+    "id": "step-7",
+    "line": "Write 10 under 7,99,990, ones under ones."
+   },
+   {
+    "id": "step-8",
+    "line": "Add from the ones. Ten in a place makes 1 in the next place."
+   },
+   {
+    "id": "step-9",
+    "line": "The new number: 8,00,000."
+   },
+   {
+    "id": "step-10",
+    "line": "Write 10 under 8,00,000, ones under ones."
+   },
+   {
+    "id": "step-11",
+    "line": "Add from the ones. No place reaches ten."
+   },
+   {
+    "id": "step-12",
+    "line": "The new number: 8,00,010."
+   },
+   {
+    "id": "step-13",
+    "line": "8,00,000 + 10 = 8,00,010."
+   }
+  ]
+ }
+}

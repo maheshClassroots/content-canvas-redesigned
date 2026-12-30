@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place value table - G07P1C01 kit</title>
+<link rel="stylesheet" href="../../content-canvas/source/assets/canvas.css">
+<link rel="stylesheet" href="../../lib/g07p1c01-kit/place-value-table/place-value-table.css">
+<link rel="stylesheet" href="../../lib/teacher-page/teacher.css">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');   /* inside the chapter page: its list is the only list */</script>
+<script>if (/[?&]in=kits\b/.test(location.search)) document.documentElement.classList.add('in-kits');   /* played on Chapter kits: its card names the component, so the page drops its own title */</script>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs"><span>Grade 7</span><span class="sep">/</span><span>Large Numbers Around Us (G07P1C01)</span><span class="sep">/</span><b>Place value table</b></div>
+  <div class="mock">Mockup</div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Components in this chapter">
+    <div class="side-h">This chapter's kit</div>
+    <a class="comp on" href="#"><b>Place value table</b><span>Large numbers read, compared and changed, place by place</span></a>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <h1>Place value table</h1>
+      <p>A whole number of up to ten digits sits in a table from Ones to Arabs, each group of places in its own colour. The board adds or takes away step by step, reads the number group by group, places the commas from the right, and shows the Indian and American systems one under the other. It also writes a number as a sum of its place values, compares two numbers, swaps or strikes out a digit, or lets learners build a number from digit cards.</p>
+    </section>
+
+    <div class="work">
+      <div class="play">
+      <div class="stage">
+        <div id="host" class="board-host cc-theme" data-theme="light"><div class="cc-viewport"><section class="cc-board" id="board" data-board-kind="explore"></section></div></div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="opts" id="opts"></div>
+        <div class="steps" id="showbar">
+          <button id="back" class="btn ghost" type="button">Back</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="count" id="count"></span>
+          <button id="next" class="btn main" type="button">Start</button>
+          <button id="all" class="btn ghost" type="button">Play to the end</button>
+          <button id="over" class="btn ghost" type="button">Start over</button>
+        </div>
+        <div class="steps" id="fillbar" hidden>
+          <span class="fillnote">Learners answer first; then the board shows the move.</span>
+          <button id="showme" class="btn main" type="button">Show me how</button>
+          <button id="again" class="btn ghost" type="button">Try again</button>
+        </div>
+      </div>
+
+      <section class="teaches" id="teaches" aria-label="What it teaches">
+          <div class="grp" id="gIdea" hidden>
+            <div class="gh">What it teaches</div>
+            <div class="ideas" id="ideas"></div>
+          </div>
+      </section>
+      </div>
+
+      <aside class="panel" aria-label="Configuration">
+        <div class="panel-h">Configuration</div>
+        <div class="grp">
+          <div class="gh">Numbers</div>
+          <div id="params"></div>
+          <div class="err" id="err" role="alert"></div>
+          <div class="preset-h" id="presetsH">Or pick an example</div>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">On the board</div>
+          <div id="parts"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">How much to show</div>
+          <div id="how"></div>
+        </div>
+
+        <div class="grp">
+          <div class="gh">Who does it</div>
+          <div class="seg" role="group" aria-label="Who does it" id="segBy"></div>
+          <div id="learnerParts" class="blanks" hidden></div>
+        </div>
+
+        <div class="grp row">
+          <button id="use" class="btn main wide" type="button">Use this</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <h3>When to use it</h3>
+        <ul>
+          <li>One more than the largest 5-digit number: 99,999 + 1 = 1,00,000, the step into lakhs.</li>
+          <li>Reading and writing large numbers with commas, in the Indian and the American system.</li>
+          <li>Comparing two numbers with the same number of digits, and seeing what one digit in one place is worth.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Watch for</h3>
+        <ul>
+          <li>Commas put after every three digits in an Indian number: 1,278,830 for 12,78,830.</li>
+          <li>Saying a group of zeros, or leaving its places out when writing: 3,00,600 written as 3,600.</li>
+          <li>Comparing from the right, or by the largest digit seen, and not from the leftmost place.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Goes well with</h3>
+        <ul>
+          <li>A <b>number line</b> after it, for where a large number sits and which lakh it is near.</li>
+          <li>The <b>place value table</b> of A Peek Beyond the Point (G07P1C03), which carries the same places past the decimal point.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Use this setup</h2>
+    <p class="plain" id="plain"></p>
+    <div class="mh2">For a journey node or a builder</div>
+    <pre id="json"></pre>
+    <div class="mrow"><button id="copy" class="btn main" type="button">Copy settings</button><button id="close" class="btn ghost" type="button">Close</button></div>
+  </div>
+</div>
+
+<script src="../../lib/teacher-page/motion.js"></script>
+<script src="../../content-canvas/source/runtime/canvas.js"></script>
+<script src="../../lib/g07p2c04-kit/core/g07p2c04-kit-core.js"></script>
+<script src="../../lib/g07p1c01-kit/place-value-table/place-value-table.js"></script>
+<script src="../../lib/teacher-page/teacher.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>

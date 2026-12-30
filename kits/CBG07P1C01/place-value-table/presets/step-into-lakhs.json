@@ -1,0 +1,43 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-step-into-lakhs",
+ "band": "middle",
+ "holes": {
+  "claim": "1 more than 99,999 is 1,00,000: one lakh.",
+  "title": "99,999 + 1 = 1,00,000 (one lakh)",
+  "page": "G07P1C01/place-value-table",
+  "idea": "step",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "What is 99,999 + 1?"
+   },
+   {
+    "id": "step-2",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-3",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-4",
+    "line": "Write 1 under 99,999, ones under ones."
+   },
+   {
+    "id": "step-5",
+    "line": "Add from the ones. Ten in a place makes 1 in the next place."
+   },
+   {
+    "id": "step-6",
+    "line": "The new number: 1,00,000."
+   },
+   {
+    "id": "step-7",
+    "line": "99,999 + 1 = 1,00,000: one lakh."
+   }
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-name-zero-group",
+ "band": "middle",
+ "holes": {
+  "claim": "6,00,407 is six lakh four hundred seven: the thousands are not said.",
+  "title": "6,00,407: six lakh four hundred seven",
+  "page": "G07P1C01/place-value-table",
+  "idea": "name",
+  "example": 2,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-3",
+    "line": "Start from the left."
+   },
+   {
+    "id": "step-4",
+    "line": "The Lakhs group has 6."
+   },
+   {
+    "id": "step-5",
+    "line": "We say: six lakh."
+   },
+   {
+    "id": "step-6",
+    "line": "The Thousands group is all zeros, so it is not said."
+   },
+   {
+    "id": "step-7",
+    "line": "The Thousands group is all zeros, so it is not said."
+   },
+   {
+    "id": "step-8",
+    "line": "We say: four hundred seven."
+   }
+  ]
+ }
+}

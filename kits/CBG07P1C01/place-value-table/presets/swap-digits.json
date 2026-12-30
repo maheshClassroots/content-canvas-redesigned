@@ -1,0 +1,27 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-swap-digits",
+ "band": "middle",
+ "holes": {
+  "claim": "Swapping two digits changes what each of them is worth.",
+  "title": "Swap the lakhs and tens digits of 6,52,318",
+  "page": "G07P1C01/place-value-table",
+  "idea": "change",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "With its commas: 6,52,318."
+   },
+   {
+    "id": "step-3",
+    "line": "Swap the lakhs and tens digits: 6,52,318 becomes 1,52,368."
+   }
+  ]
+ }
+}

@@ -376,6 +376,63 @@
         }
       }
     },
+    "CBG07P1C01": {
+      "title": "Large Numbers Around Us (CBSE Grade 7, content-kit kit)",
+      "curriculum": "cbse",
+      "grade": "G7",
+      "thread": "numbers",
+      "strand": "large-numbers",
+      "widgets": {
+        "place-value-table": {
+          "id": "kit:CBG07P1C01/place-value-table",
+          "line": "A whole number of up to ten digits sits in a table from Ones to Arabs, each group of places in its own colour",
+          "status": "lab",
+          "version": 1,
+          "holes": [
+            "claim",
+            "title",
+            "page",
+            "idea",
+            "example",
+            "plays"
+          ],
+          "presets": [
+            "build-from-cards",
+            "commas-from-the-right",
+            "compare",
+            "name-by-groups",
+            "name-empty-places",
+            "name-zero-group",
+            "step-back-from-a-lakh",
+            "step-into-lakhs",
+            "step-into-ten-lakhs",
+            "step-on-by-ten",
+            "strike-a-digit",
+            "swap-digits",
+            "terms",
+            "two-systems-arabs",
+            "two-systems-lakhs"
+          ],
+          "picture": false,
+          "serves": {
+            "maths-model": [
+              "place-value",
+              "large-numbers"
+            ],
+            "visual-model": [
+              "place-value-chart"
+            ],
+            "idea": [
+              "indian-and-american",
+              "commas",
+              "expanded-form",
+              "number-names"
+            ]
+          },
+          "from": "content-kit G07P1C01/place-value-table (Place value table), the teacher page as redesigned on 30 Dec 2026, brought in as it is on the classic component, 30 Dec 2026"
+        }
+      }
+    },
     "CBG07P1C03": {
       "title": "A Peek Beyond the Point (CBSE Grade 7, posted kit)",
       "curriculum": "cbse",

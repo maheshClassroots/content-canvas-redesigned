@@ -1193,6 +1193,7 @@ export async function runAll({ only } = {}) {
     const K = await import('./kits-preview-test.mjs'), box = (x, y, w, h) => ({ x, y, w, h });
     const page = (board) => [{ step: 1, panel: box(0, 0, 924, 520), caption: box(400, 24, 124, 20), ink: board, piece: { slot: box(82, 60, 760, 436), board, cut: 0, frame: {} } }];
     const out = [t('a board drawn at a third of its preview is caught', K.judge('x', page(box(308, 195, 304, 171))).some((b) => /fills 40%/.test(b))),
+      t('a board part hidden by its teacher page is caught', K.judge('x', page(box(82, 64, 760, 428)).map((r) => ({ ...r, piece: { ...r.piece, leak: 'line say' } }))).some((b) => /hide or mark "line say"/.test(b))),
       t('a board that fills its slot passes', K.judge('x', page(box(82, 64, 760, 428))).length === 0, K.judge('x', page(box(82, 64, 760, 428))).join(' | '))];
     let hasPw = true;
     try { createRequire(import.meta.url)('playwright'); } catch { hasPw = false; }

@@ -30,7 +30,7 @@ components/<type>/           card.json + draw.js            69 components, 156 v
     │   template fills ─────┘             │
 widgets/<id>/widget.json     8 shared widgets: a board spec with holes
     │
-kits/<CHAPTER>/<name>/       28 kit widgets in 8 chapters: the same shape as a widget, tier "kit",
+kits/<CHAPTER>/<name>/       29 kit widgets in 9 chapters: the same shape as a widget, tier "kit",
     widget.json              versioned; may add its own card.json + draw.js (its own picture)
     presets/*.json           the book's own numbers and lines (a filled widget = a board spec)
                                     │
@@ -86,13 +86,13 @@ One domain component is a bridge, not a model: `classic` (status `lab`). Only cl
 **Shared widgets: 8**, all `core`: claim-and-judge, column-sum, growing-picture, place-and-read,
 question-and-answer, sequence-strip, story-scene, zoom-to-place.
 
-**Chapter kits: 8 chapters, 28 kit widgets**, in three kinds:
+**Chapter kits: 9 chapters, 29 kit widgets**, in three kinds:
 
 | Kind | Chapters | Widgets | Look | Applet |
 |---|---|---|---|---|
 | Rebuilt in ccr | CBG06P1C01 (Patterns) | figure-row, picture-table, virahanka-spiral, cube-to-hexagon | ccr | normal size |
 | Classic piece (old 2.5.0 piece on `classic.piece`) | CBG04P1C05, CBG08P1C01, CBG08P1C02, CBG08P2C01, BOOKS | 16 (power-line, locker-board, hundred-grid, cube-layer ...) | old Content Canvas | about 2 MB larger (carries the old runtime) |
-| Classic page (old teacher page on `classic.page`) | CBG07P1C03, CBG07P2C04 | 8 (column, place, run-row, between, lands, point-line, lines-of-working, long-division-approach-2) | old teacher page, light only | not yet bundled offline |
+| Classic page (old teacher page on `classic.page`) | CBG07P1C01, CBG07P1C03, CBG07P2C04 | 9 (place-value-table, column, place, run-row, between, lands, point-line, lines-of-working, long-division-approach-2) | old teacher page, light only | not yet bundled offline |
 
 ## 5. How an agent finds the right piece
 

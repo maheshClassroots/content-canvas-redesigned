@@ -1,0 +1,43 @@
+{
+ "ccr": 1,
+ "widget": "kit:CBG07P1C01/place-value-table",
+ "key": "place-value-table-commas-from-the-right",
+ "band": "middle",
+ "holes": {
+  "claim": "Indian commas go in from the right: three digits first, then every two.",
+  "title": "Placing the commas, from the right: 30,51,20,046",
+  "page": "G07P1C01/place-value-table",
+  "idea": "commas",
+  "example": 0,
+  "plays": [
+   {
+    "id": "step-1",
+    "line": "The places in their groups."
+   },
+   {
+    "id": "step-2",
+    "line": "Each digit goes into its place."
+   },
+   {
+    "id": "step-3",
+    "line": "Start from the right."
+   },
+   {
+    "id": "step-4",
+    "line": "Count three digits from the right, then a comma."
+   },
+   {
+    "id": "step-5",
+    "line": "Count two more digits, then a comma."
+   },
+   {
+    "id": "step-6",
+    "line": "Count two more digits, then a comma."
+   },
+   {
+    "id": "step-7",
+    "line": "The number is 30,51,20,046."
+   }
+  ]
+ }
+}

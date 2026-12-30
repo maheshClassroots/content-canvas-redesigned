@@ -164,10 +164,19 @@ export function draw(ctx) {
 // The page runs in a frame with ?in=kits; only its board shows, over the whole board (card wholeBoard), in its own light theme. Move next presses the page's own
 // Next and rests when its step is done (the page's "Step i of n" moves on and no dot is playing).
 const PAGE_W = 924, PAGE_H = 520; // the old board
-const PAGE_HIDE = `.top,.side,.panel,.teaches,.intro,.steps,.say,.mock,.err{display:none!important}
+// the page's own parts only: a board may use the same class names (place-value-table's answer line is .say)
+const PAGE_HIDE = `:is(.top,.side,.panel,.teaches,.intro,.steps,.say,.mock,.err):not(#board *){display:none!important}
 html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important}
 .shell,.work,.play,.stage,main{display:block!important;margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important;background:transparent!important}
 html:not(.ccr-ground) :is(#board,.cc-viewport,.ck-wrap,.ck-frame){background:transparent!important;border-color:transparent!important;box-shadow:none!important}`;
+
+// teacher.css styles its caption (.say) and its settings text (.plain) by bare class names: keep those rules off the board
+function keepOffBoard(d) {
+  for (const sh of d.styleSheets) {
+    if (!/\/teacher-page\//.test(sh.href || '')) continue;
+    for (const r of sh.cssRules) if (/^\.(say|plain)\b/.test(r.selectorText || '')) r.selectorText = r.selectorText.replace(/^\.(say|plain)\b/, '$&:where(:not(#board *))');
+  }
+}
 
 function drawPage(ctx) {
   const doc = ctx.el.ownerDocument, v = ctx.values;
@@ -193,11 +202,12 @@ function drawPage(ctx) {
   };
   frame.addEventListener('load', () => {
     const d = frame.contentDocument;
-    const st = d.createElement('style'); st.textContent = PAGE_HIDE; d.head.append(st);
+    const st = d.createElement('style'); st.textContent = PAGE_HIDE; d.head.append(st); keepOffBoard(d);
     d.documentElement.classList.add('ccr-host');
-    // set: the page's own switches, pressed once before its first step ({ segScene: "train" } presses #segScene's train button)
+    // set: the page's own switches, pressed in order before its first step ({ segScene: "train" } presses #segScene's train
+    // button; { ideas: "compare", presets: 0 } picks the idea, then its first example)
     for (const [id, val] of Object.entries(v.set || {})) {
-      const btn = val != null && d.querySelector(`#${CSS.escape(id)} button[data-v="${CSS.escape(String(val))}"]`);
+      const btn = val != null && d.querySelector(['v', 'idea', 'preset'].map((k) => `#${CSS.escape(id)} button[data-${k}="${CSS.escape(String(val))}"]`).join(','));
       if (btn) btn.click();
     }
     theme(); fit();
