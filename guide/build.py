@@ -939,11 +939,12 @@ def kits_page():
 
     def card(path, n, name, sub, intent=None):
         cap = caption(path)
+        ref = path[len("kits/"):-len(".json")].replace("/presets/", "/")  # the board's id: chapter/widget/board, or chapter/board on a shared widget
         itag = ('<span class="itag%s">%s</span>' % (" part" if intent == "part" else "", e(intent_name(intent)))) if intent else ""
         return ('<article class="playcard" data-spec="../%s" id="%s"><div class="stagebox ccr-page"><div class="ccr-panel"></div>'
                 '<p class="ccr-line" aria-live="polite"></p></div><div class="playbar ccr-page"></div><div class="playerr"></div>'
-                '<figcaption><span class="num">%s</span>%s<b>%s</b><span>%s</span></figcaption></article>'
-                % (e(path), e(path.replace("/", "-").replace(".json", "")), e(n), itag, e(name), e(" · ".join(x for x in [sub, cap] if x))))
+                '<figcaption><span class="num">%s</span>%s<b>%s</b><span>%s</span><button type="button" class="ref" data-ref="%s" title="Copy this board&#39;s id" aria-label="Copy board id %s">%s</button></figcaption></article>'
+                % (e(path), e(path.replace("/", "-").replace(".json", "")), e(n), itag, e(name), e(" · ".join(x for x in [sub, cap] if x)), e(ref), e(ref), e(ref)))
 
     nav, body = [], []
     total = 0
@@ -951,7 +952,7 @@ def kits_page():
         title = ch_title(ch)
         n_here = sum(len(i["presets"]) for i in ch["widgets"].values()) + len(ch.get("boards") or {})
         total += n_here
-        nav.append('<a href="#%s"><span>%02d</span><div><b>%s</b><small>%s · %d boards</small></div></a>' % (e(code), len(nav) + 1, e(title), e(grade(ch)), n_here))
+        nav.append('<a href="#%s"><span>%02d</span><div><b>%s</b><code>%s</code><small>%s · %d board%s</small></div></a>' % (e(code), len(nav) + 1, e(title), e(code), e(grade(ch)), n_here, "" if n_here == 1 else "s"))
         parts = []
         for wi, (name, info) in enumerate(ch["widgets"].items(), 1):
             w = load("kits/%s/%s/widget.json" % (code, name))
@@ -968,9 +969,9 @@ def kits_page():
                      for i, (b, bi) in enumerate(bs)]
             parts.append('<div class="kitw"><h3>Boards on shared widgets</h3><p>Boards for this chapter made on widgets every chapter can use.</p><div class="playlist">%s</div></div>' % "".join(items))
         body.append(
-            '<section class="chapter" id="%s"><span class="kicker">%s · %s%s</span><h2>%s</h2>'
+            '<section class="chapter" id="%s"><span class="kicker">%s · %s · %s%s</span><h2>%s</h2>'
             '<p class="lede">%d kit widget%s, %d board%s to play. Each board below plays on its own: step through it, start it over or play it to the end.</p>%s</section>'
-            % (e(code), e(str(ch.get("curriculum", "")).upper()), e(grade(ch)),
+            % (e(code), e(code), e(str(ch.get("curriculum", "")).upper()), e(grade(ch)),
                e("".join(" · " + words(x).capitalize() for x in [ch.get("thread"), ch.get("strand")] if x)), e(title),
                len(ch["widgets"]), "" if len(ch["widgets"]) == 1 else "s", n_here, "" if n_here == 1 else "s", "".join(parts)))
 
@@ -978,6 +979,9 @@ def kits_page():
 .side nav a div{display:flex;flex-direction:column;line-height:1.35}
 .side nav a b{font-weight:700;color:inherit}
 .side nav a small{font-size:10px;color:var(--faint);font-weight:600}
+.side nav a code{font-size:10px;font-weight:600;color:var(--muted);background:none;padding:0;margin:1px 0}
+.playcard .ref{margin-left:auto;font:600 11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:var(--soft);border:0;border-radius:5px;padding:3px 8px;cursor:pointer;text-align:left;overflow-wrap:anywhere;user-select:text}
+.playcard .ref:hover,.playcard .ref:focus-visible{color:var(--accent)}
 .kitw{margin:30px 0 10px}
 .kitw h3{display:flex;gap:10px;align-items:center;margin:0 0 4px}
 .kitw h3 .num{font-size:12px}
@@ -1018,6 +1022,10 @@ setTheme('light'); // light is the default; the Light/Dark switch changes it
 const links = [...document.querySelectorAll('.side nav a')];
 const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-30%% 0px -65%% 0px' });
 document.querySelectorAll('main section').forEach((s) => io.observe(s));
+document.querySelectorAll('.ref').forEach((b) => { b.onclick = async () => { // copy the board's id
+  let ok = true; try { await navigator.clipboard.writeText(b.dataset.ref); } catch { ok = false; }
+  b.textContent = ok ? 'Copied' : b.dataset.ref; if (ok) setTimeout(() => { b.textContent = b.dataset.ref; }, 1200);
+}; });
 </script>
 <script type="module" src="play.js"></script>
 </body>
